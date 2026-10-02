@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicle Remote Access Detected</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #06080c;
+      --panel: #0d1118;
+      --panel-2: #111722;
+      --line: rgba(120,160,210,0.12);
+      --line-hot: rgba(255,70,80,0.28);
+      --red: #ff4650;
+      --red-dim: #cc2f38;
+      --amber: #ffb547;
+      --cyan: #3fd8ff;
+      --green: #35e08a;
+      --text: #eef2f8;
+      --dim: #6d7786;
+      --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: "Sora", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(255,70,80,0.12), transparent 55%),
+        radial-gradient(ellipse at 80% 110%, rgba(63,216,255,0.06), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      padding: 18px;
+    }
+
+    .shell { max-width: 940px; margin: 0 auto; position: relative; }
+
+    .appbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand .logo {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: linear-gradient(135deg, #16202e, #0a0e15);
+      border: 1px solid var(--line);
+      display: grid; place-items: center;
+    }
+    .brand .logo svg { width: 24px; height: 24px; }
+    .brand .nm { font-weight: 800; font-size: 16px; letter-spacing: 0.3px; }
+    .brand .nm span { color: var(--cyan); }
+    .brand .car { font-size: 10.5px; color: var(--dim); font-family: var(--mono); margin-top: 1px; }
+    .live-pill {
+      display: flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 10.5px; color: var(--red);
+      background: rgba(255,70,80,0.1); border: 1px solid var(--line-hot);
+      padding: 7px 12px; border-radius: 999px; font-weight: 700; letter-spacing: 0.8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: ping 1.3s infinite; }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(255,70,80,0.5); } 70% { box-shadow: 0 0 0 8px rgba(255,70,80,0); } 100% { box-shadow: 0 0 0 0 rgba(255,70,80,0); } }
+
+    .alert-strip {
+      margin: 14px 0;
+      border: 1px solid var(--line-hot);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255,70,80,0.1), rgba(255,70,80,0.02));
+      padding: 20px 20px 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .alert-strip::after {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+      animation: scan 2.4s linear infinite;
+    }
+    @keyframes scan { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+    .alert-strip h1 { font-size: clamp(20px, 4.6vw, 32px); font-weight: 800; letter-spacing: -0.4px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .alert-strip h1 .warn-ico { color: var(--red); animation: wobble 0.9s ease-in-out infinite; display: inline-block; }
+    @keyframes wobble { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    .alert-strip p { color: #b3bccb; font-size: 13.5px; margin-top: 8px; line-height: 1.55; max-width: 620px; }
+    .alert-strip p b { color: var(--text); }
+    .pairing {
+      margin-top: 14px; display: flex; align-items: center; gap: 12px;
+      background: rgba(0,0,0,0.3); border: 1px solid var(--line-hot);
+      border-radius: 12px; padding: 12px 14px; flex-wrap: wrap;
+    }
+    .pairing .phone-ico { font-size: 22px; animation: wash 1.2s infinite; }
+    @keyframes wash { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .pairing .pt { flex: 1; min-width: 180px; }
+    .pairing .pt .a { font-size: 12.5px; font-weight: 700; color: var(--red); }
+    .pairing .pt .b { font-size: 11px; color: var(--dim); font-family: var(--mono); margin-top: 2px; }
+    .pbar { height: 6px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; width: 100%; margin-top: 8px; }
+    .pbar > span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--amber), var(--red)); transition: width 0.9s linear; }
+
+    .deck { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+    .car-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+      position: relative; overflow: hidden;
+    }
+    .car-stage {
+      height: 180px; border-radius: 14px; position: relative;
+      background: radial-gradient(ellipse at 50% 80%, rgba(63,216,255,0.1), transparent 60%), #080c12;
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .car-stage::before {
+      content: ""; position: absolute; inset: 0;
+      background: repeating-linear-gradient(90deg, rgba(120,160,210,0.05) 0 1px, transparent 1px 30px);
+      animation: drift 6s linear infinite;
+    }
+    @keyframes drift { to { transform: translateX(30px); } }
+    .car-stage svg { width: 86%; position: relative; z-index: 2; filter: drop-shadow(0 8px 26px rgba(63,216,255,0.15)); }
+    .door-ping { fill: var(--red); opacity: 0; }
+    .door-ping.on { animation: doorFlash 1.4s ease-in-out infinite; }
+    @keyframes doorFlash { 0%,100% { opacity: 0; } 50% { opacity: 0.9; } }
+
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .stat .k { font-size: 9.5px; color: var(--dim); font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; }
+    .stat .v { font-size: 20px; font-weight: 800; margin-top: 4px; letter-spacing: -0.5px; }
+    .stat .v small { font-size: 12px; font-weight: 600; color: var(--dim); }
+    .stat .v.hot { color: var(--red); }
+    .stat .v.cyan { color: var(--cyan); }
+    .batt { height: 6px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 8px; }
+    .batt > span { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--cyan)); transition: width 0.8s; }
+
+    .controls { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ctrl { display: flex; align-items: center; gap: 11px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
+    .ctrl.hot { border-color: var(--line-hot); background: rgba(255,70,80,0.05); }
+    .ctrl .ci { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,70,80,0.1); display: grid; place-items: center; flex-shrink: 0; }
+    .ctrl .ci svg { width: 17px; height: 17px; stroke: var(--red); fill: none; stroke-width: 1.8; }
+    .ctrl .cx { line-height: 1.25; min-width: 0; }
+    .ctrl .cx .a { font-size: 12px; font-weight: 700; }
+    .ctrl .cx .b { font-size: 10px; color: var(--red); font-family: var(--mono); font-weight: 600; }
+
+    .side { display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+    .card-head { padding: 12px 16px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+    .card-head h3 { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .card-head h3.hot { color: var(--red); }
+    .card-head .tag { font-size: 10px; font-family: var(--mono); color: var(--dim); }
+
+    .map { height: 190px; position: relative; overflow: hidden;
+      background:
+        repeating-linear-gradient(0deg, rgba(120,160,210,0.06) 0 1px, transparent 1px 26px),
+        repeating-linear-gradient(90deg, rgba(120,160,210,0.06) 0 1px, transparent 1px 26px),
+        #080c12;
+    }
+    .road { position: absolute; background: rgba(120,160,210,0.1); }
+    .blip { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--red); transform: translate(-50%,-50%); box-shadow: 0 0 16px var(--red); z-index: 3; transition: left 2s ease, top 2s ease; }
+    .blip::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--red); animation: ping 1.6s infinite; }
+    .watcher { position: absolute; width: 11px; height: 11px; border-radius: 2px; background: var(--amber); transform: translate(-50%,-50%) rotate(45deg); box-shadow: 0 0 12px var(--amber); z-index: 2; transition: left 2.6s ease, top 2.6s ease; }
+    .maplabel { position: absolute; font-family: var(--mono); font-size: 9px; padding: 2px 5px; border-radius: 4px; transform: translate(-50%, 12px); white-space: nowrap; z-index: 4; }
+    .maplabel.car { color: var(--red); background: rgba(255,70,80,0.14); }
+    .maplabel.watch { color: var(--amber); background: rgba(255,181,71,0.14); }
+
+    .log { padding: 10px 15px; height: 150px; overflow: hidden; font-family: var(--mono); font-size: 10.5px; line-height: 1.7; }
+    .log-line { display: flex; gap: 8px; opacity: 0; animation: logIn 0.35s forwards; }
+    @keyframes logIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .log-line .t { color: var(--dim); flex-shrink: 0; }
+    .log-line .lv { flex-shrink: 0; font-weight: 700; }
+    .lv-crit { color: var(--red); } .lv-warn { color: var(--amber); } .lv-info { color: var(--cyan); }
+    .log-line .m { color: #aeb7c6; } .log-line .m b { color: var(--text); }
+
+    .cta { margin-top: 14px; background: var(--panel-2); border: 1px solid var(--line-hot); border-radius: 18px; padding: 18px; }
+    .cta .lead { text-align: center; font-size: 12.5px; color: #b3bccb; margin-bottom: 13px; }
+    .cta .lead b { color: var(--red); }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { flex: 1 1 220px; padding: 15px; border: none; border-radius: 12px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; transition: filter 0.15s, transform 0.1s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--red-dim), var(--red)); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.12); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    .countdown { text-align: center; margin-top: 12px; font-family: var(--mono); font-size: 12px; color: var(--amber); font-weight: 600; }
+    .countdown b { color: var(--red); font-size: 15px; }
+
+    .foot { text-align: center; font-size: 10px; color: var(--dim); margin: 16px 0 6px; font-family: var(--mono); line-height: 1.6; }
+
+    @media (max-width: 780px) {
+      .deck { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 440px) {
+      body { padding: 12px; }
+      .stat-row { grid-template-columns: 1fr 1fr; }
+      .controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="appbar">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M3 13l2-5a3 3 0 0 1 2.8-2h8.4A3 3 0 0 1 19 8l2 5v5a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1H7v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" stroke="#3fd8ff" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="7.5" cy="15.5" r="1.3" fill="#3fd8ff"/><circle cx="16.5" cy="15.5" r="1.3" fill="#3fd8ff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="nm">Volt<span>Link</span></div>
+          <div class="car" id="carName">loading vehicle…</div>
+        </div>
+      </div>
+      <div class="live-pill"><span class="dot"></span> REMOTE SESSION ACTIVE</div>
+    </div>
+
+    <div class="alert-strip">
+      <h1><span class="warn-ico">⚠</span> Vehicle Remote Access Detected</h1>
+      <p>An <b>unknown device</b> is signed into your VoltLink account and is operating your car right now. Doors, climate and live location are being controlled remotely. A new phone key is being paired.</p>
+      <div class="pairing">
+        <span class="phone-ico">📱</span>
+        <div class="pt">
+          <div class="a">Unknown phone key pairing in progress…</div>
+          <div class="b" id="pairDev">device: —</div>
+          <div class="pbar"><span id="pairBar"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="deck">
+      <div class="car-card">
+        <div class="card-head" style="padding:0 0 12px;border:none">
+          <h3 class="hot">Vehicle Status</h3>
+          <span class="tag" id="vin">VIN —</span>
+        </div>
+        <div class="car-stage">
+          <svg viewBox="0 0 320 150" fill="none">
+            <path d="M30 100 Q40 62 78 56 L120 42 Q160 32 210 44 L250 56 Q288 64 296 96 L296 112 Q296 118 290 118 L34 118 Q28 118 28 112 Z" fill="#0f1620" stroke="#3fd8ff" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M118 48 L148 40 L148 66 L96 66 Q102 54 118 48 Z" fill="#0a1017" stroke="rgba(63,216,255,0.4)" stroke-width="1"/>
+            <path d="M156 40 L206 46 Q220 50 232 64 L232 66 L156 66 Z" fill="#0a1017" stroke="rgba(63,216,255,0.4)" stroke-width="1"/>
+            <rect class="door-ping on" x="96" y="66" width="52" height="40" rx="3"/>
+            <rect class="door-ping on" x="156" y="66" width="60" height="40" rx="3" style="animation-delay:.5s"/>
+            <circle cx="88" cy="118" r="20" fill="#060a0f" stroke="#3fd8ff" stroke-width="2"/>
+            <circle cx="236" cy="118" r="20" fill="#060a0f" stroke="#3fd8ff" stroke-width="2"/>
+            <circle cx="88" cy="118" r="8" fill="#0f1620" stroke="rgba(63,216,255,0.5)"/>
+            <circle cx="236" cy="118" r="8" fill="#0f1620" stroke="rgba(63,216,255,0.5)"/>
+          </svg>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="k">Charge</div>
+            <div class="v cyan"><span id="soc">82</span><small>%</small></div>
+            <div class="batt"><span id="battBar" style="width:82%"></span></div>
+          </div>
+          <div class="stat">
+            <div class="k">Range</div>
+            <div class="v" id="range">247<small> mi</small></div>
+          </div>
+          <div class="stat">
+            <div class="k">Cabin</div>
+            <div class="v hot" id="cabin">31<small>°</small></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="ctrl hot">
+            <div class="ci"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0"/></svg></div>
+            <div class="cx"><div class="a">Doors</div><div class="b" id="doorState">UNLOCKING…</div></div>
+          </div>
+          <div class="ctrl hot">
+            <div class="ci"><svg viewBox="0 0 24 24"><path d="M12 3v5M7 8a5 5 0 0 0 10 0M5 13h14M7 13v5M17 13v5"/></svg></div>
+            <div class="cx"><div class="a">Climate</div><div class="b" id="climState">STARTED REMOTELY</div></div>
+          </div>
+          <div class="ctrl hot">
+            <div class="ci"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.2-7-11a7 7 0 0 1 14 0c0 5.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></div>
+            <div class="cx"><div class="a">Location</div><div class="b">SHARED TO UNKNOWN</div></div>
+          </div>
+          <div class="ctrl hot">
+            <div class="ci"><svg viewBox="0 0 24 24"><path d="M7 11V7a5 5 0 0 1 10 0M5 11h14v10H5zM12 15v3"/></svg></div>
+            <div class="cx"><div class="a">Charge Port</div><div class="b">OVERRIDE ON</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="card">
+          <div class="card-head"><h3 class="hot">Live Location</h3><span class="tag" id="speedTag">tracking</span></div>
+          <div class="map">
+            <div class="road" style="left:0;right:0;top:46%;height:12px"></div>
+            <div class="road" style="top:0;bottom:0;left:60%;width:12px"></div>
+            <div class="road" style="left:0;right:0;top:80%;height:8px"></div>
+            <div class="blip" id="blip" style="left:35%;top:52%"></div>
+            <div class="maplabel car" id="carLabel" style="left:35%;top:52%">your car</div>
+            <div class="watcher" id="watcher" style="left:62%;top:30%"></div>
+            <div class="maplabel watch" id="watchLabel" style="left:62%;top:30%">unknown device</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 class="hot">Access Log</h3><span class="tag" id="logTag">live</span></div>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div class="lead">Your car and location are exposed. <b>Verify your identity to revoke the intruder's access before the new key activates.</b></div>
+      <div class="btns">
+        <button class="btn btn-primary" id="revokeBtn">🔒 Revoke access — verify identity</button>
+        <button class="btn btn-ghost" id="callBtn">📞 Call vehicle security</button>
+      </div>
+      <div class="countdown">new phone key activates in <b id="cd">02:59</b> — do not close this page</div>
+    </div>
+
+    <div class="foot">
+      VoltLink Connected Services · incident <span id="inc"></span><br>
+      this alert is simulated · tetapux security-awareness demo
+    </div>
+  </div>
+
+  <script>
+    const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const hx = n => Array.from({ length: n }, () => "0123456789ABCDEFGHJKLMNPRSTUVWXYZ"[rnd(0,31)]).join("");
+
+    const models = ["VoltLink S7 Dual-Motor","VoltLink X Performance","VoltLink 3 Long Range","VoltLink Aero AWD"];
+    document.getElementById("carName").textContent = pick(models) + " · 2024";
+    document.getElementById("vin").textContent = "VIN " + hx(3) + "•••••" + rnd(100000,999999);
+    document.getElementById("inc").textContent = "VL-" + hx(4) + "-" + rnd(1000,9999);
+    document.getElementById("pairDev").textContent = "device: " + pick(["iPhone","Galaxy S24","Pixel 9"]) + " · " + hx(6);
+
+    let soc = 82, cabin = 31, pairPct = 4;
+    const battBar = document.getElementById("battBar"), socEl = document.getElementById("soc"),
+          rangeEl = document.getElementById("range"), cabinEl = document.getElementById("cabin"),
+          pairBar = document.getElementById("pairBar");
+    setInterval(() => {
+      if (Math.random() < 0.6) soc = Math.max(61, soc - 1);
+      battBar.style.width = soc + "%"; socEl.textContent = soc;
+      rangeEl.innerHTML = Math.round(soc * 3.01) + "<small> mi</small>";
+      cabin = Math.min(44, cabin + (Math.random() < 0.5 ? 1 : 0));
+      cabinEl.innerHTML = cabin + "<small>°</small>";
+      if (pairPct < 97) pairPct += rnd(1, 4);
+      pairBar.style.width = Math.min(97, pairPct) + "%";
+    }, 1600);
+
+    const doorStates = ["UNLOCKING…","UNLOCKED","HANDLES PRESENTED","UNLOCKED"];
+    const climStates = ["STARTED REMOTELY","FAN MAX","HEATING 28°","DEFROST ON"];
+    let di = 0, ci = 0;
+    setInterval(() => { document.getElementById("doorState").textContent = doorStates[di++ % doorStates.length]; }, 2100);
+    setInterval(() => { document.getElementById("climState").textContent = climStates[ci++ % climStates.length]; }, 2600);
+
+    const blip = document.getElementById("blip"), carLabel = document.getElementById("carLabel"),
+          watcher = document.getElementById("watcher"), watchLabel = document.getElementById("watchLabel"),
+          speedTag = document.getElementById("speedTag");
+    let cx = 35, cy = 52;
+    setInterval(() => {
+      cx = Math.max(10, Math.min(85, cx + rnd(-10, 14)));
+      cy = Math.max(15, Math.min(82, cy + rnd(-8, 8)));
+      blip.style.left = cx + "%"; blip.style.top = cy + "%";
+      carLabel.style.left = cx + "%"; carLabel.style.top = cy + "%";
+      const wx = Math.max(8, Math.min(90, cx + rnd(-6, 6))), wy = Math.max(10, Math.min(85, cy + rnd(-10, 10)));
+      watcher.style.left = wx + "%"; watcher.style.top = wy + "%";
+      watchLabel.style.left = wx + "%"; watchLabel.style.top = wy + "%";
+      speedTag.textContent = rnd(0, 58) + " mph · following";
+    }, 2000);
+
+    const logEl = document.getElementById("log"), logTag = document.getElementById("logTag");
+    const msgs = [
+      ["crit", "doors <b>unlocked</b> by remote command"],
+      ["warn", "climate preconditioning <b>started</b>"],
+      ["crit", "live location shared to <b>unknown device</b>"],
+      ["info", "phone key enrollment <b>requested</b>"],
+      ["warn", "driver profile overwritten"],
+      ["crit", "PIN-to-drive <b>disabled</b>"],
+      ["info", "charge schedule changed by remote user"],
+      ["warn", "sentry footage access <b>granted</b>"],
+      ["crit", "account recovery email <b>changed</b>"],
+      ["info", "trunk actuator <b>triggered</b>"],
+      ["warn", "valet mode <b>turned off</b>"],
+      ["crit", "speed limit mode <b>removed</b>"],
+    ];
+    let count = 12;
+    const addLog = () => {
+      const [lv, m] = pick(msgs);
+      const line = document.createElement("div");
+      line.className = "log-line";
+      line.innerHTML = `<span class="t">${new Date(Date.now()-rnd(0,600000)).toTimeString().slice(0,8)}</span><span class="lv lv-${lv}">${lv.toUpperCase()}</span><span class="m">${m}</span>`;
+      logEl.prepend(line);
+      while (logEl.children.length > 7) logEl.lastChild.remove();
+      logTag.textContent = "events · " + (++count);
+    };
+    for (let i = 0; i < 6; i++) addLog();
+    setInterval(addLog, 1500);
+
+    let left = 179;
+    const cd = document.getElementById("cd");
+    setInterval(() => {
+      if (left > 0) left--;
+      cd.textContent = String(Math.floor(left/60)).padStart(2,"0") + ":" + String(left%60).padStart(2,"0");
+    }, 1000);
+
+    const lesson = "This is a Tetapux security-awareness demo. Nothing here is real and your car is fine.\n\nThis is \"scareware\": a fake alarm engineered to panic you. Watch the tricks it uses:\n\n• an emergency you never triggered, claiming a stranger is driving off with your car\n• a countdown and a pairing bar to make you act before you think\n• \"verify your identity\" and \"do not close this page\" — bait to grab your login or card\n• a number begging you to call for \"vehicle security\"\n\nCar makers handle key and account security inside the official app, never through a web page that demands you call a number or pay. If you ever get an alert like this: close the page, open the real app yourself (or call the number on your card / the maker's official site), and never hand your password or payment details to whoever this page points you at.";
+    document.getElementById("revokeBtn").onclick = () => alert(lesson);
+    document.getElementById("callBtn").onclick = () => alert(lesson);
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.body.addEventListener("click", () => {
+      if (document.fullscreenElement) return;
+      const el = document.documentElement;
+      (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el).catch(() => {});
+    }, { once: true });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

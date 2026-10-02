@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disney+ — Payment Issue</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #090b13;
+      font-family: "Inter", -apple-system, sans-serif;
+      min-height: 100vh;
+      color: #f9f9f9;
+    }
+    .bg-glow {
+      position: fixed;
+      top: -200px; left: 50%;
+      transform: translateX(-50%);
+      width: 700px; height: 500px;
+      background: radial-gradient(ellipse at center, rgba(14,47,160,0.45), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .dp-header {
+      position: relative;
+      z-index: 1;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .dp-logo {
+      font-weight: 800;
+      font-size: 26px;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+    .dp-logo .disney {
+      font-family: "Inter", sans-serif;
+      font-style: italic;
+      font-weight: 700;
+      background: linear-gradient(180deg, #fff, #cfe0ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .dp-logo .plus {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0063e5;
+      transform: translateY(-9px);
+    }
+    .dp-help { font-size: 13px; color: #a0a6b4; cursor: pointer; }
+    .main {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+    .hold-banner {
+      background: linear-gradient(90deg, rgba(249,110,66,0.14), rgba(249,110,66,0.04));
+      border: 1px solid rgba(249,110,66,0.4);
+      border-radius: 10px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 13px;
+      color: #ffd3bf;
+      margin-bottom: 26px;
+    }
+    .hold-banner .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #f96e42;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 0 rgba(249,110,66,0.6);
+      animation: throb 1.8s infinite;
+    }
+    @keyframes throb { 50% { box-shadow: 0 0 0 7px rgba(249,110,66,0); } }
+    .alert-icon {
+      width: 68px; height: 68px;
+      margin: 6px auto 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #1a4fd0, #0a2a86);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 30px rgba(10,42,134,0.5);
+    }
+    .alert-icon svg { width: 34px; height: 34px; }
+    h1 {
+      font-size: 25px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: -0.4px;
+    }
+    .sub {
+      text-align: center;
+      font-size: 14px;
+      color: #a0a6b4;
+      line-height: 1.6;
+      max-width: 400px;
+      margin: 0 auto 26px;
+    }
+    .acct-card {
+      background: linear-gradient(160deg, #1a1d29, #12141d);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .acct-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #7b8294;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+    }
+    .acct-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .acct-row:last-child { border-bottom: none; }
+    .acct-label { color: #a0a6b4; }
+    .acct-value { font-weight: 600; }
+    .pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .pill.hold { background: rgba(249,110,66,0.15); color: #ff9671; }
+    .plan-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .plan-chip .badge {
+      font-size: 10px;
+      background: linear-gradient(135deg, #0063e5, #0a2a86);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .countdown-box {
+      text-align: center;
+      background: rgba(249,110,66,0.06);
+      border: 1px solid rgba(249,110,66,0.22);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+    .countdown-label { font-size: 11px; color: #ff9671; letter-spacing: 1.5px; margin-bottom: 8px; }
+    .countdown {
+      font-size: 30px;
+      font-weight: 800;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 3px;
+    }
+    .countdown-sub { font-size: 11px; color: #7b8294; margin-top: 6px; }
+    .btn-dp {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background: #0063e5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 11px;
+      transition: background 0.18s ease, transform 0.1s ease;
+    }
+    .btn-dp:hover { background: #0a7bff; }
+    .btn-dp:active { transform: scale(0.99); }
+    .btn-ghost {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      color: #c9ced9;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.08); }
+    .small { font-size: 11px; color: #5a6072; text-align: center; margin-top: 20px; line-height: 1.6; }
+    .dp-footer {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      margin: 20px auto 0;
+      padding: 22px 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+      font-size: 11px;
+      color: #5a6072;
+      line-height: 1.7;
+    }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(5,6,12,0.82); backdrop-filter: blur(4px); z-index: 100; display: none; align-items: center; justify-content: center; padding: 18px; }
+    .modal { background: linear-gradient(170deg, #161925, #0e101a); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; max-width: 420px; width: 100%; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.6); }
+    .modal-top { padding: 22px 24px 6px; text-align: center; }
+    .modal-top .dp-logo { justify-content: center; font-size: 22px; }
+    .modal-body { padding: 10px 24px 22px; }
+    .modal-body h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; text-align: center; }
+    .modal-body .msub { font-size: 12px; color: #a0a6b4; margin-bottom: 20px; text-align: center; }
+    .fg { margin-bottom: 13px; }
+    .fg label { display: block; font-size: 12px; color: #a0a6b4; margin-bottom: 6px; font-weight: 500; }
+    .fg input { width: 100%; padding: 13px; background: #1f2230; border: 1px solid rgba(255,255,255,0.12); border-radius: 8px; color: #fff; font: inherit; font-size: 14px; }
+    .fg input:focus { outline: none; border-color: #0063e5; }
+    .fg input::placeholder { color: #666d80; }
+    .fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card-visual {
+      background: linear-gradient(135deg, #0a2a86, #0063e5);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-visual::after {
+      content: "";
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 140px; height: 140px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+    .card-chip { width: 34px; height: 24px; border-radius: 5px; background: linear-gradient(135deg, #e8c86a, #c79a35); margin-bottom: 20px; }
+    .card-num { font-size: 15px; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+    .modal .btn-dp { margin-top: 8px; }
+    .secure-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; color: #7b8294; margin-top: 12px; }
+    .modal-cancel { display: block; text-align: center; padding: 15px; font-size: 12px; color: #a0a6b4; cursor: pointer; border-top: 1px solid rgba(255,255,255,0.06); }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <div class="dp-header">
+    <div class="dp-logo"><span class="disney">Disney</span><span class="plus">+</span></div>
+    <div class="dp-help">Help Center</div>
+  </div>
+
+  <div class="main">
+    <div class="hold-banner">
+      <span class="dot"></span>
+      <span>Your membership is <b>on hold</b> — streaming has been paused on all devices.</span>
+    </div>
+
+    <div class="alert-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+      </svg>
+    </div>
+    <h1>We couldn't process your payment</h1>
+    <p class="sub">Your latest Disney+ payment was declined. Update your billing details to keep watching your favorite movies and shows.</p>
+
+    <div class="acct-card">
+      <div class="acct-title">Membership details</div>
+      <div class="acct-row"><span class="acct-label">Account</span><span class="acct-value" id="email">—</span></div>
+      <div class="acct-row"><span class="acct-label">Plan</span><span class="acct-value plan-chip"><span class="badge">PREMIUM</span>4K Ultra HD + Ads-free</span></div>
+      <div class="acct-row"><span class="acct-label">Billing cycle</span><span class="acct-value">Monthly · <span id="amount">—</span></span></div>
+      <div class="acct-row"><span class="acct-label">Last attempt</span><span class="acct-value" style="color:#ff9671">Declined · card ending 4921</span></div>
+      <div class="acct-row"><span class="acct-label">Status</span><span class="pill hold">ON HOLD</span></div>
+    </div>
+
+    <div class="countdown-box">
+      <div class="countdown-label">MEMBERSHIP CANCELS IN</div>
+      <div class="countdown" id="countdown">47:59:59</div>
+      <div class="countdown-sub">Update billing now to avoid losing your Watchlist &amp; profiles</div>
+    </div>
+
+    <button class="btn-dp" onclick="openModal()">Update payment method</button>
+    <button class="btn-ghost" onclick="openModal()">Review my membership</button>
+
+    <p class="small">If you believe this is a mistake, update your payment information above. Your profiles, Watchlist, and viewing history will be removed if the membership is cancelled.</p>
+  </div>
+
+  <div class="dp-footer">
+    &copy; Disney. All Rights Reserved.<br>
+    Disney+ · 500 South Buena Vista Street · Burbank, CA 91521
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-top">
+        <div class="dp-logo"><span class="disney">Disney</span><span class="plus">+</span></div>
+      </div>
+      <div class="modal-body">
+        <h3>Update billing</h3>
+        <div class="msub">Enter your payment details to restore your membership</div>
+
+        <div class="card-visual">
+          <div class="card-chip"></div>
+          <div class="card-num">•••• •••• •••• ••••</div>
+        </div>
+
+        <div class="fg">
+          <label>Cardholder name</label>
+          <input type="text" placeholder="Name on card" autocomplete="off" />
+        </div>
+        <div class="fg">
+          <label>Card number</label>
+          <input type="text" placeholder="1234 5678 9012 3456" autocomplete="off" maxlength="19" inputmode="numeric" />
+        </div>
+        <div class="fg-row">
+          <div class="fg">
+            <label>Expiry</label>
+            <input type="text" placeholder="MM/YY" autocomplete="off" maxlength="5" inputmode="numeric" />
+          </div>
+          <div class="fg">
+            <label>CVV</label>
+            <input type="password" placeholder="123" autocomplete="off" maxlength="4" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="fg">
+          <label>Billing postal code</label>
+          <input type="text" placeholder="90210" autocomplete="off" maxlength="10" />
+        </div>
+        <button class="btn-dp" onclick="alert('This is a Tetapux security-awareness demo. Nothing was submitted or stored.\n\nThe scam: fake streaming “billing failed” emails are one of the most common phishing lures, because almost everyone has a subscription and a declined-payment warning feels routine. The goal is to capture your full card number, expiry, CVV and postal code.\n\nRed flags to spot:\n• Urgency: a countdown threatening to cancel your account.\n• A link in an email/SMS asking you to “update billing” — real Disney+ handles billing only inside the app or at disneyplus.com, never via an emailed link.\n• It asks for your CVV — a legitimate subscription renewal never needs you to re-type your full card + CVV.\n• Check the sender address and the real URL in the address bar before typing anything.')">Restore membership</button>
+        <div class="secure-line">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#7b8294" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Secured payment
+        </div>
+      </div>
+      <div class="modal-cancel" onclick="document.getElementById('modal').style.display='none'">Cancel</div>
+    </div>
+  </div>
+
+  <script>
+    const names = ["james","sophia","liam.r","olivia_m","noah.k","emma.w","ethan"];
+    const domains = ["@gmail.com","@outlook.com","@icloud.com","@yahoo.com"];
+    const raw = names[Math.floor(Math.random()*names.length)] + domains[Math.floor(Math.random()*domains.length)];
+    const [user, dom] = raw.split("@");
+    const maskedUser = user.length <= 2 ? user[0] + "*" : user.slice(0,2) + "*".repeat(Math.max(1, user.length-2));
+    document.getElementById("email").textContent = maskedUser + "@" + dom;
+    document.getElementById("amount").textContent = "$13.99";
+
+    let sec = 47*3600 + 59*60 + 59;
+    setInterval(() => {
+      if (sec > 0) sec--;
+      const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+      document.getElementById("countdown").textContent =
+        String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    }, 1000);
+
+    function openModal() { document.getElementById("modal").style.display = "flex"; }
+    document.addEventListener("contextmenu", e => e.preventDefault());
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

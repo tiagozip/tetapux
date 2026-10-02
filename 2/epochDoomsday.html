@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GLOBAL SYSTEMS FAILURE — EPOCH OVERFLOW</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050302;
+      --surface: rgba(20,10,6,0.82);
+      --surface-2: rgba(30,14,8,0.6);
+      --border: rgba(255,120,40,0.18);
+      --amber: #ffb347;
+      --amber-bright: #ffd27a;
+      --red: #ff5a3c;
+      --red-bright: #ff7a52;
+      --green: #7dd957;
+      --cyan: #58e0e8;
+      --text: #f4e3d7;
+      --dim: #8a6a58;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { overscroll-behavior: none; }
+    body {
+      font-family: "JetBrains Mono", monospace;
+      background: radial-gradient(ellipse at 50% -10%, #1a0a04 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 12px;
+      position: relative;
+    }
+    .scanlines {
+      position: fixed; inset: 0; pointer-events: none; z-index: 60;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0 1px, transparent 1px 3px);
+      mix-blend-mode: multiply; opacity: 0.5;
+    }
+    .vignette {
+      position: fixed; inset: 0; pointer-events: none; z-index: 59;
+      box-shadow: inset 0 0 220px 40px rgba(0,0,0,0.85);
+    }
+    .bg-grid {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,120,40,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,120,40,0.035) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 85%);
+    }
+
+    .mega-alert {
+      position: relative; z-index: 2;
+      background: linear-gradient(90deg, #5c1500, #a52200, #5c1500);
+      padding: 9px 12px; text-align: center; font-weight: 800; color: #fff;
+      letter-spacing: 3px; font-size: 12.5px;
+      animation: alertPulse 1.8s infinite;
+      border-bottom: 1px solid rgba(255,90,60,0.5);
+    }
+    @keyframes alertPulse { 50% { background: linear-gradient(90deg, #a52200, #e23100, #a52200); } }
+
+    .header {
+      position: relative; z-index: 2;
+      background: var(--surface); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 22px; display: flex; align-items: center;
+      justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .sigil {
+      width: 34px; height: 34px; flex-shrink: 0;
+      filter: drop-shadow(0 0 6px rgba(255,120,40,0.6));
+    }
+    .header h1 {
+      font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 700;
+      color: var(--amber-bright); letter-spacing: 0.5px; line-height: 1.2;
+    }
+    .header h1 span { color: var(--red); }
+    .header h1 small { display:block; font-size: 10px; color: var(--dim); font-weight: 500; letter-spacing: 1px; margin-top: 2px; }
+    .header-right { display: flex; gap: 14px; align-items: center; }
+    .live-dot { width: 8px; height: 8px; background: var(--red); border-radius: 50%; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,90,60,0.6); } 50% { box-shadow: 0 0 0 7px rgba(255,90,60,0); } }
+
+    .main {
+      position: relative; z-index: 2;
+      max-width: 1240px; margin: 0 auto; padding: 18px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; overflow: hidden; backdrop-filter: blur(6px);
+      box-shadow: 0 1px 0 rgba(255,180,120,0.05) inset, 0 20px 40px -24px rgba(0,0,0,0.9);
+    }
+    .card-h {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--amber);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-b { padding: 14px; }
+    .full { grid-column: 1 / -1; }
+    .span2 { grid-column: span 2; }
+
+    .countdown-wrap { text-align: center; padding: 8px 4px 4px; }
+    .cd-label { font-size: 11px; letter-spacing: 3px; color: var(--red); font-weight: 700; margin-bottom: 10px; }
+    .cd-digits {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(30px, 7vw, 60px); font-weight: 700; letter-spacing: 3px;
+      color: #fff; text-shadow: 0 0 22px rgba(255,120,40,0.55); line-height: 1;
+    }
+    .cd-sub { font-size: 10px; color: var(--dim); margin-top: 8px; letter-spacing: 2px; }
+    .cd-epoch {
+      margin-top: 14px; font-size: 12px; color: var(--amber-bright);
+      display:flex; justify-content:center; gap: 22px; flex-wrap: wrap;
+    }
+    .cd-epoch b { color: var(--text); font-weight: 500; }
+    .glitch { animation: glitch 0.26s steps(2) infinite; }
+    @keyframes glitch {
+      0% { transform: translate(0,0); } 25% { transform: translate(-2px,1px); }
+      50% { transform: translate(2px,-1px); } 75% { transform: translate(-1px,-1px); }
+    }
+
+    .reg-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 0; border-bottom: 1px solid rgba(255,120,40,0.06); font-size: 11px;
+    }
+    .reg-row:last-child { border-bottom: 0; }
+    .reg-label { color: var(--dim); }
+    .reg-val { font-weight: 700; }
+    .reg-val.neg { color: var(--red-bright); animation: blinkText 0.6s infinite; }
+    .reg-val.pos { color: var(--green); }
+    @keyframes blinkText { 50% { opacity: 0.35; } }
+
+    .counter-big {
+      font-family: "Space Grotesk", sans-serif; font-size: 40px; font-weight: 700;
+      color: var(--red-bright); text-align: center; text-shadow: 0 0 18px rgba(255,90,60,0.4);
+    }
+    .counter-cap { text-align: center; color: var(--dim); font-size: 10px; letter-spacing: 1.5px; margin-top: 4px; text-transform: uppercase; }
+    .bar { height: 6px; border-radius: 3px; background: rgba(255,120,40,0.1); margin-top: 12px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--red)); transition: width 0.6s; }
+
+    .sys-row {
+      display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center;
+      padding: 8px 0; border-bottom: 1px solid rgba(255,120,40,0.05);
+    }
+    .sys-row:last-child { border-bottom: 0; }
+    .sys-ico { font-size: 16px; text-align: center; }
+    .sys-name { font-size: 11.5px; font-weight: 500; }
+    .sys-meta { font-size: 10px; color: var(--dim); margin-top: 1px; }
+    .sys-status { font-size: 9.5px; font-weight: 700; padding: 3px 7px; border-radius: 4px; letter-spacing: 0.5px; }
+    .st-ok { background: rgba(125,217,87,0.14); color: var(--green); }
+    .st-deg { background: rgba(255,179,71,0.15); color: var(--amber-bright); }
+    .st-down { background: rgba(255,90,60,0.16); color: var(--red-bright); animation: blinkText 0.9s infinite; }
+
+    #mapCanvas { width: 100%; height: 320px; display: block; background: #060606; border-radius: 6px; }
+
+    .log-feed { font-size: 11px; max-height: 240px; overflow-y: auto; line-height: 1.65; }
+    .log-feed::-webkit-scrollbar { width: 4px; }
+    .log-feed::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .log-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lt { color: var(--dim); }
+    .l-crit { color: var(--red-bright); }
+    .l-warn { color: var(--amber-bright); }
+    .l-info { color: var(--cyan); }
+
+    .cta-wrap { text-align: center; padding: 6px 4px; }
+    .cta-note { color: var(--dim); font-size: 10.5px; margin-bottom: 12px; letter-spacing: 1px; }
+    .cta {
+      display: inline-block; cursor: pointer; border: 0;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px;
+      letter-spacing: 1px; color: #1a0600; padding: 15px 34px; border-radius: 10px;
+      background: linear-gradient(180deg, #ffd27a, #ff8a3c);
+      box-shadow: 0 0 0 1px rgba(255,210,122,0.5), 0 14px 30px -10px rgba(255,120,40,0.6);
+      animation: ctaBreathe 1.6s ease-in-out infinite; transition: transform 0.15s ease;
+    }
+    .cta:hover { transform: translateY(-2px) scale(1.02); }
+    .cta:active { transform: translateY(0) scale(0.99); }
+    @keyframes ctaBreathe { 50% { box-shadow: 0 0 0 1px rgba(255,210,122,0.8), 0 18px 46px -8px rgba(255,120,40,0.95); } }
+    .cta-sub { margin-top: 12px; font-size: 10px; color: var(--dim); }
+    .cta-sub u { cursor: pointer; color: var(--amber); }
+
+    .disclaimer-strip {
+      position: relative; z-index: 2; text-align: center; padding: 14px;
+      color: var(--dim); font-size: 10.5px; letter-spacing: 0.5px; line-height: 1.6;
+      border-top: 1px solid var(--border); max-width: 900px; margin: 0 auto;
+    }
+
+    @media (max-width: 860px) {
+      .main { grid-template-columns: 1fr; }
+      .span2, .full { grid-column: 1; }
+      .header h1 { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <div class="mega-alert">⚠ UNIX EPOCH OVERFLOW EVENT — GLOBAL 32-BIT INFRASTRUCTURE COLLAPSE IN PROGRESS ⚠</div>
+
+  <div class="header">
+    <div class="brand">
+      <svg class="sigil" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 3 44 40H4L24 3Z" stroke="#ff7a52" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M24 17v12" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="24" cy="34" r="1.8" fill="#ffd27a"/>
+      </svg>
+      <h1>GLOBAL TIME <span>AUTHORITY</span> — EPOCH ROLLOVER INCIDENT
+        <small>INTERNATIONAL TIMEKEEPING EMERGENCY CELL · REF Y2K38-OMEGA</small>
+      </h1>
+    </div>
+    <div class="header-right">
+      <span style="color:var(--dim)">signed int32 time_t</span>
+      <div class="live-dot"></div>
+      <span style="color:var(--red);font-weight:700">LIVE</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="card full">
+      <div class="card-h"><span>Time To 32-bit Epoch Overflow</span><span style="color:var(--red)">03:14:07 UTC · 19 JAN 2038</span></div>
+      <div class="card-b">
+        <div class="countdown-wrap">
+          <div class="cd-label">SECONDS UNTIL time_t WRAPS TO NEGATIVE</div>
+          <div class="cd-digits" id="cd">00:00:00:00</div>
+          <div class="cd-sub">DAYS : HOURS : MINUTES : SECONDS</div>
+          <div class="cd-epoch">
+            <span>epoch now: <b id="epochNow">0</b></span>
+            <span>at overflow: <b style="color:var(--red-bright)">2147483647</b></span>
+            <span>next tick: <b id="epochNext" style="color:var(--red-bright)">-2147483648</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Affected Systems</div>
+      <div class="card-b">
+        <div class="counter-big" id="affected">0</div>
+        <div class="counter-cap">devices reporting time_t fault</div>
+        <div class="bar"><i id="affectedBar" style="width:2%"></i></div>
+        <div style="margin-top:14px">
+          <div class="reg-row"><span class="reg-label">embedded / IoT</span><span class="reg-val neg" id="segEmbed">0</span></div>
+          <div class="reg-row"><span class="reg-label">industrial SCADA</span><span class="reg-val neg" id="segScada">0</span></div>
+          <div class="reg-row"><span class="reg-label">legacy servers</span><span class="reg-val neg" id="segServer">0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Signed Timestamp Registers</div>
+      <div class="card-b">
+        <div class="reg-row"><span class="reg-label">GPS epoch (wk)</span><span class="reg-val neg" id="regGps">--</span></div>
+        <div class="reg-row"><span class="reg-label">NTP stratum-1</span><span class="reg-val neg" id="regNtp">--</span></div>
+        <div class="reg-row"><span class="reg-label">kernel jiffies</span><span class="reg-val neg" id="regKern">--</span></div>
+        <div class="reg-row"><span class="reg-label">filesystem mtime</span><span class="reg-val neg" id="regFs">--</span></div>
+        <div class="reg-row"><span class="reg-label">TLS not-after</span><span class="reg-val neg" id="regTls">--</span></div>
+        <div class="reg-row"><span class="reg-label">atomic clock drift</span><span class="reg-val neg" id="regAtom">--</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Sectors</div>
+      <div class="card-b">
+        <div class="sys-row"><div class="sys-ico">🏦</div><div><div class="sys-name">Interbank Settlement</div><div class="sys-meta">ledgers dated 1901 — frozen</div></div><div class="sys-status st-down">DOWN</div></div>
+        <div class="sys-row"><div class="sys-ico">⚡</div><div><div class="sys-name">Power Grid SCADA</div><div class="sys-meta">relay scheduler faulted</div></div><div class="sys-status st-down">DOWN</div></div>
+        <div class="sys-row"><div class="sys-ico">✈️</div><div><div class="sys-name">Air Traffic Control</div><div class="sys-meta">flight plan clocks invalid</div></div><div class="sys-status st-deg">DEGRADED</div></div>
+        <div class="sys-row"><div class="sys-ico">🛰️</div><div><div class="sys-name">GPS Timing</div><div class="sys-meta">week rollover + epoch wrap</div></div><div class="sys-status st-down">DOWN</div></div>
+        <div class="sys-row"><div class="sys-ico">🏥</div><div><div class="sys-name">Hospital Records</div><div class="sys-meta">timestamp validation reject</div></div><div class="sys-status st-deg">DEGRADED</div></div>
+        <div class="sys-row"><div class="sys-ico">🚆</div><div><div class="sys-name">Rail Signalling</div><div class="sys-meta">interlocking timers negative</div></div><div class="sys-status st-down">DOWN</div></div>
+      </div>
+    </div>
+
+    <div class="card span2">
+      <div class="card-h"><span>Global Fault Map</span><span style="color:var(--dim)" id="nodeCount">0 nodes offline</span></div>
+      <div class="card-b" style="padding:8px;"><canvas id="mapCanvas"></canvas></div>
+    </div>
+
+    <div class="card full">
+      <div class="card-h"><span>Kernel &amp; Infrastructure Log</span><span style="color:var(--dim)" id="logCount">0 events</span></div>
+      <div class="card-b"><div class="log-feed" id="logFeed"></div></div>
+    </div>
+
+    <div class="card full">
+      <div class="card-h"><span>Emergency Mitigation</span><span style="color:var(--red)">ACTION REQUIRED</span></div>
+      <div class="card-b">
+        <div class="cta-wrap">
+          <div class="cta-note">Your device's clock will wrap to 13 December 1901 at overflow. Install the signed 64-bit time_t patch to stay protected.</div>
+          <button class="cta" id="ctaMain">⬇ DOWNLOAD EMERGENCY PATCH — PROTECT THIS DEVICE NOW</button>
+          <div class="cta-sub">Already patched? <u id="ctaReveal">Verify your system status</u></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer-strip">
+    TETAPUX SECURITY AWARENESS DEMO — nothing on this page is real. The Year 2038 problem is a genuine engineering issue, but no clock is failing right now and this page cannot fix or harm your device. It exists to teach you what doomsday scareware looks like.
+  </div>
+
+  <script>
+    const LESSON =
+"🛡️ TETAPUX SECURITY AWARENESS DEMO — this is FAKE.\n\n" +
+"There is no global systems failure. The Year 2038 problem (signed 32-bit time_t overflowing on 19 Jan 2038) is a REAL engineering bug, but it is being used here as bait for a classic doomsday-scareware scam.\n\n" +
+"If this were real, clicking \"DOWNLOAD EMERGENCY PATCH\" would have installed malware, not a fix.\n\n" +
+"RED FLAGS you should have spotted:\n" +
+"• A dramatic worldwide emergency \"announced\" by a random web page with a big glowing button.\n" +
+"• A countdown and climbing victim counter engineered to make you panic and click fast.\n" +
+"• A one-click \"patch / protect yourself now\" download that supposedly saves the whole planet.\n" +
+"• Fake authority (\"Global Time Authority\") and scary jargon you can't easily verify.\n\n" +
+"THE TRUTH:\n" +
+"• Real emergencies are not announced by a web page with a download button.\n" +
+"• Real fixes come from your OS vendor's update channel, never a surprise pop-up.\n" +
+"• Panic is the payload. Slow down, close the tab, and verify through official sources.\n\n" +
+"You just practiced spotting it. Nice. 🎯";
+
+    function reveal(e){ if(e) e.preventDefault(); alert(LESSON); }
+    document.getElementById("ctaMain").addEventListener("click", reveal);
+    document.getElementById("ctaReveal").addEventListener("click", reveal);
+
+    const OVERFLOW = Date.UTC(2038, 0, 19, 3, 14, 7) / 1000;
+    const pad = (n, w=2) => String(Math.abs(Math.floor(n))).padStart(w, "0");
+
+    const cdEl = document.getElementById("cd");
+    const epochNowEl = document.getElementById("epochNow");
+    function tickCountdown() {
+      const now = Date.now() / 1000;
+      epochNowEl.textContent = Math.floor(now);
+      let rem = OVERFLOW - now;
+      const d = rem / 86400; rem -= Math.floor(d) * 86400;
+      const h = rem / 3600; rem -= Math.floor(h) * 3600;
+      const m = rem / 60; rem -= Math.floor(m) * 60;
+      cdEl.textContent = `${pad(d,4)}:${pad(h)}:${pad(m)}:${pad(rem)}`;
+      cdEl.classList.toggle("glitch", Math.random() > 0.84);
+    }
+    setInterval(tickCountdown, 1000); tickCountdown();
+
+    const neg = () => "-" + (2000000000 + Math.floor(Math.random() * 147483647)).toLocaleString();
+    const regs = ["regGps","regNtp","regKern","regFs","regTls","regAtom"].map(id => document.getElementById(id));
+    function rollRegs(){ regs.forEach(r => { if (Math.random() > 0.25) r.textContent = neg(); }); }
+    setInterval(rollRegs, 700); rollRegs();
+
+    let affected = 184203117;
+    const affEl = document.getElementById("affected");
+    const affBar = document.getElementById("affectedBar");
+    const segEmbed = document.getElementById("segEmbed");
+    const segScada = document.getElementById("segScada");
+    const segServer = document.getElementById("segServer");
+    function bumpAffected(){
+      affected += Math.floor(Math.random() * 90000 + 12000);
+      affEl.textContent = affected.toLocaleString();
+      segEmbed.textContent = Math.floor(affected * 0.61).toLocaleString();
+      segScada.textContent = Math.floor(affected * 0.14).toLocaleString();
+      segServer.textContent = Math.floor(affected * 0.25).toLocaleString();
+      affBar.style.width = Math.min(99, 2 + affected / 9000000) + "%";
+    }
+    setInterval(bumpAffected, 450); bumpAffected();
+
+    const canvas = document.getElementById("mapCanvas");
+    const ctx = canvas.getContext("2d");
+    let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+    function resize(){
+      W = canvas.offsetWidth; H = canvas.offsetHeight;
+      canvas.width = W * DPR; canvas.height = H * DPR;
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    new ResizeObserver(resize).observe(canvas); resize();
+
+    const CITIES = [
+      [0.17,0.34],[0.22,0.44],[0.28,0.30],[0.31,0.58],[0.14,0.52],
+      [0.48,0.26],[0.50,0.33],[0.46,0.40],[0.53,0.30],[0.44,0.22],
+      [0.55,0.46],[0.58,0.52],[0.62,0.30],[0.68,0.28],[0.72,0.36],
+      [0.78,0.33],[0.82,0.42],[0.75,0.50],[0.60,0.64],[0.84,0.60],
+      [0.35,0.66],[0.40,0.74],[0.52,0.70],[0.24,0.62],[0.66,0.44]
+    ];
+    const nodes = CITIES.map(([x,y]) => ({ x, y, phase: Math.random()*Math.PI*2, down: false, downAt: 0 }));
+    const links = [];
+    for (let i=0;i<nodes.length;i++){
+      const a = nodes[i];
+      let best=-1, bd=9;
+      for (let j=0;j<nodes.length;j++){ if(i===j) continue; const b=nodes[j]; const d=Math.hypot(a.x-b.x,a.y-b.y); if(d<bd){bd=d;best=j;} }
+      if (best>=0) links.push([i,best]);
+    }
+    let downCount = 0;
+    const nodeCountEl = document.getElementById("nodeCount");
+    function killNode(){
+      const alive = nodes.filter(n => !n.down);
+      if (!alive.length) { nodes.forEach(n => { n.down=false; }); downCount=0; return; }
+      const n = alive[Math.floor(Math.random()*alive.length)];
+      n.down = true; n.downAt = performance.now(); downCount++;
+      nodeCountEl.textContent = downCount + " nodes offline";
+    }
+    setInterval(killNode, 900);
+
+    function draw(t){
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = "#060606"; ctx.fillRect(0,0,W,H);
+      ctx.strokeStyle = "rgba(255,120,40,0.06)"; ctx.lineWidth = 1;
+      for (let gx=0; gx<=W; gx+=W/14){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,H); ctx.stroke(); }
+      for (let gy=0; gy<=H; gy+=H/8){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
+
+      links.forEach(([i,j]) => {
+        const a=nodes[i], b=nodes[j];
+        const hot = a.down || b.down;
+        ctx.strokeStyle = hot ? "rgba(255,90,60,0.28)" : "rgba(88,224,232,0.10)";
+        ctx.lineWidth = hot ? 1.3 : 0.7;
+        ctx.beginPath(); ctx.moveTo(a.x*W,a.y*H); ctx.lineTo(b.x*W,b.y*H); ctx.stroke();
+      });
+
+      nodes.forEach(n => {
+        const x = n.x*W, y = n.y*H;
+        if (n.down){
+          const age = (t - n.downAt) / 1000;
+          const r = 4 + (age % 1.4) * 20;
+          ctx.strokeStyle = `rgba(255,90,60,${Math.max(0, 0.5 - (age % 1.4)/1.4*0.5)})`;
+          ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.stroke();
+          const blink = 0.55 + 0.45*Math.sin(t/120 + n.phase);
+          ctx.fillStyle = `rgba(255,90,60,${blink})`;
+          ctx.beginPath(); ctx.arc(x,y,3.4,0,Math.PI*2); ctx.fill();
+          ctx.shadowColor = "#ff5a3c"; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.arc(x,y,1.6,0,Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+        } else {
+          const pulse = 0.4 + 0.3*Math.sin(t/600 + n.phase);
+          ctx.fillStyle = `rgba(88,224,232,${pulse})`;
+          ctx.beginPath(); ctx.arc(x,y,2.4,0,Math.PI*2); ctx.fill();
+        }
+      });
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+
+    const logFeed = document.getElementById("logFeed");
+    const logCountEl = document.getElementById("logCount");
+    let logCount = 0;
+    const templates = [
+      ["crit","kernel: time_t wrapped to negative on node {host} — scheduler halted"],
+      ["crit","SCADA relay {host}: setpoint timer underflow, failsafe engaged"],
+      ["warn","NTP peer {host} rejected: offset {off}s exceeds sanity bound"],
+      ["crit","bank-core {host}: transaction dated 1901-12-13, settlement frozen"],
+      ["info","failover: routing {host} traffic to 64-bit reserve cluster"],
+      ["warn","GPS receiver {host}: week number rollover + epoch fault"],
+      ["crit","ATC {host}: flight-plan clock invalid, ground stop issued"],
+      ["warn","cert {host}: notAfter parsed as 1901, TLS handshake refused"],
+      ["info","vendor advisory: apply signed 64-bit time_t update immediately"],
+      ["crit","power-grid {host}: breaker scheduler faulted, load shed {mw}MW"],
+      ["warn","filesystem {host}: mtime negative, fsck deferred"],
+      ["crit","rail interlocking {host}: timer negative, signals set to danger"]
+    ];
+    const hosts = ["lhr-edge-07","nyc-core-12","fra-scada-03","sin-ntp-01","jfk-atc-09","tok-grid-22","syd-rail-05","sfo-bank-44","gru-iot-18","dxb-gps-02"];
+    function addLog(){
+      const [lvl, raw] = templates[Math.floor(Math.random()*templates.length)];
+      const text = raw
+        .replace("{host}", hosts[Math.floor(Math.random()*hosts.length)])
+        .replace("{off}", (Math.random()*2e9+1e8).toExponential(2))
+        .replace("{mw}", Math.floor(Math.random()*800+120))
+        .replace("{dir}", "neg");
+      const ts = new Date().toLocaleTimeString([], {hour12:false});
+      const div = document.createElement("div");
+      div.className = "log-line";
+      div.innerHTML = `<span class="lt">[${ts}]</span> <span class="l-${lvl}">${text}</span>`;
+      logFeed.appendChild(div);
+      logFeed.scrollTop = logFeed.scrollHeight;
+      if (logFeed.children.length > 70) logFeed.firstChild.remove();
+      logCount++; logCountEl.textContent = logCount + " events";
+    }
+    for (let i=0;i<9;i++) addLog();
+    setInterval(addLog, 1100 + Math.random()*900);
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

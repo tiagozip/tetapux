@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking.com — Confirm Your Reservation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #f2f2f2;
+      font-family: "Inter", -apple-system, sans-serif;
+      min-height: 100vh;
+      color: #1a1a1a;
+    }
+    .topbar {
+      background: #003580;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo { font-size: 22px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+    .logo .dot { color: #00a0e9; }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .pill { border: 1px solid rgba(255,255,255,0.4); color: #fff; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 4px; }
+    .flag { font-size: 18px; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 40px; }
+
+    .alert {
+      background: #fff;
+      border: 1px solid #f0c6c6;
+      border-left: 4px solid #d4111e;
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .alert .ico {
+      flex-shrink: 0;
+      width: 26px; height: 26px;
+      background: #d4111e;
+      color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px;
+    }
+    .alert h2 { font-size: 15px; font-weight: 700; color: #d4111e; margin-bottom: 3px; }
+    .alert p { font-size: 13px; line-height: 1.5; color: #444; }
+
+    .timer {
+      background: #feefc3;
+      border: 1px solid #f5d777;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #7a5c00;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .timer .clock { font-variant-numeric: tabular-nums; color: #b4451f; font-weight: 800; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e7e7e7;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .hotel-photo {
+      height: 150px;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.45) 100%),
+        linear-gradient(130deg, #2b6cb0 0%, #1a4971 55%, #0c2d4d 100%);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+    }
+    .hotel-photo::before {
+      content: "";
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 78% 22%, rgba(255,214,120,0.55) 0 14px, transparent 16px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 22px, transparent 22px 46px),
+        repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0 30px, transparent 30px 60px);
+    }
+    .hotel-photo .score {
+      position: absolute; top: 12px; left: 12px;
+      background: #003580; color: #fff;
+      font-size: 14px; font-weight: 700;
+      padding: 4px 8px; border-radius: 4px 4px 4px 0;
+    }
+    .hotel-photo .photo-label { position: relative; color: #fff; font-size: 12px; opacity: 0.85; }
+    .card-body { padding: 16px; }
+    .hotel-name { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+    .stars { color: #febb02; font-size: 13px; letter-spacing: 1px; }
+    .hotel-loc { font-size: 13px; color: #0071c2; margin: 4px 0 14px; }
+    .res-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid #ebebeb;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .res-cell { padding: 12px 14px; }
+    .res-cell + .res-cell { border-left: 1px solid #ebebeb; }
+    .res-cell .k { font-size: 11px; color: #6b6b6b; text-transform: uppercase; letter-spacing: 0.4px; }
+    .res-cell .v { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .res-cell .vs { font-size: 12px; color: #6b6b6b; }
+    .res-line {
+      display: flex; justify-content: space-between;
+      font-size: 13px; padding: 5px 0;
+    }
+    .res-line .lk { color: #6b6b6b; }
+    .res-line .lv { font-weight: 600; }
+    .res-line.mono .lv { font-family: ui-monospace, Menlo, monospace; }
+    .total-line {
+      display: flex; justify-content: space-between;
+      align-items: baseline;
+      border-top: 1px dashed #ddd;
+      margin-top: 8px; padding-top: 10px;
+    }
+    .total-line .lk { font-size: 14px; font-weight: 600; }
+    .total-line .lv { font-size: 20px; font-weight: 800; color: #003580; }
+
+    .pay-status {
+      background: #fff5f5;
+      border: 1px solid #f3cccc;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #7a1b1b;
+    }
+    .pay-status b { color: #d4111e; }
+    .pay-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 8px; font-size: 13px; color: #333;
+    }
+    .pay-row .cardicon {
+      width: 34px; height: 22px; border-radius: 3px;
+      background: linear-gradient(135deg, #d4a017, #b8860b);
+      flex-shrink: 0;
+    }
+    .pay-row .failed { margin-left: auto; color: #d4111e; font-weight: 700; font-size: 12px; }
+
+    .btn {
+      display: block; width: 100%;
+      padding: 14px;
+      background: #0071c2;
+      color: #fff; border: none;
+      border-radius: 8px;
+      font: inherit; font-size: 16px; font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: #005ea6; }
+    .btn-alt {
+      display: block; width: 100%;
+      padding: 11px; margin-top: 10px;
+      background: none; border: 1px solid #0071c2;
+      border-radius: 8px;
+      font: inherit; font-size: 14px; font-weight: 600;
+      color: #0071c2; cursor: pointer; text-align: center;
+    }
+    .fine { font-size: 12px; color: #9ca3af; line-height: 1.5; margin: 18px 4px 0; }
+    .footer { text-align: center; font-size: 11px; color: #9ca3af; margin-top: 16px; line-height: 1.6; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: #fff; border-radius: 12px; max-width: 420px; width: 100%; overflow: hidden; max-height: 92vh; overflow-y: auto; }
+    .modal-top { background: #003580; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+    .modal-top .logo { font-size: 18px; }
+    .modal-top .amt { color: #fff; font-size: 13px; font-weight: 600; }
+    .modal-body { padding: 20px; }
+    .modal-body h3 { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+    .modal-body .sub { font-size: 13px; color: #6b6b6b; margin-bottom: 16px; }
+    .fg { margin-bottom: 12px; }
+    .fg label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #333; }
+    .fg input {
+      width: 100%; padding: 11px 12px;
+      border: 1px solid #c2c2c2; border-radius: 6px;
+      font: inherit; font-size: 14px;
+    }
+    .fg input:focus { outline: none; border-color: #0071c2; box-shadow: 0 0 0 3px rgba(0,113,194,0.15); }
+    .fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal .btn { margin-top: 8px; }
+    .lock-note { font-size: 11px; color: #6b6b6b; text-align: center; margin-top: 10px; }
+    .modal-cancel { display: block; text-align: center; padding: 12px; border-top: 1px solid #eee; font-size: 13px; color: #0071c2; cursor: pointer; }
+    @media (max-width: 420px) { .res-grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">Booking<span class="dot">.</span>com</div>
+    <div class="topbar-right">
+      <span class="flag">🌐</span>
+      <span class="pill">My Trips</span>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="alert">
+      <div class="ico">!</div>
+      <div>
+        <h2>Payment verification failed</h2>
+        <p>The card on file for your upcoming stay could not be verified by the property. Your reservation will be <b>automatically cancelled</b> unless payment is re-confirmed.</p>
+      </div>
+    </div>
+
+    <div class="timer">
+      ⏳ Property is holding your room for <span class="clock" id="clock">02:59:59</span> — re-confirm to avoid cancellation
+    </div>
+
+    <div class="card">
+      <div class="hotel-photo">
+        <div class="score">8.9</div>
+        <div class="photo-label">Superior Double Room · City view</div>
+      </div>
+      <div class="card-body">
+        <div class="hotel-name" id="hotelName">—</div>
+        <div class="stars">★★★★☆</div>
+        <div class="hotel-loc" id="hotelLoc">—</div>
+
+        <div class="res-grid">
+          <div class="res-cell">
+            <div class="k">Check-in</div>
+            <div class="v" id="checkin">—</div>
+            <div class="vs">from 15:00</div>
+          </div>
+          <div class="res-cell">
+            <div class="k">Check-out</div>
+            <div class="v" id="checkout">—</div>
+            <div class="vs">until 11:00</div>
+          </div>
+        </div>
+
+        <div class="res-line mono"><span class="lk">Confirmation number</span><span class="lv" id="confNo">—</span></div>
+        <div class="res-line mono"><span class="lk">PIN code</span><span class="lv" id="pin">—</span></div>
+        <div class="res-line"><span class="lk">Guests</span><span class="lv">2 adults · 1 room</span></div>
+        <div class="res-line"><span class="lk">Nights</span><span class="lv" id="nights">—</span></div>
+        <div class="total-line"><span class="lk">Total price</span><span class="lv" id="total">—</span></div>
+      </div>
+    </div>
+
+    <div class="pay-status">
+      <b>⚠ Action needed:</b> The property attempted to charge your card and verification was declined. Re-enter your payment details to keep your booking.
+      <div class="pay-row">
+        <div class="cardicon"></div>
+        <span>Card ending <b id="cardTail">••••</b></span>
+        <span class="failed">VERIFICATION FAILED</span>
+      </div>
+    </div>
+
+    <button class="btn" onclick="openModal()">Re-confirm payment now</button>
+    <button class="btn-alt" onclick="openModal()">Update card details</button>
+
+    <p class="fine">You received this message through your Booking.com account from the property. Booking.com will never ask you to share full card details, a one-time passcode, or make a bank transfer outside the official payment process.</p>
+
+    <div class="footer">
+      Booking.com · Herengracht 597, 1017 CE Amsterdam, Netherlands<br>
+      Help Center · Privacy · Terms
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-top">
+        <div class="logo">Booking<span class="dot" style="color:#00a0e9">.</span>com</div>
+        <span class="amt" id="modalAmt">—</span>
+      </div>
+      <div class="modal-body">
+        <h3>Re-confirm your payment</h3>
+        <div class="sub">Enter your card details to verify and secure your reservation.</div>
+        <div class="fg">
+          <label>Cardholder name</label>
+          <input type="text" placeholder="Name on card" autocomplete="off" />
+        </div>
+        <div class="fg">
+          <label>Card number</label>
+          <input type="text" placeholder="1234 5678 9012 3456" autocomplete="off" maxlength="19" inputmode="numeric" />
+        </div>
+        <div class="fg-row">
+          <div class="fg">
+            <label>Expiry date</label>
+            <input type="text" placeholder="MM/YY" autocomplete="off" maxlength="5" inputmode="numeric" />
+          </div>
+          <div class="fg">
+            <label>CVV / CVC</label>
+            <input type="text" placeholder="123" autocomplete="off" maxlength="4" inputmode="numeric" />
+          </div>
+        </div>
+        <button class="btn" onclick="alert('This is a Tetapux security-awareness demo. Nothing was submitted or stored.\n\nThe real scam (happening right now): criminals break into a hotel or host’s Booking.com partner account, then message real guests through Booking.com’s own app or email. Because the message arrives in the genuine platform, with your real name, dates, and confirmation number, it looks completely legitimate. It claims your card “failed verification” and links you to a convincing fake payment page that steals your card details.\n\nRed flags:\n• Booking.com and legitimate properties never need you to “re-enter” your full card number, expiry, and CVV through a link to keep a booking.\n• Urgency and a countdown (“your room will be cancelled in X minutes”) exist to make you panic and skip checking.\n• The real details (hotel, dates, confirmation number) do NOT prove the message is safe — a compromised partner account has all of that.\n• The payment page URL is not the real booking.com domain.\n\nWhat to do: never pay or enter card details from a link in a message. Open the Booking.com app or type booking.com yourself, check “My Trips,” and if anything looks off, contact the property or Booking.com through the official app.')">Verify &amp; confirm reservation</button>
+        <div class="lock-note">🔒 Secure payment · 256-bit encryption</div>
+      </div>
+      <div class="modal-cancel" onclick="document.getElementById('modal').style.display='none'">Not now</div>
+    </div>
+  </div>
+
+  <script>
+    const rand = (n) => Math.floor(Math.random() * n);
+    const hotels = [
+      { n: "Grand Canal Suites", c: "Amsterdam, Netherlands" },
+      { n: "Hotel Belvedere Centrale", c: "Rome, Italy" },
+      { n: "The Marlowe Boutique Hotel", c: "London, United Kingdom" },
+      { n: "Résidence du Vieux-Port", c: "Marseille, France" },
+      { n: "Sol y Mar Beach Resort", c: "Barcelona, Spain" },
+      { n: "Altstadt Garden Hotel", c: "Vienna, Austria" }
+    ];
+    const h = hotels[rand(hotels.length)];
+    document.getElementById("hotelName").textContent = h.n;
+    document.getElementById("hotelLoc").textContent = h.c;
+
+    const nights = rand(4) + 2;
+    const start = new Date();
+    start.setDate(start.getDate() + rand(20) + 10);
+    const end = new Date(start);
+    end.setDate(end.getDate() + nights);
+    const fmt = (d) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    document.getElementById("checkin").textContent = fmt(start);
+    document.getElementById("checkout").textContent = fmt(end);
+    document.getElementById("nights").textContent = nights + " nights";
+
+    const perNight = rand(90) + 70;
+    const totalNum = perNight * nights;
+    const totalStr = "€ " + totalNum.toLocaleString("en-US");
+    document.getElementById("total").textContent = totalStr;
+    document.getElementById("modalAmt").textContent = totalStr;
+
+    document.getElementById("confNo").textContent = (rand(9000000000) + 1000000000).toString();
+    document.getElementById("pin").textContent = (rand(9000) + 1000).toString();
+    document.getElementById("cardTail").textContent = (rand(9000) + 1000).toString();
+
+    let sec = 3 * 3600 - 1;
+    setInterval(() => {
+      if (sec > 0) sec--;
+      const hh = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+      document.getElementById("clock").textContent =
+        String(hh).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }, 1000);
+
+    function openModal() { document.getElementById("modal").style.display = "flex"; }
+    document.addEventListener("contextmenu", e => e.preventDefault());
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

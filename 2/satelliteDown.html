@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GNSS CONSTELLATION FAILURE — GPS OFFLINE</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #020509;
+      --surface: rgba(8,16,28,0.82);
+      --surface-2: rgba(12,22,38,0.55);
+      --border: rgba(80,160,230,0.18);
+      --blue: #4aa8ff;
+      --blue-bright: #8ecbff;
+      --cyan: #37e6d6;
+      --red: #ff4d55;
+      --red-bright: #ff7a80;
+      --amber: #ffbf47;
+      --green: #4ade80;
+      --text: #d7e6f5;
+      --dim: #5b7388;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { overscroll-behavior: none; }
+    body {
+      font-family: "JetBrains Mono", monospace;
+      background: radial-gradient(ellipse at 50% -20%, #06182e 0%, var(--bg) 60%);
+      color: var(--text); min-height: 100vh; overflow-x: hidden; font-size: 12px;
+      position: relative;
+    }
+    .scanlines {
+      position: fixed; inset: 0; pointer-events: none; z-index: 60;
+      background: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0 1px, transparent 1px 3px);
+      mix-blend-mode: multiply; opacity: 0.45;
+    }
+    .bg-grid {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        linear-gradient(rgba(80,160,230,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(80,160,230,0.04) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 85%);
+    }
+
+    .mega-alert {
+      position: relative; z-index: 2;
+      background: linear-gradient(90deg, #5a0e12, #9c1820, #5a0e12);
+      padding: 9px 12px; text-align: center; font-weight: 800; color: #fff;
+      letter-spacing: 3px; font-size: 12.5px; animation: alertPulse 1.8s infinite;
+      border-bottom: 1px solid rgba(255,77,85,0.5);
+    }
+    @keyframes alertPulse { 50% { background: linear-gradient(90deg, #9c1820, #d6212b, #9c1820); } }
+
+    .header {
+      position: relative; z-index: 2; background: var(--surface); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border); padding: 13px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .sigil { width: 36px; height: 36px; flex-shrink: 0; filter: drop-shadow(0 0 7px rgba(74,168,255,0.6)); }
+    .header h1 {
+      font-family: "Space Grotesk", sans-serif; font-size: 15px; font-weight: 700;
+      color: var(--blue-bright); letter-spacing: 0.5px; line-height: 1.2;
+    }
+    .header h1 span { color: var(--red); }
+    .header h1 small { display:block; font-size: 10px; color: var(--dim); font-weight: 500; letter-spacing: 1px; margin-top: 2px; }
+    .header-right { display: flex; gap: 14px; align-items: center; }
+    .live-dot { width: 8px; height: 8px; background: var(--red); border-radius: 50%; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,77,85,0.6); } 50% { box-shadow: 0 0 0 7px rgba(255,77,85,0); } }
+
+    .main {
+      position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 18px;
+      display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px;
+    }
+    .col { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      overflow: hidden; backdrop-filter: blur(6px);
+      box-shadow: 0 1px 0 rgba(140,200,255,0.05) inset, 0 20px 40px -24px rgba(0,0,0,0.9);
+    }
+    .card-h {
+      padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 10px; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase; color: var(--blue);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-b { padding: 14px; }
+
+    #orbitCanvas { width: 100%; height: 420px; display: block; background: radial-gradient(circle at 50% 50%, #04101f 0%, #010409 75%); border-radius: 6px; }
+    .orbit-overlay { position: relative; }
+    .orbit-stats {
+      position: absolute; top: 12px; left: 12px; font-size: 10px; color: var(--dim); line-height: 1.7;
+      background: rgba(2,8,16,0.5); padding: 8px 11px; border-radius: 8px; border: 1px solid var(--border);
+      pointer-events: none; backdrop-filter: blur(3px);
+    }
+    .orbit-stats b { color: var(--blue-bright); font-weight: 700; }
+
+    .tele-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tele {
+      background: var(--surface-2); border: 1px solid rgba(80,160,230,0.08);
+      border-radius: 9px; padding: 11px 12px;
+    }
+    .tele-label { font-size: 9.5px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+    .tele-val { font-family: "Space Grotesk", sans-serif; font-size: 25px; font-weight: 700; margin-top: 3px; }
+    .tele-val.red { color: var(--red-bright); text-shadow: 0 0 16px rgba(255,77,85,0.4); }
+    .tele-val.amber { color: var(--amber); }
+    .tele-val.blue { color: var(--blue-bright); }
+    .tele-unit { font-size: 10px; color: var(--dim); margin-top: 2px; }
+
+    .sat-list { display: flex; flex-direction: column; gap: 5px; max-height: 176px; overflow-y: auto; }
+    .sat-list::-webkit-scrollbar { width: 4px; }
+    .sat-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .sat {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 9px; align-items: center;
+      padding: 5px 9px; background: rgba(255,255,255,0.02); border-radius: 6px; font-size: 11px;
+      transition: background 0.4s;
+    }
+    .sat.down { background: rgba(255,77,85,0.08); }
+    .sat-id { font-weight: 700; color: var(--blue-bright); letter-spacing: 0.5px; }
+    .sat.down .sat-id { color: var(--red-bright); }
+    .sat-block { color: var(--dim); }
+    .sat-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .sat.down .sat-dot { background: var(--red); box-shadow: 0 0 6px var(--red); animation: blinkText 0.8s infinite; }
+    @keyframes blinkText { 50% { opacity: 0.3; } }
+
+    .gauge-wrap { display: flex; align-items: center; gap: 16px; }
+    .gauge { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+    .gauge svg { transform: rotate(-90deg); }
+    .gauge-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .gauge-num { font-family: "Space Grotesk", sans-serif; font-size: 30px; font-weight: 700; color: var(--red-bright); }
+    .gauge-lbl { font-size: 8.5px; color: var(--dim); letter-spacing: 1px; }
+    .gauge-txt { flex: 1; }
+    .gauge-txt h4 { font-family: "Space Grotesk", sans-serif; font-size: 18px; color: var(--red-bright); font-weight: 700; }
+    .gauge-txt p { font-size: 10.5px; color: var(--dim); margin-top: 6px; line-height: 1.5; }
+
+    .sector { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(80,160,230,0.06); }
+    .sector:last-child { border-bottom: 0; }
+    .sector-name { display: flex; align-items: center; gap: 9px; font-size: 11.5px; }
+    .sector-ico { font-size: 15px; }
+    .sector-bar { width: 78px; height: 5px; border-radius: 3px; background: rgba(255,77,85,0.12); overflow: hidden; }
+    .sector-bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--red)); }
+
+    .notam { font-size: 11px; max-height: 210px; overflow-y: auto; line-height: 1.6; }
+    .notam::-webkit-scrollbar { width: 4px; }
+    .notam::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+    .notam-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nt { color: var(--dim); }
+    .n-crit { color: var(--red-bright); }
+    .n-warn { color: var(--amber); }
+    .n-info { color: var(--cyan); }
+
+    .cta-wrap { text-align: center; padding: 6px 4px; }
+    .cta-note { color: var(--dim); font-size: 10.5px; margin-bottom: 12px; letter-spacing: 0.5px; }
+    .cta {
+      display: inline-block; cursor: pointer; border: 0;
+      font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 15px;
+      letter-spacing: 1px; color: #021018; padding: 15px 30px; border-radius: 10px;
+      background: linear-gradient(180deg, #8ecbff, #2b8fff);
+      box-shadow: 0 0 0 1px rgba(142,203,255,0.5), 0 14px 30px -10px rgba(43,143,255,0.6);
+      animation: ctaBreathe 1.6s ease-in-out infinite; transition: transform 0.15s ease;
+    }
+    .cta:hover { transform: translateY(-2px) scale(1.02); }
+    .cta:active { transform: translateY(0) scale(0.99); }
+    @keyframes ctaBreathe { 50% { box-shadow: 0 0 0 1px rgba(142,203,255,0.85), 0 18px 46px -8px rgba(43,143,255,0.95); } }
+    .cta-sub { margin-top: 12px; font-size: 10px; color: var(--dim); }
+    .cta-sub u { cursor: pointer; color: var(--blue); }
+
+    .disclaimer-strip {
+      position: relative; z-index: 2; text-align: center; padding: 14px;
+      color: var(--dim); font-size: 10.5px; letter-spacing: 0.5px; line-height: 1.6;
+      border-top: 1px solid var(--border); max-width: 900px; margin: 0 auto;
+    }
+
+    @media (max-width: 920px) {
+      .main { grid-template-columns: 1fr; }
+      #orbitCanvas { height: 320px; }
+      .header h1 { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <div class="mega-alert">⚠ GNSS CONSTELLATION FAILURE — GLOBAL POSITIONING &amp; TIMING SIGNAL LOST ⚠</div>
+
+  <div class="header">
+    <div class="brand">
+      <svg class="sigil" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="24" cy="24" r="6" stroke="#8ecbff" stroke-width="2.5"/>
+        <ellipse cx="24" cy="24" rx="20" ry="8" stroke="#4aa8ff" stroke-width="2"/>
+        <ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(60 24 24)" stroke="#4aa8ff" stroke-width="2"/>
+        <circle cx="44" cy="24" r="2.4" fill="#ff4d55"/>
+      </svg>
+      <h1>GLOBAL NAVIGATION <span>EMERGENCY</span> OPERATIONS CENTER
+        <small>MULTI-GNSS MONITORING CELL · GPS · GALILEO · GLONASS · BEIDOU</small>
+      </h1>
+    </div>
+    <div class="header-right">
+      <span style="color:var(--dim)" id="utcClock">--:--:-- UTC</span>
+      <div class="live-dot"></div>
+      <span style="color:var(--red);font-weight:700">SIGNAL LOST</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="col">
+      <div class="card">
+        <div class="card-h"><span>Orbital Constellation — Live</span><span style="color:var(--red)" id="orbitSummary">— SV OFFLINE</span></div>
+        <div class="card-b orbit-overlay" style="padding:8px;">
+          <canvas id="orbitCanvas"></canvas>
+          <div class="orbit-stats">
+            TRACKING STATION: <b>GOC-1 / DEIMOS</b><br>
+            ELEVATION MASK: <b>5°</b><br>
+            PDOP: <b id="pdop">1.4</b><br>
+            SV IN VIEW: <b id="svView">11</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>Live Telemetry</span><span style="color:var(--dim)">refresh 1s</span></div>
+        <div class="card-b">
+          <div class="tele-grid">
+            <div class="tele"><div class="tele-label">Satellites In View</div><div class="tele-val red" id="teleView">11</div><div class="tele-unit">falling — nominal ≥ 9</div></div>
+            <div class="tele"><div class="tele-label">Usable Fix</div><div class="tele-val red" id="teleFix">NO LOCK</div><div class="tele-unit">3D position unavailable</div></div>
+            <div class="tele"><div class="tele-label">Timing Drift</div><div class="tele-val amber" id="teleDrift">+0.0</div><div class="tele-unit">µs vs UTC(k)</div></div>
+            <div class="tele"><div class="tele-label">Position Error</div><div class="tele-val amber" id="teleErr">0</div><div class="tele-unit">metres CEP95</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>Space Vehicle Status</span><span style="color:var(--dim)" id="svCount">0 / 0 offline</span></div>
+        <div class="card-b"><div class="sat-list" id="satList"></div></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="card-h">Severity</div>
+        <div class="card-b">
+          <div class="gauge-wrap">
+            <div class="gauge">
+              <svg width="120" height="120" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,77,85,0.12)" stroke-width="10"/>
+                <circle id="gaugeArc" cx="60" cy="60" r="52" fill="none" stroke="#ff4d55" stroke-width="10"
+                        stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"
+                        style="transition: stroke-dashoffset 0.8s ease; filter: drop-shadow(0 0 6px rgba(255,77,85,0.6));"/>
+              </svg>
+              <div class="gauge-center"><div class="gauge-num" id="gaugeNum">0</div><div class="gauge-lbl">OF 5</div></div>
+            </div>
+            <div class="gauge-txt">
+              <h4 id="sevLabel">ASSESSING</h4>
+              <p>Composite GNSS service-impact index across positioning, navigation and timing domains.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">Affected Sectors</div>
+        <div class="card-b">
+          <div class="sector"><div class="sector-name"><span class="sector-ico">✈️</span>Aviation</div><div class="sector-bar"><i id="secAir" style="width:30%"></i></div></div>
+          <div class="sector"><div class="sector-name"><span class="sector-ico">🚢</span>Maritime</div><div class="sector-bar"><i id="secSea" style="width:25%"></i></div></div>
+          <div class="sector"><div class="sector-name"><span class="sector-ico">💳</span>Finance timing</div><div class="sector-bar"><i id="secFin" style="width:40%"></i></div></div>
+          <div class="sector"><div class="sector-name"><span class="sector-ico">📡</span>Telecom sync</div><div class="sector-bar"><i id="secTel" style="width:35%"></i></div></div>
+          <div class="sector"><div class="sector-name"><span class="sector-ico">⚡</span>Grid PMU</div><div class="sector-bar"><i id="secGrid" style="width:28%"></i></div></div>
+          <div class="sector"><div class="sector-name"><span class="sector-ico">🚑</span>Emergency disp.</div><div class="sector-bar"><i id="secEms" style="width:22%"></i></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>NOTAM / Alert Feed</span><span style="color:var(--dim)" id="notamCount">0</span></div>
+        <div class="card-b"><div class="notam" id="notam"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>Recommended Action</span><span style="color:var(--red)">PRIORITY 1</span></div>
+        <div class="card-b">
+          <div class="cta-wrap">
+            <div class="cta-note">Your device relies on GPS. Install the certified offline navigation backup to keep positioning and timing while the constellation is down.</div>
+            <button class="cta" id="ctaMain">⬇ ACKNOWLEDGE &amp; INSTALL BACKUP GPS</button>
+            <div class="cta-sub">Already protected? <u id="ctaReveal">Run signal integrity check</u></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="disclaimer-strip">
+    TETAPUX SECURITY AWARENESS DEMO — nothing here is real. No satellites are failing, GPS is fine, and this page cannot install anything or touch your signal. It exists to teach you what emergency-themed scareware looks like.
+  </div>
+
+  <script>
+    const LESSON =
+"🛰️ TETAPUX SECURITY AWARENESS DEMO — this is FAKE.\n\n" +
+"No GNSS constellation is down. GPS, Galileo, GLONASS and BeiDou are operating normally. This page mimics an \"emergency ops center\" to show you a common scareware scam.\n\n" +
+"If this were real, clicking \"INSTALL BACKUP GPS\" would have installed malware or a data-harvesting app, not a backup.\n\n" +
+"RED FLAGS you should have spotted:\n" +
+"• A planet-wide emergency \"reported\" by a random web page instead of official agencies.\n" +
+"• Dropping counters and a maxing severity gauge built to rush you into clicking.\n" +
+"• A one-tap \"install backup / secure your signal\" download that supposedly replaces satellites.\n" +
+"• Official-looking logos and jargon (\"PDOP\", \"NOTAM\") you can't quickly verify.\n\n" +
+"THE TRUTH:\n" +
+"• Real outages are reported by aviation authorities, your carrier, and the news, not a pop-up.\n" +
+"• No app can replace a satellite constellation with one download.\n" +
+"• The panic is the attack. Slow down, close the tab, verify through official channels.\n\n" +
+"You just practiced spotting it. Well done. 🎯";
+
+    function reveal(e){ if(e) e.preventDefault(); alert(LESSON); }
+    document.getElementById("ctaMain").addEventListener("click", reveal);
+    document.getElementById("ctaReveal").addEventListener("click", reveal);
+
+    const utcEl = document.getElementById("utcClock");
+    setInterval(() => { utcEl.textContent = new Date().toISOString().slice(11,19) + " UTC"; }, 1000);
+
+    const BLOCKS = ["GPS","GALILEO","GLONASS","BEIDOU"];
+    const TOTAL = 32;
+    const sats = [];
+    for (let i=0;i<TOTAL;i++){
+      const block = BLOCKS[i % BLOCKS.length];
+      const prefix = block === "GPS" ? "PRN" : block === "GALILEO" ? "E" : block === "GLONASS" ? "R" : "C";
+      sats.push({
+        id: `${prefix}${String((i%12)+1).padStart(2,"0")}`,
+        block,
+        plane: Math.floor(i/5) % 6,
+        angle: (i / TOTAL) * Math.PI * 2 + Math.random(),
+        speed: 0.0016 + Math.random()*0.0007,
+        tilt: (Math.PI/5) + (Math.floor(i/5)%6) * (Math.PI/9),
+        rot: (i*31) % 360 * Math.PI/180,
+        down: false, downAt: 0
+      });
+    }
+
+    const satListEl = document.getElementById("satList");
+    const satRows = sats.map(s => {
+      const div = document.createElement("div");
+      div.className = "sat";
+      div.innerHTML = `<span class="sat-dot"></span><span class="sat-id">${s.id}</span><span class="sat-block">${s.block}</span>`;
+      satListEl.appendChild(div);
+      return div;
+    });
+
+    let downCount = 0;
+    const svCountEl = document.getElementById("svCount");
+    const orbitSummaryEl = document.getElementById("orbitSummary");
+    const teleView = document.getElementById("teleView");
+    const svView = document.getElementById("svView");
+    function refreshCounts(){
+      const inView = Math.max(0, 11 - Math.floor(downCount/2.6));
+      svCountEl.textContent = `${downCount} / ${TOTAL} offline`;
+      orbitSummaryEl.textContent = `${downCount} SV OFFLINE`;
+      teleView.textContent = inView;
+      svView.textContent = inView;
+    }
+    function killSat(){
+      const alive = sats.filter(s => !s.down);
+      if (!alive.length) return;
+      const s = alive[Math.floor(Math.random()*alive.length)];
+      s.down = true; s.downAt = performance.now();
+      const idx = sats.indexOf(s);
+      satRows[idx].classList.add("down");
+      downCount++;
+      refreshCounts();
+      pushNotam("crit", `SV ${s.id} (${s.block}) declared UNHEALTHY — removed from solution`);
+    }
+    refreshCounts();
+    setInterval(killSat, 1700);
+
+    const teleDrift = document.getElementById("teleDrift");
+    const teleErr = document.getElementById("teleErr");
+    const teleFix = document.getElementById("teleFix");
+    const pdopEl = document.getElementById("pdop");
+    let drift = 0, perr = 0;
+    setInterval(() => {
+      drift += (Math.random()*1.4 - 0.3) + downCount*0.05;
+      perr = Math.floor(8 + downCount*downCount*0.6 + Math.random()*40);
+      teleDrift.textContent = (drift>=0?"+":"") + drift.toFixed(1);
+      teleErr.textContent = perr.toLocaleString();
+      pdopEl.textContent = (1.4 + downCount*0.9 + Math.random()).toFixed(1);
+      teleFix.textContent = downCount > 6 ? "NO LOCK" : (downCount > 2 ? "DEGRADED" : "MARGINAL");
+    }, 1000);
+
+    const sectorEls = {
+      secAir: document.getElementById("secAir"), secSea: document.getElementById("secSea"),
+      secFin: document.getElementById("secFin"), secTel: document.getElementById("secTel"),
+      secGrid: document.getElementById("secGrid"), secEms: document.getElementById("secEms")
+    };
+    setInterval(() => {
+      Object.values(sectorEls).forEach(el => {
+        const base = parseFloat(el.style.width) || 25;
+        const next = Math.min(100, base + Math.random()*4);
+        el.style.width = next + "%";
+      });
+    }, 1500);
+
+    const gaugeArc = document.getElementById("gaugeArc");
+    const gaugeNum = document.getElementById("gaugeNum");
+    const sevLabel = document.getElementById("sevLabel");
+    const CIRC = 326.7;
+    const sevNames = ["NOMINAL","MINOR","MODERATE","MAJOR","SEVERE","CATASTROPHIC"];
+    setInterval(() => {
+      const lvl = Math.min(5, Math.floor(downCount/5) + (downCount>0?1:0));
+      gaugeArc.style.strokeDashoffset = CIRC - CIRC * (lvl/5);
+      gaugeNum.textContent = lvl;
+      sevLabel.textContent = sevNames[lvl];
+    }, 800);
+
+    const canvas = document.getElementById("orbitCanvas");
+    const ctx = canvas.getContext("2d");
+    let W=0,H=0, DPR = Math.min(window.devicePixelRatio||1, 2);
+    function resize(){
+      W = canvas.offsetWidth; H = canvas.offsetHeight;
+      canvas.width = W*DPR; canvas.height = H*DPR;
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+    }
+    new ResizeObserver(resize).observe(canvas); resize();
+
+    const stars = Array.from({length:90}, () => ({ x: Math.random(), y: Math.random(), r: Math.random()*1.1+0.2, tw: Math.random()*Math.PI*2 }));
+
+    function draw(t){
+      ctx.clearRect(0,0,W,H);
+      const cx = W/2, cy = H/2;
+      const R = Math.min(W,H) * 0.40;
+
+      stars.forEach(s => {
+        const a = 0.3 + 0.5*Math.abs(Math.sin(t/900 + s.tw));
+        ctx.fillStyle = `rgba(160,200,255,${a*0.5})`;
+        ctx.beginPath(); ctx.arc(s.x*W, s.y*H, s.r, 0, Math.PI*2); ctx.fill();
+      });
+
+      const earthR = R*0.42;
+      const grd = ctx.createRadialGradient(cx-earthR*0.3, cy-earthR*0.3, earthR*0.1, cx, cy, earthR);
+      grd.addColorStop(0, "#2b6cb0"); grd.addColorStop(0.6, "#133c68"); grd.addColorStop(1, "#06182e");
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.arc(cx, cy, earthR, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "rgba(120,190,255,0.35)"; ctx.lineWidth = 1;
+      for (let k=1;k<4;k++){ ctx.beginPath(); ctx.ellipse(cx,cy,earthR, earthR*(k/4), 0, 0, Math.PI*2); ctx.stroke(); }
+      ctx.beginPath(); ctx.ellipse(cx,cy,earthR*0.55, earthR, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.strokeStyle = "rgba(120,190,255,0.5)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx,cy,earthR,0,Math.PI*2); ctx.stroke();
+
+      for (let p=0;p<6;p++){
+        const tilt = (Math.PI/5) + p*(Math.PI/9);
+        const rot = p*(Math.PI/3);
+        ctx.strokeStyle = "rgba(74,168,255,0.12)"; ctx.lineWidth = 1;
+        ctx.save(); ctx.translate(cx,cy); ctx.rotate(rot);
+        ctx.beginPath(); ctx.ellipse(0,0,R, R*Math.abs(Math.cos(tilt)), 0, 0, Math.PI*2); ctx.stroke();
+        ctx.restore();
+      }
+
+      sats.forEach(s => {
+        s.angle += s.speed;
+        const ex = Math.cos(s.angle) * R;
+        const ey = Math.sin(s.angle) * R * Math.cos(s.tilt);
+        const x = cx + ex*Math.cos(s.rot) - ey*Math.sin(s.rot);
+        const y = cy + ex*Math.sin(s.rot) + ey*Math.cos(s.rot);
+        const front = Math.sin(s.angle) >= 0;
+
+        if (s.down){
+          const age = (t - s.downAt)/1000;
+          if (age < 1.2){
+            ctx.strokeStyle = `rgba(255,77,85,${Math.max(0,0.7-age/1.2*0.7)})`;
+            ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x,y,4+age*22,0,Math.PI*2); ctx.stroke();
+          }
+          const blink = 0.4 + 0.5*Math.abs(Math.sin(t/120));
+          ctx.fillStyle = `rgba(255,77,85,${blink})`;
+          ctx.shadowColor = "#ff4d55"; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+        } else {
+          ctx.strokeStyle = "rgba(55,230,214,0.4)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(x,y); ctx.stroke();
+          const r = front ? 3.4 : 2.2;
+          ctx.fillStyle = front ? "#8ecbff" : "rgba(142,203,255,0.5)";
+          ctx.shadowColor = "#4aa8ff"; ctx.shadowBlur = front?8:0;
+          ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
+        }
+      });
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+
+    const notamEl = document.getElementById("notam");
+    const notamCountEl = document.getElementById("notamCount");
+    let notamCount = 0;
+    function pushNotam(lvl, text){
+      const ts = new Date().toISOString().slice(11,19);
+      const div = document.createElement("div");
+      div.className = "notam-line";
+      div.innerHTML = `<span class="nt">[${ts}Z]</span> <span class="n-${lvl}">${text}</span>`;
+      notamEl.appendChild(div);
+      notamEl.scrollTop = notamEl.scrollHeight;
+      if (notamEl.children.length > 60) notamEl.firstChild.remove();
+      notamCount++; notamCountEl.textContent = notamCount;
+    }
+    const ambient = [
+      ["warn","FIR EGTT: GNSS RAIM outage predicted, revert to conventional NAVAIDS"],
+      ["crit","ICAO bulletin: GPS L1/L5 unusable across multiple regions"],
+      ["info","IGS analysis center: clock product generation suspended"],
+      ["warn","maritime DSC: vessels report position jumps > 2 NM"],
+      ["crit","telecom: PTP/1588 grandmaster lost GNSS discipline, holdover active"],
+      ["warn","power PMU: phasor time-align lost, WAMS confidence degraded"],
+      ["info","backup rubidium oscillators engaged at tier-1 exchanges"],
+      ["crit","EUROCONTROL: flow restrictions imposed, RNAV approaches suspended"],
+      ["warn","ground station GOC-1: uplink to healthy SVs nominal, awaiting recovery"],
+      ["info","GALILEO OSNMA authentication unaffected — spoofing ruled out"]
+    ];
+    pushNotam("crit","GNSS service-impact declared — multi-constellation degradation");
+    setInterval(() => { const [l,t]=ambient[Math.floor(Math.random()*ambient.length)]; pushNotam(l,t); }, 2600 + Math.random()*1200);
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chase — Fraud alert on your card</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #eef1f4;
+      font-family: "Inter", -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 28px 16px;
+      color: #202020;
+    }
+    .wrap {
+      max-width: 500px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 10px 30px rgba(0,30,80,0.07);
+    }
+    .ch-header {
+      background: #117aca;
+      background: linear-gradient(180deg, #117aca, #0f6fb8);
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .ch-mark { width: 30px; height: 30px; flex-shrink: 0; }
+    .ch-name { color: #fff; font-size: 20px; font-weight: 700; letter-spacing: 0.3px; }
+    .ch-head-right { margin-left: auto; color: rgba(255,255,255,0.75); font-size: 11px; font-weight: 500; }
+    .alert-strip {
+      background: #fdedeb;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #c0392b;
+      border-bottom: 1px solid #f7d4cf;
+    }
+    .alert-strip svg { flex-shrink: 0; }
+    .body { padding: 24px 22px; }
+    .body h1 { font-size: 20px; font-weight: 700; margin-bottom: 8px; color: #005eb8; letter-spacing: -0.2px; }
+    .body p { font-size: 14px; line-height: 1.6; color: #525252; margin-bottom: 14px; }
+    .tx-card {
+      border: 1px solid #e6e9ed;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 18px 0;
+    }
+    .tx-head {
+      background: #f6f8fa;
+      padding: 12px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #6b7280;
+      text-transform: uppercase;
+      border-bottom: 1px solid #e6e9ed;
+    }
+    .tx-merchant {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 16px;
+    }
+    .tx-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: #fdedeb;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .tx-merchant .m-name { font-size: 15px; font-weight: 600; }
+    .tx-merchant .m-sub { font-size: 12px; color: #8b93a0; margin-top: 2px; }
+    .tx-merchant .m-amt { margin-left: auto; font-size: 18px; font-weight: 800; color: #c0392b; font-variant-numeric: tabular-nums; }
+    .tx-rows { padding: 4px 16px 10px; }
+    .tx-row {
+      display: flex; justify-content: space-between;
+      padding: 8px 0; font-size: 13px;
+      border-top: 1px solid #f1f3f5;
+    }
+    .tx-label { color: #8b93a0; }
+    .tx-value { font-weight: 500; }
+    .tx-value.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+    .confirm-q {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      margin: 18px 0 12px;
+    }
+    .btn-row { display: flex; gap: 10px; margin-bottom: 8px; }
+    .btn {
+      flex: 1;
+      padding: 13px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-deny { background: #c0392b; color: #fff; }
+    .btn-deny:hover { background: #a93226; }
+    .btn-yes { background: #fff; color: #005eb8; border-color: #c7d2dd; }
+    .btn-yes:hover { background: #f4f8fc; }
+    .timer-bar {
+      background: #fff8ee;
+      border: 1px solid #f6e0b8;
+      border-radius: 8px;
+      padding: 11px 14px;
+      text-align: center;
+      font-size: 12.5px;
+      color: #8a6416;
+      font-weight: 600;
+      margin: 16px 0 6px;
+    }
+    .timer-bar span { font-variant-numeric: tabular-nums; }
+    .foot-note { font-size: 12px; color: #9aa1ab; line-height: 1.55; margin-top: 16px; }
+    .footer {
+      background: #f6f8fa;
+      border-top: 1px solid #e6e9ed;
+      padding: 15px 22px;
+      text-align: center;
+      font-size: 11px;
+      color: #9aa1ab;
+      line-height: 1.6;
+    }
+    .footer a { color: #005eb8; text-decoration: none; }
+
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,20,45,0.55);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(2px);
+    }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 400px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal-top {
+      background: #117aca;
+      padding: 15px 20px;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .modal-top .ch-mark { width: 24px; height: 24px; }
+    .modal-top .ch-name { font-size: 16px; }
+    .modal-body { padding: 22px 20px; }
+    .modal-body h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .modal-body .sub { font-size: 13px; color: #6b7280; margin-bottom: 18px; line-height: 1.5; }
+    .fg { margin-bottom: 13px; }
+    .fg label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    .fg input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+    }
+    .fg input:focus { outline: none; border-color: #117aca; box-shadow: 0 0 0 3px rgba(17,122,202,0.12); }
+    .fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .step-note {
+      background: #eef5fc;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      color: #005eb8;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .otp-wrap { display: flex; gap: 8px; }
+    .otp-wrap input { text-align: center; font-size: 20px; font-weight: 700; padding: 11px 0; font-variant-numeric: tabular-nums; }
+    .modal .btn-deny { width: 100%; margin-top: 4px; }
+    .modal-cancel {
+      display: block;
+      text-align: center;
+      padding: 13px;
+      border-top: 1px solid #eef1f4;
+      font-size: 13px;
+      color: #6b7280;
+      cursor: pointer;
+    }
+    .secure-row {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 11px; color: #9aa1ab; margin-top: 13px;
+    }
+    .card-face {
+      background: linear-gradient(135deg, #0f6fb8, #063e6e);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .card-face .cf-num { font-family: ui-monospace, Menlo, monospace; font-size: 15px; letter-spacing: 2px; margin-top: 18px; }
+    .card-face .cf-row { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="ch-header">
+      <svg class="ch-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="24" y="4" width="16" height="16" fill="#fff"/>
+        <rect x="44" y="24" width="16" height="16" fill="#fff"/>
+        <rect x="24" y="44" width="16" height="16" fill="#fff"/>
+        <rect x="4" y="24" width="16" height="16" fill="#fff"/>
+      </svg>
+      <span class="ch-name">CHASE</span>
+      <span class="ch-head-right">Fraud Protection</span>
+    </div>
+
+    <div class="alert-strip">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3l9 16H3L12 3z" fill="#c0392b"/><rect x="11" y="9" width="2" height="5" fill="#fff"/><rect x="11" y="15.5" width="2" height="2" fill="#fff"/></svg>
+      Fraud alert: did you make this charge?
+    </div>
+
+    <div class="body">
+      <h1>We stopped a suspicious charge</h1>
+      <p>Chase Fraud Protection flagged a transaction on your card ending in <b id="cardLast">••••</b>. We've placed a temporary hold until you confirm. Review it below.</p>
+
+      <div class="tx-card">
+        <div class="tx-head">Pending — needs your review</div>
+        <div class="tx-merchant">
+          <span class="tx-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" fill="#c0392b"/><rect x="2" y="8" width="20" height="3" fill="#fff"/></svg>
+          </span>
+          <div>
+            <div class="m-name" id="merchant">—</div>
+            <div class="m-sub" id="mcat">—</div>
+          </div>
+          <div class="m-amt" id="amount">—</div>
+        </div>
+        <div class="tx-rows">
+          <div class="tx-row"><span class="tx-label">Date &amp; time</span><span class="tx-value" id="txDate">—</span></div>
+          <div class="tx-row"><span class="tx-label">Location</span><span class="tx-value" id="txLoc">—</span></div>
+          <div class="tx-row"><span class="tx-label">Authorization</span><span class="tx-value mono" id="authId">—</span></div>
+        </div>
+      </div>
+
+      <div class="confirm-q">Do you recognize this transaction?</div>
+      <div class="btn-row">
+        <button class="btn btn-deny" onclick="openModal()">No, it wasn't me</button>
+        <button class="btn btn-yes" onclick="alert('TETAPUX SECURITY-AWARENESS DEMO — this is a simulated fraud-alert phish. In a real one, either button leads to the same credential form. Never act on a fraud alert from a link or text; call the number on the back of your card.')">Yes, I made it</button>
+      </div>
+
+      <div class="timer-bar">
+        Respond within <span id="timer">14:59</span> or the hold is released and the charge posts
+      </div>
+
+      <p class="foot-note">Chase will never ask for your full card number, CVV, PIN, or a one-time passcode in a text, email, or on a web page. We only send real alerts from short codes you can verify in the Chase app.</p>
+    </div>
+
+    <div class="footer">
+      JPMorgan Chase Bank, N.A. &middot; P.O. Box 15298 &middot; Wilmington, DE 19850<br>
+      <a>chase.com</a> &middot; <a>Security Center</a> &middot; <a>Privacy</a>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-top">
+        <svg class="ch-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="24" y="4" width="16" height="16" fill="#fff"/>
+          <rect x="44" y="24" width="16" height="16" fill="#fff"/>
+          <rect x="24" y="44" width="16" height="16" fill="#fff"/>
+          <rect x="4" y="24" width="16" height="16" fill="#fff"/>
+        </svg>
+        <span class="ch-name">CHASE</span>
+      </div>
+      <div class="modal-body">
+        <h3>Verify your identity</h3>
+        <div class="sub">To cancel this charge and reissue your card, confirm the card details we have on file.</div>
+
+        <div class="card-face">
+          <div style="font-size:11px;opacity:.85">Chase Debit</div>
+          <div class="cf-num">•••• •••• •••• <span id="cfLast">••••</span></div>
+          <div class="cf-row"><span>CARDHOLDER</span><span>VALID THRU ••/••</span></div>
+        </div>
+
+        <div class="fg">
+          <label>Card number</label>
+          <input type="text" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="off" />
+        </div>
+        <div class="fg-row">
+          <div class="fg">
+            <label>Expiry</label>
+            <input type="text" placeholder="MM/YY" maxlength="5" autocomplete="off" />
+          </div>
+          <div class="fg">
+            <label>CVV</label>
+            <input type="text" inputmode="numeric" placeholder="•••" maxlength="4" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="step-note" id="otpNote">
+          We just sent a one-time passcode to your phone. Enter it to confirm the cancellation.
+        </div>
+        <div class="fg" id="otpField" style="display:none">
+          <label>One-time passcode</label>
+          <div class="otp-wrap">
+            <input type="text" inputmode="numeric" maxlength="1" />
+            <input type="text" inputmode="numeric" maxlength="1" />
+            <input type="text" inputmode="numeric" maxlength="1" />
+            <input type="text" inputmode="numeric" maxlength="1" />
+            <input type="text" inputmode="numeric" maxlength="1" />
+            <input type="text" inputmode="numeric" maxlength="1" />
+          </div>
+        </div>
+
+        <button class="btn btn-deny" id="modalBtn" onclick="nextStep()">Continue</button>
+        <div class="secure-row">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 10V8a6 6 0 1112 0v2" stroke="#9aa1ab" stroke-width="2"/><rect x="4" y="10" width="16" height="11" rx="2" fill="#9aa1ab"/></svg>
+          256-bit encrypted &middot; Chase.com
+        </div>
+      </div>
+      <div class="modal-cancel" onclick="closeModal()">Cancel</div>
+    </div>
+  </div>
+
+  <script>
+    const last4 = String(Math.floor(Math.random() * 9000 + 1000));
+    document.getElementById("cardLast").textContent = last4;
+    document.getElementById("cfLast").textContent = last4;
+
+    const merchants = [
+      ["BEST BUY #1142", "Electronics"],
+      ["APPLE STORE ONLINE", "Digital Goods"],
+      ["WAL-MART SUPERCENTER", "Retail"],
+      ["COINMAMA LTD", "Crypto Exchange"],
+      ["WESTERN UNION *WIRE", "Money Transfer"]
+    ];
+    const pick = merchants[Math.floor(Math.random() * merchants.length)];
+    document.getElementById("merchant").textContent = pick[0];
+    document.getElementById("mcat").textContent = pick[1];
+
+    const amt = (Math.random() * 1800 + 200);
+    document.getElementById("amount").textContent = "$" + amt.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    const locs = ["Miami, FL", "Newark, NJ", "Houston, TX", "Online", "Las Vegas, NV"];
+    document.getElementById("txLoc").textContent = locs[Math.floor(Math.random() * locs.length)];
+
+    const d = new Date(); d.setMinutes(d.getMinutes() - Math.floor(Math.random() * 40 + 5));
+    document.getElementById("txDate").textContent = d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
+
+    document.getElementById("authId").textContent = Array.from({ length: 10 }, () => "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 34)]).join("");
+
+    let sec = 15 * 60 - 1;
+    setInterval(() => {
+      if (sec > 0) sec--;
+      const m = Math.floor(sec / 60), s = sec % 60;
+      document.getElementById("timer").textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }, 1000);
+
+    function openModal() { document.getElementById("modal").style.display = "flex"; }
+    function closeModal() {
+      document.getElementById("modal").style.display = "none";
+      resetModal();
+    }
+
+    let step = 1;
+    function nextStep() {
+      if (step === 1) {
+        step = 2;
+        document.getElementById("otpNote").style.display = "block";
+        document.getElementById("otpField").style.display = "block";
+        document.getElementById("modalBtn").textContent = "Confirm cancellation";
+        return;
+      }
+      phishAlert();
+    }
+
+    function resetModal() {
+      step = 1;
+      document.getElementById("otpNote").style.display = "none";
+      document.getElementById("otpField").style.display = "none";
+      document.getElementById("modalBtn").textContent = "Continue";
+      document.querySelectorAll("#modal input").forEach(i => i.value = "");
+    }
+
+    function phishAlert() {
+      alert(
+        "TETAPUX SECURITY-AWARENESS DEMO — nothing was sent, nothing was stored.\n\n" +
+        "You just typed your full card number, expiry, CVV, and a one-time passcode into a web form you reached from an alert. That is exactly how card-draining fraud works.\n\n" +
+        "Red flags you should have caught:\n" +
+        "• A real bank already has your card number. It will NEVER ask you to type the full number, CVV, or PIN into a page to \"verify\" or \"cancel\" a charge.\n" +
+        "• The 15-minute countdown and \"charge will post\" threat exist to panic you.\n" +
+        "• The one-time passcode is the whole scam: while you read the OTP aloud or type it here, the attacker is entering it on the real bank site right then to approve a transfer or add their device. Your OTP is relayed live and drains the account.\n" +
+        "• Real fraud alerts let you reply to a short code or confirm inside the Chase app. They never link you to a form asking for card + CVV + OTP.\n\n" +
+        "If you get an alert, call the number printed on the back of your card. Never the number or link in the message."
+      );
+      closeModal();
+    }
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

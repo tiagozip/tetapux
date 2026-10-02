@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚠ Smart Home Compromised</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #08070b;
+      --panel: #110e15;
+      --panel-2: #16121c;
+      --line: rgba(255,60,74,0.14);
+      --red: #ff3c4a;
+      --red-dim: #c42633;
+      --amber: #ffb020;
+      --green: #2dd36f;
+      --text: #ece8f0;
+      --dim: #6a6473;
+      --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      padding: 18px;
+      position: relative;
+    }
+
+    .alarm-wash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255,60,74,0.16), transparent 60%);
+      animation: wash 1.6s ease-in-out infinite;
+    }
+    @keyframes wash { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
+      mix-blend-mode: overlay;
+    }
+
+    .shell { position: relative; z-index: 2; max-width: 980px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, rgba(255,60,74,0.08), transparent);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand .mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #1c1622, #0d0a11);
+      border: 1px solid var(--line);
+      display: grid; place-items: center;
+      position: relative; overflow: hidden;
+    }
+    .brand .mark svg { width: 22px; height: 22px; }
+    .brand .house-glow { animation: flick 2.3s infinite; }
+    @keyframes flick { 0%,100% { opacity: 1; } 47% { opacity: 1; } 50% { opacity: 0.35; } 53% { opacity: 1; } }
+    .brand .name { font-weight: 800; font-size: 15px; letter-spacing: 0.2px; }
+    .brand .name span { color: var(--red); }
+    .brand .sub { font-size: 10.5px; color: var(--dim); font-family: var(--mono); margin-top: 1px; }
+
+    .sys-state {
+      display: flex; align-items: center; gap: 9px;
+      font-family: var(--mono); font-size: 11px; color: var(--red);
+      background: rgba(255,60,74,0.09);
+      border: 1px solid var(--line);
+      padding: 7px 13px; border-radius: 999px;
+      font-weight: 700; letter-spacing: 1px;
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 0 rgba(255,60,74,0.55); animation: ping 1.3s infinite; }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(255,60,74,0.55); } 70% { box-shadow: 0 0 0 9px rgba(255,60,74,0); } 100% { box-shadow: 0 0 0 0 rgba(255,60,74,0); } }
+
+    .banner {
+      margin: 16px 0;
+      text-align: center;
+      padding: 22px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      position: relative;
+      overflow: hidden;
+    }
+    .banner::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,60,74,0.08), transparent);
+      transform: translateX(-100%);
+      animation: sweep 2.8s linear infinite;
+    }
+    @keyframes sweep { to { transform: translateX(100%); } }
+    .banner h1 {
+      font-size: clamp(22px, 5vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+      position: relative;
+    }
+    .banner h1 .glitch { color: var(--red); position: relative; animation: glitch 2.6s infinite; }
+    @keyframes glitch {
+      0%,92%,100% { text-shadow: none; transform: none; }
+      93% { text-shadow: 2px 0 #00e5ff, -2px 0 var(--red); transform: translateX(1px); }
+      95% { text-shadow: -2px 0 #00e5ff, 2px 0 var(--red); transform: translateX(-1px); }
+      97% { text-shadow: 1px 0 #00e5ff, -1px 0 var(--red); }
+    }
+    .banner p { color: var(--dim); font-size: 13.5px; margin-top: 9px; line-height: 1.5; max-width: 640px; margin-left: auto; margin-right: auto; }
+    .banner p b { color: var(--text); }
+
+    .countdown-wrap {
+      display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
+      margin-top: 16px; position: relative;
+    }
+    .countdown-label { font-size: 10px; letter-spacing: 2px; color: var(--amber); font-weight: 700; font-family: var(--mono); }
+    .countdown {
+      font-family: var(--mono); font-weight: 700;
+      font-size: clamp(30px, 8vw, 52px);
+      color: var(--red);
+      letter-spacing: 3px;
+      text-shadow: 0 0 22px rgba(255,60,74,0.5);
+    }
+    .countdown-sub { font-size: 11px; color: var(--dim); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .tile {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 15px;
+      position: relative;
+      overflow: hidden;
+      min-height: 128px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .tile.breached { animation: breachPulse 1.8s ease-in-out infinite; }
+    @keyframes breachPulse {
+      0%,100% { border-color: var(--line); box-shadow: none; }
+      50% { border-color: rgba(255,60,74,0.5); box-shadow: inset 0 0 26px rgba(255,60,74,0.09); }
+    }
+    .tile-top { display: flex; align-items: center; justify-content: space-between; }
+    .tile-icon { width: 34px; height: 34px; border-radius: 9px; background: rgba(255,60,74,0.08); display: grid; place-items: center; }
+    .tile-icon svg { width: 19px; height: 19px; stroke: var(--red); fill: none; stroke-width: 1.8; }
+    .tile-badge { font-size: 9px; font-weight: 800; letter-spacing: 1px; padding: 3px 7px; border-radius: 5px; font-family: var(--mono); }
+    .badge-bad { background: rgba(255,60,74,0.14); color: var(--red); }
+    .tile-name { font-size: 11px; color: var(--dim); margin-top: 11px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; }
+    .tile-value { font-size: 20px; font-weight: 800; margin-top: 2px; letter-spacing: -0.3px; }
+    .tile-value.bad { color: var(--red); }
+    .tile-meta { font-size: 10px; color: var(--dim); font-family: var(--mono); margin-top: 3px; min-height: 13px; }
+
+    .meter { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 9px; }
+    .meter > span { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), var(--red)); border-radius: 3px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+
+    .lower { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .card-head { padding: 11px 15px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+    .card-head h3 { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--red); }
+    .card-head .tag { font-size: 10px; font-family: var(--mono); color: var(--dim); }
+
+    .log { padding: 10px 15px; height: 236px; overflow: hidden; font-family: var(--mono); font-size: 11px; line-height: 1.75; position: relative; }
+    .log-line { display: flex; gap: 9px; opacity: 0; animation: logIn 0.35s forwards; }
+    @keyframes logIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+    .log-line .t { color: var(--dim); flex-shrink: 0; }
+    .log-line .lv { flex-shrink: 0; font-weight: 700; }
+    .lv-crit { color: var(--red); }
+    .lv-warn { color: var(--amber); }
+    .lv-info { color: #5aa9ff; }
+    .log-line .m { color: #b8b2c2; }
+    .log-line .m b { color: var(--text); }
+
+    .intruder { padding: 15px; }
+    .intruder .row { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .intruder .row .k { color: var(--dim); }
+    .intruder .row .v { color: var(--text); font-weight: 500; text-align: right; }
+    .intruder .row .v.hot { color: var(--red); }
+    .map {
+      margin-top: 12px; height: 118px; border-radius: 10px; position: relative; overflow: hidden;
+      background:
+        linear-gradient(0deg, rgba(255,60,74,0.04), rgba(255,60,74,0.04)),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 22px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 22px),
+        #0b0910;
+      border: 1px solid var(--line);
+    }
+    .blip { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--red); transform: translate(-50%,-50%); box-shadow: 0 0 14px var(--red); }
+    .blip::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--red); animation: ping 1.6s infinite; }
+    .map .you { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #5aa9ff; transform: translate(-50%,-50%); box-shadow: 0 0 10px #5aa9ff; }
+    .map .label { position: absolute; font-family: var(--mono); font-size: 9px; color: var(--red); transform: translate(-50%, 10px); white-space: nowrap; }
+
+    .cta { text-align: center; padding: 18px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 16px; }
+    .cta .phone-box { background: linear-gradient(135deg, var(--red-dim), var(--red)); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .cta .phone-box .lbl { font-size: 11px; opacity: 0.85; font-weight: 600; letter-spacing: 0.5px; }
+    .cta .phone-box .num { font-size: clamp(24px, 6vw, 34px); font-weight: 800; letter-spacing: 2px; font-family: var(--mono); margin-top: 3px; }
+    .cta .phone-box .avail { font-size: 10.5px; opacity: 0.8; margin-top: 4px; }
+    .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn { flex: 1 1 200px; padding: 14px; border: none; border-radius: 11px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; transition: filter 0.15s, transform 0.1s; }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.12); }
+    .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+    .dont-close { margin-top: 13px; font-size: 11px; font-weight: 700; color: var(--red); letter-spacing: 0.5px; animation: wash 1.1s infinite; }
+
+    .foot { text-align: center; font-size: 10px; color: var(--dim); margin: 16px 0 6px; font-family: var(--mono); line-height: 1.6; }
+
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .lower { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) {
+      body { padding: 12px; }
+      .grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="alarm-wash"></div>
+  <div class="scanlines"></div>
+
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path class="house-glow" d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" stroke="#ff3c4a" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="name">Home<span>Guard</span> Nexus</div>
+          <div class="sub">hub · living-room-core · fw 4.19.2</div>
+        </div>
+      </div>
+      <div class="sys-state"><span class="dot"></span> INTRUSION ACTIVE</div>
+    </div>
+
+    <div class="banner">
+      <h1>⚠ Smart Home <span class="glitch">Compromised</span></h1>
+      <p>An unauthorized device has taken control of your HomeGuard hub. <b>Your doors, cameras and climate are being operated remotely.</b> Account takeover will complete when the timer reaches zero.</p>
+      <div class="countdown-wrap">
+        <div class="countdown-label">FULL ACCOUNT TAKEOVER IN</div>
+        <div class="countdown" id="cd">09:59</div>
+        <div class="countdown-sub">after which all devices re-key to the intruder</div>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="lower">
+      <div class="card">
+        <div class="card-head">
+          <h3>Live Intrusion Log</h3>
+          <span class="tag" id="logTag">stream · live</span>
+        </div>
+        <div class="log" id="log"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Unknown Device</h3>
+          <span class="tag">tracing…</span>
+        </div>
+        <div class="intruder">
+          <div class="row"><span class="k">device</span><span class="v hot" id="dev">—</span></div>
+          <div class="row"><span class="k">src ip</span><span class="v hot" id="ip">—</span></div>
+          <div class="row"><span class="k">geo</span><span class="v" id="geo">—</span></div>
+          <div class="row"><span class="k">paired</span><span class="v hot" id="paired">—</span></div>
+          <div class="row"><span class="k">your hub</span><span class="v" id="hub">—</span></div>
+          <div class="map">
+            <div class="you" style="left:28%;top:64%"></div>
+            <div class="blip" id="blip" style="left:70%;top:36%"></div>
+            <div class="label" id="blipLabel" style="left:70%;top:36%">intruder</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta">
+      <div class="phone-box">
+        <div class="lbl">Smart Home Security — Emergency Lockout Line</div>
+        <div class="num" id="phone">1-833-000-0000</div>
+        <div class="avail">24/7 · certified HomeGuard incident responders · avg wait 40s</div>
+      </div>
+      <div class="btns">
+        <button class="btn btn-primary" id="callBtn">📞 Call Smart Home Security now</button>
+        <button class="btn btn-ghost" id="secureBtn">Secure my account</button>
+      </div>
+      <div class="dont-close">⚠ DO NOT power off your hub — doing so hands the intruder permanent access</div>
+    </div>
+
+    <div class="foot">
+      HomeGuard Nexus Security Center · session <span id="sess"></span><br>
+      this alert is simulated · tetapux security-awareness demo
+    </div>
+  </div>
+
+  <script>
+    const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const hx = n => Array.from({ length: n }, () => "0123456789abcdef"[rnd(0,15)]).join("");
+
+    const ip = `${rnd(41,221)}.${rnd(0,255)}.${rnd(0,255)}.${rnd(0,255)}`;
+    const cities = ["Bucharest, RO","Lagos, NG","Kyiv, UA","Chongqing, CN","São Paulo, BR","Jakarta, ID","Minsk, BY","Hanoi, VN"];
+    document.getElementById("dev").textContent = "Pixel " + pick(["7","8","9 Pro"]) + " · unregistered";
+    document.getElementById("ip").textContent = ip;
+    document.getElementById("geo").textContent = pick(cities);
+    document.getElementById("paired").textContent = rnd(2,19) + " min ago";
+    document.getElementById("hub").textContent = "HG-" + hx(6).toUpperCase();
+    document.getElementById("sess").textContent = hx(8).toUpperCase() + "-" + hx(4).toUpperCase();
+    document.getElementById("phone").textContent = "1-833-" + rnd(200,899) + "-" + String(rnd(0,9999)).padStart(4,"0");
+
+    const tiles = [
+      { name: "Front Door", value: "UNLOCKED", meta: () => "bolt retracted " + rnd(2,40) + "s ago", badge: "BREACHED", meter: null,
+        icon: '<path d="M6 10a6 6 0 0 1 12 0M5 10h14v11H5z"/><circle cx="12" cy="15" r="1.4"/>' },
+      { name: "Thermostat", value: () => thermo + "°", meta: () => "rising · target " + (thermo + rnd(2,6)) + "°", badge: "SPIKING", meter: () => Math.min(100, (thermo - 18) * 6),
+        icon: '<path d="M12 3v10"/><circle cx="12" cy="16" r="3.2"/><path d="M12 3a2 2 0 0 1 2 2v7"/>' },
+      { name: "Garage", value: "OPEN", meta: () => "door raised " + rnd(70,100) + "%", badge: "BREACHED", meter: () => rnd(70,100),
+        icon: '<path d="M3 20V9l9-5 9 5v11M3 20h18M7 20v-6h10v6"/>' },
+      { name: "Cameras", value: "STREAMING", meta: () => "→ " + ip + ":" + rnd(1024,9999), badge: "HIJACKED", meter: null,
+        icon: '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 10l5-3v10l-5-3"/>' },
+      { name: "Alarm Siren", value: "DISARMED", meta: () => "remote override active", badge: "BYPASSED", meter: null,
+        icon: '<path d="M6 14a6 6 0 0 1 12 0v4H6zM4 18h16M12 4v2"/>' },
+      { name: "Smart Lock #2", value: "UNLOCKED", meta: () => "patio · " + rnd(1,9) + " access events", badge: "BREACHED", meter: null,
+        icon: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0"/>' },
+      { name: "Wi-Fi Router", value: () => dev + " nodes", meta: () => "rogue DNS " + ip, badge: "ROGUE", meter: () => Math.min(100, dev * 7),
+        icon: '<path d="M5 12a10 10 0 0 1 14 0M8 15a6 6 0 0 1 8 0"/><circle cx="12" cy="18" r="1.3"/>' },
+      { name: "Lights", value: "FLICKERING", meta: () => rnd(3,11) + " zones toggled", badge: "CONTROLLED", meter: null,
+        icon: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10c-.8.8-1 1.5-1 3H9c0-1.5-.2-2.2-1-3a6 6 0 0 1 4-10z"/>' },
+    ];
+
+    let thermo = 29, dev = 6;
+    const grid = document.getElementById("grid");
+    tiles.forEach((t, i) => {
+      const el = document.createElement("div");
+      el.className = "tile breached";
+      el.style.animationDelay = (i * 0.12) + "s";
+      el.innerHTML = `
+        <div class="tile-top">
+          <div class="tile-icon"><svg viewBox="0 0 24 24">${t.icon}</svg></div>
+          <div class="tile-badge badge-bad">${t.badge}</div>
+        </div>
+        <div>
+          <div class="tile-name">${t.name}</div>
+          <div class="tile-value bad" data-v></div>
+          <div class="tile-meta" data-m></div>
+          ${t.meter ? '<div class="meter"><span data-meter></span></div>' : ''}
+        </div>`;
+      grid.appendChild(el);
+      t._v = el.querySelector("[data-v]");
+      t._m = el.querySelector("[data-m]");
+      t._meter = el.querySelector("[data-meter]");
+    });
+
+    const refreshTiles = () => {
+      tiles.forEach(t => {
+        t._v.textContent = typeof t.value === "function" ? t.value() : t.value;
+        t._m.textContent = typeof t.meta === "function" ? t.meta() : t.meta;
+        if (t._meter) t._meter.style.width = (typeof t.meter === "function" ? t.meter() : t.meter) + "%";
+      });
+    };
+    refreshTiles();
+    setInterval(() => {
+      if (Math.random() < 0.7) thermo = Math.min(41, thermo + rnd(0,1));
+      if (Math.random() < 0.3) dev = Math.min(14, dev + 1);
+      refreshTiles();
+    }, 1500);
+
+    const logEl = document.getElementById("log");
+    const lv = ["crit","warn","info"];
+    const messages = [
+      ["crit", "front door bolt <b>retracted</b> by remote key"],
+      ["crit", `camera feed mirrored to <b>${ip}</b>`],
+      ["warn", "thermostat setpoint pushed to <b>maximum</b>"],
+      ["crit", "garage door opener <b>triggered</b>"],
+      ["info", "new phone key pairing request <b>auto-approved</b>"],
+      ["warn", "alarm siren <b>silenced</b> by override token"],
+      ["crit", "admin password hash <b>exported</b>"],
+      ["info", "geofence disabled for owner account"],
+      ["warn", "guest wifi opened to <b>0.0.0.0/0</b>"],
+      ["crit", "patio smart lock <b>unlocked</b>"],
+      ["info", "firmware auto-update <b>blocked</b> by intruder"],
+      ["warn", "motion sensor zone 3 <b>muted</b>"],
+      ["crit", "voice assistant wake-word <b>cloned</b>"],
+      ["info", "backup codes regenerated to unknown email"],
+    ];
+    let logCount = 0;
+    const addLog = () => {
+      const [level, m] = pick(messages);
+      const line = document.createElement("div");
+      line.className = "log-line";
+      const now = new Date(Date.now() - rnd(0, 900000));
+      line.innerHTML = `<span class="t">${now.toTimeString().slice(0,8)}</span><span class="lv lv-${level}">${level.toUpperCase()}</span><span class="m">${m}</span>`;
+      logEl.prepend(line);
+      while (logEl.children.length > 11) logEl.lastChild.remove();
+      document.getElementById("logTag").textContent = "events · " + (++logCount + 40);
+    };
+    for (let i = 0; i < 9; i++) addLog();
+    setInterval(addLog, 1300);
+
+    const blip = document.getElementById("blip"), blipLabel = document.getElementById("blipLabel");
+    setInterval(() => {
+      const x = rnd(55, 85), y = rnd(22, 50);
+      blip.style.left = x + "%"; blip.style.top = y + "%";
+      blipLabel.style.left = x + "%"; blipLabel.style.top = y + "%";
+    }, 2200);
+
+    let left = 599;
+    const cd = document.getElementById("cd");
+    setInterval(() => {
+      if (left > 0) left--;
+      cd.textContent = String(Math.floor(left / 60)).padStart(2,"0") + ":" + String(left % 60).padStart(2,"0");
+    }, 1000);
+
+    const lesson = "This is a Tetapux security-awareness demo. Nothing here is real and your home is fine.\n\nThis is \"scareware\": a fake emergency built to panic you into calling a number or paying before you can think. The red flags are all on this page:\n\n• an alarm you never asked for, screaming that everything is breached at once\n• a countdown pressuring you to act in seconds\n• \"DO NOT power off your device\" — scammers say this so you can't break the spell\n• a phone number begging you to call for \"help\"\n\nReal device makers never lock you out with a web page demanding a phone call. Smart-home security is handled inside the official app, never by a stranger on the phone. Close the page, open the real app yourself, and if you're unsure, type the maker's address in by hand.";
+    document.getElementById("callBtn").onclick = () => alert(lesson);
+    document.getElementById("secureBtn").onclick = () => alert(lesson);
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+    document.body.addEventListener("click", () => {
+      if (document.fullscreenElement) return;
+      const el = document.documentElement;
+      (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el).catch(() => {});
+    }, { once: true });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

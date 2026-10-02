@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coinbase — Account restricted</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #f5f6f8;
+      font-family: "Inter", -apple-system, sans-serif;
+      min-height: 100vh;
+      padding: 28px 16px;
+      color: #0a0b0d;
+    }
+    .wrap {
+      max-width: 512px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(11,13,15,0.08), 0 8px 28px rgba(11,13,15,0.06);
+    }
+    .cb-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid #eff0f2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cb-logo { display: flex; align-items: center; gap: 9px; }
+    .cb-logo svg { display: block; }
+    .cb-logo .name { font-size: 18px; font-weight: 600; color: #0a0b0d; letter-spacing: -0.3px; }
+    .cb-header-right { font-size: 11px; color: #5b616e; font-weight: 500; }
+    .banner {
+      background: #fff8f5;
+      border-bottom: 1px solid #ffe0d4;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #b4341f;
+      font-weight: 500;
+    }
+    .banner .lock {
+      width: 28px; height: 28px; flex-shrink: 0;
+      background: #ffeee6;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .body { padding: 26px 24px; }
+    .body h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 10px; }
+    .body p { font-size: 14px; line-height: 1.65; color: #5b616e; margin-bottom: 14px; }
+    .bal-card {
+      background: #0a0b0d;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 18px 0;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+    .bal-card::after {
+      content: "";
+      position: absolute;
+      right: -40px; top: -40px;
+      width: 160px; height: 160px;
+      background: radial-gradient(circle, rgba(0,82,255,0.35), transparent 70%);
+    }
+    .bal-label { font-size: 12px; color: #8a919e; margin-bottom: 4px; }
+    .bal-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.6px; }
+    .bal-sub { font-size: 12px; color: #8a919e; margin-top: 2px; }
+    .bal-hold {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .bal-hold .tag {
+      background: rgba(255,82,49,0.15);
+      color: #ff7a63;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .detail-card {
+      border: 1px solid #eff0f2;
+      border-radius: 12px;
+      padding: 4px 16px;
+      margin: 16px 0;
+    }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 0;
+      font-size: 13px;
+      border-bottom: 1px solid #f4f5f6;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { color: #5b616e; }
+    .detail-value { font-weight: 500; color: #0a0b0d; }
+    .detail-value.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
+    .detail-value.red { color: #cf202f; font-weight: 600; }
+    .timer-bar {
+      background: #fff8f5;
+      border: 1px solid #ffe0d4;
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 13px;
+      color: #b4341f;
+      font-weight: 600;
+      margin: 18px 0;
+    }
+    .timer-bar span { font-variant-numeric: tabular-nums; }
+    .btn-cb {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: #0052ff;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-cb:hover { background: #0043d1; }
+    .btn-ghost {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: none;
+      border: none;
+      color: #0052ff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-top: 6px;
+      text-align: center;
+    }
+    .foot-note { font-size: 12px; color: #8a919e; line-height: 1.55; margin-top: 18px; }
+    .footer {
+      background: #fafbfc;
+      border-top: 1px solid #eff0f2;
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 11px;
+      color: #8a919e;
+      line-height: 1.6;
+    }
+    .footer a { color: #0052ff; text-decoration: none; }
+
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(10,11,13,0.55);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(2px);
+    }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal-top {
+      padding: 20px 22px 0;
+      text-align: center;
+    }
+    .modal-top .cb-logo { justify-content: center; margin-bottom: 14px; }
+    .modal-body { padding: 4px 22px 20px; }
+    .modal-body h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; text-align: center; letter-spacing: -0.3px; }
+    .modal-body .sub { font-size: 13px; color: #5b616e; margin-bottom: 20px; text-align: center; line-height: 1.5; }
+    .steps { display: flex; justify-content: center; gap: 6px; margin-bottom: 18px; }
+    .steps .dot { width: 7px; height: 7px; border-radius: 50%; background: #e0e2e6; }
+    .steps .dot.on { background: #0052ff; width: 20px; border-radius: 4px; }
+    .fg { margin-bottom: 14px; }
+    .fg label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: #0a0b0d; }
+    .fg input {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #dcdee3;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    .fg input:focus { outline: none; border-color: #0052ff; box-shadow: 0 0 0 3px rgba(0,82,255,0.12); }
+    .otp-wrap { display: flex; gap: 8px; justify-content: space-between; }
+    .otp-wrap input {
+      width: 100%;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 600;
+      padding: 12px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .modal .btn-cb { margin-top: 6px; }
+    .modal-cancel {
+      display: block;
+      text-align: center;
+      padding: 14px;
+      border-top: 1px solid #eff0f2;
+      font-size: 13px;
+      color: #5b616e;
+      cursor: pointer;
+    }
+    .secure-row {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-size: 11px; color: #8a919e; margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="cb-header">
+      <div class="cb-logo">
+        <svg width="26" height="26" viewBox="0 0 1024 1024" aria-hidden="true">
+          <circle cx="512" cy="512" r="512" fill="#0052ff"/>
+          <path d="M512 692c-99.4 0-180-80.6-180-180s80.6-180 180-180c89.1 0 163 64.8 177.4 149.8H870.6C855.2 319.9 702.6 180 512 180 328.7 180 180 328.7 180 512s148.7 332 332 332c190.6 0 343.2-139.9 356-301.8H689.4C675 627.2 601.1 692 512 692z" fill="#fff"/>
+        </svg>
+        <span class="name">coinbase</span>
+      </div>
+      <div class="cb-header-right">Security Center</div>
+    </div>
+
+    <div class="banner">
+      <span class="lock">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 10V8a6 6 0 1112 0v2" stroke="#b4341f" stroke-width="2"/><rect x="4" y="10" width="16" height="11" rx="2" fill="#b4341f"/></svg>
+      </span>
+      Your account access is temporarily restricted
+    </div>
+
+    <div class="body">
+      <h1>We detected unusual activity</h1>
+      <p>To protect your funds, we have placed a temporary hold on your account after a sign-in attempt from an unrecognized device. Verify your identity to restore full access.</p>
+
+      <div class="bal-card">
+        <div class="bal-label">Portfolio balance</div>
+        <div class="bal-amount" id="balance">$0.00</div>
+        <div class="bal-sub">Available: <span style="color:#fff">$0.00</span></div>
+        <div class="bal-hold">
+          <span>On hold &middot; <span id="holdAmt">$0.00</span></span>
+          <span class="tag">RESTRICTED</span>
+        </div>
+      </div>
+
+      <div class="detail-card">
+        <div class="detail-row"><span class="detail-label">Flagged sign-in</span><span class="detail-value" id="signinLoc">—</span></div>
+        <div class="detail-row"><span class="detail-label">Device</span><span class="detail-value" id="device">—</span></div>
+        <div class="detail-row"><span class="detail-label">IP address</span><span class="detail-value mono" id="ip">—</span></div>
+        <div class="detail-row"><span class="detail-label">Case reference</span><span class="detail-value mono" id="caseRef">—</span></div>
+        <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value red">Verification required</span></div>
+      </div>
+
+      <div class="timer-bar">
+        Access restored within <span id="timer">23:59:59</span> of verification, or funds are frozen for review
+      </div>
+
+      <button class="btn-cb" onclick="openModal()">Verify identity &amp; restore access</button>
+      <button class="btn-ghost" onclick="openModal()">This wasn't me</button>
+
+      <p class="foot-note">You are receiving this because a security event was detected on your Coinbase account. Coinbase will never ask for your password or 2-step verification code by email, phone, or chat.</p>
+    </div>
+
+    <div class="footer">
+      Coinbase, Inc. &middot; 82 Nassau St #61234 &middot; New York, NY 10038<br>
+      <a>Help Center</a> &middot; <a>Security</a> &middot; <a>Unsubscribe</a>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-top">
+        <div class="cb-logo">
+          <svg width="24" height="24" viewBox="0 0 1024 1024" aria-hidden="true">
+            <circle cx="512" cy="512" r="512" fill="#0052ff"/>
+            <path d="M512 692c-99.4 0-180-80.6-180-180s80.6-180 180-180c89.1 0 163 64.8 177.4 149.8H870.6C855.2 319.9 702.6 180 512 180 328.7 180 180 328.7 180 512s148.7 332 332 332c190.6 0 343.2-139.9 356-301.8H689.4C675 627.2 601.1 692 512 692z" fill="#fff"/>
+          </svg>
+          <span class="name">coinbase</span>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="steps"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></div>
+        <h3>Confirm it's you</h3>
+        <div class="sub">Sign in and enter your 2-step code to lift the restriction.</div>
+        <div class="fg">
+          <label>Email address</label>
+          <input type="text" placeholder="you@email.com" autocomplete="off" />
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <input type="password" placeholder="Password" autocomplete="off" />
+        </div>
+        <div class="fg">
+          <label>2-step verification code</label>
+          <div class="otp-wrap">
+            <input type="text" inputmode="numeric" maxlength="1" />
+            <input type="text" inputmode="numeric" maxlength="1" />
+            <input type="text" inputmode="numeric" maxlength="1" />
+            <input type="text" inputmode="numeric" maxlength="1" />
+            <input type="text" inputmode="numeric" maxlength="1" />
+            <input type="text" inputmode="numeric" maxlength="1" />
+          </div>
+        </div>
+        <button class="btn-cb" onclick="phishAlert()">Restore access</button>
+        <div class="secure-row">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 10V8a6 6 0 1112 0v2" stroke="#8a919e" stroke-width="2"/><rect x="4" y="10" width="16" height="11" rx="2" fill="#8a919e"/></svg>
+          Secured by Coinbase
+        </div>
+      </div>
+      <div class="modal-cancel" onclick="closeModal()">Cancel</div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const total = Math.floor(Math.random() * 40000 + 5000) + Math.random();
+    const hold = total * (0.6 + Math.random() * 0.3);
+    document.getElementById("balance").textContent = fmt(total);
+    document.getElementById("holdAmt").textContent = fmt(hold);
+
+    const cities = ["Lagos, Nigeria", "Moscow, Russia", "Kyiv, Ukraine", "Jakarta, Indonesia", "São Paulo, Brazil", "Hanoi, Vietnam"];
+    const devices = ["Chrome on Windows", "Firefox on Linux", "Unknown Android device", "Chrome on Windows 10"];
+    document.getElementById("signinLoc").textContent = cities[Math.floor(Math.random() * cities.length)];
+    document.getElementById("device").textContent = devices[Math.floor(Math.random() * devices.length)];
+    document.getElementById("ip").textContent = [0,0,0,0].map(() => Math.floor(Math.random() * 254 + 1)).join(".");
+    document.getElementById("caseRef").textContent = "CB-" + Array.from({ length: 8 }, () => "0123456789ABCDEFGHJKMNPQRSTUVWXYZ"[Math.floor(Math.random() * 33)]).join("");
+
+    let sec = 24 * 3600 - 1;
+    setInterval(() => {
+      if (sec > 0) sec--;
+      const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+      document.getElementById("timer").textContent =
+        String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }, 1000);
+
+    function openModal() { document.getElementById("modal").style.display = "flex"; }
+    function closeModal() { document.getElementById("modal").style.display = "none"; }
+
+    function phishAlert() {
+      alert(
+        "TETAPUX SECURITY-AWARENESS DEMO — nothing was sent, nothing was stored.\n\n" +
+        "You just entered your email, password, AND your 2-step verification code into a page you reached from a message. That is a credential-harvesting phish.\n\n" +
+        "Red flags you should have caught:\n" +
+        "• Real Coinbase never emails or texts a link to \"verify\" or \"restore\" your account. Log in only by typing coinbase.com yourself.\n" +
+        "• A countdown and a \"funds frozen\" threat exist to rush you past thinking.\n" +
+        "• Scary foreign sign-in + case number are invented to make it feel official.\n" +
+        "• Handing over your 2FA code is the worst part: attackers relay it to the real site within seconds and bypass your two-factor protection entirely. A legitimate login flow never asks you to re-enter a 2FA code to \"lift a restriction.\"\n\n" +
+        "If a message pressures you to log in or share a code, stop and go to the site directly."
+      );
+      closeModal();
+      document.querySelectorAll("#modal input").forEach(i => i.value = "");
+    }
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

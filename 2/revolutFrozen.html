@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revolut — Card Frozen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0a;
+      font-family: "Inter", -apple-system, sans-serif;
+      min-height: 100vh;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+    }
+    .phone {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: #0c0c0e;
+      position: relative;
+      padding-bottom: 30px;
+    }
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .statusbar .right { display: flex; gap: 6px; align-items: center; }
+    .app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px 16px;
+    }
+    .r-mark {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      background: #fff;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .r-mark svg { width: 20px; height: 20px; }
+    .app-bar .close { color: #8a8a93; font-size: 22px; line-height: 1; }
+    .content { padding: 0 20px; }
+    .frozen-hero {
+      text-align: center;
+      padding: 8px 0 14px;
+    }
+    .snow-ring {
+      width: 70px; height: 70px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #2a4f7a, #10243d);
+      border: 1px solid rgba(120,180,255,0.3);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 34px rgba(80,150,255,0.25);
+    }
+    .snow-ring svg { width: 34px; height: 34px; }
+    h1 { font-size: 23px; font-weight: 700; letter-spacing: -0.4px; margin-bottom: 8px; }
+    .sub { font-size: 14px; color: #9b9ba3; line-height: 1.55; max-width: 330px; margin: 0 auto; }
+
+    .card-3d {
+      margin: 24px auto 20px;
+      width: 100%;
+      aspect-ratio: 1.586;
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0) 40%),
+        linear-gradient(160deg, #1b2a44, #0d1626);
+      border: 1px solid rgba(120,180,255,0.18);
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55), 0 0 60px rgba(60,120,255,0.08);
+    }
+    .card-3d .frost {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(200,225,255,0.22), transparent 25%),
+        radial-gradient(circle at 80% 70%, rgba(180,215,255,0.18), transparent 30%),
+        repeating-linear-gradient(115deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 9px);
+      pointer-events: none;
+    }
+    .card-3d .frozen-tag {
+      position: absolute;
+      top: 16px; right: 16px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #bfe0ff;
+      background: rgba(60,120,200,0.28);
+      border: 1px solid rgba(150,200,255,0.4);
+      padding: 4px 9px;
+      border-radius: 20px;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .card-3d .r-word { font-weight: 800; font-size: 19px; letter-spacing: -0.5px; position: relative; }
+    .card-3d .chip { width: 38px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #d9c27a, #a9873c); margin-top: 42px; position: relative; }
+    .card-3d .num { position: absolute; bottom: 48px; left: 20px; font-size: 16px; letter-spacing: 2px; color: #cdd6e4; font-variant-numeric: tabular-nums; }
+    .card-3d .meta { position: absolute; bottom: 18px; left: 20px; right: 20px; display: flex; justify-content: space-between; font-size: 11px; color: #9fb0c8; }
+    .card-3d .meta b { color: #e8eefc; font-weight: 600; }
+
+    .alert-card {
+      background: #15151a;
+      border: 1px solid rgba(255,90,90,0.25);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .alert-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .alert-head .ico {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(255,90,90,0.14);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .alert-head .ttl { font-size: 14px; font-weight: 600; }
+    .alert-head .ttl span { display: block; font-size: 11px; color: #ff6b6b; font-weight: 500; margin-top: 1px; }
+    .detail-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.05); }
+    .detail-row .k { color: #8a8a93; }
+    .detail-row .v { font-weight: 600; }
+    .detail-row .v.red { color: #ff6b6b; }
+
+    .countdown-row {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 12px; color: #ffb27a;
+      background: rgba(255,140,60,0.07);
+      border: 1px solid rgba(255,140,60,0.2);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 18px;
+    }
+    .countdown-row b { font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+
+    .btn-rv {
+      display: block; width: 100%;
+      padding: 15px;
+      background: #3c6dff;
+      color: #fff; border: none; border-radius: 30px;
+      font: inherit; font-size: 16px; font-weight: 600;
+      cursor: pointer; margin-bottom: 11px;
+      transition: background 0.18s ease, transform 0.1s ease;
+    }
+    .btn-rv:hover { background: #5581ff; }
+    .btn-rv:active { transform: scale(0.99); }
+    .btn-text {
+      display: block; width: 100%; text-align: center;
+      padding: 12px; background: none; border: none;
+      font: inherit; font-size: 14px; color: #8a8a93; cursor: pointer;
+    }
+    .small { font-size: 11px; color: #5c5c66; text-align: center; margin-top: 14px; line-height: 1.6; padding: 0 10px; }
+
+    .sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+    .sheet {
+      background: #15151a;
+      width: 100%; max-width: 430px;
+      border-radius: 24px 24px 0 0;
+      padding: 10px 22px 28px;
+      animation: rise 0.28s cubic-bezier(0.2,0.8,0.2,1);
+    }
+    @keyframes rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .grabber { width: 40px; height: 4px; border-radius: 3px; background: #35353d; margin: 4px auto 18px; }
+    .sheet h3 { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+    .sheet .ssub { font-size: 13px; color: #9b9ba3; line-height: 1.5; margin-bottom: 20px; }
+    .step-label { font-size: 11px; color: #6a6a73; text-transform: uppercase; letter-spacing: 1px; margin: 16px 0 7px; }
+    .fg input {
+      width: 100%; padding: 15px;
+      background: #1e1e25; border: 1px solid #2c2c35;
+      border-radius: 12px; color: #fff; font: inherit; font-size: 15px;
+    }
+    .fg input:focus { outline: none; border-color: #3c6dff; }
+    .fg input::placeholder { color: #5c5c66; }
+    .otp-wrap { display: flex; gap: 8px; }
+    .otp-wrap input {
+      flex: 1; text-align: center;
+      padding: 15px 0; font-size: 20px; font-weight: 700;
+      background: #1e1e25; border: 1px solid #2c2c35; border-radius: 12px; color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+    .otp-wrap input:focus { outline: none; border-color: #3c6dff; }
+    .otp-hint { font-size: 12px; color: #3c6dff; margin-top: 8px; display: flex; align-items: center; gap: 6px; }
+    .sheet .btn-rv { margin-top: 24px; }
+    .cancel { text-align: center; font-size: 13px; color: #8a8a93; padding: 14px 0 0; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <div class="statusbar">
+      <span id="clock">9:41</span>
+      <span class="right">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+        <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="1" y="1" width="20" height="10" rx="2.5" stroke="#fff" opacity="0.5"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="#fff"/><rect x="22" y="4" width="1.5" height="4" rx="0.75" fill="#fff" opacity="0.5"/></svg>
+      </span>
+    </div>
+
+    <div class="app-bar">
+      <div class="r-mark">
+        <svg viewBox="0 0 24 24" fill="#191c1f"><path d="M4 2h8.2c3.6 0 6.1 2.3 6.1 5.7 0 2.7-1.6 4.7-4.1 5.4L19 22h-4.3l-4.3-8.2H7.9V22H4V2zm3.9 3.4v5h3.9c1.7 0 2.7-1 2.7-2.5s-1-2.5-2.7-2.5H7.9z"/></svg>
+      </div>
+      <span class="close">&times;</span>
+    </div>
+
+    <div class="content">
+      <div class="frozen-hero">
+        <div class="snow-ring">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#9fd0ff" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/>
+            <line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/>
+            <path d="M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5M2 12l2.5-2.5M2 12l2.5 2.5M22 12l-2.5-2.5M22 12l-2.5 2.5"/>
+          </svg>
+        </div>
+        <h1>Your card is frozen</h1>
+        <p class="sub">We detected a suspicious login to your account and temporarily froze your card to protect your money.</p>
+      </div>
+
+      <div class="card-3d">
+        <div class="frost"></div>
+        <div class="frozen-tag">
+          <svg width="9" height="9" viewBox="0 0 24 24" stroke="#bfe0ff" stroke-width="2.5" fill="none"><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+          FROZEN
+        </div>
+        <div class="r-word">Revolut</div>
+        <div class="chip"></div>
+        <div class="num">•••• •••• •••• <span id="last4">2847</span></div>
+        <div class="meta"><span>VIRTUAL CARD</span><span><b id="holder">A. MORGAN</b></span></div>
+      </div>
+
+      <div class="alert-card">
+        <div class="alert-head">
+          <div class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round"><path d="M12 2L2 20h20L12 2z"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17.5" r="0.5"/></svg>
+          </div>
+          <div class="ttl">Suspicious login detected<span>Blocked automatically</span></div>
+        </div>
+        <div class="detail-row"><span class="k">Location</span><span class="v red" id="loc">—</span></div>
+        <div class="detail-row"><span class="k">Device</span><span class="v">Unrecognized Android</span></div>
+        <div class="detail-row"><span class="k">IP address</span><span class="v" id="ip">—</span></div>
+        <div class="detail-row"><span class="k">Time</span><span class="v" id="time">—</span></div>
+      </div>
+
+      <div class="countdown-row">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffb27a" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Card auto-blocks permanently in <b id="countdown">14:59</b>
+      </div>
+
+      <button class="btn-rv" onclick="openSheet()">Verify it's me &amp; unfreeze</button>
+      <button class="btn-text" onclick="openSheet()">This wasn't me</button>
+
+      <p class="small">For your security, your card stays frozen until identity verification is complete. Revolut will never ask for your full PIN by email or phone.</p>
+    </div>
+  </div>
+
+  <div class="sheet-overlay" id="sheet">
+    <div class="sheet">
+      <div class="grabber"></div>
+      <h3>Verify your identity</h3>
+      <p class="ssub">Confirm the details below to unfreeze your card instantly.</p>
+
+      <div class="step-label">Phone number</div>
+      <div class="fg"><input type="tel" placeholder="+44 7700 900000" autocomplete="off" inputmode="tel" /></div>
+
+      <div class="step-label">6-digit code we just sent you</div>
+      <div class="otp-wrap">
+        <input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" />
+      </div>
+      <div class="otp-hint">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3c6dff" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+        SMS sent to ••• ••• <span id="smsLast">842</span>
+      </div>
+
+      <div class="step-label">Your card PIN</div>
+      <div class="fg"><input type="password" placeholder="••••" maxlength="4" inputmode="numeric" autocomplete="off" /></div>
+
+      <button class="btn-rv" onclick="alert('This is a Tetapux security-awareness demo. Nothing was submitted or stored.\n\nThe scam: this page harvests three things at once — your phone number, the one-time SMS code (OTP), and your card PIN. With your number and a live OTP an attacker can take over your account or authorize a transfer; your PIN lets them use a stolen or cloned card. Combining them is a full account takeover.\n\nRed flags to spot:\n• Revolut handles all security in-app via push notifications — it never sends you to a web page to “unfreeze” a card.\n• Nobody legitimate — not Revolut, not your bank — ever asks you to type your PIN into a website or read out an SMS code. Those are secrets for you alone.\n• Manufactured urgency: a countdown claiming the card “auto-blocks permanently”.\n• A “suspicious login from <city>” you don’t recognize is bait to make you panic and act.\n• If in doubt, close the page and open the real Revolut app yourself.')">Unfreeze my card</button>
+      <div class="cancel" onclick="document.getElementById('sheet').style.display='none'">Not now</div>
+    </div>
+  </div>
+
+  <script>
+    const cities = ["Lagos, Nigeria","Moscow, Russia","Jakarta, Indonesia","Kyiv, Ukraine","São Paulo, Brazil","Manila, Philippines","Bucharest, Romania","Ho Chi Minh City, Vietnam","Karachi, Pakistan"];
+    document.getElementById("loc").textContent = cities[Math.floor(Math.random()*cities.length)];
+    document.getElementById("ip").textContent =
+      Math.floor(Math.random()*223+2)+"."+Math.floor(Math.random()*255)+"."+Math.floor(Math.random()*255)+"."+Math.floor(Math.random()*254+1);
+    document.getElementById("last4").textContent = String(Math.floor(Math.random()*9000+1000));
+    document.getElementById("smsLast").textContent = String(Math.floor(Math.random()*900+100));
+
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - Math.floor(Math.random()*8+2));
+    document.getElementById("time").textContent =
+      "Today, " + String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+
+    const clk = new Date();
+    document.getElementById("clock").textContent =
+      String(clk.getHours()).padStart(2,"0")+":"+String(clk.getMinutes()).padStart(2,"0");
+
+    let sec = 14*60 + 59;
+    setInterval(() => {
+      if (sec > 0) sec--;
+      const m = Math.floor(sec/60), s = sec%60;
+      document.getElementById("countdown").textContent = String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+    }, 1000);
+
+    function openSheet() { document.getElementById("sheet").style.display = "flex"; }
+
+    document.querySelectorAll(".otp-wrap input").forEach((el, i, all) => {
+      el.addEventListener("input", () => { if (el.value && all[i+1]) all[i+1].focus(); });
+    });
+
+    document.addEventListener("contextmenu", e => e.preventDefault());
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
