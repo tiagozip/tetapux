@@ -1,131 +1,336 @@
+<!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Enclosed Important Document</title>
-  </head>
-  <body
-    style="
-      padding-bottom: 0px;
-      padding-top: 0px;
-      padding-left: 0px;
-      margin: 0px;
-      padding-right: 0px;
-      background-color: #f4f4f4;
-    "
-  >
-    <div
-      style="
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px 12px 64px;
+        background-color: #f4f4f4;
+        font-family: Arial, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #333333;
+      }
+
+      .mail-shell {
         max-width: 600px;
-        font-family: Arial, sans-serif;
-        margin: 0px auto;
+        margin: 0 auto;
         background-color: #ffffff;
-      "
-    >
-      <!-- Header -->
-      <div
-        style="
-          color: #ffffff;
-          padding-bottom: 30px;
-          text-align: center;
-          padding-top: 30px;
-          padding-left: 20px;
-          padding-right: 20px;
-          background-color: #1e4ca1;
-        "
-      >
-        <h1 style="font-size: 24px; font-weight: normal; margin: 0px">
-          Document Ready for Review
-        </h1>
-        <p style="font-size: 16px; margin: 10px 0px 0px">
-          <strong>October 30, 2025</strong>
-        </p>
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+      }
+
+      .mail-meta {
+        background-color: #fafafa;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 12px 20px;
+        font-size: 12px;
+        color: #555555;
+        display: grid;
+        gap: 4px;
+      }
+
+      .mail-meta strong {
+        color: #222222;
+      }
+
+      .mail-header {
+        color: #ffffff;
+        padding: 30px 20px;
+        text-align: center;
+        background-color: #1e4ca1;
+      }
+
+      .mail-header h1 {
+        font-size: clamp(20px, 5vw, 24px);
+        font-weight: 400;
+        margin: 0;
+      }
+
+      .mail-header p {
+        font-size: 16px;
+        margin: 10px 0 0;
+      }
+
+      .mail-body {
+        padding: 30px 24px;
+      }
+
+      .mail-body p {
+        font-size: 16px;
+        color: #333333;
+        margin: 0 0 20px;
+        line-height: 1.6;
+      }
+
+      .cta-wrap {
+        text-align: center;
+        margin: 30px 0;
+      }
+
+      .cta-link {
+        font-size: 16px;
+        text-decoration: none;
+        font-weight: 700;
+        color: #ffffff;
+        padding: 15px 30px;
+        display: inline-block;
+        background-color: #1e4ca1;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background-color 0.18s ease;
+      }
+
+      .cta-link:hover {
+        background-color: #173c82;
+      }
+
+      .cta-link:focus-visible,
+      .debrief-btn:focus-visible {
+        outline: 3px solid #1e4ca1;
+        outline-offset: 2px;
+      }
+
+      .mail-body .contact-note {
+        font-size: 14px;
+        color: #666666;
+        margin: 20px 0 0;
+      }
+
+      .mail-footer {
+        font-size: 12px;
+        color: #666666;
+        padding: 20px;
+        text-align: center;
+        background-color: #f8f8f8;
+        border-top: 1px solid #eeeeee;
+      }
+
+      .mail-footer p {
+        margin: 0 0 10px;
+        line-height: 1.5;
+      }
+
+      .mail-footer p:last-child {
+        margin-bottom: 0;
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.68);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1000;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-modal {
+        background: #ffffff;
+        color: #1f2937;
+        width: 100%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #1e4ca1;
+        background: #dbeafe;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .debrief-modal h2 {
+        font-size: 20px;
+        margin: 0 0 8px;
+        line-height: 1.3;
+      }
+
+      .debrief-modal p {
+        font-size: 14px;
+        color: #4b5563;
+        margin: 0 0 12px;
+        line-height: 1.5;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 18px;
+        font-size: 14px;
+        color: #1f2937;
+        line-height: 1.5;
+      }
+
+      .debrief-list li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #1f2937;
+      }
+
+      .debrief-btn-primary {
+        background: #1e4ca1;
+        border-color: #1e4ca1;
+        color: #ffffff;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cta-link {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mail-shell">
+      <div class="mail-meta">
+        <div><strong>From:</strong> Document Services &lt;no-reply@document-services-portal.example&gt;</div>
+        <div><strong>Subject:</strong> Enclosed Important Document</div>
       </div>
-      <!-- Main Content -->
-      <div
-        style="
-          padding-bottom: 30px;
-          padding-top: 30px;
-          padding-left: 20px;
-          padding-right: 20px;
-        "
-      >
-        <p
-          style="
-            font-size: 16px;
-            color: #333333;
-            margin: 0px 0px 20px;
-            line-height: 1.6;
-          "
-        >
-          Hello,
-        </p>
-        <p
-          style="
-            font-size: 16px;
-            color: #333333;
-            margin: 0px 0px 20px;
-            line-height: 1.6;
-          "
-        >
+
+      <div class="mail-header">
+        <h1>Document Ready for Review</h1>
+        <p><strong>October 30, 2025</strong></p>
+      </div>
+
+      <div class="mail-body">
+        <p>Hello,</p>
+        <p>
           You have received a new document that requires your attention. Please
           review the document at your earliest convenience.
         </p>
-        <!-- CTA Button -->
-        <div style="text-align: center; margin: 30px 0px">
-          <a
-            style="
-              font-size: 16px;
-              text-decoration: none;
-              font-weight: bold;
-              color: #ffffff;
-              padding-bottom: 15px;
-              padding-top: 15px;
-              padding-left: 30px;
-              display: inline-block;
-              padding-right: 30px;
-              background-color: #1e4ca1;
-              border-radius: 5px;
-            "
-            href="/tetapux/heta/gemini-refake.html"
-          >
-            View Document
-          </a>
+
+        <div class="cta-wrap">
+          <button type="button" class="cta-link" id="viewDocBtn">View Document</button>
         </div>
-        <p
-          style="
-            font-size: 14px;
-            color: #666666;
-            margin: 20px 0px 0px;
-            line-height: 1.6;
-          "
-        >
+
+        <p class="contact-note">
           If you have any questions, please contact us directly.
         </p>
       </div>
-      <!-- Footer -->
-      <div
-        style="
-          font-size: 12px;
-          color: #666666;
-          padding-bottom: 20px;
-          text-align: center;
-          padding-top: 20px;
-          padding-left: 20px;
-          padding-right: 20px;
-          background-color: #f8f8f8;
-        "
-      >
-        <p style="margin: 0px 0px 10px">
+
+      <div class="mail-footer">
+        <p>
           <strong>Important:</strong>
           This email contains a secure link to your document. Please do not
           share it with anyone.
         </p>
-        <p style="margin: 0px">
+        <p>
           This is an automated message from our document system. &copy; 2025
           Document Services, Inc.
         </p>
       </div>
     </div>
+
+    <div
+      class="debrief-backdrop"
+      id="debriefModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debriefTitle"
+    >
+      <div class="debrief-modal">
+        <span class="debrief-badge">Tetapux Security Debrief</span>
+        <h2 id="debriefTitle">Generic "Important Document" phishing email</h2>
+        <p>
+          This is one of the most common business-email phishing lures. Clicking
+          "View Document" normally redirects to a fake Microsoft 365, Google, or
+          DocuSign login page built to steal your work password.
+        </p>
+        <ul class="debrief-list">
+          <li>
+            <strong>Zero specific details:</strong> No real company name,
+            sender name, or document title—just "Document Services, Inc." and
+            "our document system".
+          </li>
+          <li>
+            <strong>Generic greeting:</strong> Opens with "Hello," because it
+            was blasted to a list of addresses.
+          </li>
+          <li>
+            <strong>Secrecy pressure:</strong> "Please do not share it with
+            anyone" discourages you from checking with a teammate or IT first.
+          </li>
+          <li>
+            <strong>Opaque button link:</strong> Always inspect the real
+            destination URL and verify unexpected documents through a known
+            channel.
+          </li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="closeDebrief">Close</button>
+          <a class="debrief-btn debrief-btn-primary" href="/tetapux/">Back to Tetapux</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const viewBtn = document.getElementById("viewDocBtn");
+        const modal = document.getElementById("debriefModal");
+        const closeBtn = document.getElementById("closeDebrief");
+
+        const openModal = () => {
+          modal.classList.add("open");
+          closeBtn.focus();
+        };
+
+        const closeModal = () => {
+          modal.classList.remove("open");
+          viewBtn.focus();
+        };
+
+        viewBtn.addEventListener("click", openModal);
+        closeBtn.addEventListener("click", closeModal);
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeModal();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && modal.classList.contains("open")) {
+            closeModal();
+          }
+        });
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
 </html>

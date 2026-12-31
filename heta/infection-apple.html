@@ -5,229 +5,256 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CRITICAL SYSTEM WARNING! (Simulation)</title>
     <style>
-      /* Global & Reset */
+      * {
+        box-sizing: border-box;
+      }
+
       body {
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
           Helvetica, Arial, sans-serif;
         margin: 0;
-        padding: 0;
+        padding: 0 0 56px;
         color: #1d1d1f;
         line-height: 1.5;
-        /* Better Background: Subtle gradient mimicking a lit screen or modern OS backdrop */
         background: linear-gradient(180deg, #e4e4e9 0%, #f7f7fa 100%);
         min-height: 100vh;
+        overflow-x: hidden;
       }
 
-      /* Urgent Colors */
-      .color-primary-red {
-        color: #ff3b30;
-      }
       .color-critical-red {
         color: #d11a1a;
       }
+
       .dot-red {
         background-color: #ff3b30;
       }
+
       .dot-orange {
         background-color: #ff9500;
       }
-      .dot-green {
-        background-color: #34c759;
-      }
-      .dot-gray {
-        background-color: #8e8e93;
-      }
+
       .dot-yellow {
         background-color: #ffcc00;
       }
+
+      .dot-gray {
+        background-color: #8e8e93;
+      }
+
       .dot-purple {
         background-color: #af52de;
-      } /* New color for 'Other' */
+      }
 
-      /* Container */
       .container {
         max-width: 650px;
         margin: 0 auto;
       }
 
-      /* Header (Dark Bar) */
       header {
         background-color: #1c1c1e;
-        color: white;
-        padding: 15px 20px;
+        color: #ffffff;
+        padding: 14px 20px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        font-size: 1.1rem;
+        gap: 12px;
+        font-size: 1rem;
         font-weight: 500;
       }
 
-      /* Apple Logo (Stylized placeholder) */
-      .apple-logo {
-        width: 20px;
-        height: 25px;
-        background-color: white;
-        /* SVG Path for Apple Logo */
-        mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 14 17" xmlns="http://www.w3.org/2000/svg"><path d="M12.915 6.04c-.035-.195-.14-.38-.3-.51-.315-.265-.79-.42-1.35-.42-.815 0-1.63.46-2.145.46-.515 0-1.125-.46-2.07-.46-.94 0-1.555.46-2.07.46-.51 0-1.025-.46-2.07-.46-1.02 0-1.57.49-2.02.49-.44 0-.85-.185-1.065-.48-.225-.32-.24-.695-.025-1.01 1.76-2.585 4.315-2.73 5.435-2.73 1.05 0 2.21.365 3.03.365.82 0 1.94-.365 3.03-.365.57 0 1.25.13 1.83.47.53.33 1.13 1.05 1.165 2.05-.015.015-1.685 1.015-1.685 3.03 0 1.54.915 2.25 1.02 2.33.025.02.26.11.26.47 0 .285-.165.655-.38.86-.225.215-.495.27-.81.27-.47 0-1.19-.345-1.95-.345-.75 0-1.25.345-1.95.345-.7 0-1.19-.345-1.945-.345-.755 0-1.92.345-2.675.345-.4 0-.675-.125-.79-.27-.195-.23-.21-.595-.015-.895 1.155-1.745 1.96-3.235 1.96-4.57 0-.585-.02-1.055-.065-1.52zm.45 7.15c.67.65 1.265 1.575 1.265 2.76 0 1.485-.73 3.03-1.875 3.03-1.14 0-1.875-1.545-1.875-3.03 0-1.185.595-2.11 1.265-2.76.65.65 1.265 1.575 1.265 2.76 0 1.485-.73 3.03-1.875 3.03-1.14 0-1.875-1.545-1.875-3.03 0-1.185.595-2.11 1.265-2.76-.67-.65-1.265-1.575-1.265-2.76 0-1.485.73-3.03 1.875-3.03 1.14 0 1.875 1.545 1.875 3.03 0 1.185-.595 2.11-1.265 2.76z"/></svg>');
-        -webkit-mask: url('data:image/svg+xml;utf8,<svg viewBox="0 0 14 17" xmlns="http://www.w3.org/2000/svg"><path d="M12.915 6.04c-.035-.195-.14-.38-.3-.51-.315-.265-.79-.42-1.35-.42-.815 0-1.63.46-2.145.46-.515 0-1.125-.46-2.07-.46-.94 0-1.555.46-2.07.46-.51 0-1.025-.46-2.07-.46-1.02 0-1.57.49-2.02.49-.44 0-.85-.185-1.065-.48-.225-.32-.24-.695-.025-1.01 1.76-2.585 4.315-2.73 5.435-2.73 1.05 0 2.21.365 3.03.365.82 0 1.94-.365 3.03-.365.57 0 1.25.13 1.83.47.53.33 1.13 1.05 1.165 2.05-.015.015-1.685 1.015-1.685 3.03 0 1.54.915 2.25 1.02 2.33.025.02.26.11.26.47 0 .285-.165.655-.38.86-.225.215-.495.27-.81.27-.47 0-1.19-.345-1.95-.345-.75 0-1.25.345-1.95.345-.7 0-1.19-.345-1.945-.345-.755 0-1.92.345-2.675.345-.4 0-.675-.125-.79-.27-.195-.23-.21-.595-.015-.895 1.155-1.745 1.96-3.235 1.96-4.57 0-.585-.02-1.055-.065-1.52zm.45 7.15c.67.65 1.265 1.575 1.265 2.76 0 1.485-.73 3.03-1.875 3.03-1.14 0-1.875-1.545-1.875-3.03 0-1.185.595-2.11 1.265-2.76.65.65 1.265 1.575 1.265 2.76 0 1.485-.73 3.03-1.875 3.03-1.14 0-1.875-1.545-1.875-3.03 0-1.185.595-2.11 1.265-2.76z"/></svg>');
-        display: inline-block;
-        margin-top: 3px;
+      .logo-area {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
       }
 
-      /* Main Content */
+      .apple-icon {
+        width: 20px;
+        height: 20px;
+        fill: #ffffff;
+        flex-shrink: 0;
+      }
+
+      .date-area {
+        text-align: right;
+        font-size: 0.85rem;
+        line-height: 1.3;
+        color: #d1d1d6;
+      }
+
       main {
-        padding: 20px;
+        padding: 18px 16px 24px;
       }
 
       h1 {
-        font-size: 2.5rem;
+        font-size: clamp(1.5rem, 5vw, 2.3rem);
         font-weight: 800;
         color: #d11a1a;
-        margin-bottom: 20px;
+        margin: 0 0 18px;
+        line-height: 1.15;
       }
 
-      /* Alert Box Card */
       .alert-box {
-        background-color: white;
-        padding: 25px;
+        background-color: #ffffff;
+        padding: clamp(18px, 4.5vw, 26px);
         border-radius: 12px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
         border: 2px solid #ff3b30;
       }
 
       h2 {
-        font-size: 2.2rem;
+        font-size: clamp(1.35rem, 4.5vw, 2rem);
         font-weight: 800;
-        margin-top: 0;
-        margin-bottom: 25px;
-        line-height: 1.1;
+        margin: 0 0 18px;
+        line-height: 1.18;
       }
 
-      /* Countdown Timer Simulation */
       .countdown-wrapper {
         background-color: #ffe5e5;
         border: 2px dashed #ff3b30;
-        padding: 15px;
+        padding: 14px;
         text-align: center;
         border-radius: 8px;
-        margin-bottom: 30px;
+        margin: 22px 0 26px;
         font-weight: 700;
         animation: pulse-border 1.5s infinite;
       }
 
       .countdown-text {
-        font-size: 1.1rem;
+        font-size: 1rem;
         color: #d11a1a;
-        margin-bottom: 5px;
+        margin-bottom: 4px;
       }
 
       .timer {
-        font-size: 3rem; /* Extra large */
+        font-size: clamp(2.1rem, 8vw, 3rem);
         color: #d11a1a;
         font-weight: 900;
         letter-spacing: 3px;
-        text-shadow: 0 0 5px rgba(255, 0, 0, 0.3);
+        font-variant-numeric: tabular-nums;
       }
 
       @keyframes pulse-border {
         0% {
-          box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4);
+          box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.38);
         }
         70% {
-          box-shadow: 0 0 0 10px rgba(255, 0, 0, 0);
+          box-shadow: 0 0 0 10px rgba(255, 59, 48, 0);
         }
         100% {
-          box-shadow: 0 0 0 0 rgba(255, 0, 0, 0);
+          box-shadow: 0 0 0 0 rgba(255, 59, 48, 0);
         }
       }
 
-      /* Storage Widget - FIXED AND IMPROVED */
       .storage-widget {
-        margin-bottom: 30px;
+        margin-bottom: 24px;
         padding: 15px 0;
         border-top: 1px solid #ffcccc;
         border-bottom: 1px solid #ffcccc;
       }
 
+      .storage-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .storage-header span:last-child {
+        color: #6e6e73;
+        font-weight: 500;
+      }
+
       .storage-bar {
-        height: 16px; /* Slightly thicker */
+        height: 16px;
         border-radius: 8px;
         overflow: hidden;
         display: flex;
         background-color: #e5e5ea;
       }
 
-      /* New Proportions (Total 90% usage = 231/256 GB) */
       .segment-photos {
         width: 30%;
-        background-color: #ff3b30;
-      } /* Red */
+      }
+
       .segment-apps {
         width: 25%;
-        background-color: #ff9500;
-      } /* Orange */
+      }
+
       .segment-viruses {
         width: 25%;
-        background-color: #ffcc00;
-      } /* Yellow - Alarmingly large */
+      }
+
       .segment-ios {
         width: 5%;
-        background-color: #8e8e93;
-      } /* Gray */
+      }
+
       .segment-other {
         width: 5%;
-        background-color: #af52de;
-      } /* Purple */
+      }
 
-      /* Legend */
       .storage-legend {
-        margin-top: 15px;
+        margin-top: 14px;
         display: flex;
         flex-wrap: wrap;
-        gap: 15px 20px;
-        font-size: 0.95rem;
+        gap: 10px 18px;
+        font-size: 0.9rem;
       }
 
       .legend-item {
         display: flex;
         align-items: center;
       }
+
       .legend-dot {
         width: 10px;
         height: 10px;
         border-radius: 50%;
-        margin-right: 8px;
+        margin-right: 7px;
+        flex-shrink: 0;
       }
 
-      /* Instructions */
       .instructions {
-        margin-top: 20px;
+        margin-top: 16px;
       }
 
       .instructions h3 {
-        font-size: 1.3rem;
+        font-size: 1.15rem;
         font-weight: 800;
         color: #ff3b30;
-        margin-bottom: 15px;
+        margin: 0 0 10px;
       }
 
-      /* Aggressive Call to Action */
+      .instructions ol {
+        margin: 0;
+        padding-left: 20px;
+      }
+
+      .instructions li {
+        margin-bottom: 6px;
+      }
+
       .cta-button {
         display: block;
         width: 100%;
-        padding: 18px;
-        margin-top: 25px;
+        padding: 16px 14px;
+        margin-top: 22px;
         background-color: #ff3b30;
-        color: white;
-        font-size: 1.4rem;
+        color: #ffffff;
+        font-size: clamp(1rem, 4vw, 1.3rem);
         font-weight: 700;
+        font-family: inherit;
         text-align: center;
         border: none;
         border-radius: 10px;
         cursor: pointer;
-        text-decoration: none;
-        box-shadow: 0 5px 20px rgba(255, 0, 0, 0.7); /* Stronger glow */
-        animation: vibrate 0.5s infinite; /* Added a subtle "vibrating" effect */
+        box-shadow: 0 5px 18px rgba(255, 59, 48, 0.55);
+        animation: vibrate 0.5s infinite;
       }
 
       .cta-button:hover {
@@ -235,22 +262,122 @@
         animation: none;
       }
 
-      /* Animation for the button to draw attention */
+      .cta-button:focus-visible,
+      .debrief-btn:focus-visible {
+        outline: 3px solid #1d1d1f;
+        outline-offset: 2px;
+      }
+
       @keyframes vibrate {
         0% {
           transform: translate(1px, 1px) rotate(0deg);
         }
         25% {
-          transform: translate(-1px, -2px) rotate(-0.5deg);
+          transform: translate(-1px, -2px) rotate(-0.4deg);
         }
         50% {
-          transform: translate(1px, 2px) rotate(0.5deg);
+          transform: translate(1px, 2px) rotate(0.4deg);
         }
         75% {
           transform: translate(-1px, 1px) rotate(0deg);
         }
         100% {
-          transform: translate(1px, -2px) rotate(-0.5deg);
+          transform: translate(1px, -2px) rotate(-0.4deg);
+        }
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1000;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-modal {
+        background: #ffffff;
+        color: #1d1d1f;
+        width: 100%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #b91c1c;
+        background: #fee2e2;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .debrief-modal h2 {
+        font-size: 20px;
+        margin: 0 0 8px;
+        line-height: 1.3;
+      }
+
+      .debrief-modal p {
+        font-size: 14px;
+        color: #4b5563;
+        margin: 0 0 12px;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 18px;
+        font-size: 14px;
+        color: #1d1d1f;
+      }
+
+      .debrief-list li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #1d1d1f;
+      }
+
+      .debrief-btn-primary {
+        background: #1d1d1f;
+        border-color: #1d1d1f;
+        color: #ffffff;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .countdown-wrapper,
+        .cta-button {
+          animation: none;
         }
       }
     </style>
@@ -259,13 +386,15 @@
     <div class="container">
       <header>
         <div class="logo-area">
-          <span class="apple-logo"></span>
-          Apple security
+          <svg class="apple-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 15a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm1-5h-2V7h2v5z"
+            />
+          </svg>
+          <span>Apple security</span>
         </div>
-        <div class="date-area">
-          Thursday
-          <br />
-          16 October 2025
+        <div class="date-area" id="dateArea">
+          Thursday<br />16 October 2025
         </div>
       </header>
 
@@ -283,16 +412,15 @@
             <strong>SECURITY BREACH ALERT:</strong>
             We have detected that your iPhone has been critically infected.
             Failure to act within the time limit below will result in
-            <strong>PERMANENT DATA LOSS</strong>
-            , corruption of your SIM card, and exposure of all private data!
+            <strong>PERMANENT DATA LOSS</strong>, corruption of your SIM card,
+            and exposure of all private data!
           </p>
 
-          <!-- STATIC Countdown Simulation -->
           <div class="countdown-wrapper">
             <div class="countdown-text">
               Time Remaining Before Irreversible Damage:
             </div>
-            <div class="timer">01:45</div>
+            <div class="timer" id="countdownTimer">01:45</div>
           </div>
 
           <div class="storage-widget">
@@ -302,15 +430,13 @@
             </div>
 
             <div class="storage-bar">
-              <!-- Updated segments based on new percentages -->
-              <div class="segment segment-photos dot-red"></div>
-              <div class="segment segment-apps dot-orange"></div>
-              <div class="segment segment-viruses dot-yellow"></div>
-              <div class="segment segment-ios dot-gray"></div>
-              <div class="segment segment-other dot-purple"></div>
+              <div class="segment-photos dot-red"></div>
+              <div class="segment-apps dot-orange"></div>
+              <div class="segment-viruses dot-yellow"></div>
+              <div class="segment-ios dot-gray"></div>
+              <div class="segment-other dot-purple"></div>
             </div>
 
-            <!-- Updated Legend -->
             <div class="storage-legend">
               <div class="legend-item">
                 <span class="legend-dot dot-red"></span>
@@ -346,10 +472,94 @@
             </ol>
           </div>
 
-          <!-- Aggressive Call to Action -->
-          <a href="#" class="cta-button">ACTIVATE VIRUS REMOVAL PROTECTION</a>
+          <button type="button" class="cta-button" id="ctaBtn">
+            ACTIVATE VIRUS REMOVAL PROTECTION
+          </button>
         </div>
       </main>
     </div>
+
+    <div
+      class="debrief-backdrop"
+      id="debriefModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debriefTitle"
+    >
+      <div class="debrief-modal">
+        <span class="debrief-badge">Tetapux Security Debrief</span>
+        <h2 id="debriefTitle">Mobile scareware &amp; fake iOS virus alert</h2>
+        <p>
+          Your device is fine. Scareware pages like this try to panic mobile
+          users into installing shady "cleaner" apps with expensive weekly
+          subscriptions, adware, or malicious configuration profiles.
+        </p>
+        <ul class="debrief-list">
+          <li>
+            <strong>Webpages cannot scan your phone:</strong> A browser tab has
+            no access to iPhone storage, SIM card health, or installed files, so
+            "(44) VIRUSES" is completely fabricated.
+          </li>
+          <li>
+            <strong>Fake storage breakdown:</strong> iOS Storage never has a
+            "Viruses / Malware" category taking up 25% of your disk.
+          </li>
+          <li>
+            <strong>Manufactured panic:</strong> The ticking countdown,
+            vibrating red button, and threats of "SIM card corruption" are built
+            to keep you from simply closing the tab.
+          </li>
+          <li>
+            <strong>Impersonated branding:</strong> Apple never delivers virus
+            warnings through random websites or asks you to install a third-party
+            removal app.
+          </li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="closeDebrief">Close</button>
+          <a class="debrief-btn debrief-btn-primary" href="/tetapux/">Back to Tetapux</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const timerEl = document.getElementById("countdownTimer");
+        let secondsLeft = 105;
+        setInterval(() => {
+          if (secondsLeft <= 0) return;
+          secondsLeft--;
+          const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+          const secs = String(secondsLeft % 60).padStart(2, "0");
+          timerEl.textContent = `${mins}:${secs}`;
+        }, 1000);
+
+        const ctaBtn = document.getElementById("ctaBtn");
+        const modal = document.getElementById("debriefModal");
+        const closeBtn = document.getElementById("closeDebrief");
+
+        const openModal = () => {
+          modal.classList.add("open");
+          closeBtn.focus();
+        };
+
+        const closeModal = () => {
+          modal.classList.remove("open");
+          ctaBtn.focus();
+        };
+
+        ctaBtn.addEventListener("click", openModal);
+        closeBtn.addEventListener("click", closeModal);
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeModal();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && modal.classList.contains("open")) {
+            closeModal();
+          }
+        });
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
 </html>
