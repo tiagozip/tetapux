@@ -22,51 +22,51 @@
         --pink: #f5c2e7;
         --teal: #94e2d5;
       }
+
+      * {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: "Segoe UI", Arial, sans-serif;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         background: linear-gradient(135deg, var(--mantle) 0%, var(--base) 100%);
         color: var(--text);
         margin: 0;
-        padding: 0;
-        min-height: 100vh;
+        padding: 24px 14px 48px;
+        min-height: 100dvh;
         overflow-x: hidden;
       }
+
       .container {
-        max-width: 700px;
-        margin: 48px auto 0 auto;
+        max-width: 720px;
+        margin: 0 auto;
         background: var(--surface0);
         border-radius: 20px;
-        box-shadow: 0 8px 32px rgba(30, 30, 46, 0.25);
-        padding: 36px 32px 100px 32px;
+        box-shadow: 0 12px 36px rgba(10, 10, 20, 0.35);
+        padding: 36px 32px;
         position: relative;
-        overflow: hidden;
-        animation: fadeInUp 1.2s cubic-bezier(0.23, 1.01, 0.32, 1) both;
+        animation: fadeInUp 0.8s cubic-bezier(0.23, 1.01, 0.32, 1) both;
       }
+
       @keyframes fadeInUp {
         0% {
           opacity: 0;
-          transform: translateY(40px);
+          transform: translateY(24px);
         }
         100% {
           opacity: 1;
           transform: translateY(0);
         }
       }
+
       .logo {
         display: flex;
         align-items: center;
         gap: 14px;
-        margin-bottom: 22px;
-        animation: fadeIn 1.2s 0.2s both;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
       }
-      @keyframes fadeIn {
-        0% {
-          opacity: 0;
-        }
-        100% {
-          opacity: 1;
-        }
-      }
+
       .logo-icon {
         width: 44px;
         height: 44px;
@@ -75,126 +75,236 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 2em;
         color: var(--base);
-        box-shadow: 0 2px 8px rgba(137, 180, 250, 0.18);
-        animation: popIn 1s 0.4s both;
+        box-shadow: 0 2px 10px rgba(137, 180, 250, 0.25);
+        flex-shrink: 0;
       }
-      @keyframes popIn {
-        0% {
-          transform: scale(0.7);
-          opacity: 0;
-        }
-        80% {
-          transform: scale(1.1);
-          opacity: 1;
-        }
-        100% {
-          transform: scale(1);
-        }
+
+      .logo-name {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        color: var(--text);
       }
+
+      .logo-sub {
+        font-size: 0.98rem;
+        color: var(--subtext1);
+        font-weight: 500;
+      }
+
       h1 {
-        font-size: 2.3em;
-        margin-bottom: 12px;
+        font-size: clamp(1.75rem, 5vw, 2.3rem);
+        margin: 0 0 12px;
         font-weight: 700;
         color: var(--blue);
-        letter-spacing: 1px;
-        animation: fadeIn 1.2s 0.5s both;
       }
+
+      h2 {
+        color: var(--blue);
+        font-size: 1.4rem;
+        margin: 0 0 16px;
+      }
+
+      section {
+        margin-top: 40px;
+      }
+
       .features {
-        display: flex;
-        gap: 28px;
-        margin: 36px 0 28px 0;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+        margin: 28px 0;
       }
+
       .feature {
         background: var(--surface1);
         border-radius: 12px;
         padding: 20px 18px;
-        flex: 1 1 180px;
-        min-width: 160px;
         text-align: center;
-        box-shadow: 0 2px 8px rgba(69, 71, 90, 0.1);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
         color: var(--subtext1);
-        transition: background 0.2s, transform 0.3s;
-        animation: fadeInUp 1.2s cubic-bezier(0.23, 1.01, 0.32, 1) both;
+        line-height: 1.55;
       }
-      .feature:hover {
-        background: var(--surface2);
-        color: var(--text);
-        transform: translateY(-6px) scale(1.04);
-        box-shadow: 0 6px 24px rgba(203, 166, 247, 0.22);
-      }
+
       .feature-title {
-        font-size: 1.15em;
+        font-size: 1.1rem;
         font-weight: 600;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
         color: var(--mauve);
       }
-      .about,
-      .faq,
-      .testimonials,
-      .global-users,
-      .security-details,
-      .vpn-story,
-      .more-faq,
-      .final-note,
-      .privacy {
-        animation: fadeIn 1.2s both;
-      }
+
       .about {
-        margin: 28px 0 36px 0;
-        font-size: 1.12em;
+        margin: 24px 0 0;
+        font-size: 1.04rem;
         line-height: 1.7;
         color: var(--subtext0);
         background: var(--surface1);
-        border-radius: 10px;
-        padding: 18px 16px;
-        box-shadow: 0 1px 4px rgba(69, 71, 90, 0.08);
+        border-radius: 12px;
+        padding: 18px 20px;
       }
+
+      .faq-item {
+        margin-bottom: 20px;
+        line-height: 1.6;
+        color: var(--subtext1);
+      }
+
+      .faq-item strong {
+        color: var(--mauve);
+        display: inline-block;
+        margin-bottom: 4px;
+      }
+
+      .testimonial-card {
+        background: var(--surface1);
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 14px;
+        color: var(--subtext1);
+        line-height: 1.6;
+      }
+
+      .testimonial-author {
+        display: inline-block;
+        margin-top: 6px;
+        font-weight: 600;
+      }
+
+      .security-list {
+        color: var(--subtext0);
+        font-size: 1.02rem;
+        line-height: 1.9;
+        padding-left: 22px;
+      }
+
+      .story-text {
+        color: var(--subtext0);
+        line-height: 1.75;
+        font-size: 1.02rem;
+      }
+
+      .cta-wrap {
+        margin-top: 36px;
+        text-align: center;
+      }
+
       .activate-btn {
-        position: absolute;
-        left: 50%;
-        bottom: 32px;
-        transform: translateX(-50%);
         background: linear-gradient(90deg, var(--blue) 0%, var(--mauve) 100%);
         color: var(--base);
         border: none;
-        border-radius: 32px;
-        padding: 20px 48px;
-        font-size: 1.25em;
+        border-radius: 999px;
+        padding: 18px 42px;
+        font-size: 1.15rem;
         font-weight: 700;
         cursor: pointer;
-        box-shadow: 0 4px 16px rgba(137, 180, 250, 0.18);
-        transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
-        letter-spacing: 1px;
-        animation: fadeInUp 1.2s 1s both;
+        box-shadow: 0 6px 20px rgba(137, 180, 250, 0.25);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        letter-spacing: 0.4px;
       }
+
       .activate-btn:hover {
-        background: linear-gradient(90deg, var(--mauve) 0%, var(--blue) 100%);
-        box-shadow: 0 6px 24px rgba(203, 166, 247, 0.22);
+        transform: scale(1.03);
+        box-shadow: 0 8px 26px rgba(203, 166, 247, 0.35);
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(12, 12, 22, 0.82);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-modal {
+        width: 100%;
+        max-width: 540px;
+        background: var(--mantle);
         color: var(--text);
-        transform: scale(1.07);
+        border: 1px solid var(--surface2);
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        text-align: left;
       }
-      .global-users #testimonial-display {
-        animation: fadeIn 1.2s both;
-        transition: opacity 0.5s, transform 0.5s;
+
+      .debrief-badge {
+        display: inline-block;
+        background: rgba(137, 180, 250, 0.16);
+        color: var(--blue);
+        border: 1px solid rgba(137, 180, 250, 0.35);
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 10px;
       }
+
+      .debrief-modal h3 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+        color: #fff;
+      }
+
+      .debrief-modal p {
+        margin: 0 0 12px;
+        color: var(--subtext1);
+        font-size: 0.94rem;
+        line-height: 1.55;
+      }
+
+      .debrief-modal ul {
+        margin: 0 0 18px 18px;
+        color: var(--text);
+        font-size: 0.91rem;
+        line-height: 1.55;
+      }
+
+      .debrief-modal li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        background: var(--blue);
+        color: var(--base);
+        border: none;
+        border-radius: 8px;
+        padding: 9px 18px;
+        font-weight: 700;
+        font-size: 0.92rem;
+        cursor: pointer;
+      }
+
       @media (max-width: 600px) {
         .container {
-          padding: 18px 6px 100px 6px;
-        }
-        .features {
-          flex-direction: column;
-          gap: 18px;
-        }
-        .feature {
-          min-width: 0;
+          padding: 22px 16px;
+          border-radius: 14px;
         }
         .activate-btn {
-          width: 95%;
-          padding: 16px 0;
-          font-size: 1em;
+          width: 100%;
+          padding: 16px 20px;
+          font-size: 1.02rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
         }
       }
     </style>
@@ -202,28 +312,23 @@
   <body>
     <div class="container">
       <div class="logo">
-        <div class="logo-icon">🛡️</div>
-        <span
-          style="
-            font-size: 1.35em;
-            font-weight: 700;
-            letter-spacing: 1px;
-            color: var(--text);
-          "
-        >
-          Pro VPN
-        </span>
-        <span style="font-size: 1em; color: var(--subtext1); font-weight: 500">
-          Free Proxy VPN
-        </span>
+        <div class="logo-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M9 12L11 14L15.5 9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <span class="logo-name">Pro VPN</span>
+        <span class="logo-sub">Free Proxy VPN</span>
       </div>
-      <h1>Modern, Fast & Private</h1>
+
+      <h1>Modern, Fast &amp; Private</h1>
+
       <div class="features">
         <div class="feature">
           <div class="feature-title">Ultra-Fast Speeds</div>
           <div>
-            Connect to servers with up to 10Gbps for streaming, gaming, and
-            browsing.
+            Connect to servers with up to 10Gbps for streaming, gaming, and browsing.
           </div>
         </div>
         <div class="feature">
@@ -245,166 +350,79 @@
           </div>
         </div>
       </div>
+
       <div class="about">
-        <strong>About Pro VPN:</strong>
-        <br />
+        <strong>About Pro VPN:</strong><br />
         Pro VPN is your gateway to a safer, faster, and more open internet. You
         get instant access to secure proxy servers, advanced privacy, and a
         truly modern experience. Our Bitcoin-style encryption ensures your data
         is protected at all times. Join thousands who trust Pro VPN for their
         online freedom.
       </div>
-      <section class="faq" style="margin: 40px 0 0 0">
-        <h2 style="color: var(--blue); font-size: 1.5em; margin-bottom: 18px">
-          Frequently Asked Questions
-        </h2>
-        <div style="margin-bottom: 22px">
-          <strong style="color: var(--mauve)">What is a VPN?</strong>
-          <br />
+
+      <section class="faq">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+          <strong>What is a VPN?</strong><br />
           A VPN (Virtual Private Network) encrypts your internet connection,
           protecting your data and privacy while allowing you to access content
           securely from anywhere.
         </div>
-        <div style="margin-bottom: 22px">
-          <strong style="color: var(--mauve)">Is Pro VPN really free?</strong>
-          <br />
+        <div class="faq-item">
+          <strong>Is Pro VPN really free?</strong><br />
           Yes! Pro VPN offers a free proxy VPN service with no hidden fees.
           Enjoy unlimited bandwidth and privacy at no cost.
         </div>
-        <div style="margin-bottom: 22px">
-          <strong style="color: var(--mauve)">
-            How do I activate Pro VPN?
-          </strong>
-          <br />
+        <div class="faq-item">
+          <strong>How do I activate Pro VPN?</strong><br />
           Simply click the "Activate VPN for Free" button at the bottom of this
           page and follow the instructions.
         </div>
-        <div style="margin-bottom: 22px">
-          <strong style="color: var(--mauve)">Does Pro VPN keep logs?</strong>
-          <br />
+        <div class="faq-item">
+          <strong>Does Pro VPN keep logs?</strong><br />
           No. We have a strict zero-logs policy. Your browsing activity is never
           tracked, stored, or sold.
         </div>
-        <div style="margin-bottom: 22px">
-          <strong style="color: var(--mauve)">
-            Can I use Pro VPN on any device?
-          </strong>
-          <br />
+        <div class="faq-item">
+          <strong>Can I use Pro VPN on any device?</strong><br />
           Yes! Pro VPN works on all major devices and platforms, including
           Windows, macOS, Linux, Android, and iOS.
         </div>
       </section>
-      <section class="testimonials" style="margin: 48px 0 0 0">
-        <h2 style="color: var(--blue); font-size: 1.5em; margin-bottom: 18px">
-          What Our Users Say
-        </h2>
-        <div
-          style="
-            background: var(--surface1);
-            border-radius: 10px;
-            padding: 18px;
-            margin-bottom: 18px;
-            color: var(--subtext1);
-          "
-        >
+
+      <section class="testimonials">
+        <h2>What Our Users Say</h2>
+        <div class="testimonial-card">
           <em>
             "Pro VPN is the fastest free VPN I've ever used. Streaming is smooth
             and my privacy is protected!"
-          </em>
-          <br />
-          <span style="color: var(--green); font-weight: 600">— Alex, UK</span>
+          </em><br />
+          <span class="testimonial-author" style="color: var(--green);">— Alex, UK</span>
         </div>
-        <div
-          style="
-            background: var(--surface1);
-            border-radius: 10px;
-            padding: 18px;
-            margin-bottom: 18px;
-            color: var(--subtext1);
-          "
-        >
+        <div class="testimonial-card">
           <em>
             "I love the modern look and how easy it is to use. Highly
             recommended for anyone who values security."
-          </em>
-          <br />
-          <span style="color: var(--blue); font-weight: 600">
-            — Priya, India
-          </span>
+          </em><br />
+          <span class="testimonial-author" style="color: var(--blue);">— Priya, India</span>
         </div>
-        <div
-          style="
-            background: var(--surface1);
-            border-radius: 10px;
-            padding: 18px;
-            margin-bottom: 18px;
-            color: var(--subtext1);
-          "
-        >
+        <div class="testimonial-card">
           <em>
             "No logs, no ads, just pure privacy. Pro VPN is my go-to for safe
             browsing."
-          </em>
-          <br />
-          <span style="color: var(--mauve); font-weight: 600">
-            — Jordan, USA
-          </span>
+          </em><br />
+          <span class="testimonial-author" style="color: var(--mauve);">— Jordan, USA</span>
         </div>
       </section>
-      <section class="global-users" style="margin: 48px 0 0 0">
-        <h2 style="color: var(--blue); font-size: 1.5em; margin-bottom: 18px">
-          See What Users Say Around the World
-        </h2>
-        <div
-          id="testimonial-display"
-          style="
-            background: var(--surface1);
-            border-radius: 10px;
-            padding: 18px;
-            color: var(--subtext1);
-            min-height: 80px;
-            transition: background 0.2s;
-          "
-        ></div>
-        <script>
-          const locations = [
-            { city: "London", country: "UK", color: "var(--green)" },
-            { city: "Berlin", country: "Germany", color: "var(--yellow)" },
-            { city: "New York", country: "USA", color: "var(--mauve)" },
-            { city: "Sydney", country: "Australia", color: "var(--teal)" },
-            { city: "Tokyo", country: "Japan", color: "var(--pink)" },
-            { city: "Rio de Janeiro", country: "Brazil", color: "var(--red)" },
-            { city: "Delhi", country: "India", color: "var(--blue)" },
-            { city: "Paris", country: "France", color: "var(--subtext1)" },
-            { city: "Toronto", country: "Canada", color: "var(--blue)" },
-            {
-              city: "Cape Town",
-              country: "South Africa",
-              color: "var(--green)",
-            },
-            { city: "Moscow", country: "Russia", color: "var(--yellow)" },
-            { city: "Madrid", country: "Spain", color: "var(--red)" },
-            { city: "Rome", country: "Italy", color: "var(--mauve)" },
-            { city: "Singapore", country: "Singapore", color: "var(--teal)" },
-            { city: "Dubai", country: "UAE", color: "var(--yellow)" },
-          ];
-          const reviewText =
-            '<em>"Pro VPN is the fastest free VPN I\'ve ever used. Streaming is smooth and my privacy is protected!"</em>';
-          const name = "Alex";
-          const display = document.getElementById("testimonial-display");
-          function showTestimonial() {
-            const loc = locations[Math.floor(Math.random() * locations.length)];
-            display.innerHTML = `${reviewText}<br><span style="color:${loc.color};font-weight:600;">— ${name}, ${loc.city}, ${loc.country}</span>`;
-          }
-          showTestimonial();
-          setInterval(showTestimonial, 3000);
-        </script>
+
+      <section class="global-users">
+        <h2>See What Users Say Around the World</h2>
+        <div id="testimonial-display" class="testimonial-card" style="min-height: 84px;"></div>
       </section>
-      <section class="security-details" style="margin: 48px 0 0 0">
-        <h2 style="color: var(--blue); font-size: 1.5em; margin-bottom: 18px">
-          Advanced Security Features
-        </h2>
-        <ul style="color: var(--subtext0); font-size: 1.08em; line-height: 2">
+
+      <section class="security-details">
+        <h2>Advanced Security Features</h2>
+        <ul class="security-list">
           <li>Bitcoin-style 256-bit AES encryption for all connections</li>
           <li>DNS and IPv6 leak protection</li>
           <li>Automatic kill switch for maximum safety</li>
@@ -414,11 +432,10 @@
           <li>All traffic protected by Bitcoin-style cryptography</li>
         </ul>
       </section>
-      <section class="vpn-story" style="margin: 48px 0 0 0">
-        <h2 style="color: var(--blue); font-size: 1.5em; margin-bottom: 18px">
-          Why Millions Choose Pro VPN
-        </h2>
-        <p style="color: var(--subtext0); line-height: 1.8; font-size: 1.08em">
+
+      <section class="vpn-story">
+        <h2>Why Millions Choose Pro VPN</h2>
+        <p class="story-text">
           In today's digital world, privacy is more important than ever. Pro VPN
           was created to empower users everywhere to take control of their
           online experience. Whether you're streaming your favorite shows,
@@ -427,10 +444,9 @@
           providing the fastest, most reliable, and most secure VPN service
           available—free for everyone. With Bitcoin-style encryption, your data
           is protected by the same technology that secures the world's leading
-          cryptocurrency. Join the movement and experience true internet
-          freedom.
+          cryptocurrency. Join the movement and experience true internet freedom.
         </p>
-        <p style="color: var(--subtext0); line-height: 1.8; font-size: 1.08em">
+        <p class="story-text">
           With servers in over 50 countries, Pro VPN lets you bypass censorship,
           access global content, and stay anonymous online. Our zero-logs policy
           means your activity is never tracked, and our advanced Bitcoin-style
@@ -439,56 +455,122 @@
           security needs.
         </p>
       </section>
-      <section class="more-faq" style="margin: 48px 0 0 0">
-        <h2 style="color: var(--blue); font-size: 1.5em; margin-bottom: 18px">
-          More Questions?
-        </h2>
-        <div style="margin-bottom: 22px">
-          <strong style="color: var(--mauve)">
-            Can I use Pro VPN for streaming?
-          </strong>
-          <br />
+
+      <section class="more-faq">
+        <h2>More Questions?</h2>
+        <div class="faq-item">
+          <strong>Can I use Pro VPN for streaming?</strong><br />
           Absolutely! Pro VPN is optimized for streaming services worldwide, so
           you can enjoy your favorite content without buffering or restrictions.
         </div>
-        <div style="margin-bottom: 22px">
-          <strong style="color: var(--mauve)">
-            Is there a bandwidth limit?
-          </strong>
-          <br />
+        <div class="faq-item">
+          <strong>Is there a bandwidth limit?</strong><br />
           No, Pro VPN offers unlimited bandwidth for all users, free of charge.
         </div>
-        <div style="margin-bottom: 22px">
-          <strong style="color: var(--mauve)">How do I get support?</strong>
-          <br />
+        <div class="faq-item">
+          <strong>How do I get support?</strong><br />
           Our support team is available 24/7. Contact us via live chat or email
           for any questions or issues.
         </div>
-        <div style="margin-bottom: 22px">
-          <strong style="color: var(--mauve)">
-            Can I use Pro VPN on public Wi-Fi?
-          </strong>
-          <br />
+        <div class="faq-item">
+          <strong>Can I use Pro VPN on public Wi-Fi?</strong><br />
           Yes! Pro VPN protects your data on any network, including unsecured
           public Wi-Fi hotspots.
         </div>
       </section>
-      <section class="final-note" style="margin: 48px 0 0 0">
-        <h2 style="color: var(--blue); font-size: 1.5em; margin-bottom: 18px">
-          Ready to Experience True Privacy?
-        </h2>
-        <p style="color: var(--subtext0); line-height: 1.7; font-size: 1.08em">
+
+      <section class="final-note">
+        <h2>Ready to Experience True Privacy?</h2>
+        <p class="story-text">
           Scroll down and activate your free VPN now. Join millions of users
           worldwide who trust Pro VPN for speed, security, and freedom.
         </p>
       </section>
-      <button
-        class="activate-btn"
-        onclick="window.location.href='/tetapux/pages/winr-captcha.html'"
-      >
-        Activate VPN for Free
-      </button>
+
+      <div class="cta-wrap">
+        <button type="button" class="activate-btn" id="activateBtn">
+          Activate VPN for Free
+        </button>
+      </div>
     </div>
+
+    <div class="debrief-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-modal">
+        <span class="debrief-badge">Tetapux Security Debrief</span>
+        <h3 id="debriefTitle">Fake Free-VPN Lure &amp; Redirect Funnel</h3>
+        <p>
+          In real malware campaigns, "100% free unlimited 10Gbps VPN" landing pages
+          are used as lures that redirect victims to fake CAPTCHA (ClickFix) traps,
+          malicious browser extensions, or trojanized installers.
+        </p>
+        <ul>
+          <li><strong>Nonsense security buzzwords:</strong> "Bitcoin-style 256-bit AES encryption" is meaningless techno-marketing. Bitcoin does not encrypt VPN tunnels.</li>
+          <li><strong>Recycled fake reviews:</strong> Notice the global ticker repeats the exact same quote from "Alex" across 15 different cities.</li>
+          <li><strong>Too-good-to-be-true economics:</strong> Running 10Gbps servers in 50+ countries costs real money. When an unknown VPN is "free, unlimited, no ads, zero logs," you or your bandwidth are the product.</li>
+          <li><strong>Missing verifiable identity:</strong> There is no company name, legal entity, independent audit, or real privacy policy anywhere on the page.</li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="closeDebriefBtn">Got it</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const locations = [
+        { city: "London", country: "UK", color: "var(--green)" },
+        { city: "Berlin", country: "Germany", color: "var(--yellow)" },
+        { city: "New York", country: "USA", color: "var(--mauve)" },
+        { city: "Sydney", country: "Australia", color: "var(--teal)" },
+        { city: "Tokyo", country: "Japan", color: "var(--pink)" },
+        { city: "Rio de Janeiro", country: "Brazil", color: "var(--red)" },
+        { city: "Delhi", country: "India", color: "var(--blue)" },
+        { city: "Paris", country: "France", color: "var(--subtext1)" },
+        { city: "Toronto", country: "Canada", color: "var(--blue)" },
+        { city: "Cape Town", country: "South Africa", color: "var(--green)" },
+        { city: "Moscow", country: "Russia", color: "var(--yellow)" },
+        { city: "Madrid", country: "Spain", color: "var(--red)" },
+        { city: "Rome", country: "Italy", color: "var(--mauve)" },
+        { city: "Singapore", country: "Singapore", color: "var(--teal)" },
+        { city: "Dubai", country: "UAE", color: "var(--yellow)" }
+      ];
+
+      const reviewText = '<em>"Pro VPN is the fastest free VPN I\'ve ever used. Streaming is smooth and my privacy is protected!"</em>';
+      const display = document.getElementById("testimonial-display");
+      const activateBtn = document.getElementById("activateBtn");
+      const debriefBackdrop = document.getElementById("debriefBackdrop");
+      const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let locIndex = 0;
+      function showTestimonial() {
+        const loc = locations[locIndex % locations.length];
+        locIndex++;
+        display.innerHTML = `${reviewText}<br /><span class="testimonial-author" style="color:${loc.color};">— Alex, ${loc.city}, ${loc.country}</span>`;
+      }
+
+      showTestimonial();
+      if (!reducedMotion) {
+        setInterval(showTestimonial, 3000);
+      }
+
+      activateBtn.addEventListener("click", () => {
+        debriefBackdrop.classList.add("open");
+      });
+
+      closeDebriefBtn.addEventListener("click", () => {
+        debriefBackdrop.classList.remove("open");
+      });
+
+      debriefBackdrop.addEventListener("click", (event) => {
+        if (event.target === debriefBackdrop) debriefBackdrop.classList.remove("open");
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefBackdrop.classList.contains("open")) {
+          debriefBackdrop.classList.remove("open");
+        }
+      });
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
 </html>
-<!-- I will activate my VPN for free. -->

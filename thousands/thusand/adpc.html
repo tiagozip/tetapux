@@ -6,52 +6,101 @@
     <title>Top 10 Tips for Faster Web Browsing!</title>
     <style>
       :root {
-        --ad-spawn-rate: 500ms; /* Initial time between automatic spawns */
+        --ad-spawn-rate: 650ms;
         --ad-z-base: 100;
       }
 
+      * {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: sans-serif;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         margin: 0;
         background-color: #f0f2f5;
-        color: #333;
-        overflow-x: hidden; /* Prevent horizontal scroll from off-screen ads */
-        min-height: 200vh; /* Ensure scrolling is possible */
-        position: relative; /* Needed for absolute positioning of ads */
+        color: #222;
+        overflow-x: hidden;
+        min-height: 160vh;
+        position: relative;
+      }
+
+      .top-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: #161b26;
+        color: #eef2ff;
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 0.85rem;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .toolbar-btn {
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 5px 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .toolbar-btn.secondary {
+        background: #2d3548;
       }
 
       #main-content {
         max-width: 800px;
         margin: 20px auto;
-        padding: 20px;
+        padding: 24px;
         background-color: #fff;
+        border-radius: 8px;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        position: relative; /* Keep content positioning context */
-        z-index: 1; /* Above initial body background */
+        position: relative;
+        z-index: 1;
       }
 
       h1 {
         color: #1a0dab;
+        margin-top: 0;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+      }
+
+      h2 {
+        color: #1f2937;
+        font-size: 1.2rem;
+        margin-top: 1.4em;
       }
 
       p {
-        line-height: 1.6;
+        line-height: 1.65;
         margin-bottom: 1em;
       }
 
-      /* --- AD STYLES --- */
       .ad-container {
-        position: fixed; /* Or absolute for some types */
+        position: fixed;
         background-color: #f9f9f9;
-        border: 1px solid #ccc;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-        padding: 5px;
-        overflow: hidden; /* Prevent content spilling */
-        transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        border: 1px solid #bbb;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+        padding: 8px;
+        overflow: hidden;
+        transition: opacity 0.4s ease, transform 0.4s ease;
         opacity: 0;
-        transform: scale(0.5);
+        transform: scale(0.7);
         transform-origin: center center;
-        color: #000; /* Default ad text color */
+        color: #000;
+        max-width: calc(100vw - 20px);
       }
 
       .ad-container.visible {
@@ -61,39 +110,40 @@
 
       .ad-close {
         position: absolute;
-        top: 1px;
-        right: 1px;
-        width: 15px;
-        height: 15px;
+        top: 3px;
+        right: 3px;
+        width: 18px;
+        height: 18px;
         background-color: #eee;
-        border: 1px solid #aaa;
-        color: #555;
-        font-size: 9px;
-        line-height: 13px;
+        border: 1px solid #999;
+        color: #333;
+        font-size: 10px;
+        line-height: 16px;
         text-align: center;
         cursor: pointer;
-        z-index: 10; /* Above ad content */
-        font-weight: bold;
+        z-index: 10;
+        font-weight: 700;
         user-select: none;
-        transition: transform 0.1s ease;
+        padding: 0;
+        transition: transform 0.12s ease;
       }
+
       .ad-close:hover {
         background-color: #ddd;
         color: #000;
       }
-      .ad-close:active {
-        transform: scale(0.9);
-      }
-      /* Evil close button variations */
+
       .ad-close.tiny {
-        width: 8px;
-        height: 8px;
-        font-size: 5px;
-        line-height: 6px;
+        width: 12px;
+        height: 12px;
+        font-size: 7px;
+        line-height: 10px;
       }
+
       .ad-close.moving:hover {
-        transform: translate(15px, -10px) rotate(90deg);
-      } /* Move away on hover */
+        transform: translate(-18px, 12px) rotate(90deg);
+      }
+
       .ad-close.fake-graphic {
         background-color: transparent;
         border: none;
@@ -106,6 +156,7 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
+        gap: 5px;
         width: 100%;
         height: 100%;
         font-size: 12px;
@@ -113,254 +164,356 @@
         cursor: pointer;
       }
 
-      .ad-content img {
-        max-width: 90%;
-        max-height: 60%;
-        margin-bottom: 5px;
-      }
       .ad-content strong {
-        color: #d93025; /* Red attention grabber */
+        color: #d93025;
         font-size: 14px;
       }
+
       .ad-content small {
-        font-size: 9px;
+        font-size: 10px;
         color: #5f6368;
-        margin-top: 3px;
-      }
-      .ad-content button,
-      .ad-content .fake-button {
-        background-color: #4285f4; /* Google Blue */
-        color: white;
-        border: none;
-        padding: 5px 10px;
-        font-size: 11px;
-        border-radius: 3px;
-        margin-top: 8px;
-        cursor: pointer;
-        text-transform: uppercase;
-      }
-      .ad-content button:hover,
-      .ad-content .fake-button:hover {
-        background-color: #3367d6;
       }
 
-      /* --- Specific Ad Type Styles --- */
+      .ad-content button,
+      .ad-content .fake-button {
+        background-color: #1a73e8;
+        color: #fff;
+        border: none;
+        padding: 6px 12px;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 4px;
+        margin-top: 4px;
+        cursor: pointer;
+      }
+
+      .ad-content button:hover,
+      .ad-content .fake-button:hover {
+        background-color: #1558b0;
+      }
+
       .ad-banner-top {
-        top: 0;
+        top: 48px;
         left: 50%;
-        transform: translateX(-50%) scale(0.5);
-        width: 728px;
-        height: 90px;
-        background-color: yellow;
+        transform: translateX(-50%) scale(0.8);
+        width: min(720px, calc(100vw - 24px));
+        min-height: 78px;
       }
+
+      .ad-banner-top.visible {
+        transform: translateX(-50%) scale(1);
+      }
+
       .ad-banner-side {
-        top: 150px;
-        width: 160px;
-        height: 600px;
-        background-color: lightblue;
+        top: 140px;
+        width: 155px;
+        height: 360px;
       }
+
       .ad-banner-side.left {
         left: 10px;
       }
+
       .ad-banner-side.right {
         right: 10px;
       }
 
       .ad-popup {
-        top: 50%;
-        left: 50%;
-        width: 300px;
-        height: 250px;
-        transform: translate(-50%, -50%) scale(0.5);
-        background-color: #fffacd; /* Light yellow */
-        border: 2px dashed red;
+        width: min(290px, calc(100vw - 28px));
+        min-height: 220px;
+        background-color: #fffacd;
+        border: 2px dashed #d93025;
       }
 
       .ad-floating {
-        width: 120px;
-        height: 120px;
+        width: 116px;
+        height: 116px;
         border-radius: 50%;
         background: radial-gradient(circle, #ffcc00, #ff6600);
         animation: floatPulse 1.5s ease-in-out infinite alternate;
       }
+
       @keyframes floatPulse {
         0% {
           transform: scale(1);
           box-shadow: 0 0 10px #ffcc00;
         }
         100% {
-          transform: scale(1.1);
+          transform: scale(1.08);
           box-shadow: 0 0 20px #ff6600;
         }
       }
 
       .ad-video-placeholder {
-        width: 320px;
-        height: 180px;
-        background-color: #222;
+        width: min(300px, calc(100vw - 28px));
+        height: 170px;
+        background-color: #202020;
         color: #fff;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
-        font-size: 10px;
+        font-size: 11px;
         border: 3px solid #555;
       }
+
       .ad-video-placeholder::before {
-        /* Fake play icon */
-        content: "▶";
-        font-size: 40px;
-        color: rgba(255, 255, 255, 0.5);
-        margin-bottom: 10px;
-        text-shadow: 0 0 5px black;
+        content: "\25B6";
+        font-size: 36px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 6px;
       }
+
       .ad-video-placeholder .loading-spinner {
         border: 4px solid #f3f3f3;
-        border-top: 4px solid #f44336; /* Red spinner */
+        border-top: 4px solid #f44336;
         border-radius: 50%;
-        width: 30px;
-        height: 30px;
+        width: 26px;
+        height: 26px;
         animation: spin 1s linear infinite;
-        margin-top: 10px;
+        margin-top: 8px;
       }
+
       @keyframes spin {
-        0% {
-          transform: rotate(0deg);
-        }
-        100% {
-          transform: rotate(360deg);
-        }
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
       }
 
       .ad-notification {
-        bottom: 20px;
-        left: 20px;
-        width: 350px;
-        height: 80px;
-        background-color: #e9e9e9;
+        width: min(320px, calc(100vw - 24px));
+        min-height: 76px;
+        background-color: #ececec;
         border: 1px solid #bdbdbd;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
         display: flex;
         align-items: center;
-        padding: 10px;
+        gap: 10px;
+        padding: 10px 24px 10px 12px;
         font-size: 13px;
       }
-      .ad-notification .icon {
-        font-size: 24px;
-        margin-right: 10px;
-      }
+
       .ad-notification strong {
         font-size: 14px;
         color: #1e88e5;
-      } /* Blue heading */
+      }
 
       .ad-interstitial {
-        top: 0;
-        left: 0;
+        inset: 0;
         width: 100vw;
-        height: 100vh;
-        background-color: rgba(0, 0, 0, 0.85);
-        color: white;
+        max-width: 100vw;
+        height: 100dvh;
+        background-color: rgba(0, 0, 0, 0.88);
+        color: #fff;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         text-align: center;
-        padding: 20px;
-        z-index: 1000 !important; /* Should be on top */
-        transform: scale(1); /* No initial scaling */
+        padding: 24px;
+        z-index: 1200 !important;
+        transform: scale(1);
         opacity: 0;
         transition: opacity 0.3s ease-in;
       }
+
       .ad-interstitial.visible {
         opacity: 1;
       }
+
       .ad-interstitial h2 {
-        font-size: 2.5em;
-        color: #ff4444;
-        margin-bottom: 20px;
+        font-size: clamp(1.6rem, 5vw, 2.5rem);
+        color: #ff5555;
+        margin-bottom: 14px;
       }
+
       .ad-interstitial p {
-        font-size: 1.2em;
-        margin-bottom: 30px;
+        font-size: 1.15rem;
+        margin-bottom: 24px;
       }
+
       .ad-interstitial .interstitial-close {
-        /* Style specifically for interstitial close button */
         position: absolute;
-        top: 20px;
-        right: 20px;
-        font-size: 20px;
+        top: 18px;
+        right: 18px;
+        font-size: 18px;
         background: rgba(255, 255, 255, 0.2);
-        border: 1px solid white;
-        color: white;
-        width: 30px;
-        height: 30px;
-        line-height: 28px;
+        border: 1px solid #fff;
+        color: #fff;
+        width: 34px;
+        height: 34px;
+        line-height: 30px;
         border-radius: 50%;
+      }
+
+      .ad-interstitial .cta-big {
+        background: #22c55e;
+        color: #052e16;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
       }
 
       #final-overlay {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background-color: #0000aa; /* BSOD Blue */
+        inset: 0;
+        background-color: #0000aa;
         color: #ffffff;
-        font-family: "Courier New", Courier, monospace;
-        display: none; /* Hidden initially */
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        display: none;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         text-align: center;
-        z-index: 99999;
-        padding: 5%;
-        font-size: 1.5vw; /* Responsive font size */
-        white-space: pre-wrap; /* Allow line breaks */
-        line-height: 1.4;
+        z-index: 9000;
+        padding: 24px;
+        font-size: clamp(0.92rem, 2.1vw, 1.25rem);
+        line-height: 1.5;
       }
+
       #final-overlay.visible {
         display: flex;
-        animation: fadeInFinal 0.5s ease-in;
       }
-      @keyframes fadeInFinal {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
+
       #final-overlay span {
         background-color: #ffffff;
         color: #0000aa;
-        padding: 0.1em 0.3em;
+        padding: 0.1em 0.35em;
         margin: 0 0.2em;
+      }
+
+      .bsod-actions {
+        margin-top: 20px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .bsod-btn {
+        background: #fff;
+        color: #0000aa;
+        border: none;
+        padding: 10px 18px;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 14, 24, 0.8);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-modal {
+        width: 100%;
+        max-width: 540px;
+        background: #ffffff;
+        color: #111827;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+        text-align: left;
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        background: #dbeafe;
+        color: #1d4ed8;
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .debrief-modal h3 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+      }
+
+      .debrief-modal p {
+        margin: 0 0 12px;
+        color: #374151;
+        font-size: 0.94rem;
+      }
+
+      .debrief-modal ul {
+        margin: 0 0 18px 18px;
+        color: #1f2937;
+        font-size: 0.92rem;
+      }
+
+      .debrief-modal li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .debrief-btn {
+        background: #2563eb;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 16px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+
+      .debrief-btn.secondary {
+        background: #e5e7eb;
+        color: #111827;
+      }
+
+      @media (max-width: 720px) {
+        .ad-banner-side {
+          display: none;
+        }
+        #main-content {
+          margin: 12px;
+          padding: 16px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
       }
     </style>
   </head>
   <body>
-    <!-- Audio Elements (Hidden) -->
-    <audio
-      id="audio-bing"
-      src="https://cdn.freesound.org/previews/270/270331_4976890-lq.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="audio-cash"
-      src="https://cdn.freesound.org/previews/516/516823_4976890-lq.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="audio-error"
-      src="https://cdn.freesound.org/previews/179/179159_3377999-lq.mp3"
-      preload="auto"
-    ></audio>
-    <!-- Add more sounds as needed -->
-
-    <div id="ad-space">
-      <!-- Ads will be injected here -->
+    <div class="top-toolbar">
+      <span>Ad-Pocalypse Simulation — Ads spawned: <strong id="adCountLabel">0</strong></span>
+      <div class="toolbar-actions">
+        <button type="button" class="toolbar-btn secondary" id="togglePauseBtn">Pause Ads</button>
+        <button type="button" class="toolbar-btn" id="openDebriefBtn">Inspect Red Flags</button>
+      </div>
     </div>
+
+    <div id="ad-space"></div>
 
     <div id="main-content">
       <h1>Top 10 Revolutionary Tips for Faster Web Browsing in 2025!</h1>
@@ -400,7 +553,6 @@
         consequat.
       </p>
 
-      <!-- Add more fake tips -->
       <h2>Tip 4: Harnessing Dark Matter Bandwidth</h2>
       <p>
         Nunc LOREM viverra imperdiet enim. Fusce est. Vivamus LOREM a tellus.
@@ -419,305 +571,342 @@
     </div>
 
     <div id="final-overlay">
-      <p>:-(</p>
+      <p style="font-size: 3em; margin: 0 0 12px;">:-(</p>
       <p>Your PC ran into an AD-POCALYPSE and needs to restart.</p>
+      <p>We're just collecting some ad revenue info, then we'll restart for you.</p>
+      <p><span id="progress-percent">0</span>% complete</p>
       <p>
-        We're just collecting some ad revenue info, then we'll restart for you.
-      </p>
-      <p>
-        <span id="progress-percent">0</span>
-        % complete
-      </p>
-      <br />
-      <p>
-        If you'd like to know more, you can search online later for this error:
-        <br />
+        If you'd like to know more, you can search online later for this error:<br />
         AD_OVERLOAD_FATAL_EXCEPTION
       </p>
       <p>Stop code: 0xDEADBEEF (Sponsored by BuyStuffNow!)</p>
+      <div class="bsod-actions">
+        <button type="button" class="bsod-btn" id="bsodDebriefBtn">See Red Flags</button>
+        <button type="button" class="bsod-btn" id="bsodResetBtn">Restart Demo</button>
+      </div>
+    </div>
+
+    <div class="debrief-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-modal">
+        <span class="debrief-badge">Tetapux Security Debrief</span>
+        <h3 id="debriefTitle">Adware &amp; Malvertising Dark Patterns</h3>
+        <p id="debriefTriggerNote">
+          This page exaggerates real malvertising and deceptive-ad tactics used on low-trust websites to hijack clicks and push unwanted downloads.
+        </p>
+        <ul>
+          <li><strong>Deceptive close buttons:</strong> Tiny, dodging, or painted-on "X" icons are designed to make you misclick the ad or spawn more popups.</li>
+          <li><strong>Fake system alerts &amp; prizes:</strong> "System Alert! Potential Threat Detected", "Download FREE RAM", and "1,000th visitor" popups are classic social-engineering bait.</li>
+          <li><strong>Click-hijacking overlays:</strong> Interstitials and background click traps turn normal reading or scrolling into ad triggers.</li>
+          <li><strong>Fake BSOD crash screens:</strong> A browser tab cannot blue-screen your OS. Press Escape or close the tab instead of clicking anything on screen.</li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn secondary" id="clearAdsBtn">Clear Ads &amp; Reset</button>
+          <button type="button" class="debrief-btn" id="closeDebriefBtn">Continue Demo</button>
+        </div>
+      </div>
     </div>
 
     <script>
       const adSpace = document.getElementById("ad-space");
       const finalOverlay = document.getElementById("final-overlay");
       const progressPercent = document.getElementById("progress-percent");
+      const adCountLabel = document.getElementById("adCountLabel");
+      const togglePauseBtn = document.getElementById("togglePauseBtn");
+      const openDebriefBtn = document.getElementById("openDebriefBtn");
+      const bsodDebriefBtn = document.getElementById("bsodDebriefBtn");
+      const bsodResetBtn = document.getElementById("bsodResetBtn");
+      const debriefBackdrop = document.getElementById("debriefBackdrop");
+      const debriefTriggerNote = document.getElementById("debriefTriggerNote");
+      const clearAdsBtn = document.getElementById("clearAdsBtn");
+      const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
       let adCounter = 0;
-      let currentZIndex = parseInt(
-        getComputedStyle(document.documentElement).getPropertyValue(
-          "--ad-z-base"
-        )
-      );
-      let maxAds = 70; // Set a limit before the "crash"
-      let spawnInterval = parseInt(
-        getComputedStyle(document.documentElement).getPropertyValue(
-          "--ad-spawn-rate"
-        )
-      );
+      let currentZIndex = 100;
+      const maxAds = 45;
+      let spawnInterval = reducedMotion ? 2200 : 850;
       let spawnTimerId = null;
+      let bsodIntervalId = null;
+      let isPaused = false;
+      let audioCtx = null;
 
-      const sounds = {
-        bing: document.getElementById("audio-bing"),
-        cash: document.getElementById("audio-cash"),
-        error: document.getElementById("audio-error"),
-      };
+      function playTone(type) {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+          if (type === "error") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(190, now);
+            osc.frequency.linearRampToValueAtTime(110, now + 0.14);
+          } else if (type === "cash") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.setValueAtTime(990, now + 0.06);
+          } else {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(520, now);
+          }
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } catch (err) {
+          return;
+        }
+      }
 
-      // --- AD TEMPLATES ---
-      const adTemplates = [
-        // Banner Top
-        () => `<div class="ad-container ad-banner-top" style="z-index: ${getZIndex()}; background-color: hsl(${
-          Math.random() * 360
-        }, 100%, 85%);">
-                      ${createCloseButton()}
-                      <div class="ad-content">
-                        <strong>MEGA DEALS! CLICK HERE!</strong> Don't Miss Out! Limited Time Offer!
-                        <small>Advertorial-${Math.random()
-                          .toString(16)
-                          .substring(2, 8)}</small>
-                      </div>
-                   </div>`,
-        // Banner Side Left
-        () => `<div class="ad-container ad-banner-side left" style="z-index: ${getZIndex()}; top: ${
-          100 + Math.random() * 150
-        }px; background-color: hsl(${Math.random() * 360}, 70%, 90%);">
-                      ${createCloseButton(["moving", "tiny"])}
-                      <div class="ad-content">
-                         <img src="https://via.placeholder.com/140x400/FFA500/000000?text=Buy+Now!" alt="Fake Ad">
-                         Hot Singles In Your Area Want YOU!
-                      </div>
-                   </div>`,
-        // Banner Side Right
-        () => `<div class="ad-container ad-banner-side right" style="z-index: ${getZIndex()}; top: ${
-          120 + Math.random() * 150
-        }px; background-color: hsl(${Math.random() * 360}, 80%, 88%);">
-                       ${createCloseButton(["fake-graphic"])}
-                       <div class="ad-content">
-                         Download FREE RAM!
-                         <strong>100% LEGIT!</strong>
-                         <button onclick="spawnMoreAds(2); playSound('error');">Download</button>
-                      </div>
-                   </div>`,
-        // Popup
-        () => `<div class="ad-container ad-popup" style="z-index: ${getZIndex()}; top: ${
-          20 + Math.random() * 60
-        }%; left: ${20 + Math.random() * 60}%;">
-                       ${createCloseButton(["moving"])}
-                       <div class="ad-content">
-                         <img src="https://via.placeholder.com/100/00FF00/000000?text=You+WON!" alt="Fake Prize">
-                         <strong>CONGRATULATIONS!</strong>
-                         You are the ${adCounter + 1},000th visitor!
-                         <div class="fake-button" onclick="spawnMoreAds(3); playSound('cash');">Claim Prize!</div>
-                         <small>Ref: ${Date.now()}</small>
-                       </div>
-                    </div>`,
-        // Floating Ad
-        () => `<div class="ad-container ad-floating" style="z-index: ${
-          getZIndex() + 50
-        }; top: ${10 + Math.random() * 80}%; left: ${
-          10 + Math.random() * 80
-        }%;">
-                       ${createCloseButton(["tiny"])}
-                        <div class="ad-content" onclick="spawnMoreAds(1); playSound('bing');">
-                            CLICK<br>ME!
-                            <small>Instant Win!</small>
-                        </div>
-                     </div>`,
-        // Video Placeholder
-        () => `<div class="ad-container ad-video-placeholder" style="z-index: ${getZIndex()}; top: ${
-          15 + Math.random() * 70
-        }%; left: ${15 + Math.random() * 70}%;">
-                        ${createCloseButton(["moving"])}
-                        Click To Play VIRAL Video!
-                        <div class="loading-spinner"></div>
-                        <small>HD Available!</small>
-                      </div>`,
-        // Fake Notification
-        () => `<div class="ad-container ad-notification" style="z-index: ${
-          getZIndex() + 10
-        }; left: ${Math.random() > 0.5 ? "auto" : "20px"}; right: ${
-          Math.random() > 0.5 ? "20px" : "auto"
-        }; bottom: ${20 + Math.random() * 100}px;">
-                       ${createCloseButton([])}
-                        <span class="icon">${
-                          ["⚠️", "🛡️", "🎁", "🔔"][
-                            Math.floor(Math.random() * 4)
-                          ]
-                        }</span>
-                        <div>
-                            <strong>System Alert!</strong><br>
-                            Potential ${
-                              ["Threat", "Prize", "Update", "Offer"][
-                                Math.floor(Math.random() * 4)
-                              ]
-                            } Detected. Click for details.
-                        </div>
-                     </div>`,
-        // Interstitial (Less frequent)
-        () => `<div class="ad-container ad-interstitial" style="z-index: ${
-          getZIndex() + 200
-        };">
-                        <button class="ad-close interstitial-close" onclick="closeAd(this.parentElement); spawnMoreAds(2);">X</button>
-                        <h2>WAIT! BEFORE YOU GO...</h2>
-                        <p>Get our EXCLUSIVE offer - 99% OFF!!!</p>
-                        <button onclick="spawnMoreAds(5); playSound('cash');">YES! I WANT IT!</button>
-                      </div>`,
-      ];
+      const buyNowSvg = `<svg width="110" height="86" viewBox="0 0 110 86" aria-hidden="true"><rect width="110" height="86" rx="6" fill="#ff9800"/><rect x="6" y="6" width="98" height="74" rx="4" fill="none" stroke="#111" stroke-width="2" stroke-dasharray="5 3"/><text x="55" y="40" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="16" fill="#111">BUY NOW!</text><text x="55" y="60" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="11" fill="#7c2d12">99% OFF TODAY</text></svg>`;
+      const prizeSvg = `<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="#22c55e" stroke="#14532d" stroke-width="4"/><text x="42" y="38" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="14" fill="#052e16">YOU</text><text x="42" y="56" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="16" fill="#052e16">WON!</text></svg>`;
+      const alertSvg = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3L22 20H2L12 3Z" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/><path d="M12 9V14M12 17H12.01" stroke="#111" stroke-width="2" stroke-linecap="round"/></svg>`;
 
-      // --- UTILITY FUNCTIONS ---
       function getZIndex() {
         currentZIndex++;
         return currentZIndex;
       }
 
-      function playSound(soundName) {
-        try {
-          if (sounds[soundName]) {
-            sounds[soundName].currentTime = 0; // Rewind
-            sounds[soundName].play().catch((e) => {
-              /* Ignore autoplay block errors */
-            });
-          }
-        } catch (e) {
-          console.warn("Audio play failed:", e);
-        }
+      function randomCoord(minPct, maxPct) {
+        return Math.round(minPct + Math.random() * (maxPct - minPct));
       }
 
       function createCloseButton(evilClasses = []) {
-        let classes = "ad-close " + evilClasses.join(" ");
-        // Determine action: 70% spawn more, 30% just close (if not fake graphic)
-        let onclickAction = evilClasses.includes("fake-graphic")
-          ? ""
-          : Math.random() < 0.7
-          ? `spawnMoreAds(1 + Math.floor(Math.random() * 2)); playSound('error'); closeAd(this.parentElement);`
-          : `closeAd(this.parentElement);`;
+        const classes = `ad-close ${evilClasses.join(" ")}`.trim();
+        const isFake = evilClasses.includes("fake-graphic");
+        const mode = isFake ? "fake" : Math.random() < 0.65 ? "spawn" : "close";
+        return `<button type="button" class="${classes}" data-close-mode="${mode}" aria-label="Close ad">X</button>`;
+      }
 
-        return `<button class="${classes}" onclick="${onclickAction}">X</button>`;
+      const adTemplates = [
+        () => `<div class="ad-container ad-banner-top" style="z-index:${getZIndex()};background-color:hsl(${Math.floor(Math.random() * 360)}, 95%, 86%);">
+          ${createCloseButton()}
+          <div class="ad-content" data-cta="Mega Deals banner">
+            <strong>MEGA DEALS! CLICK HERE!</strong>
+            <span>Don't Miss Out! Limited Time Offer!</span>
+            <small>Advertorial-${Math.random().toString(16).substring(2, 8)}</small>
+          </div>
+        </div>`,
+        () => `<div class="ad-container ad-banner-side left" style="z-index:${getZIndex()};top:${100 + Math.floor(Math.random() * 120)}px;background-color:hsl(${Math.floor(Math.random() * 360)}, 70%, 90%);">
+          ${createCloseButton(["moving", "tiny"])}
+          <div class="ad-content" data-cta="Side banner ad">
+            ${buyNowSvg}
+            <span>Hot Deals In Your Area Want YOU!</span>
+          </div>
+        </div>`,
+        () => `<div class="ad-container ad-banner-side right" style="z-index:${getZIndex()};top:${110 + Math.floor(Math.random() * 120)}px;background-color:hsl(${Math.floor(Math.random() * 360)}, 80%, 88%);">
+          ${createCloseButton(["fake-graphic"])}
+          <div class="ad-content">
+            <span>Download FREE RAM!</span>
+            <strong>100% LEGIT!</strong>
+            <button type="button" data-cta="Download FREE RAM">Download</button>
+          </div>
+        </div>`,
+        () => `<div class="ad-container ad-popup" style="z-index:${getZIndex()};top:${randomCoord(14, 52)}%;left:${randomCoord(8, 55)}%;">
+          ${createCloseButton(["moving"])}
+          <div class="ad-content">
+            ${prizeSvg}
+            <strong>CONGRATULATIONS!</strong>
+            <span>You are the ${adCounter + 1},000th visitor!</span>
+            <button type="button" data-cta="Claim Prize popup">Claim Prize!</button>
+            <small>Ref: ${Date.now()}</small>
+          </div>
+        </div>`,
+        () => `<div class="ad-container ad-floating" style="z-index:${getZIndex() + 40};top:${randomCoord(14, 72)}%;left:${randomCoord(8, 76)}%;">
+          ${createCloseButton(["tiny"])}
+          <div class="ad-content" data-cta="Floating Instant Win badge">
+            <strong>CLICK ME!</strong>
+            <small>Instant Win!</small>
+          </div>
+        </div>`,
+        () => `<div class="ad-container ad-video-placeholder" style="z-index:${getZIndex()};top:${randomCoord(16, 56)}%;left:${randomCoord(8, 56)}%;">
+          ${createCloseButton(["moving"])}
+          <span data-cta="Fake viral video player">Click To Play VIRAL Video!</span>
+          <div class="loading-spinner"></div>
+          <small>HD Available!</small>
+        </div>`,
+        () => {
+          const onRight = Math.random() > 0.5;
+          const kind = ["Threat", "Prize", "Update", "Offer"][Math.floor(Math.random() * 4)];
+          return `<div class="ad-container ad-notification" style="z-index:${getZIndex() + 10};${onRight ? "right:12px;" : "left:12px;"}bottom:${16 + Math.floor(Math.random() * 90)}px;">
+            ${createCloseButton([])}
+            ${alertSvg}
+            <div data-cta="Fake System Alert notification" style="cursor:pointer;">
+              <strong>System Alert!</strong><br />
+              Potential ${kind} Detected. Click for details.
+            </div>
+          </div>`;
+        },
+        () => `<div class="ad-container ad-interstitial" style="z-index:${getZIndex() + 200};">
+          <button type="button" class="ad-close interstitial-close" data-close-mode="spawn" aria-label="Close overlay">X</button>
+          <h2>WAIT! BEFORE YOU GO...</h2>
+          <p>Get our EXCLUSIVE offer - 99% OFF!!!</p>
+          <button type="button" class="cta-big" data-cta="99% OFF interstitial">YES! I WANT IT!</button>
+        </div>`
+      ];
+
+      function openDebrief(sourceText) {
+        isPaused = true;
+        togglePauseBtn.textContent = "Resume Ads";
+        if (spawnTimerId) clearTimeout(spawnTimerId);
+        if (sourceText) {
+          debriefTriggerNote.textContent = `You clicked "${sourceText}". In a real malvertising attack, that click could redirect to malware, scareware, or a phishing form.`;
+        } else {
+          debriefTriggerNote.textContent = "This page exaggerates real malvertising and deceptive-ad tactics used on low-trust websites to hijack clicks and push unwanted downloads.";
+        }
+        debriefBackdrop.classList.add("open");
+      }
+
+      function closeDebrief() {
+        debriefBackdrop.classList.remove("open");
       }
 
       function closeAd(adElement) {
         if (adElement && adElement.classList.contains("ad-container")) {
           adElement.classList.remove("visible");
-          // Optional: remove from DOM after transition
-          setTimeout(() => {
-            adElement.remove();
-          }, 500);
+          setTimeout(() => adElement.remove(), 350);
+        }
+      }
+
+      function resetSpawnTimer() {
+        if (spawnTimerId) clearTimeout(spawnTimerId);
+        if (!isPaused && adCounter < maxAds) {
+          spawnTimerId = setTimeout(createAndShowAd, spawnInterval);
         }
       }
 
       function createAndShowAd() {
+        if (isPaused) return;
         if (adCounter >= maxAds) {
           triggerFinalOverlay();
           return;
         }
 
-        // Select random ad type (less frequent interstitial)
         let adTypeIndex = Math.floor(Math.random() * adTemplates.length);
-        if (
-          adTemplates[adTypeIndex]().includes("ad-interstitial") &&
-          Math.random() > 0.15
-        ) {
-          adTypeIndex = Math.floor(Math.random() * (adTemplates.length - 1)); // Pick another non-interstitial
+        if (adTypeIndex === adTemplates.length - 1 && Math.random() > 0.12) {
+          adTypeIndex = Math.floor(Math.random() * (adTemplates.length - 1));
         }
 
-        const adHTML = adTemplates[adTypeIndex]();
-        const adWrapper = document.createElement("div"); // Create a temp wrapper to parse HTML
-        adWrapper.innerHTML = adHTML;
-        const adElement = adWrapper.firstElementChild;
+        const wrapper = document.createElement("div");
+        wrapper.innerHTML = adTemplates[adTypeIndex]();
+        const adElement = wrapper.firstElementChild;
 
         if (adElement) {
           adSpace.appendChild(adElement);
-          // Need a slight delay for the transition to work properly
           setTimeout(() => {
             adElement.classList.add("visible");
-            playSound(["bing", "cash"][Math.floor(Math.random() * 2)]);
-          }, 50);
+            playTone(Math.random() > 0.5 ? "bing" : "cash");
+          }, 40);
           adCounter++;
-
-          // Make spawn rate faster over time
-          spawnInterval = Math.max(200, spawnInterval * 0.97); // Decrease interval, minimum 200ms
-          resetSpawnTimer(); // Reschedule next spawn
-        } else {
-          console.error("Failed to create ad element from template");
+          adCountLabel.textContent = String(adCounter);
+          spawnInterval = Math.max(reducedMotion ? 1400 : 280, spawnInterval * 0.96);
+          resetSpawnTimer();
         }
-
-        console.log(
-          `Spawned ad #${adCounter}. Next spawn in ${spawnInterval.toFixed(
-            0
-          )}ms`
-        );
       }
 
       function spawnMoreAds(count = 1) {
-        console.log(`Spawning ${count} extra ad(s) due to interaction!`);
+        if (isPaused) return;
         for (let i = 0; i < count; i++) {
-          // Spawn immediately or with slight random delay
-          setTimeout(createAndShowAd, Math.random() * 150);
-        }
-      }
-
-      function resetSpawnTimer() {
-        if (spawnTimerId) {
-          clearTimeout(spawnTimerId);
-        }
-        if (adCounter < maxAds) {
-          spawnTimerId = setTimeout(createAndShowAd, spawnInterval);
+          setTimeout(createAndShowAd, Math.random() * 160);
         }
       }
 
       function triggerFinalOverlay() {
-        console.log("Max ads reached! Triggering final overlay.");
+        isPaused = true;
         if (spawnTimerId) clearTimeout(spawnTimerId);
-
-        // Optional: Remove all existing ads quickly
-        // adSpace.innerHTML = '';
-
-        playSound("error"); // Play a final error sound
+        playTone("error");
         finalOverlay.classList.add("visible");
 
-        // Fake progress bar
         let progress = 0;
-        const intervalId = setInterval(() => {
-          progress += Math.floor(Math.random() * 5) + 1;
+        clearInterval(bsodIntervalId);
+        bsodIntervalId = setInterval(() => {
+          progress += Math.floor(Math.random() * 7) + 2;
           if (progress >= 100) {
             progress = 100;
-            clearInterval(intervalId);
+            clearInterval(bsodIntervalId);
           }
-          progressPercent.textContent = progress;
+          progressPercent.textContent = String(progress);
         }, 200);
       }
 
-      // --- EVENT LISTENERS ---
+      function resetDemo() {
+        clearTimeout(spawnTimerId);
+        clearInterval(bsodIntervalId);
+        adSpace.innerHTML = "";
+        finalOverlay.classList.remove("visible");
+        progressPercent.textContent = "0";
+        adCounter = 0;
+        currentZIndex = 100;
+        spawnInterval = reducedMotion ? 2200 : 850;
+        adCountLabel.textContent = "0";
+        isPaused = false;
+        togglePauseBtn.textContent = "Pause Ads";
+        closeDebrief();
+        resetSpawnTimer();
+        setTimeout(() => spawnMoreAds(1), 350);
+      }
+
+      adSpace.addEventListener("click", (event) => {
+        const closeBtn = event.target.closest(".ad-close");
+        if (closeBtn) {
+          const mode = closeBtn.dataset.closeMode;
+          if (mode === "fake") return;
+          closeAd(closeBtn.closest(".ad-container"));
+          if (mode === "spawn") {
+            playTone("error");
+            spawnMoreAds(1 + Math.floor(Math.random() * 2));
+          }
+          return;
+        }
+
+        const cta = event.target.closest("[data-cta]");
+        if (cta) {
+          playTone("cash");
+          openDebrief(cta.dataset.cta);
+        }
+      });
+
+      togglePauseBtn.addEventListener("click", () => {
+        isPaused = !isPaused;
+        togglePauseBtn.textContent = isPaused ? "Resume Ads" : "Pause Ads";
+        if (!isPaused) {
+          resetSpawnTimer();
+        } else if (spawnTimerId) {
+          clearTimeout(spawnTimerId);
+        }
+      });
+
+      openDebriefBtn.addEventListener("click", () => openDebrief(""));
+      bsodDebriefBtn.addEventListener("click", () => openDebrief("Fake BSOD Crash Screen"));
+      bsodResetBtn.addEventListener("click", resetDemo);
+      clearAdsBtn.addEventListener("click", resetDemo);
+      closeDebriefBtn.addEventListener("click", closeDebrief);
+
+      debriefBackdrop.addEventListener("click", (event) => {
+        if (event.target === debriefBackdrop) closeDebrief();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefBackdrop.classList.contains("open")) {
+          closeDebrief();
+        }
+      });
+
       window.addEventListener("scroll", () => {
-        // Spawn an ad on scroll, but not too frequently
-        if (Math.random() < 0.05) {
-          // 5% chance per scroll event chunk
-          console.log("Spawn triggered by scroll");
+        if (!isPaused && Math.random() < 0.04) {
           spawnMoreAds(1);
         }
       });
 
-      document.addEventListener("click", (event) => {
-        // If click wasn't on an ad's interactive element (button/link), spawn more ads
-        if (
-          !event.target.closest(
-            ".ad-content button, .ad-content a, .ad-close, .ad-content .fake-button"
-          )
-        ) {
-          // Don't trigger on clicks inside main content initially maybe? Or always trigger? Let's go with always for chaos.
-          if (Math.random() < 0.35) {
-            // 35% chance click spawns ads
-            console.log("Spawn triggered by background click");
-            spawnMoreAds(1 + Math.floor(Math.random() * 2));
-          }
-        }
-      });
-
-      // Start the chaos!
-      console.log("Initializing Ad Vortex...");
-      resetSpawnTimer(); // Start the first timer
-      // Spawn a few initial ads quickly
-      setTimeout(() => spawnMoreAds(1), 300);
-      setTimeout(() => spawnMoreAds(1), 800);
+      resetSpawnTimer();
+      setTimeout(() => spawnMoreAds(1), 400);
+      setTimeout(() => spawnMoreAds(1), 950);
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>
