@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltGrid SuperCharge — Stall #B-04 Ready</title>
+  <style>
+    :root {
+      --bg: #070d12;
+      --surface: #0f1923;
+      --surface-2: #162432;
+      --border: #23374b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bright: #34d399;
+      --green-glow: rgba(16, 185, 129, 0.25);
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top, #102a27 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 14px 42px;
+    }
+
+    .qr-banner {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 25, 35, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .qr-domain {
+      font-family: var(--mono);
+      color: var(--warn);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .ev-header {
+      padding: 20px 22px 16px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ev-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .stall-chip {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--green-bright);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .hero-battery {
+      padding: 22px 22px 16px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .battery-svg-wrap {
+      width: 82px;
+      height: 82px;
+      border-radius: 18px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 26px var(--green-glow);
+    }
+
+    .bat-bar {
+      animation: chargePulse 1.8s ease-in-out infinite;
+    }
+
+    .bat-bar.b2 { animation-delay: 0.25s; }
+    .bat-bar.b3 { animation-delay: 0.5s; }
+
+    @keyframes chargePulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    .hero-copy h1 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 1.25;
+    }
+
+    .hero-copy p {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .rate-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 16px 22px;
+      background: rgba(22, 36, 50, 0.55);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rate-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .rate-val {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green-bright);
+    }
+
+    .rate-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .form-wrap {
+      padding: 20px 22px 24px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-bright);
+      margin-bottom: 12px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      background: #0b131b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: #ffffff;
+      font-size: 15px;
+      font-family: var(--mono);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input.text-input {
+      font-family: var(--sans);
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px var(--green-glow);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-charge {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, var(--green), #059669);
+      color: #032219;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-charge:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-charge:active {
+      transform: translateY(1px);
+    }
+
+    .btn-ghost {
+      width: 100%;
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .otp-box {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .sim-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 12, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-panel {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .modal-close {
+      background: #1e293b;
+      color: #f8fafc;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .modal-body {
+      padding: 20px 22px 24px;
+    }
+
+    .debrief-chip {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--green-bright);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .modal-body p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .cleared-pill {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+
+    .red-flags {
+      margin: 0 0 18px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+
+    .red-flags li {
+      background: #162234;
+      border: 1px solid #263852;
+      border-left: 4px solid var(--danger);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #e2e8f0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="qr-banner" aria-label="Scanned QR destination">
+    <span>QR Scanned</span>
+    <span class="qr-domain">https://voltgrid-pay-fast.co/b04</span>
+  </div>
+
+  <main class="phone-shell">
+    <header class="ev-header">
+      <div class="ev-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#34d399" />
+        </svg>
+        <span>VoltGrid SuperCharge</span>
+      </div>
+      <span class="stall-chip">Stall #B-04</span>
+    </header>
+
+    <section class="hero-battery">
+      <div class="battery-svg-wrap" aria-hidden="true">
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+          <rect x="10" y="16" width="40" height="32" rx="6" stroke="#34d399" stroke-width="3" fill="#0b151e" />
+          <rect x="50" y="25" width="5" height="14" rx="2" fill="#34d399" />
+          <rect class="bat-bar b1" x="15" y="21" width="8" height="22" rx="2" fill="#10b981" />
+          <rect class="bat-bar b2" x="26" y="21" width="8" height="22" rx="2" fill="#34d399" />
+          <rect class="bat-bar b3" x="37" y="21" width="8" height="22" rx="2" fill="#6ee7b7" />
+        </svg>
+      </div>
+      <div class="hero-copy">
+        <h1>Stall #B-04 Ready</h1>
+        <p>Connector CCS1 plugged in. Authorize your card to begin instant DC fast charging.</p>
+      </div>
+    </section>
+
+    <section class="rate-grid" aria-label="Charging rates">
+      <div class="rate-item">
+        <div class="rate-val">$0.38/kWh</div>
+        <div class="rate-lbl">Energy Rate</div>
+      </div>
+      <div class="rate-item">
+        <div class="rate-val">250 kW</div>
+        <div class="rate-lbl">Peak Output</div>
+      </div>
+      <div class="rate-item">
+        <div class="rate-val">$15.00</div>
+        <div class="rate-lbl">Pre-Auth Hold</div>
+      </div>
+    </section>
+
+    <section class="form-wrap">
+      <form id="cardForm" autocomplete="off">
+        <div class="step-badge">Step 1 of 2 • Fast-Pay Card Authorization</div>
+        <div class="field">
+          <label for="cardName">Cardholder Name</label>
+          <input id="cardName" class="text-input" type="text" placeholder="Alex Rivera" required />
+        </div>
+        <div class="field">
+          <label for="cardNum">Card Number</label>
+          <input id="cardNum" type="text" inputmode="numeric" maxlength="19" placeholder="4000 1234 5678 9010" required />
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label for="cardExp">Expiry (MM/YY)</label>
+            <input id="cardExp" type="text" inputmode="numeric" maxlength="5" placeholder="08/29" required />
+          </div>
+          <div class="field">
+            <label for="cardCvv">CVV</label>
+            <input id="cardCvv" type="password" inputmode="numeric" maxlength="4" placeholder="123" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-charge">Authorize &amp; Start Charging</button>
+        <button type="button" class="btn-ghost" id="inspectBtn">Spot the QR Trap (Open Debrief)</button>
+      </form>
+
+      <form id="otpForm" class="hidden" autocomplete="off">
+        <div class="step-badge">Step 2 of 2 • 3D-Secure Bank Verification</div>
+        <div class="otp-box">
+          To release Stall #B-04, enter the 6-digit SMS verification code sent by your card issuer.
+        </div>
+        <div class="field">
+          <label for="smsOtp">6-Digit SMS OTP Code</label>
+          <input id="smsOtp" type="text" inputmode="numeric" maxlength="6" placeholder="482910" required />
+        </div>
+        <button type="submit" class="btn-charge">Verify Code &amp; Unlock Charger</button>
+        <button type="button" class="btn-ghost" id="backCardBtn">Back to Payment Details</button>
+      </form>
+
+      <p class="sim-note">Educational simulation: all inputs are cleared locally and never transmitted.</p>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="debriefTitle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+          Tetapux Security Debrief
+        </h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close debrief">&times;</button>
+      </div>
+      <div class="modal-body">
+        <span class="debrief-chip">EV Charger Quishing (QR Sticker Swap)</span>
+        <p>
+          You just experienced a simulated <strong>public EV-charger quishing</strong> attack. Criminals paste counterfeit QR stickers over real charging-station decals; drivers who scan the sticker land on a slick lookalike checkout page that harvests their card number, CVV, and live bank SMS OTP in real time.
+        </p>
+        <div class="cleared-pill">
+          <strong>Your inputs were cleared locally:</strong> Nothing was sent over the network.
+        </div>
+        <ul class="red-flags">
+          <li><strong>Unrelated lookalike domain:</strong> The scanned link opened <code>voltgrid-pay-fast.co/b04</code> instead of the charging network's official app or primary domain.</li>
+          <li><strong>Physical sticker tampering:</strong> Always feel or inspect public QR codes on EV chargers and parking meters for raised edges, mismatched fonts, or stickers placed over printed signage.</li>
+          <li><strong>Real-time SMS OTP harvesting:</strong> Asking for a 6-digit bank OTP right after card entry lets attackers authorize a high-value fraudulent purchase or enroll your card in their own mobile wallet.</li>
+          <li><strong>Missing native app or tap-to-pay:</strong> Legitimate fast chargers let you start a session from the official EV app or tap a physical contactless reader without typing raw card details into a random webpage.</li>
+          <li><strong>Safer habit:</strong> Open the charging provider's official app directly and type the stall ID (<code>B-04</code>) instead of scanning external QR stickers.</li>
+        </ul>
+        <button type="button" class="btn-charge" id="resetBtn">Close &amp; Reset Simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const cardForm = document.getElementById("cardForm");
+      const otpForm = document.getElementById("otpForm");
+      const cardNum = document.getElementById("cardNum");
+      const cardExp = document.getElementById("cardExp");
+      const debriefModal = document.getElementById("debriefModal");
+
+      cardNum.addEventListener("input", function () {
+        const digits = cardNum.value.replace(/\D/g, "").slice(0, 16);
+        cardNum.value = digits.replace(/(.{4})/g, "$1 ").trim();
+      });
+
+      cardExp.addEventListener("input", function () {
+        const digits = cardExp.value.replace(/\D/g, "").slice(0, 4);
+        cardExp.value = digits.length > 2 ? digits.slice(0, 2) + "/" + digits.slice(2) : digits;
+      });
+
+      function clearInputs() {
+        ["cardName", "cardNum", "cardExp", "cardCvv", "smsOtp"].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+      }
+
+      function openDebrief() {
+        clearInputs();
+        debriefModal.classList.remove("hidden");
+      }
+
+      function closeDebrief() {
+        debriefModal.classList.add("hidden");
+        otpForm.classList.add("hidden");
+        cardForm.classList.remove("hidden");
+      }
+
+      cardForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        cardForm.classList.add("hidden");
+        otpForm.classList.remove("hidden");
+      });
+
+      otpForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openDebrief();
+      });
+
+      document.getElementById("backCardBtn").addEventListener("click", function () {
+        otpForm.classList.add("hidden");
+        cardForm.classList.remove("hidden");
+      });
+
+      document.getElementById("inspectBtn").addEventListener("click", openDebrief);
+      document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+      document.getElementById("resetBtn").addEventListener("click", closeDebrief);
+      debriefModal.addEventListener("click", function (e) {
+        if (e.target === debriefModal) closeDebrief();
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

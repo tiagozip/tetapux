@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WILD ANGRY PHONE APPEARED! — Happy Phone RPG Battle</title>
+  <style>
+    :root {
+      --bg: #12101f;
+      --arena-top: #1d2b53;
+      --arena-floor: #2c4373;
+      --panel: #10141f;
+      --border: #f4f4f4;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --hp-green: #22c55e;
+      --hp-red: #ef4444;
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--mono);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 36px;
+    }
+
+    .rpg-frame {
+      width: 100%;
+      max-width: 780px;
+      background: var(--panel);
+      border: 4px solid var(--border);
+      box-shadow: 0 0 0 4px #000000, 0 18px 50px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .rpg-frame.shake {
+      animation: hitShake 0.35s linear;
+    }
+
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .title-bar {
+      background: #000000;
+      color: var(--gold);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border-bottom: 4px solid var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .arena {
+      background: linear-gradient(180deg, var(--arena-top) 0%, #243866 64%, var(--arena-floor) 64%, #1f3159 100%);
+      padding: 22px 22px 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: center;
+      border-bottom: 4px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .beam-fx {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -25deg,
+        rgba(239, 68, 68, 0.35) 0px,
+        rgba(239, 68, 68, 0.35) 14px,
+        rgba(250, 204, 21, 0.25) 14px,
+        rgba(250, 204, 21, 0.25) 28px
+      );
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .beam-fx.active {
+      opacity: 1;
+    }
+
+    .hud-box {
+      background: rgba(16, 20, 31, 0.92);
+      border: 3px solid var(--border);
+      padding: 12px 14px;
+      box-shadow: 4px 4px 0 #000000;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .status-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 10px;
+      padding: 2px 6px;
+      font-weight: 700;
+      background: #991b1b;
+      color: #fee2e2;
+      border: 1px solid #f87171;
+    }
+
+    .chip.happy {
+      background: #065f46;
+      color: #d1fae5;
+      border-color: #34d399;
+    }
+
+    .hp-track {
+      margin-top: 10px;
+      height: 14px;
+      background: #1f2937;
+      border: 2px solid var(--border);
+      overflow: hidden;
+    }
+
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--hp-red);
+      transition: width 0.4s ease;
+    }
+
+    .hp-fill.player {
+      background: var(--hp-green);
+    }
+
+    .hp-text {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+      text-align: right;
+    }
+
+    .boss-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 210px;
+    }
+
+    .boss-svg {
+      animation: bossBounce 1.1s ease-in-out infinite;
+      filter: drop-shadow(0 12px 0 rgba(0, 0, 0, 0.35));
+    }
+
+    .boss-svg.defeated {
+      animation: none;
+    }
+
+    @keyframes bossBounce {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-9px) rotate(1.5deg); }
+    }
+
+    .battle-ui {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      background: var(--panel);
+    }
+
+    .log-box {
+      border: 3px solid var(--border);
+      background: #090d16;
+      padding: 14px;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .log-turn {
+      font-size: 11px;
+      color: var(--cyan);
+    }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cmd-btn {
+      background: #172033;
+      color: #ffffff;
+      border: 3px solid var(--border);
+      padding: 12px 10px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 3px 3px 0 #000000;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .cmd-btn:hover {
+      background: #243352;
+      color: var(--gold);
+    }
+
+    .cmd-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #000000;
+    }
+
+    .cmd-btn.allow-btn {
+      border-color: #f87171;
+    }
+
+    .cmd-btn.win-btn {
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 16, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-panel {
+      background: #10141f;
+      color: #f8fafc;
+      border: 4px solid var(--border);
+      box-shadow: 0 0 0 4px #000000, 0 24px 60px rgba(0, 0, 0, 0.7);
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    .modal-head {
+      background: #000000;
+      padding: 16px 20px;
+      border-bottom: 3px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--gold);
+    }
+
+    .modal-close {
+      background: #1e293b;
+      color: #ffffff;
+      border: 2px solid var(--border);
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .outcome-pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      margin-bottom: 10px;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+    }
+
+    .modal-body p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .red-flags {
+      margin: 0 0 18px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+
+    .red-flags li {
+      background: #172033;
+      border: 1px solid #334155;
+      border-left: 4px solid var(--cyan);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #e2e8f0;
+    }
+
+    .rematch-btn {
+      width: 100%;
+      background: #22c55e;
+      color: #052e16;
+      border: 3px solid var(--border);
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    @media (max-width: 700px) {
+      .arena,
+      .battle-ui {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="rpg-frame" id="rpgFrame">
+    <header class="title-bar">
+      <span>★ WILD ANGRY PHONE APPEARED! ★</span>
+      <span id="turnBadge">TURN 01</span>
+    </header>
+
+    <section class="arena" aria-label="RPG Battle Arena">
+      <div class="beam-fx" id="beamFx" aria-hidden="true"></div>
+
+      <div>
+        <div class="hud-box" style="margin-bottom: 14px;">
+          <div class="hud-top">
+            <span id="bossName">ANGRY PHONE</span>
+            <span>Lv.99</span>
+          </div>
+          <div class="status-chips" id="bossChips">
+            <span class="chip">PUSH SPAM</span>
+            <span class="chip">FAKE VIRUS</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-fill" id="bossHpBar"></div>
+          </div>
+          <div class="hp-text" id="bossHpText">HP 9999 / 9999</div>
+        </div>
+
+        <div class="hud-box">
+          <div class="hud-top">
+            <span>YOU (SMART USER)</span>
+            <span>Lv.42</span>
+          </div>
+          <div class="hp-track">
+            <div class="hp-fill player" id="playerHpBar"></div>
+          </div>
+          <div class="hp-text" id="playerHpText">PATIENCE 100 / 100</div>
+        </div>
+      </div>
+
+      <div class="boss-stage">
+        <svg id="bossSvg" class="boss-svg" width="180" height="196" viewBox="0 0 180 196" fill="none" aria-label="Angry Phone Boss">
+          <g id="steamGroup">
+            <circle cx="32" cy="44" r="10" fill="#f87171" opacity="0.85" />
+            <circle cx="148" cy="44" r="10" fill="#f87171" opacity="0.85" />
+            <rect x="122" y="16" width="40" height="22" rx="11" fill="#ef4444" stroke="#ffffff" stroke-width="3" />
+            <text x="142" y="31" fill="#ffffff" font-size="12" font-weight="bold" text-anchor="middle" font-family="monospace">99+</text>
+          </g>
+          <rect x="44" y="22" width="92" height="156" rx="14" fill="#1e293b" stroke="#f8fafc" stroke-width="5" />
+          <rect id="phoneScreen" x="54" y="38" width="72" height="114" rx="4" fill="#7f1d1d" stroke="#fca5a5" stroke-width="2" />
+          <rect x="78" y="160" width="24" height="6" rx="3" fill="#94a3b8" />
+          <g id="angryFace">
+            <path d="M64 64L84 74" stroke="#ffffff" stroke-width="5" stroke-linecap="square" />
+            <path d="M116 64L96 74" stroke="#ffffff" stroke-width="5" stroke-linecap="square" />
+            <rect x="68" y="78" width="12" height="12" fill="#facc15" />
+            <rect x="100" y="78" width="12" height="12" fill="#facc15" />
+            <path d="M66 116L76 106L86 116L94 106L104 116L114 106" stroke="#ffffff" stroke-width="4" fill="none" />
+            <text x="90" y="140" fill="#fef08a" font-size="9" font-weight="bold" text-anchor="middle" font-family="monospace">CLICK ALLOW!</text>
+          </g>
+          <g id="happyFace" class="hidden">
+            <path d="M66 80Q74 70 82 80" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" />
+            <path d="M98 80Q106 70 114 80" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" />
+            <path d="M70 106Q90 124 110 106" stroke="#ffffff" stroke-width="4" fill="none" stroke-linecap="round" />
+            <text x="90" y="140" fill="#d1fae5" font-size="9" font-weight="bold" text-anchor="middle" font-family="monospace">HAPPY PHONE</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="battle-ui">
+      <div class="log-box" role="status" aria-live="polite">
+        <div id="battleLog">WILD ANGRY PHONE APPEARED! It buzzes furiously and demands you click ALLOW to "verify you are not a robot"!</div>
+        <div class="log-turn" id="logHint">Choose your next command wisely...</div>
+      </div>
+
+      <div class="cmd-grid">
+        <button type="button" class="cmd-btn" id="cmdBlock">[BLOCK]</button>
+        <button type="button" class="cmd-btn" id="cmdMute">[MUTE]</button>
+        <button type="button" class="cmd-btn allow-btn" id="cmdAllow">[ALLOW]</button>
+        <button type="button" class="cmd-btn win-btn" id="cmdInspect">[INSPECT RED FLAGS]</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="debriefTitle">TETAPUX BATTLE DEBRIEF</h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close debrief">&times;</button>
+      </div>
+      <div class="modal-body">
+        <span class="outcome-pill" id="outcomePill">SUPER EFFECTIVE VICTORY!</span>
+        <p id="debriefText"></p>
+        <ul class="red-flags">
+          <li><strong>Fake "Robot Check" notification traps:</strong> Scam sites disguise browser notification prompts as CAPTCHAs ("Click Allow to prove you're human") so they can spam your lock screen later.</li>
+          <li><strong>Fake virus &amp; prize alerts:</strong> Once allowed, the site pushes endless alerts claiming your phone is infected or you won a prize, even after you close the tab.</li>
+          <li><strong>Why blocking/muting one alert isn't enough:</strong> Swiping away individual popups leaves the site's notification permission active in your browser settings.</li>
+          <li><strong>The real counter-move:</strong> Open your browser's Site Settings &rarr; Notifications and revoke/remove the unfamiliar domain permanently.</li>
+          <li><strong>Never click Allow on sketchy popups:</strong> Legitimate CAPTCHAs and downloads never require browser push-notification permissions.</li>
+        </ul>
+        <button type="button" class="rematch-btn" id="rematchBtn">PLAY REMATCH</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const rpgFrame = document.getElementById("rpgFrame");
+      const beamFx = document.getElementById("beamFx");
+      const turnBadge = document.getElementById("turnBadge");
+      const bossName = document.getElementById("bossName");
+      const bossChips = document.getElementById("bossChips");
+      const bossHpBar = document.getElementById("bossHpBar");
+      const bossHpText = document.getElementById("bossHpText");
+      const playerHpBar = document.getElementById("playerHpBar");
+      const playerHpText = document.getElementById("playerHpText");
+      const bossSvg = document.getElementById("bossSvg");
+      const steamGroup = document.getElementById("steamGroup");
+      const phoneScreen = document.getElementById("phoneScreen");
+      const angryFace = document.getElementById("angryFace");
+      const happyFace = document.getElementById("happyFace");
+      const battleLog = document.getElementById("battleLog");
+      const logHint = document.getElementById("logHint");
+      const debriefModal = document.getElementById("debriefModal");
+      const outcomePill = document.getElementById("outcomePill");
+      const debriefText = document.getElementById("debriefText");
+
+      let turn = 1;
+      let playerHp = 100;
+
+      function updateTurn() {
+        turn += 1;
+        turnBadge.textContent = "TURN " + String(turn).padStart(2, "0");
+      }
+
+      function triggerShake() {
+        rpgFrame.classList.remove("shake");
+        void rpgFrame.offsetWidth;
+        rpgFrame.classList.add("shake");
+      }
+
+      function damagePlayer(amount) {
+        playerHp = Math.max(10, playerHp - amount);
+        playerHpBar.style.width = playerHp + "%";
+        playerHpText.textContent = "PATIENCE " + playerHp + " / 100";
+      }
+
+      function openDebrief(won) {
+        if (won) {
+          outcomePill.textContent = "SUPER EFFECTIVE VICTORY! (+9999 XP)";
+          debriefText.textContent = "You inspected the red flags, closed the scareware tab, and revoked browser push-notification permissions! Angry Phone calmed down and turned back into a peaceful Happy Phone.";
+        } else {
+          outcomePill.textContent = "TRAPPED BY PUSH SPAM!";
+          debriefText.textContent = "Clicking [ALLOW] granted a scam website permission to blast fake antivirus and prize notifications straight to your desktop or phone—even after you leave the page.";
+        }
+        debriefModal.classList.remove("hidden");
+      }
+
+      function resetBattle() {
+        turn = 1;
+        playerHp = 100;
+        turnBadge.textContent = "TURN 01";
+        bossName.textContent = "ANGRY PHONE";
+        bossChips.innerHTML = '<span class="chip">PUSH SPAM</span><span class="chip">FAKE VIRUS</span>';
+        bossHpBar.style.width = "100%";
+        bossHpText.textContent = "HP 9999 / 9999";
+        playerHpBar.style.width = "100%";
+        playerHpText.textContent = "PATIENCE 100 / 100";
+        bossSvg.classList.remove("defeated");
+        steamGroup.classList.remove("hidden");
+        phoneScreen.setAttribute("fill", "#7f1d1d");
+        angryFace.classList.remove("hidden");
+        happyFace.classList.add("hidden");
+        battleLog.textContent = 'WILD ANGRY PHONE APPEARED! It buzzes furiously and demands you click ALLOW to "verify you are not a robot"!';
+        logHint.textContent = "Choose your next command wisely...";
+        debriefModal.classList.add("hidden");
+      }
+
+      document.getElementById("cmdBlock").addEventListener("click", function () {
+        updateTurn();
+        triggerShake();
+        damagePlayer(15);
+        battleLog.textContent = "You used [BLOCK]! ...It had no effect! Angry Phone respawned on a random lookalike domain and kept buzzing!";
+        logHint.textContent = "Tip: Blocking one popup doesn't fix browser notification permissions.";
+      });
+
+      document.getElementById("cmdMute").addEventListener("click", function () {
+        updateTurn();
+        triggerShake();
+        damagePlayer(25);
+        beamFx.classList.add("active");
+        setTimeout(function () {
+          beamFx.classList.remove("active");
+        }, 420);
+        battleLog.textContent = "You used [MUTE]! Angry Phone countered with PUSH BEAM! 47 fake 'YOUR SUBSCRIPTION EXPIRED' banners flooded the screen!";
+        logHint.textContent = "Muting sound won't stop browser push spam—try inspecting the red flags!";
+      });
+
+      document.getElementById("cmdAllow").addEventListener("click", function () {
+        updateTurn();
+        triggerShake();
+        battleLog.textContent = "Oh no! You clicked [ALLOW]! Angry Phone unlocked permanent push-notification spam!";
+        logHint.textContent = "Opening Tetapux Security Debrief...";
+        setTimeout(function () {
+          openDebrief(false);
+        }, 380);
+      });
+
+      document.getElementById("cmdInspect").addEventListener("click", function () {
+        updateTurn();
+        bossHpBar.style.width = "0%";
+        bossHpText.textContent = "HP 0 / 9999";
+        bossName.textContent = "HAPPY PHONE";
+        bossChips.innerHTML = '<span class="chip happy">CALM</span><span class="chip happy">PERMISSIONS REVOKED</span>';
+        bossSvg.classList.add("defeated");
+        steamGroup.classList.add("hidden");
+        phoneScreen.setAttribute("fill", "#065f46");
+        angryFace.classList.add("hidden");
+        happyFace.classList.remove("hidden");
+        battleLog.textContent = "CRITICAL HIT! 9999 DAMAGE! [INSPECT RED FLAGS] was super effective! Angry Phone transformed into HAPPY PHONE!";
+        logHint.textContent = "Victory! Opening Tetapux Security Debrief...";
+        setTimeout(function () {
+          openDebrief(true);
+        }, 550);
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", function () {
+        debriefModal.classList.add("hidden");
+      });
+
+      document.getElementById("rematchBtn").addEventListener("click", resetBattle);
+      debriefModal.addEventListener("click", function (e) {
+        if (e.target === debriefModal) debriefModal.classList.add("hidden");
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

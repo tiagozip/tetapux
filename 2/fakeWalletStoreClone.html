@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetaVault — Browser Extension Web Store</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --border: #dadce0;
+      --text: #202124;
+      --muted: #5f6368;
+      --blue: #1a73e8;
+      --blue-dark: #1557b0;
+      --orange: #f97316;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .store-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .store-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .ad-pill {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    main {
+      max-width: 920px;
+      margin: 26px auto 48px;
+      padding: 0 20px;
+    }
+
+    .ext-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(32, 33, 36, 0.05);
+    }
+
+    .ext-identity {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .ext-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff7ed, #ffedd5);
+      border: 1px solid #fed7aa;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ext-identity h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .ext-publisher {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .ext-publisher code {
+      font-family: var(--mono);
+      background: #fef2f2;
+      color: #b91c1c;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .ext-stats {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stars {
+      color: #f59e0b;
+      font-weight: 700;
+    }
+
+    .featured-tag {
+      background: #e8f0fe;
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .cta-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 190px;
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-blue:hover {
+      background: var(--blue-dark);
+    }
+
+    .btn-blue:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .btn-subtle {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-subtle:hover {
+      background: #f1f3f4;
+      color: var(--text);
+    }
+
+    .store-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .panel p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #3c4043;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .meta-table td {
+      padding: 7px 0;
+      border-bottom: 1px solid #f1f3f4;
+    }
+
+    .meta-table td:first-child {
+      color: var(--muted);
+    }
+
+    .meta-table td:last-child {
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .review-card {
+      border-top: 1px solid #f1f3f4;
+      padding: 12px 0;
+      font-size: 13.5px;
+    }
+
+    .review-head {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .wallet-modal {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+    }
+
+    .wallet-head {
+      background: #111827;
+      color: #ffffff;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wallet-head h2 {
+      margin: 0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .wallet-body {
+      padding: 20px 22px 24px;
+    }
+
+    .seed-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .seed-slot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .seed-slot span {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      min-width: 18px;
+    }
+
+    .seed-slot input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .wallet-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wallet-actions .btn-blue {
+      flex: 1;
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .safe-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin: 12px 0 16px;
+    }
+
+    .red-flags {
+      margin: 0 0 18px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+
+    .red-flags li {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #dc2626;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #1e293b;
+    }
+
+    @media (max-width: 780px) {
+      .store-grid {
+        grid-template-columns: 1fr;
+      }
+      .seed-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cta-col {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="store-bar">
+    <div class="store-brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="4" stroke="#1a73e8" stroke-width="2" />
+        <path d="M8 9h8M8 13h5" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" />
+      </svg>
+      <span>Browser Extension Web Store</span>
+    </div>
+    <span class="ad-pill">Opened from Sponsored Search Result</span>
+  </header>
+
+  <main>
+    <section class="ext-hero">
+      <div class="ext-identity">
+        <div class="ext-icon" aria-hidden="true">
+          <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+            <path d="M24 5L40 13V25C40 34.5 32.8 41.2 24 44C15.2 41.2 8 34.5 8 25V13L24 5Z" fill="#f97316" />
+            <path d="M24 11L34 16V24C34 30.2 29.5 34.8 24 37C18.5 34.8 14 30.2 14 24V16L24 11Z" fill="#fff7ed" />
+            <circle cx="24" cy="24" r="5" fill="#ea580c" />
+          </svg>
+        </div>
+        <div>
+          <h1>MetaVault — Web3 Crypto Wallet</h1>
+          <div class="ext-publisher">Offered by <code>MetaVault-Official-Labs.xyz</code></div>
+          <div class="ext-stats">
+            <span class="stars">4.9 ★ (184,210 ratings)</span>
+            <span>•</span>
+            <span><strong>12,000,000+</strong> users</span>
+            <span class="featured-tag">Featured</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-col">
+        <button type="button" class="btn-blue" id="installBtn">Add to Browser</button>
+        <button type="button" class="btn-subtle" id="inspectStoreBtn">Inspect Red Flags</button>
+      </div>
+    </section>
+
+    <div class="store-grid">
+      <section class="panel">
+        <h2>Overview</h2>
+        <p>
+          MetaVault connects your browser to Ethereum, Solana, and Layer-2 networks with instant portfolio sync and zero-fee swaps. Import your existing 12-word recovery phrase right after install to claim upgraded gas rebates.
+        </p>
+        <h2>Recent User Reviews</h2>
+        <div class="review-card">
+          <div class="review-head">
+            <span>CryptoTrader_991</span>
+            <span class="stars">★★★★★</span>
+          </div>
+          <div>Best wallet ever!! Very fast sync after I entered my 12 words!!</div>
+        </div>
+        <div class="review-card">
+          <div class="review-head">
+            <span>Web3Builder_882</span>
+            <span class="stars">★★★★★</span>
+          </div>
+          <div>Worked immediately after importing my phrase! 10/10 official upgrade.</div>
+        </div>
+        <div class="review-card">
+          <div class="review-head">
+            <span>DeFiMaster_404</span>
+            <span class="stars">★★★★★</span>
+          </div>
+          <div>Super smooth update, highly recommend everyone migrate today!</div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <h2>Extension Details</h2>
+        <table class="meta-table">
+          <tr><td>Version</td><td>12.4.0</td></tr>
+          <tr><td>Updated</td><td>Today</td></tr>
+          <tr><td>Size</td><td>1.84 MiB</td></tr>
+          <tr><td>Permissions</td><td>Read all site data</td></tr>
+          <tr><td>Support URL</td><td>metavault-sync.xyz</td></tr>
+        </table>
+      </aside>
+    </div>
+  </main>
+
+  <div class="modal-backdrop hidden" id="seedModal" role="dialog" aria-modal="true" aria-labelledby="seedTitle">
+    <div class="wallet-modal">
+      <div class="wallet-head">
+        <h2 id="seedTitle">MetaVault Installed — Sync Existing Wallet</h2>
+        <button type="button" class="modal-close" id="closeSeedBtn" aria-label="Close onboarding">&times;</button>
+      </div>
+      <div class="wallet-body">
+        <p style="margin: 0; font-size: 14px; color: #334155;">
+          Import your existing <strong>12-Word Secret Recovery Phrase</strong> to restore your accounts and enable MetaVault v12 network protection.
+        </p>
+        <form id="seedForm" autocomplete="off">
+          <div class="seed-grid" id="seedGrid"></div>
+          <div class="wallet-actions">
+            <button type="button" class="btn-subtle" id="fillDemoBtn">Fill Fake Demo Words</button>
+            <button type="submit" class="btn-blue">Import &amp; Sync Wallet</button>
+          </div>
+        </form>
+        <p style="margin: 12px 0 0; font-size: 12px; color: var(--muted);">
+          Educational simulation: never type a real seed phrase. All inputs are cleared locally.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="wallet-modal">
+      <div class="wallet-head">
+        <h2 id="debriefTitle">Tetapux Security Debrief</h2>
+        <button type="button" class="modal-close" id="closeDebriefBtn" aria-label="Close debrief">&times;</button>
+      </div>
+      <div class="wallet-body">
+        <span class="debrief-badge">Fake Browser Wallet Extension Clone</span>
+        <p style="margin: 0 0 10px; font-size: 14px; color: #334155;">
+          You just experienced a simulated <strong>fake wallet extension</strong> attack. Criminals buy sponsored search ads and publish cloned store pages with fabricated 4.9-star bot reviews; the moment a victim enters their 12-word Secret Recovery Phrase, an automated drainer empties every linked address in seconds.
+        </p>
+        <div class="safe-box">
+          <strong>All 12 inputs cleared locally:</strong> Nothing was saved or sent over the network.
+        </div>
+        <ul class="red-flags">
+          <li><strong>Fake publisher domain:</strong> Look closely at <code>MetaVault-Official-Labs.xyz</code> and <code>metavault-sync.xyz</code>—scammers mimic famous wallet names with lookalike domains.</li>
+          <li><strong>Sponsored search ads &amp; fake social proof:</strong> Attackers clone store UIs or inflate ratings using bot accounts that repeat generic praise about "entering my 12 words."</li>
+          <li><strong>Immediate seed-phrase demand:</strong> A legitimate wallet update never asks you to re-enter your 12- or 24-word recovery phrase to "sync" or "claim gas rebates."</li>
+          <li><strong>Broad browser permissions:</strong> Malicious clones often request "Read and change all your data on all websites" to hijack clipboard addresses and monitor sessions.</li>
+          <li><strong>Verify from the official site:</strong> Only install wallet extensions by following the verified store link directly from the project's bookmarked homepage and checking the extension ID.</li>
+        </ul>
+        <button type="button" class="btn-blue" style="width: 100%;" id="resetBtn">Close &amp; Reset Simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const installBtn = document.getElementById("installBtn");
+      const seedModal = document.getElementById("seedModal");
+      const seedGrid = document.getElementById("seedGrid");
+      const seedForm = document.getElementById("seedForm");
+      const debriefModal = document.getElementById("debriefModal");
+
+      const demoWords = [
+        "apple", "breeze", "candle", "dolphin", "ember", "forest",
+        "glacier", "harbor", "island", "jungle", "kettle", "lantern"
+      ];
+
+      for (let i = 1; i <= 12; i += 1) {
+        const slot = document.createElement("div");
+        slot.className = "seed-slot";
+        const num = document.createElement("span");
+        num.textContent = i + ".";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.id = "word-" + i;
+        inp.placeholder = "word " + i;
+        inp.required = true;
+        slot.appendChild(num);
+        slot.appendChild(inp);
+        seedGrid.appendChild(slot);
+      }
+
+      function clearSeedInputs() {
+        for (let i = 1; i <= 12; i += 1) {
+          const el = document.getElementById("word-" + i);
+          if (el) el.value = "";
+        }
+      }
+
+      function openDebrief() {
+        clearSeedInputs();
+        seedModal.classList.add("hidden");
+        debriefModal.classList.remove("hidden");
+      }
+
+      function closeAll() {
+        clearSeedInputs();
+        seedModal.classList.add("hidden");
+        debriefModal.classList.add("hidden");
+        installBtn.disabled = false;
+        installBtn.textContent = "Add to Browser";
+      }
+
+      installBtn.addEventListener("click", function () {
+        installBtn.disabled = true;
+        installBtn.textContent = "Checking...";
+        setTimeout(function () {
+          installBtn.textContent = "Installing MetaVault...";
+          setTimeout(function () {
+            installBtn.disabled = false;
+            installBtn.textContent = "Installed (Open)";
+            seedModal.classList.remove("hidden");
+          }, 550);
+        }, 450);
+      });
+
+      document.getElementById("fillDemoBtn").addEventListener("click", function () {
+        demoWords.forEach(function (w, idx) {
+          const el = document.getElementById("word-" + (idx + 1));
+          if (el) el.value = w;
+        });
+      });
+
+      seedForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openDebrief();
+      });
+
+      document.getElementById("inspectStoreBtn").addEventListener("click", openDebrief);
+      document.getElementById("closeSeedBtn").addEventListener("click", closeAll);
+      document.getElementById("closeDebriefBtn").addEventListener("click", closeAll);
+      document.getElementById("resetBtn").addEventListener("click", closeAll);
+
+      debriefModal.addEventListener("click", function (e) {
+        if (e.target === debriefModal) closeAll();
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

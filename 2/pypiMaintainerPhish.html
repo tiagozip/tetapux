@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyRegistry Security — Mandatory Maintainer Token &amp; 2FA Migration</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d8e1eb;
+      --text: #142230;
+      --muted: #526377;
+      --brand: #006dad;
+      --brand-dark: #005587;
+      --warn-bg: #fff6e6;
+      --warn-border: #f0b429;
+      --warn-text: #7a4600;
+      --danger: #c81e1e;
+      --danger-bg: #fef2f2;
+      --danger-border: #f8b4b4;
+      --ok: #0f766e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fake-browser-bar {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 8px 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .url-pill {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .url-pill .domain-highlight {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .top-nav {
+      background: var(--brand);
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .nav-links button {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .nav-links button:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .urgent-strip {
+      background: var(--danger-bg);
+      border-bottom: 1px solid var(--danger-border);
+      color: var(--danger);
+      padding: 11px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .countdown-pill {
+      font-family: var(--mono);
+      background: var(--danger);
+      color: #ffffff;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 980px;
+      margin: 28px auto 48px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+      align-items: start;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(20, 34, 48, 0.04);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .card-header h1,
+    .card-header h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .card-header p {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .card-body {
+      padding: 22px;
+    }
+
+    .pkg-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fbfdff;
+      margin-bottom: 18px;
+    }
+
+    .pkg-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pkg-name {
+      font-family: var(--mono);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    .status-tag {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .pkg-meta {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pkg-meta strong {
+      display: block;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .notice-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .notice-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: #334155;
+    }
+
+    .notice-list svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .warning-callout {
+      margin-top: 18px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+
+    .step-indicator {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .step-pill {
+      flex: 1;
+      text-align: center;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .step-pill.active {
+      background: #e6f2fa;
+      color: var(--brand-dark);
+      border-color: #93c5e8;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input.mono-input {
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(0, 109, 173, 0.15);
+    }
+
+    .recovery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-dark);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .form-footer-note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-panel {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border: 1px solid #e2e8f0;
+      animation: modalIn 0.2s ease-out;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .modal-head {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .modal-body {
+      padding: 22px 24px 24px;
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .modal-body p {
+      margin: 0 0 14px;
+      color: #334155;
+      font-size: 14px;
+    }
+
+    .red-flags {
+      margin: 0 0 18px;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .red-flags li {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #dc2626;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #1e293b;
+    }
+
+    .red-flags strong {
+      color: #0f172a;
+    }
+
+    .safe-note {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+        margin-top: 18px;
+      }
+      .recovery-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="fake-browser-bar" aria-label="Simulated browser address bar">
+    <span class="url-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </svg>
+      <span>https://<span class="domain-highlight">pyregistry-security-verify.org</span>/account/migrate-2fa</span>
+    </span>
+  </div>
+
+  <header class="top-nav">
+    <div class="brand-lockup">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M16 3L28 9.5V22.5L16 29L4 22.5V9.5L16 3Z" fill="#ffd343" stroke="#ffffff" stroke-width="1.5" />
+        <path d="M16 3V16M16 16L28 9.5M16 16L4 9.5" stroke="#005587" stroke-width="1.8" />
+        <circle cx="16" cy="16" r="3" fill="#005587" />
+      </svg>
+      <span>PyRegistry</span>
+      <span class="brand-badge">Security Portal</span>
+    </div>
+    <div class="nav-links">
+      <span>Help</span>
+      <span>Trust &amp; Safety</span>
+      <button type="button" id="inspectBtn">Why is this suspicious?</button>
+    </div>
+  </header>
+
+  <div class="urgent-strip" role="alert">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 8v5" />
+      <circle cx="12" cy="16.5" r="1" fill="currentColor" />
+    </svg>
+    <span>Action Required: Package ownership for <strong>fast-json-utils</strong> will be suspended in</span>
+    <span class="countdown-pill" id="countdown">11:58:42</span>
+  </div>
+
+  <main>
+    <section class="card" aria-labelledby="notice-heading">
+      <div class="card-header">
+        <h1 id="notice-heading">Mandatory Maintainer Token &amp; 2FA Migration</h1>
+        <p>Security Advisory #PR-2026-0842 • High-Impact Package Cohort</p>
+      </div>
+      <div class="card-body">
+        <div class="pkg-box">
+          <div class="pkg-top">
+            <span class="pkg-name">fast-json-utils</span>
+            <span class="status-tag">Suspension Pending</span>
+          </div>
+          <div class="pkg-meta">
+            <div>Latest Release<strong>v2.14.3</strong></div>
+            <div>Monthly Downloads<strong>1,842,910</strong></div>
+            <div>Maintainer Role<strong>Owner (Primary)</strong></div>
+            <div>Token Policy<strong>Legacy v1 (Expiring)</strong></div>
+          </div>
+        </div>
+
+        <ul class="notice-list">
+          <li>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#006dad" stroke-width="2" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            <span>All maintainers of top-5,000 packages must migrate legacy publishing tokens and re-validate backup recovery codes.</span>
+          </li>
+          <li>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c81e1e" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>Unverified accounts will have CI/CD publishing tokens revoked and package ownership frozen after the 12-hour window.</span>
+          </li>
+          <li>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+            <span>Verification takes under 60 seconds and preserves all existing release history and collaborators.</span>
+          </li>
+        </ul>
+
+        <div class="warning-callout">
+          <strong>Important:</strong> Have your existing PyRegistry password and at least three 2FA recovery codes ready to complete token re-binding.
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="form-heading">
+      <div class="card-header">
+        <h2 id="form-heading">Verify Maintainer Identity</h2>
+        <p>Sign in and confirm recovery codes to prevent package freeze</p>
+      </div>
+      <div class="card-body">
+        <div class="step-indicator" aria-label="Migration steps">
+          <div class="step-pill active" id="step1Pill">1. Account Sign-In</div>
+          <div class="step-pill" id="step2Pill">2. Recovery Codes</div>
+        </div>
+
+        <form id="step1Form" autocomplete="off">
+          <div class="field">
+            <label for="username">PyRegistry Username or Email</label>
+            <input id="username" type="text" placeholder="maintainer@example.org" required />
+          </div>
+          <div class="field">
+            <label for="password">Account Password</label>
+            <input id="password" type="password" placeholder="Enter your password" required />
+          </div>
+          <div class="field">
+            <label for="apiToken">Current Publishing API Token (optional)</label>
+            <input id="apiToken" class="mono-input" type="text" placeholder="pypi-AgEIcHlwaS5vcmcCJ..." />
+          </div>
+          <button type="submit" class="btn-primary">Continue to Recovery Verification</button>
+          <button type="button" class="btn-secondary" id="skipToDebriefBtn">Skip simulation &amp; inspect red flags</button>
+        </form>
+
+        <form id="step2Form" class="hidden" autocomplete="off">
+          <p style="margin: 0 0 14px; font-size: 13.5px; color: var(--muted);">
+            To migrate <strong>fast-json-utils</strong> without downtime, enter three unused 2FA recovery codes from your account backup sheet.
+          </p>
+          <div class="field">
+            <label>2FA Backup Recovery Codes (3 required)</label>
+            <div class="recovery-grid">
+              <input id="rc1" class="mono-input" type="text" placeholder="a1b2-c3d4" required />
+              <input id="rc2" class="mono-input" type="text" placeholder="e5f6-g7h8" required />
+              <input id="rc3" class="mono-input" type="text" placeholder="i9j0-k1l2" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-primary">Confirm Codes &amp; Migrate Ownership</button>
+          <button type="button" class="btn-secondary" id="backBtn">Back to Step 1</button>
+        </form>
+
+        <div class="form-footer-note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+          <span>Educational simulation: inputs are cleared locally and never leave your browser.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="debriefTitle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+          Tetapux Security Debrief
+        </h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close debrief">&times;</button>
+      </div>
+      <div class="modal-body">
+        <span class="debrief-badge">Supply-Chain Maintainer Phishing</span>
+        <p>
+          You just experienced a simulated <strong>open-source maintainer phishing</strong> attack. Attackers target maintainers of popular PyPI, npm, or RubyGems packages to steal credentials and 2FA recovery codes, then silently publish a backdoored version (like <code>fast-json-utils v2.14.4</code>) to compromise millions of downstream developers.
+        </p>
+        <div class="safe-note">
+          <strong>Nothing was sent:</strong> Every field you typed was immediately cleared in memory and stayed strictly inside your browser.
+        </div>
+        <ul class="red-flags">
+          <li><strong>Lookalike domain:</strong> The address bar shows <code>pyregistry-security-verify.org</code> instead of the official registry domain (e.g., <code>pypi.org</code>).</li>
+          <li><strong>Harvesting 2FA recovery codes:</strong> Real registries never ask you to paste multiple backup recovery codes or existing API tokens into a "migration" form.</li>
+          <li><strong>Artificial 12-hour suspension countdown:</strong> Threatening to freeze a widely used package creates panic so maintainers rush past security checks.</li>
+          <li><strong>Direct link from an unsolicited notice:</strong> Always navigate to your package registry by typing the official URL or using a saved bookmark, never via email links.</li>
+          <li><strong>Hardware keys resist phishing:</strong> Using FIDO2 / WebAuthn security keys or Passkeys binds authentication to the real domain, blocking lookalike login pages automatically.</li>
+        </ul>
+        <button type="button" class="btn-primary" id="resetDemoBtn">Close &amp; Reset Simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const countdownEl = document.getElementById("countdown");
+      let remainingSeconds = 11 * 3600 + 58 * 60 + 42;
+
+      function formatTime(total) {
+        const h = String(Math.floor(total / 3600)).padStart(2, "0");
+        const m = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+        const s = String(total % 60).padStart(2, "0");
+        return `${h}:${m}:${s}`;
+      }
+
+      setInterval(function () {
+        if (remainingSeconds > 0) {
+          remainingSeconds -= 1;
+          countdownEl.textContent = formatTime(remainingSeconds);
+        }
+      }, 1000);
+
+      const step1Form = document.getElementById("step1Form");
+      const step2Form = document.getElementById("step2Form");
+      const step1Pill = document.getElementById("step1Pill");
+      const step2Pill = document.getElementById("step2Pill");
+      const debriefModal = document.getElementById("debriefModal");
+
+      function clearAllInputs() {
+        const ids = ["username", "password", "apiToken", "rc1", "rc2", "rc3"];
+        ids.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+      }
+
+      function showStep(step) {
+        const isFirst = step === 1;
+        step1Form.classList.toggle("hidden", !isFirst);
+        step2Form.classList.toggle("hidden", isFirst);
+        step1Pill.classList.toggle("active", isFirst);
+        step2Pill.classList.toggle("active", !isFirst);
+      }
+
+      function openDebrief() {
+        clearAllInputs();
+        debriefModal.classList.remove("hidden");
+      }
+
+      function closeDebrief() {
+        debriefModal.classList.add("hidden");
+        showStep(1);
+      }
+
+      step1Form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        showStep(2);
+      });
+
+      step2Form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        openDebrief();
+      });
+
+      document.getElementById("backBtn").addEventListener("click", function () {
+        showStep(1);
+      });
+
+      document.getElementById("inspectBtn").addEventListener("click", openDebrief);
+      document.getElementById("skipToDebriefBtn").addEventListener("click", openDebrief);
+      document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+      document.getElementById("resetDemoBtn").addEventListener("click", closeDebrief);
+
+      debriefModal.addEventListener("click", function (e) {
+        if (e.target === debriefModal) closeDebrief();
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
