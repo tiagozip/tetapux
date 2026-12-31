@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BoardShare — Q4 Product Architecture (Shared Workspace)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0f1117;
+      color: #f1f5f9;
+      position: relative;
+      user-select: none;
+    }
+    .app-shell {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-nav {
+      height: 54px;
+      background: #161922;
+      border-bottom: 1px solid #242938;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .doc-pill {
+      font-size: 12.5px;
+      color: #94a3b8;
+      background: #1e2330;
+      border: 1px solid #2c3347;
+      padding: 5px 12px;
+      border-radius: 8px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .os-switch {
+      display: flex;
+      background: #1e2330;
+      border: 1px solid #2c3347;
+      border-radius: 8px;
+      padding: 2px;
+      font-size: 11px;
+    }
+    .os-switch button {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .os-switch button.active {
+      background: #334155;
+      color: #fff;
+    }
+    .reopen-btn {
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reopen-btn:hover { background: #4f46e5; }
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .fake-board {
+      width: min(920px, 92vw);
+      height: min(520px, 72vh);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      filter: blur(5px);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .board-col {
+      background: #1a1f2c;
+      border: 1px solid #2c3347;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .board-bar { height: 14px; width: 55%; background: #334155; border-radius: 6px; }
+    .board-card {
+      background: #232a3b;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .board-line { height: 10px; background: #3b455e; border-radius: 4px; }
+    .board-line.short { width: 62%; }
+    .gate-card {
+      position: absolute;
+      z-index: 5;
+      background: #161922;
+      border: 1px solid #2d3548;
+      border-radius: 18px;
+      padding: 28px;
+      width: min(390px, 90vw);
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .gate-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .gate-card p { font-size: 13px; color: #94a3b8; line-height: 1.55; margin-bottom: 20px; }
+    .google-cta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #ffffff;
+      color: #1f2937;
+      border: none;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .google-cta:hover { background: #f3f4f6; }
+
+    .bitb-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 8, 13, 0.52);
+      z-index: 20;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+    .bitb-backdrop.hidden { opacity: 0; }
+
+    .bitb-window {
+      position: fixed;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 450px;
+      max-width: calc(100vw - 24px);
+      background: #ffffff;
+      color: #202124;
+      border-radius: 10px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+    }
+    .bitb-window.hidden { display: none; }
+    .bitb-window.maximized {
+      top: 12px !important;
+      left: 12px !important;
+      transform: none !important;
+      width: calc(100vw - 24px);
+      height: calc(100vh - 24px);
+    }
+
+    .titlebar {
+      height: 36px;
+      background: #dee1e6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      cursor: grab;
+      touch-action: none;
+      border-bottom: 1px solid #c9cdd4;
+    }
+    .titlebar:active { cursor: grabbing; }
+    .tb-left, .tb-right { display: flex; align-items: center; gap: 8px; }
+    .tb-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #202124;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .mac-dots { display: flex; gap: 7px; padding-left: 2px; }
+    .mac-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 0.5px solid rgba(0, 0, 0, 0.16);
+      cursor: pointer;
+    }
+    .mac-dot.close { background: #ff5f56; }
+    .mac-dot.min { background: #ffbd2e; }
+    .mac-dot.max { background: #27c93f; }
+
+    .win-controls { display: none; height: 36px; margin-right: -10px; }
+    .win-btn {
+      width: 42px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: #202124;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .win-btn:hover { background: rgba(0, 0, 0, 0.08); }
+    .win-btn.close:hover { background: #e81123; color: #fff; }
+
+    .bitb-window.win-mode { border-radius: 6px; }
+    .bitb-window.win-mode .mac-dots { display: none; }
+    .bitb-window.win-mode .win-controls { display: flex; }
+
+    .addressbar {
+      background: #f1f3f4;
+      padding: 6px 10px;
+      border-bottom: 1px solid #dadce0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .url-pill {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #dadce0;
+      border-radius: 999px;
+      padding: 5px 11px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #5f6368;
+      overflow: hidden;
+      white-space: nowrap;
+      user-select: text;
+    }
+    .url-host { color: #202124; font-weight: 500; }
+    .url-path { color: #5f6368; overflow: hidden; text-overflow: ellipsis; }
+
+    .popup-body {
+      padding: 28px 34px 26px;
+      background: #ffffff;
+      flex: 1;
+      overflow-y: auto;
+      user-select: text;
+    }
+    .g-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .popup-body h1 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 500;
+      color: #202124;
+      margin-bottom: 6px;
+    }
+    .popup-sub {
+      text-align: center;
+      font-size: 14px;
+      color: #3c4043;
+      margin-bottom: 24px;
+    }
+    .popup-sub strong { color: #1a73e8; font-weight: 600; }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #5f6368;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #dadce0;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 15px;
+      color: #202124;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 1px #1a73e8;
+    }
+    .inline-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a73e8;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 22px;
+      display: inline-block;
+    }
+    .popup-note {
+      font-size: 12.5px;
+      color: #5f6368;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .popup-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-ghost {
+      background: none;
+      border: none;
+      color: #1a73e8;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 8px 6px;
+    }
+    .btn-next {
+      background: #1a73e8;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 24px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-next:hover { background: #1557b0; }
+    .email-pill-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .email-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid #dadce0;
+      border-radius: 999px;
+      padding: 4px 12px 4px 6px;
+      font-size: 13px;
+      color: #3c4043;
+      cursor: pointer;
+    }
+    .step { display: none; }
+    .step.active { display: block; }
+
+    .clip-hint {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #fbbf24;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .clip-hint:hover { background: #1e293b; }
+    .clip-hint .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      flex-shrink: 0;
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 24, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .debrief-backdrop.open { display: flex; }
+    .debrief-modal {
+      width: 100%;
+      max-width: 560px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      max-height: 90vh;
+      overflow-y: auto;
+      user-select: text;
+    }
+    .debrief-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .debrief-modal h2 { font-size: 20px; color: #fff; margin-bottom: 8px; }
+    .debrief-lead { font-size: 13.5px; color: #cbd5e1; line-height: 1.6; margin-bottom: 16px; }
+    .debrief-list-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      padding-left: 18px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "•";
+      color: #fbbf24;
+      font-weight: 700;
+      position: absolute;
+      left: 4px;
+    }
+    .debrief-close {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #6366f1;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .debrief-close:hover { background: #4f46e5; }
+    @media (max-width: 640px) {
+      .doc-pill { display: none; }
+      .popup-body { padding: 22px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-nav">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </div>
+        <span>BoardShare</span>
+      </div>
+      <div class="doc-pill">Q4_Product_Architecture_Final.board</div>
+      <div class="nav-right">
+        <div class="os-switch" aria-label="Window style">
+          <button type="button" id="macBtn" class="active">macOS</button>
+          <button type="button" id="winBtn">Windows</button>
+        </div>
+        <button type="button" class="reopen-btn" id="openPopupBtn">Sign in</button>
+      </div>
+    </header>
+
+    <main class="canvas-stage">
+      <div class="fake-board">
+        <div class="board-col">
+          <div class="board-bar"></div>
+          <div class="board-card"><div class="board-line"></div><div class="board-line short"></div></div>
+          <div class="board-card"><div class="board-line"></div><div class="board-line"></div><div class="board-line short"></div></div>
+        </div>
+        <div class="board-col">
+          <div class="board-bar"></div>
+          <div class="board-card"><div class="board-line"></div><div class="board-line short"></div></div>
+          <div class="board-card"><div class="board-line"></div><div class="board-line short"></div></div>
+          <div class="board-card"><div class="board-line"></div></div>
+        </div>
+        <div class="board-col">
+          <div class="board-bar"></div>
+          <div class="board-card"><div class="board-line"></div><div class="board-line"></div></div>
+          <div class="board-card"><div class="board-line short"></div></div>
+        </div>
+      </div>
+
+      <div class="gate-card">
+        <h2>Sign in to view shared board</h2>
+        <p>Maya Chen invited you to collaborate on <strong>Q4 Product Architecture</strong>. Verify your SSO account to continue.</p>
+        <button type="button" class="google-cta" id="gateSignBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+          Continue with Google
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <div class="bitb-backdrop" id="backdrop"></div>
+
+  <div class="bitb-window" id="bitbWindow" role="dialog" aria-label="Simulated browser popup">
+    <div class="titlebar" id="titlebar">
+      <div class="tb-left">
+        <div class="mac-dots">
+          <button type="button" class="mac-dot close" id="macClose" aria-label="Close"></button>
+          <button type="button" class="mac-dot min" id="macMin" aria-label="Minimize"></button>
+          <button type="button" class="mac-dot max" id="macMax" aria-label="Maximize"></button>
+        </div>
+        <div class="tb-title">
+          <svg width="14" height="14" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+          <span>Sign in - Google Accounts</span>
+        </div>
+      </div>
+      <div class="tb-right">
+        <div class="win-controls">
+          <button type="button" class="win-btn" id="winMin" aria-label="Minimize">&#8211;</button>
+          <button type="button" class="win-btn" id="winMax" aria-label="Maximize">&#9633;</button>
+          <button type="button" class="win-btn close" id="winClose" aria-label="Close">&times;</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="addressbar">
+      <div class="url-pill">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#188038" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span class="url-host">https://accounts.google.com</span><span class="url-path">/v3/signin/identifier?dsh=S-1847291042&amp;flowName=GlifWebSignIn</span>
+      </div>
+    </div>
+
+    <div class="popup-body">
+      <div class="g-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.3C.5 8.2 0 10 0 12s.5 3.8 1.3 5.4l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>
+      </div>
+
+      <form id="stepEmail" class="step active" autocomplete="off">
+        <h1>Sign in</h1>
+        <p class="popup-sub">to continue to <strong>BoardShare</strong></p>
+        <div class="field">
+          <label for="emailInput">Email or phone</label>
+          <input id="emailInput" type="email" placeholder="alex.morgan@company.com" required>
+        </div>
+        <button type="button" class="inline-link" id="forgotEmailBtn">Forgot email?</button>
+        <p class="popup-note">Before using this app, you can review BoardShare's privacy policy and terms of service.</p>
+        <div class="popup-actions">
+          <button type="button" class="btn-ghost" id="createAccBtn">Create account</button>
+          <button type="submit" class="btn-next">Next</button>
+        </div>
+      </form>
+
+      <form id="stepPassword" class="step" autocomplete="off">
+        <h1>Welcome</h1>
+        <div class="email-pill-row">
+          <div class="email-pill" id="backToEmail">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+            <span id="chosenEmail">alex.morgan@company.com</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pwInput">Enter your password</label>
+          <input id="pwInput" type="password" placeholder="Password" required>
+        </div>
+        <button type="button" class="inline-link" id="forgotPwBtn">Forgot password?</button>
+        <div class="popup-actions">
+          <button type="button" class="btn-ghost" id="tryAnotherBtn">Try another way</button>
+          <button type="submit" class="btn-next">Sign in</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <button type="button" class="clip-hint" id="clipHint">
+    <span class="dot"></span>
+    <span id="clipHintText">Try dragging this popup by its titlebar to the edge of the screen — why won't it leave the tab?</span>
+  </button>
+
+  <div class="debrief-backdrop" id="debrief">
+    <div class="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <span class="debrief-badge">Tetapux Security Debrief</span>
+      <h2 id="debriefTitle">Browser-in-the-Browser (BitB) Phishing</h2>
+      <p class="debrief-lead" id="debriefLead">
+        Nothing was sent or saved. That entire "Google Accounts" popup — including the HTTPS padlock, titlebar, and <code>https://accounts.google.com</code> URL — was just HTML and CSS drawn inside this web page.
+      </p>
+      <div class="debrief-list-title">5 ways to spot a BitB popup</div>
+      <ul class="debrief-list">
+        <li><strong>The Drag Test:</strong> A real SSO popup is a separate OS window and can be dragged outside your browser frame. A BitB popup clips at the tab's edge.</li>
+        <li><strong>Taskbar / Alt+Tab check:</strong> Fake popups never appear as an independent window in your OS window switcher or Mission Control.</li>
+        <li><strong>Password manager silence:</strong> Your password manager checks the real page origin and won't auto-offer your Google credentials inside a fake popup.</li>
+        <li><strong>Subtle chrome mismatches:</strong> Window controls, fonts, or OS styling (macOS vs Windows) often look slightly off compared to your actual browser.</li>
+        <li><strong>Always check the real address bar:</strong> Trust only the top-level browser URL bar, never a URL bar rendered inside a page.</li>
+      </ul>
+      <button type="button" class="debrief-close" id="closeDebrief">Keep testing the popup</button>
+    </div>
+  </div>
+
+  <script>
+    const win = document.getElementById("bitbWindow");
+    const backdrop = document.getElementById("backdrop");
+    const titlebar = document.getElementById("titlebar");
+    const clipHintText = document.getElementById("clipHintText");
+    const macBtn = document.getElementById("macBtn");
+    const winBtn = document.getElementById("winBtn");
+
+    function setOsMode(mode) {
+      const isWin = mode === "win";
+      win.classList.toggle("win-mode", isWin);
+      winBtn.classList.toggle("active", isWin);
+      macBtn.classList.toggle("active", !isWin);
+    }
+    setOsMode(/Win/i.test(navigator.platform || navigator.userAgent) ? "win" : "mac");
+    macBtn.addEventListener("click", () => setOsMode("mac"));
+    winBtn.addEventListener("click", () => setOsMode("win"));
+
+    function openPopup() {
+      win.classList.remove("hidden");
+      backdrop.classList.remove("hidden");
+    }
+    function closePopup() {
+      win.classList.add("hidden");
+      win.classList.remove("maximized");
+      backdrop.classList.add("hidden");
+    }
+    function toggleMax() {
+      win.classList.toggle("maximized");
+    }
+
+    document.getElementById("openPopupBtn").addEventListener("click", openPopup);
+    document.getElementById("gateSignBtn").addEventListener("click", openPopup);
+    ["macClose", "winClose", "macMin", "winMin"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", (e) => {
+        e.stopPropagation();
+        closePopup();
+      });
+    });
+    ["macMax", "winMax"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleMax();
+      });
+    });
+
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    titlebar.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button") || win.classList.contains("maximized")) return;
+      const rect = win.getBoundingClientRect();
+      win.style.transform = "none";
+      win.style.left = rect.left + "px";
+      win.style.top = rect.top + "px";
+      dragging = true;
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      titlebar.setPointerCapture(e.pointerId);
+    });
+
+    titlebar.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const nextLeft = e.clientX - offsetX;
+      const nextTop = e.clientY - offsetY;
+      win.style.left = nextLeft + "px";
+      win.style.top = nextTop + "px";
+      const clipped =
+        nextLeft < 0 ||
+        nextTop < 0 ||
+        nextLeft + win.offsetWidth > window.innerWidth ||
+        nextTop + win.offsetHeight > window.innerHeight;
+      if (clipped) {
+        clipHintText.textContent = "Caught it! The popup clipped at the viewport edge — click here to learn why";
+      }
+    });
+
+    titlebar.addEventListener("pointerup", () => { dragging = false; });
+    titlebar.addEventListener("pointercancel", () => { dragging = false; });
+
+    const stepEmail = document.getElementById("stepEmail");
+    const stepPassword = document.getElementById("stepPassword");
+    const emailInput = document.getElementById("emailInput");
+    const chosenEmail = document.getElementById("chosenEmail");
+
+    stepEmail.addEventListener("submit", (e) => {
+      e.preventDefault();
+      chosenEmail.textContent = emailInput.value.trim() || "alex.morgan@company.com";
+      stepEmail.classList.remove("active");
+      stepPassword.classList.add("active");
+      document.getElementById("pwInput").focus();
+    });
+
+    document.getElementById("backToEmail").addEventListener("click", () => {
+      stepPassword.classList.remove("active");
+      stepEmail.classList.add("active");
+    });
+
+    const debrief = document.getElementById("debrief");
+    const debriefLead = document.getElementById("debriefLead");
+
+    function openDebrief(fromSubmit) {
+      debriefLead.innerHTML = fromSubmit
+        ? "Nothing was transmitted or stored. You just entered credentials into a fake HTML/CSS popup pretending to be <code>https://accounts.google.com</code>. In a real Browser-in-the-Browser attack, your password goes straight to the attacker."
+        : "That entire \"Google Accounts\" window — including the HTTPS padlock, OS buttons, and <code>https://accounts.google.com</code> address bar — is just HTML and CSS rendered inside this tab. That's why it clips at the edge of your browser viewport.";
+      debrief.classList.add("open");
+    }
+
+    stepPassword.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief(true);
+    });
+
+    document.getElementById("clipHint").addEventListener("click", () => openDebrief(false));
+    ["forgotEmailBtn", "createAccBtn", "forgotPwBtn", "tryAnotherBtn"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", () => openDebrief(false));
+    });
+    document.getElementById("closeDebrief").addEventListener("click", () => debrief.classList.remove("open"));
+    debrief.addEventListener("click", (e) => {
+      if (e.target === debrief) debrief.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

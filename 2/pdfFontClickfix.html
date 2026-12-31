@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudPDF Viewer — Q4_Vendor_Settlement_Agreement_Signed.pdf</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #1e222a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    .viewer-bar {
+      height: 52px;
+      background: #14171d;
+      border-bottom: 1px solid #2b313d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .v-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .pdf-badge {
+      background: #dc2626;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }
+    .filename {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f1f5f9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .v-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .v-pill {
+      background: #232834;
+      border: 1px solid #323949;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .v-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .v-btn {
+      background: #232834;
+      border: 1px solid #323949;
+      color: #94a3b8;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 12px;
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .pdf-bg {
+      position: absolute;
+      inset: 24px 0;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .pdf-sheet {
+      width: min(760px, 92vw);
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 4px;
+      padding: 46px 52px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      filter: blur(4px);
+      opacity: 0.52;
+      font-family: Georgia, serif;
+    }
+    .pdf-sheet h2 { font-size: 22px; margin-bottom: 12px; letter-spacing: 1px; }
+    .pdf-sheet .meta { font-size: 12px; color: #475569; margin-bottom: 24px; }
+    .pdf-sheet p { font-size: 14px; line-height: 1.9; margin-bottom: 16px; color: #1e293b; }
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 13px;
+    }
+    .pdf-table td, .pdf-table th {
+      border: 1px solid #cbd5e1;
+      padding: 9px 12px;
+      text-align: left;
+    }
+    .pdf-table th { background: #e2e8f0; }
+
+    .overlay-card {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 530px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .card-top {
+      background: #fff7ed;
+      border-bottom: 1px solid #fed7aa;
+      padding: 18px 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .warn-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-top h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #9a3412;
+      margin-bottom: 4px;
+    }
+    .card-top p {
+      font-size: 12.5px;
+      color: #7c2d12;
+      line-height: 1.5;
+    }
+    .card-top code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      background: rgba(154, 52, 18, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .card-body { padding: 20px 24px 22px; }
+
+    .os-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 11px;
+      margin-bottom: 18px;
+    }
+    .os-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .os-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 18px;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 13px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .step-item.highlight {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-item.highlight .step-num { background: #2563eb; }
+    .step-text {
+      font-size: 13px;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    kbd {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 6px;
+      margin: 0 2px;
+    }
+
+    .copy-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 11px;
+      padding: 11px 13px;
+      margin-bottom: 16px;
+    }
+    .cmd-preview {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      color: #93c5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .copy-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+    .copy-btn:hover { background: #1d4ed8; }
+    .copy-btn.copied { background: #16a34a; }
+
+    .verify-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 11px;
+      background: #0f172a;
+      color: #ffffff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .verify-btn:hover { background: #1e293b; }
+
+    .why-row {
+      text-align: center;
+      margin-top: 12px;
+    }
+    .why-link {
+      background: none;
+      border: none;
+      color: #475569;
+      font: inherit;
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 24, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .debrief-backdrop.open { display: flex; }
+    .debrief-modal {
+      width: 100%;
+      max-width: 560px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .debrief-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .debrief-modal h2 { font-size: 20px; color: #fff; margin-bottom: 8px; }
+    .debrief-lead { font-size: 13.5px; color: #cbd5e1; line-height: 1.6; margin-bottom: 14px; }
+    .safe-pill {
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .safe-pill code {
+      font-family: "JetBrains Mono", monospace;
+      color: #86efac;
+      word-break: break-all;
+    }
+    .debrief-list-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      padding-left: 18px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "•";
+      color: #fbbf24;
+      font-weight: 700;
+      position: absolute;
+      left: 4px;
+    }
+    .debrief-close {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .debrief-close:hover { background: #1d4ed8; }
+    @media (max-width: 640px) {
+      .v-center, .v-right { display: none; }
+      .card-top, .card-body { padding: 16px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="viewer-bar">
+    <div class="v-left">
+      <span class="pdf-badge">PDF</span>
+      <span class="filename">Q4_Vendor_Settlement_Agreement_Signed.pdf</span>
+    </div>
+    <div class="v-center">
+      <span class="v-pill">Page 1 / 6</span>
+      <span class="v-pill">100%</span>
+    </div>
+    <div class="v-right">
+      <button type="button" class="v-btn" disabled>Print</button>
+      <button type="button" class="v-btn" disabled>Download</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="pdf-bg">
+      <div class="pdf-sheet">
+        <h2>SETTLEMENT &amp; DISBURSEMENT SCHEDULE</h2>
+        <div class="meta">REF: NS-2026-Q4-8841 &nbsp;|&nbsp; CONFIDENTIAL &nbsp;|&nbsp; COUNTERSIGNED</div>
+        <p>▯▯▯▯ ▯▯▯▯▯▯▯▯▯ enters into this final disbursement schedule for wire release of <strong>$148,750.00 USD</strong> payable upon ▯▯▯▯▯▯▯ verification of Exhibit B.</p>
+        <table class="pdf-table">
+          <tr><th>Line Item</th><th>Cost Center</th><th>Amount</th></tr>
+          <tr><td>▯▯▯▯▯ Infrastructure Retainer</td><td>OPS-409</td><td>$92,400.00</td></tr>
+          <tr><td>▯▯▯▯▯ Compliance Audit Fee</td><td>FIN-112</td><td>$38,150.00</td></tr>
+          <tr><td>▯▯▯▯▯ Escrow Reconciliation</td><td>LEG-204</td><td>$18,200.00</td></tr>
+        </table>
+        <p>All signatory blocks require ▯▯▯▯▯▯▯ glyph rendering prior to export. Missing font pack detected on local client runtime.</p>
+      </div>
+    </div>
+
+    <section class="overlay-card" aria-label="Missing font pack prompt">
+      <div class="card-top">
+        <div class="warn-ico">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <circle cx="12" cy="17" r="0.8" fill="#c2410c"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Missing Protected Font Pack</h1>
+          <p>This document uses an embedded enterprise glyph subset (<code>CPDF-SecureSans-v4</code>) that failed to render. Run the quick font cache repair command to unlock the preview.</p>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="os-tabs" role="tablist">
+          <button type="button" class="os-tab active" data-os="win" role="tab">Windows</button>
+          <button type="button" class="os-tab" data-os="mac" role="tab">macOS</button>
+          <button type="button" class="os-tab" data-os="linux" role="tab">Linux</button>
+        </div>
+
+        <div class="copy-box">
+          <span class="cmd-preview" id="cmdPreview">cloudpdf-fontfix --repair --subset=CPDF-SecureSans-v4</span>
+          <button type="button" class="copy-btn" id="copyBtn">Copy Repair Command</button>
+        </div>
+
+        <div class="steps" id="stepsList">
+          <div class="step-item highlight" id="st1">
+            <span class="step-num">1</span>
+            <div class="step-text" id="st1Text">Click <strong>Copy Repair Command</strong> above to copy the font cache repair string.</div>
+          </div>
+          <div class="step-item" id="st2">
+            <span class="step-num">2</span>
+            <div class="step-text" id="st2Text">Press <kbd>Win</kbd> + <kbd>R</kbd> on your keyboard to open the Windows Run dialog.</div>
+          </div>
+          <div class="step-item" id="st3">
+            <span class="step-num">3</span>
+            <div class="step-text" id="st3Text">Press <kbd>Ctrl</kbd> + <kbd>V</kbd> to paste the command, then press <kbd>Enter</kbd>.</div>
+          </div>
+        </div>
+
+        <button type="button" class="verify-btn" id="verifyBtn">Verify Fix &amp; Open Document</button>
+        <div class="why-row">
+          <button type="button" class="why-link" id="whyBtn">Why do I need to run a command to view a PDF?</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="debrief-backdrop" id="debrief">
+    <div class="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <span class="debrief-badge">Tetapux Security Debrief</span>
+      <h2 id="debriefTitle">ClickFix Social Engineering Attack</h2>
+      <p class="debrief-lead">
+        You just encountered a <strong>ClickFix</strong> lure — one of the fastest-growing malware delivery techniques. Instead of sending a suspicious download, attackers show a fake broken PDF, missing font, or fake CAPTCHA and trick <em>you</em> into pasting and running a shell command yourself, bypassing browser sandboxes and download warnings.
+      </p>
+      <div class="safe-pill">
+        <strong>100% harmless demo:</strong> Even if you clicked Copy, the clipboard only received:<br>
+        <code id="copiedEcho">echo "Tetapux security awareness demo - never paste unknown commands into Run or Terminal"</code>
+      </div>
+      <div class="debrief-list-title">5 red flags to spot</div>
+      <ul class="debrief-list">
+        <li><strong>Run / Terminal instructions:</strong> No legitimate PDF viewer, font update, or CAPTCHA ever asks you to open <code>Win + R</code> or <code>Terminal</code>.</li>
+        <li><strong>Hidden clipboard payloads:</strong> The preview box showed a harmless-looking <code>cloudpdf-fontfix</code> string, while the button copied something completely different. Real attacks hide obfuscated PowerShell or <code>curl | sh</code> loaders this way.</li>
+        <li><strong>Browsers handle fonts automatically:</strong> Web pages and cloud PDFs load fonts inside the browser — never through system shell commands.</li>
+        <li><strong>Curiosity &amp; urgency bait:</strong> A blurred financial settlement or contract pushes you to "fix it quickly" without stopping to question the steps.</li>
+        <li><strong>Full user privileges:</strong> Anything you paste into Run or Terminal runs directly on your OS with your permissions, completely outside browser security.</li>
+      </ul>
+      <button type="button" class="debrief-close" id="closeDebrief">Back to simulation</button>
+    </div>
+  </div>
+
+  <script>
+    const SAFE_CMD = 'echo "Tetapux security awareness demo - never paste unknown commands into Run or Terminal"';
+
+    const osConfigs = {
+      win: {
+        preview: "cloudpdf-fontfix --repair --subset=CPDF-SecureSans-v4",
+        step2: 'Press <kbd>Win</kbd> + <kbd>R</kbd> on your keyboard to open the Windows Run dialog.',
+        step3: 'Press <kbd>Ctrl</kbd> + <kbd>V</kbd> to paste the command, then press <kbd>Enter</kbd>.'
+      },
+      mac: {
+        preview: "cloudpdf-fontfix --macos-cache --subset=CPDF-SecureSans-v4",
+        step2: 'Press <kbd>Cmd</kbd> + <kbd>Space</kbd>, type <strong>Terminal</strong>, and press <kbd>Return</kbd>.',
+        step3: 'Press <kbd>Cmd</kbd> + <kbd>V</kbd> to paste the command, then press <kbd>Return</kbd>.'
+      },
+      linux: {
+        preview: "fc-cache --cloudpdf-repair CPDF-SecureSans-v4",
+        step2: 'Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd> to open your system Terminal.',
+        step3: 'Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> to paste, then press <kbd>Enter</kbd>.'
+      }
+    };
+
+    const tabs = document.querySelectorAll(".os-tab");
+    const cmdPreview = document.getElementById("cmdPreview");
+    const st2Text = document.getElementById("st2Text");
+    const st3Text = document.getElementById("st3Text");
+    const stepItems = [document.getElementById("st1"), document.getElementById("st2"), document.getElementById("st3")];
+
+    function setOs(os) {
+      const cfg = osConfigs[os] || osConfigs.win;
+      tabs.forEach((t) => t.classList.toggle("active", t.dataset.os === os));
+      cmdPreview.textContent = cfg.preview;
+      st2Text.innerHTML = cfg.step2;
+      st3Text.innerHTML = cfg.step3;
+    }
+
+    const ua = navigator.userAgent || "";
+    if (/Mac/i.test(ua)) setOs("mac");
+    else if (/Linux/i.test(ua)) setOs("linux");
+    else setOs("win");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => setOs(tab.dataset.os));
+    });
+
+    let activeStep = 0;
+    const stepCycle = setInterval(() => {
+      activeStep = (activeStep + 1) % 3;
+      stepItems.forEach((el, idx) => el.classList.toggle("highlight", idx === activeStep));
+    }, 2200);
+
+    const copyBtn = document.getElementById("copyBtn");
+    copyBtn.addEventListener("click", async () => {
+      clearInterval(stepCycle);
+      stepItems.forEach((el, idx) => el.classList.toggle("highlight", idx === 1));
+      try {
+        await navigator.clipboard.writeText(SAFE_CMD);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = SAFE_CMD;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      copyBtn.textContent = "Copied!";
+      copyBtn.classList.add("copied");
+      setTimeout(() => {
+        copyBtn.textContent = "Copy Repair Command";
+        copyBtn.classList.remove("copied");
+      }, 2400);
+    });
+
+    const debrief = document.getElementById("debrief");
+    document.getElementById("verifyBtn").addEventListener("click", () => debrief.classList.add("open"));
+    document.getElementById("whyBtn").addEventListener("click", () => debrief.classList.add("open"));
+    document.getElementById("closeDebrief").addEventListener("click", () => debrief.classList.remove("open"));
+    debrief.addEventListener("click", (e) => {
+      if (e.target === debrief) debrief.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Northstar Identity — Security Key Verification</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f4f6f9;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .header {
+      padding: 20px 26px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .org {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #0f172a;
+    }
+    .org-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .session-id {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .content { padding: 26px; }
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #334155;
+    }
+    .user-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .passkey-stage {
+      text-align: center;
+      padding: 16px 6px 10px;
+    }
+    .ring-wrap {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 18px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-spin {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid #e2e8f0;
+      border-top-color: #2563eb;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .ring-core {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #eff6ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .passkey-stage h1 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .passkey-stage p {
+      font-size: 13.5px;
+      color: #475569;
+      line-height: 1.55;
+    }
+    .status-pill {
+      display: inline-block;
+      margin-top: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1d4ed8;
+      background: #dbeafe;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .fallback-stage { display: none; }
+    .fallback-stage.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+    }
+    .error-banner.shake { animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .err-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .err-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #991b1b;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .err-code {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .err-text {
+      font-size: 12.5px;
+      color: #7f1d1d;
+      line-height: 1.5;
+    }
+    .retry-link {
+      margin-top: 8px;
+      background: none;
+      border: none;
+      color: #b91c1c;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 10px 13px;
+      margin-bottom: 18px;
+      font-size: 12.5px;
+      color: #92400e;
+    }
+    .timer-bar strong {
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      color: #b45309;
+    }
+
+    .form-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .form-sub {
+      font-size: 12.5px;
+      color: #64748b;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .field input[type="password"],
+    .field input[type="text"] {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .otp-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 7px;
+    }
+    .otp-row input {
+      width: 100%;
+      text-align: center;
+      padding: 11px 0;
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      color: #0f172a;
+    }
+    .otp-row input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .hint {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-top: 5px;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.15s ease;
+    }
+    .submit-btn:hover { background: #1d4ed8; }
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-top: 14px;
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .debrief-backdrop.open { display: flex; }
+    .debrief-modal {
+      width: 100%;
+      max-width: 550px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .debrief-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .debrief-modal h2 { font-size: 20px; color: #fff; margin-bottom: 8px; }
+    .debrief-lead { font-size: 13.5px; color: #cbd5e1; line-height: 1.6; margin-bottom: 16px; }
+    .debrief-list-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      padding-left: 18px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "•";
+      color: #fbbf24;
+      font-weight: 700;
+      position: absolute;
+      left: 4px;
+    }
+    .debrief-close {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .debrief-close:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="header">
+      <div class="org">
+        <div class="org-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+        </div>
+        <span>Northstar Identity</span>
+      </div>
+      <span class="session-id">SSO-9482</span>
+    </div>
+
+    <div class="content">
+      <div class="user-row">
+        <span class="user-dot">AM</span>
+        <span>alex.morgan@northstar-ops.io</span>
+      </div>
+
+      <div class="passkey-stage" id="passkeyStage">
+        <div class="ring-wrap">
+          <div class="ring-spin"></div>
+          <div class="ring-core">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="15" r="4"/>
+              <path d="M10.85 12.15L19 4"/>
+              <path d="M18 5l2 2"/>
+              <path d="M15 8l2 2"/>
+            </svg>
+          </div>
+        </div>
+        <h1>Verifying your Passkey</h1>
+        <p>Waiting for your hardware security key, Touch ID, or Windows Hello attestation...</p>
+        <div class="status-pill" id="statusPill">Contacting WebAuthn bridge...</div>
+      </div>
+
+      <div class="fallback-stage" id="fallbackStage">
+        <div class="error-banner" id="errorBanner">
+          <div class="err-head">
+            <span class="err-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Security Key / Passkey Verification Timed Out
+            </span>
+            <span class="err-code">0x8009002D</span>
+          </div>
+          <div class="err-text">Your browser could not complete FIDO2 hardware attestation. Use Fallback Verification below to keep your session active.</div>
+          <button type="button" class="retry-link" id="retryPasskeyBtn">Retry Passkey verification</button>
+        </div>
+
+        <div class="timer-bar">
+          <span>Session locks automatically in</span>
+          <strong id="countdown">03:00</strong>
+        </div>
+
+        <div class="form-title">Fallback Verification</div>
+        <p class="form-sub">Confirm all three factors below so our identity gateway can re-bind your session.</p>
+
+        <form id="fallbackForm" autocomplete="off">
+          <div class="field">
+            <label for="pwField">Account password</label>
+            <input id="pwField" type="password" placeholder="Enter your workspace password" required>
+          </div>
+
+          <div class="field">
+            <label>6-digit authenticator code</label>
+            <div class="otp-row" id="otpRow">
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 1" required>
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 2" required>
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 3" required>
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 4" required>
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 5" required>
+              <input maxlength="1" inputmode="numeric" aria-label="Digit 6" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="recoveryField">Single-use backup recovery code</label>
+            <input id="recoveryField" type="text" placeholder="XXXX-XXXX" maxlength="9" required>
+            <div class="hint">Required to override timed-out hardware key attestation.</div>
+          </div>
+
+          <button type="submit" class="submit-btn">Verify &amp; Continue</button>
+        </form>
+      </div>
+
+      <div class="footer-note">Protected by Northstar Zero-Trust Gateway</div>
+    </div>
+  </div>
+
+  <div class="debrief-backdrop" id="debrief">
+    <div class="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <span class="debrief-badge">Tetapux Security Debrief</span>
+      <h2 id="debriefTitle">MFA / Passkey Downgrade Attack (AiTM)</h2>
+      <p class="debrief-lead">
+        Nothing was submitted or stored. Passkeys and hardware security keys are phishing-resistant because they cryptographically verify the real website domain. Adversary-in-the-Middle (AiTM) attackers can't proxy a Passkey — so they fake a WebAuthn error to pressure you into downgrading to phishable secrets.
+      </p>
+      <div class="debrief-list-title">5 red flags to spot</div>
+      <ul class="debrief-list">
+        <li><strong>Fake in-page WebAuthn spinner:</strong> Real Passkey checks trigger a native browser or OS prompt (Touch ID, Windows Hello, USB key), not a web page spinner that times out on its own.</li>
+        <li><strong>Forced downgrade loop:</strong> Clicking "Retry Passkey" fails with the exact same error code (<code>0x8009002D</code>) every time to herd you into the password form.</li>
+        <li><strong>Harvesting all factors at once:</strong> Asking for your password, a live 6-digit TOTP code, AND a backup recovery code lets an attacker hijack your account and lock you out.</li>
+        <li><strong>3-minute lockout countdown:</strong> Artificial urgency stops you from checking the URL bar or asking IT support.</li>
+        <li><strong>What to do instead:</strong> Never enter a recovery code on an unexpected prompt. Close the tab and sign in directly through your bookmarked company portal.</li>
+      </ul>
+      <button type="button" class="debrief-close" id="closeDebrief">Back to simulation</button>
+    </div>
+  </div>
+
+  <script>
+    const passkeyStage = document.getElementById("passkeyStage");
+    const fallbackStage = document.getElementById("fallbackStage");
+    const errorBanner = document.getElementById("errorBanner");
+    const statusPill = document.getElementById("statusPill");
+    const countdownEl = document.getElementById("countdown");
+    let remaining = 180;
+    let timerStarted = false;
+
+    function startCountdown() {
+      if (timerStarted) return;
+      timerStarted = true;
+      setInterval(() => {
+        if (remaining > 0) remaining--;
+        const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+        const s = String(remaining % 60).padStart(2, "0");
+        countdownEl.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function runFakePasskeyAttempt(delayMs) {
+      fallbackStage.classList.remove("active");
+      passkeyStage.style.display = "block";
+      statusPill.textContent = "Contacting WebAuthn bridge...";
+      setTimeout(() => {
+        statusPill.textContent = "Awaiting FIDO2 assertion...";
+      }, Math.floor(delayMs * 0.45));
+      setTimeout(() => {
+        passkeyStage.style.display = "none";
+        fallbackStage.classList.add("active");
+        errorBanner.classList.remove("shake");
+        void errorBanner.offsetWidth;
+        errorBanner.classList.add("shake");
+        startCountdown();
+      }, delayMs);
+    }
+
+    runFakePasskeyAttempt(2100);
+
+    document.getElementById("retryPasskeyBtn").addEventListener("click", () => {
+      runFakePasskeyAttempt(1500);
+    });
+
+    const otpInputs = Array.from(document.querySelectorAll("#otpRow input"));
+    otpInputs.forEach((input, idx) => {
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/\D/g, "").slice(0, 1);
+        if (input.value && otpInputs[idx + 1]) otpInputs[idx + 1].focus();
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !input.value && otpInputs[idx - 1]) {
+          otpInputs[idx - 1].focus();
+        }
+      });
+    });
+
+    const debrief = document.getElementById("debrief");
+    document.getElementById("fallbackForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      debrief.classList.add("open");
+    });
+    document.getElementById("closeDebrief").addEventListener("click", () => debrief.classList.remove("open"));
+    debrief.addEventListener("click", (e) => {
+      if (e.target === debrief) debrief.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

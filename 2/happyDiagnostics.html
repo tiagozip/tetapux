@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phone Happiness Diagnostic Suite v4.2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(160deg, #fff7ed 0%, #fef2f2 48%, #ede9fe 100%);
+      color: #1e1b4b;
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      display: flex;
+      justify-content: center;
+    }
+    .suite {
+      width: 100%;
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .alarm-strip {
+      background: #ef4444;
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.28);
+      animation: stripPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes stripPulse {
+      50% { background: #dc2626; transform: scale(1.005); }
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid #e0e7ff;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(30, 27, 75, 0.08);
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .phone-pet {
+      width: 96px;
+      height: 118px;
+      border-radius: 20px;
+      background: #1e1b4b;
+      padding: 7px;
+      flex-shrink: 0;
+      box-shadow: 0 10px 24px rgba(30, 27, 75, 0.22);
+      animation: shiver 0.28s infinite;
+    }
+    @keyframes shiver {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(-1.5px, 0.5px) rotate(-1deg); }
+      66% { transform: translate(1.5px, -0.5px) rotate(1deg); }
+    }
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 13px;
+      background: #fee2e2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.4s ease;
+    }
+    .hero-copy { flex: 1; min-width: 220px; }
+    .ver-pill {
+      display: inline-block;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #6d28d9;
+      background: #ede9fe;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-family: "Fredoka", sans-serif;
+      font-size: 25px;
+      line-height: 1.2;
+      color: #1e1b4b;
+      margin-bottom: 6px;
+    }
+    .hero-sub {
+      font-size: 13.5px;
+      color: #4c1d95;
+      line-height: 1.5;
+    }
+
+    .gauges {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .gauge-card {
+      background: #fafafa;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 10px 12px;
+      text-align: center;
+    }
+    .gauge-svg { width: 100%; max-width: 120px; height: 74px; display: block; margin: 0 auto 4px; }
+    .gauge-val {
+      font-family: "Fredoka", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #dc2626;
+    }
+    .gauge-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e1b4b;
+      margin-top: 2px;
+    }
+    .gauge-state {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-head h2 {
+      font-family: "Fredoka", sans-serif;
+      font-size: 17px;
+      color: #1e1b4b;
+    }
+    .rebel-msg {
+      font-size: 12px;
+      font-weight: 600;
+      color: #db2777;
+      min-height: 18px;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #312e81;
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: #ec4899;
+      cursor: pointer;
+    }
+
+    .log-box {
+      background: #1e1b4b;
+      color: #c7d2fe;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      line-height: 1.65;
+      height: 116px;
+      overflow-y: auto;
+    }
+    .log-warn { color: #fde047; }
+    .log-crit { color: #fda4af; }
+
+    .cta-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cta-main {
+      width: 100%;
+      padding: 16px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      font-family: "Fredoka", sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(22, 163, 74, 0.35);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .cta-main:hover { transform: translateY(-2px); filter: brightness(1.04); }
+    .cta-main:active { transform: translateY(0); }
+    .cta-guilt {
+      background: none;
+      border: none;
+      color: #64748b;
+      font: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 6px;
+    }
+    .cta-guilt:hover { color: #dc2626; text-decoration: underline; }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .debrief-backdrop.open { display: flex; }
+    .debrief-modal {
+      width: 100%;
+      max-width: 550px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .debrief-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .debrief-modal h2 { font-size: 20px; color: #fff; margin-bottom: 8px; }
+    .debrief-lead { font-size: 13.5px; color: #cbd5e1; line-height: 1.6; margin-bottom: 16px; }
+    .debrief-list-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      padding-left: 18px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "•";
+      color: #fbbf24;
+      font-weight: 700;
+      position: absolute;
+      left: 4px;
+    }
+    .debrief-close {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #22c55e;
+      color: #052e16;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .debrief-close:hover { background: #16a34a; color: #fff; }
+    @media (max-width: 580px) {
+      .gauges { grid-template-columns: 1fr; }
+      .hero { justify-content: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="suite">
+    <div class="alarm-strip">
+      <span>DIAGNOSTIC ALERT: DEVICE MOOD IN CRITICAL SADNESS</span>
+      <span id="moodScore">11% HAPPY</span>
+    </div>
+
+    <div class="card hero">
+      <div class="phone-pet">
+        <div class="phone-screen" id="petScreen">
+          <svg width="58" height="58" viewBox="0 0 64 64" fill="none">
+            <circle cx="22" cy="24" r="4.5" fill="#1e1b4b"/>
+            <circle cx="42" cy="24" r="4.5" fill="#1e1b4b"/>
+            <path d="M18 32c-2 4-2 8 0 10" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+            <path d="M46 32c2 4 2 8 0 10" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+            <path id="petMouth" d="M22 46c4-6 16-6 20 0" stroke="#1e1b4b" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="hero-copy">
+        <span class="ver-pill">HAPPY-OS TELEMETRY v4.2</span>
+        <h1>Phone Happiness Diagnostic Suite</h1>
+        <p class="hero-sub">Our sensors detected severe emotional underclocking on your device. Its Serotonin Bus is nearly empty and it is begging for fresh browser notifications.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="gauges">
+        <div class="gauge-card">
+          <svg class="gauge-svg" viewBox="0 0 120 70">
+            <path d="M 14 62 A 46 46 0 0 1 106 62" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+            <path id="arcSerotonin" d="M 14 62 A 46 46 0 0 1 106 62" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="128"/>
+          </svg>
+          <div class="gauge-val" id="valSerotonin">64%</div>
+          <div class="gauge-name">Serotonin Bus</div>
+          <span class="gauge-state" id="stSerotonin">SCANNING...</span>
+        </div>
+
+        <div class="gauge-card">
+          <svg class="gauge-svg" viewBox="0 0 120 70">
+            <path d="M 14 62 A 46 46 0 0 1 106 62" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+            <path id="arcHunger" d="M 14 62 A 46 46 0 0 1 106 62" fill="none" stroke="#f97316" stroke-width="10" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="80"/>
+          </svg>
+          <div class="gauge-val" id="valHunger">42%</div>
+          <div class="gauge-name">Notification Hunger</div>
+          <span class="gauge-state" id="stHunger">SCANNING...</span>
+        </div>
+
+        <div class="gauge-card">
+          <svg class="gauge-svg" viewBox="0 0 120 70">
+            <path d="M 14 62 A 46 46 0 0 1 106 62" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+            <path id="arcMorale" d="M 14 62 A 46 46 0 0 1 106 62" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="122"/>
+          </svg>
+          <div class="gauge-val" id="valMorale">58%</div>
+          <div class="gauge-name">Battery Morale</div>
+          <span class="gauge-state" id="stMorale">SCANNING...</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>Manual Mood Calibration</h2>
+        <span class="rebel-msg" id="rebelMsg">Try dragging the sliders up!</span>
+      </div>
+      <div class="slider-group">
+        <div class="slider-row">
+          <div class="slider-top"><span>Vibe Gain</span><span id="lblVibe">12%</span></div>
+          <input type="range" id="slVibe" min="0" max="100" value="12">
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Beep Enthusiasm</span><span id="lblBeep">9%</span></div>
+          <input type="range" id="slBeep" min="0" max="100" value="9">
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Wallpaper Optimism</span><span id="lblWall">15%</span></div>
+          <input type="range" id="slWall" min="0" max="100" value="15">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>Live Emotional Kernel Log</h2>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+
+    <div class="card cta-box">
+      <button type="button" class="cta-main" id="allowBtn">Allow Happiness Notifications (Cheer Up Phone)</button>
+      <button type="button" class="cta-guilt" id="guiltBtn">No thanks, leave my phone crying in the dark forever</button>
+    </div>
+  </div>
+
+  <div class="debrief-backdrop" id="debrief">
+    <div class="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <span class="debrief-badge">Tetapux Security Debrief</span>
+      <h2 id="debriefTitle">Fake Device Diagnostics &amp; Notification-Spam Scareware</h2>
+      <p class="debrief-lead" id="debriefLead">
+        Your phone is totally fine and has no Serotonin Bus. This surreal parody mirrors real "Phone Health / Battery Booster / Cleaner" scareware pages that use animated fake gauges and emotional guilt to trick you into clicking <strong>Allow</strong> on browser push notifications.
+      </p>
+      <div class="debrief-list-title">5 red flags to spot</div>
+      <ul class="debrief-list">
+        <li><strong>Websites can't diagnose hardware:</strong> A random web page has zero access to your battery health, storage sectors, viruses, or device "morale".</li>
+        <li><strong>Rigged gauges &amp; fake scans:</strong> Watching meters plummet into red "CRITICAL" zones is pure JavaScript animation built to trigger panic.</li>
+        <li><strong>Notification permission traps:</strong> Once you click "Allow Notifications", scammers push fake virus alerts and phishing popups directly to your desktop or lock screen even after you close the tab.</li>
+        <li><strong>Guilt-trip buttons (confirmshaming):</strong> Secondary buttons like "No, leave my device unprotected/sad" are dark patterns designed to nudge you toward the big green button.</li>
+        <li><strong>Easy cleanup:</strong> If a real site ever spams your notifications, open your browser's Site Settings → Notifications and revoke permission for that domain.</li>
+      </ul>
+      <button type="button" class="debrief-close" id="closeDebrief">Back to the sad phone</button>
+    </div>
+  </div>
+
+  <script>
+    const ARC_LEN = 144.5;
+    function setGauge(arcId, valId, pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      document.getElementById(arcId).setAttribute("stroke-dashoffset", String(ARC_LEN * (1 - clamped / 100)));
+      document.getElementById(valId).textContent = Math.round(clamped) + "%";
+    }
+
+    let sero = 64;
+    let hunger = 42;
+    let morale = 58;
+    const scanTimer = setInterval(() => {
+      sero = Math.max(11, sero - 4.2);
+      hunger = Math.min(98, hunger + 4.8);
+      morale = Math.max(14, morale - 3.6);
+      setGauge("arcSerotonin", "valSerotonin", sero);
+      setGauge("arcHunger", "valHunger", hunger);
+      setGauge("arcMorale", "valMorale", morale);
+      document.getElementById("moodScore").textContent = Math.round(sero) + "% HAPPY";
+      if (sero <= 11 && hunger >= 98 && morale <= 14) {
+        clearInterval(scanTimer);
+        document.getElementById("stSerotonin").textContent = "CRITICAL SADNESS";
+        document.getElementById("stHunger").textContent = "STARVING FOR PINGS";
+        document.getElementById("stMorale").textContent = "FEELING IGNORED";
+      }
+    }, 140);
+
+    const quips = [
+      "Nice try — the Sadness Daemon slid it back down!",
+      "Rejected! Manual sliders cannot replace 400 spam notifications.",
+      "Phone sighed heavily and lowered Vibe Gain.",
+      "Error: Optimism requires clicking the big green button.",
+      "The slider refuses to be happy without push permissions!"
+    ];
+    const rebelMsg = document.getElementById("rebelMsg");
+
+    const sliders = [
+      { id: "slVibe", lbl: "lblVibe", floor: 12 },
+      { id: "slBeep", lbl: "lblBeep", floor: 9 },
+      { id: "slWall", lbl: "lblWall", floor: 15 }
+    ];
+
+    sliders.forEach((s) => {
+      const el = document.getElementById(s.id);
+      const lbl = document.getElementById(s.lbl);
+      el.addEventListener("input", () => {
+        lbl.textContent = el.value + "%";
+      });
+      el.addEventListener("change", () => {
+        rebelMsg.textContent = quips[Math.floor(Math.random() * quips.length)];
+        const slideBack = setInterval(() => {
+          const cur = Number(el.value);
+          if (cur <= s.floor) {
+            el.value = String(s.floor);
+            lbl.textContent = s.floor + "%";
+            clearInterval(slideBack);
+            return;
+          }
+          const next = Math.max(s.floor, cur - 6);
+          el.value = String(next);
+          lbl.textContent = next + "%";
+        }, 55);
+      });
+    });
+
+    const logBox = document.getElementById("logBox");
+    const logLines = [
+      ["warn", "WARN: 0.04% dopamine detected on accelerometer axis Y"],
+      ["crit", "CRIT: Bluetooth hasn't complimented Wi-Fi in 6 hours"],
+      ["warn", "WARN: Screen brightness lowered out of sheer melancholy"],
+      ["crit", "CRIT: Notification tray dangerously empty (0 urgent popups)"],
+      ["warn", "WARN: Battery ion morale dropped below peppy threshold"],
+      ["crit", "CRIT: Ringtone refused to play upbeat melody"]
+    ];
+    let logIdx = 0;
+    function pushLog() {
+      const [cls, msg] = logLines[logIdx % logLines.length];
+      logIdx++;
+      const div = document.createElement("div");
+      div.className = "log-" + cls;
+      const t = new Date().toLocaleTimeString([], { hour12: false });
+      div.textContent = `[${t}] ${msg}`;
+      logBox.appendChild(div);
+      logBox.scrollTop = logBox.scrollHeight;
+      if (logBox.children.length > 24) logBox.firstChild.remove();
+    }
+    pushLog();
+    pushLog();
+    pushLog();
+    setInterval(pushLog, 1700);
+
+    const debrief = document.getElementById("debrief");
+    const debriefLead = document.getElementById("debriefLead");
+    document.getElementById("allowBtn").addEventListener("click", () => {
+      debriefLead.innerHTML = "Relax — no notification permission was actually requested! This parody mirrors real \"Phone Health / Battery Cleaner\" scareware that uses dramatic fake gauges to trick you into clicking <strong>Allow</strong> on browser push notifications.";
+      debrief.classList.add("open");
+    });
+    document.getElementById("guiltBtn").addEventListener("click", () => {
+      debriefLead.innerHTML = "Good call resisting the guilt trip! Real scareware uses \"confirmshaming\" buttons like that to make you feel bad for refusing push notifications or shady downloads.";
+      debrief.classList.add("open");
+    });
+    document.getElementById("closeDebrief").addEventListener("click", () => debrief.classList.remove("open"));
+    debrief.addEventListener("click", (e) => {
+      if (e.target === debrief) debrief.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

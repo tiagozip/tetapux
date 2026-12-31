@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in - Workspace Accounts</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f0f4f9;
+      color: #1f1f1f;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06), 0 0 1px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 28px;
+      border-bottom: 1px solid #e3e7ee;
+      font-size: 14px;
+      font-weight: 500;
+      color: #444746;
+    }
+    .topbar svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .body { padding: 28px 32px 24px; }
+    .app-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .app-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+    .app-icon svg { width: 26px; height: 26px; }
+    h1 {
+      font-size: 22px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: #1f1f1f;
+      letter-spacing: -0.2px;
+    }
+    h1 .app-link {
+      color: #0b57d0;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    h1 .app-link:hover { text-decoration: underline; }
+    .account-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 12px 5px 6px;
+      border: 1px solid #d2d7df;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      color: #3c4043;
+      cursor: pointer;
+      margin-bottom: 18px;
+      transition: background 0.15s ease;
+    }
+    .account-chip:hover { background: #f6f8fc; }
+    .avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0b57d0;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .unverified-box {
+      background: #fef7e0;
+      border: 1px solid #f6d576;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      font-size: 12.5px;
+      color: #5c4300;
+      line-height: 1.5;
+    }
+    .unverified-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 600;
+      color: #7c5200;
+    }
+    .unverified-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .unverified-toggle {
+      background: none;
+      border: none;
+      color: #0b57d0;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dev-details {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(124, 82, 0, 0.16);
+      font-size: 12px;
+      color: #4f3a05;
+    }
+    .dev-details.open { display: block; }
+    .dev-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 3px 0;
+    }
+    .dev-row span:first-child { color: #7a6018; }
+    .dev-row code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #9a3412;
+      background: rgba(154, 52, 18, 0.08);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #1f1f1f;
+      margin-bottom: 12px;
+    }
+    .scope-list {
+      border: 1px solid #e3e7ee;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .scope-item {
+      border-bottom: 1px solid #e3e7ee;
+      padding: 13px 14px;
+      background: #fff;
+    }
+    .scope-item:last-child { border-bottom: none; }
+    .scope-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .scope-check {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #0b57d0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .scope-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .scope-icon.warn { background: #fef2f2; }
+    .scope-main { flex: 1; min-width: 0; }
+    .scope-label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #1f1f1f;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+    .scope-tag {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 1px 7px;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+    .scope-info-btn {
+      background: none;
+      border: none;
+      color: #5f6368;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .scope-info-btn:hover { background: #f1f3f4; color: #1f1f1f; }
+    .scope-desc {
+      display: none;
+      margin-top: 8px;
+      margin-left: 30px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .scope-desc.open { display: block; }
+    .trust-note {
+      font-size: 12.5px;
+      color: #444746;
+      line-height: 1.55;
+      margin-bottom: 24px;
+    }
+    .trust-note a {
+      color: #0b57d0;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .trust-note a:hover { text-decoration: underline; }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+    .btn {
+      padding: 10px 24px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-cancel {
+      background: #ffffff;
+      color: #0b57d0;
+      border: 1px solid #c4c7c5;
+    }
+    .btn-cancel:hover { background: #f0f4f9; }
+    .btn-allow {
+      background: #0b57d0;
+      color: #ffffff;
+      border: 1px solid #0b57d0;
+    }
+    .btn-allow:hover {
+      background: #0842a0;
+      box-shadow: 0 2px 6px rgba(11, 87, 208, 0.3);
+    }
+    .footer {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 8px 0;
+      font-size: 12px;
+      color: #5f6368;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .footer-links { display: flex; gap: 16px; }
+    .footer-links a {
+      color: #5f6368;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .footer-links a:hover { color: #1f1f1f; }
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .debrief-backdrop.open { display: flex; }
+    .debrief-modal {
+      width: 100%;
+      max-width: 540px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .debrief-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .debrief-modal h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .debrief-lead {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .debrief-choice {
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .debrief-choice.risky {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+    .debrief-choice.safe {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+    .debrief-list-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      padding-left: 18px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "•";
+      color: #fbbf24;
+      font-weight: 700;
+      position: absolute;
+      left: 4px;
+    }
+    .debrief-close {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #3b82f6;
+      color: #ffffff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .debrief-close:hover { background: #2563eb; }
+    @media (max-width: 520px) {
+      .body { padding: 22px 20px 20px; }
+      .topbar { padding: 14px 20px; }
+      h1 { font-size: 19px; }
+      .actions { flex-direction: column-reverse; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="topbar">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 2L4 5.5v6c0 5.1 3.4 9.8 8 11 4.6-1.2 8-5.9 8-11v-6L12 2z" fill="#0b57d0" opacity="0.14" stroke="#0b57d0" stroke-width="1.8"/>
+        <path d="M9.5 12.2l1.8 1.8 3.6-4" stroke="#0b57d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Sign in with Workspace</span>
+    </div>
+
+    <div class="body">
+      <div class="app-header">
+        <div class="app-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M9 15l2 2 4-4"/>
+          </svg>
+        </div>
+        <h1><a class="app-link" id="appNameLink">DocuReview AI</a> wants to access your Workspace account</h1>
+      </div>
+
+      <button type="button" class="account-chip" id="accountChip">
+        <span class="avatar">AM</span>
+        <span id="userEmail">alex.morgan@northstar-ops.io</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+
+      <div class="unverified-box">
+        <div class="unverified-top">
+          <span class="unverified-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.8" fill="#b45309"/></svg>
+            Unverified developer
+          </span>
+          <button type="button" class="unverified-toggle" id="devToggle">Show details</button>
+        </div>
+        <div style="margin-top:4px;">Workspace hasn't verified this app. Only continue if you know and trust the publisher.</div>
+        <div class="dev-details" id="devDetails">
+          <div class="dev-row"><span>Publisher domain</span><code>docureview-sync.co</code></div>
+          <div class="dev-row"><span>Support contact</span><code>ops.review.team91@mail-drop.net</code></div>
+          <div class="dev-row"><span>Redirect URI</span><code>https://auth.docureview-sync.co/oauth/cb</code></div>
+          <div class="dev-row"><span>First seen</span><code>2 days ago</code></div>
+        </div>
+      </div>
+
+      <div class="section-title">Select what DocuReview AI can access</div>
+
+      <div class="scope-list">
+        <div class="scope-item">
+          <div class="scope-row">
+            <input type="checkbox" class="scope-check" id="sc1" checked>
+            <div class="scope-icon warn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <div class="scope-main">
+              <label class="scope-label" for="sc1">Read, compose, send, and permanently delete all your email <span class="scope-tag">Full access</span></label>
+            </div>
+            <button type="button" class="scope-info-btn" data-target="desc1" aria-label="Scope details">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </button>
+          </div>
+          <div class="scope-desc" id="desc1">Allows the app to search your entire mailbox, read confidential threads, set up forwarding rules, and send phishing emails from your address.</div>
+        </div>
+
+        <div class="scope-item">
+          <div class="scope-row">
+            <input type="checkbox" class="scope-check" id="sc2" checked>
+            <div class="scope-icon warn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <div class="scope-main">
+              <label class="scope-label" for="sc2">See, edit, create, and delete all of your Drive files</label>
+            </div>
+            <button type="button" class="scope-info-btn" data-target="desc2" aria-label="Scope details">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </button>
+          </div>
+          <div class="scope-desc" id="desc2">Grants read and write access to every file and shared folder in your cloud storage, not just a single document you opened.</div>
+        </div>
+
+        <div class="scope-item">
+          <div class="scope-row">
+            <input type="checkbox" class="scope-check" id="sc3" checked>
+            <div class="scope-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="scope-main">
+              <label class="scope-label" for="sc3">View your contacts and organization directory</label>
+            </div>
+            <button type="button" class="scope-info-btn" data-target="desc3" aria-label="Scope details">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </button>
+          </div>
+          <div class="scope-desc" id="desc3">Lets the app harvest coworker emails and job titles to launch targeted internal spear-phishing campaigns.</div>
+        </div>
+
+        <div class="scope-item">
+          <div class="scope-row">
+            <input type="checkbox" class="scope-check" id="sc4" checked>
+            <div class="scope-icon warn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="scope-main">
+              <label class="scope-label" for="sc4">Maintain offline access to data you have given it access to <span class="scope-tag">Persistent</span></label>
+            </div>
+            <button type="button" class="scope-info-btn" data-target="desc4" aria-label="Scope details">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </button>
+          </div>
+          <div class="scope-desc" id="desc4">Issues a long-lived refresh token so the app can silently access your mail and files in the background even after you log out.</div>
+        </div>
+      </div>
+
+      <p class="trust-note">
+        Make sure you trust DocuReview AI. You may be sharing sensitive info with this site or app. Review DocuReview AI's
+        <a id="privacyLink">privacy policy (docureview-sync.co)</a> and <a id="termsLink">terms of service</a>.
+      </p>
+
+      <div class="actions">
+        <button type="button" class="btn btn-cancel" id="cancelBtn">Cancel</button>
+        <button type="button" class="btn btn-allow" id="allowBtn">Allow</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>English (United States)</span>
+    <div class="footer-links">
+      <a id="helpLink">Help</a>
+      <a id="footPrivacy">Privacy</a>
+      <a id="footTerms">Terms</a>
+    </div>
+  </div>
+
+  <div class="debrief-backdrop" id="debrief">
+    <div class="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <span class="debrief-badge">Tetapux Security Debrief</span>
+      <h2 id="debriefTitle">Illicit OAuth Consent Phishing</h2>
+      <div class="debrief-choice" id="debriefChoice"></div>
+      <p class="debrief-lead">
+        No permissions were granted and no data was sent anywhere. In a real illicit consent grant attack, the prompt is often hosted on the real Google or Microsoft OAuth endpoint — so even a password manager and MFA won't stop it. Once you click Allow, the attacker receives a live API token to your account.
+      </p>
+      <div class="debrief-list-title">5 red flags to spot</div>
+      <ul class="debrief-list">
+        <li><strong>Overbroad scopes:</strong> A simple document viewer never needs full permission to read, send, and delete all your email or every Drive file.</li>
+        <li><strong>Offline access:</strong> Grants a refresh token that keeps working silently in the background even after you close the browser.</li>
+        <li><strong>Unverified developer:</strong> The publisher isn't verified and uses a sketchy lookalike domain (<code>docureview-sync.co</code>) with a throwaway support email.</li>
+        <li><strong>Pre-checked high-risk boxes:</strong> Attackers count on consent fatigue so you click Allow without expanding the details.</li>
+        <li><strong>Unexpected trigger:</strong> Legitimate shared files open directly in your workspace without asking you to authorize a third-party app first.</li>
+      </ul>
+      <button type="button" class="debrief-close" id="closeDebrief">Back to simulation</button>
+    </div>
+  </div>
+
+  <script>
+    const devToggle = document.getElementById("devToggle");
+    const devDetails = document.getElementById("devDetails");
+    devToggle.addEventListener("click", () => {
+      const open = devDetails.classList.toggle("open");
+      devToggle.textContent = open ? "Hide details" : "Show details";
+    });
+
+    document.querySelectorAll(".scope-info-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.dataset.target);
+        if (target) target.classList.toggle("open");
+      });
+    });
+
+    const accounts = [
+      { initials: "AM", email: "alex.morgan@northstar-ops.io" },
+      { initials: "AM", email: "a.morgan.personal@workspace.example" }
+    ];
+    let accIdx = 0;
+    document.getElementById("accountChip").addEventListener("click", () => {
+      accIdx = (accIdx + 1) % accounts.length;
+      document.querySelector(".avatar").textContent = accounts[accIdx].initials;
+      document.getElementById("userEmail").textContent = accounts[accIdx].email;
+    });
+
+    const debrief = document.getElementById("debrief");
+    const debriefChoice = document.getElementById("debriefChoice");
+
+    function showDebrief(mode) {
+      const checkedCount = document.querySelectorAll(".scope-check:checked").length;
+      if (mode === "allow") {
+        debriefChoice.className = "debrief-choice risky";
+        debriefChoice.textContent = `You clicked Allow with ${checkedCount} scope${checkedCount === 1 ? "" : "s"} selected. In a real attack, DocuReview AI would now hold an active OAuth token to your mailbox and Drive without ever needing your password.`;
+      } else {
+        debriefChoice.className = "debrief-choice safe";
+        debriefChoice.textContent = "Good instinct! Clicking Cancel or inspecting suspicious developer links stops an illicit OAuth consent attack before any token is issued.";
+      }
+      debrief.classList.add("open");
+    }
+
+    document.getElementById("allowBtn").addEventListener("click", () => showDebrief("allow"));
+    document.getElementById("cancelBtn").addEventListener("click", () => showDebrief("cancel"));
+    ["appNameLink", "privacyLink", "termsLink", "helpLink", "footPrivacy", "footTerms"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", (e) => {
+        e.preventDefault();
+        showDebrief("cancel");
+      });
+    });
+
+    document.getElementById("closeDebrief").addEventListener("click", () => debrief.classList.remove("open"));
+    debrief.addEventListener("click", (e) => {
+      if (e.target === debrief) debrief.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
