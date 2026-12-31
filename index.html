@@ -9,18 +9,18 @@
     <style>
       :root {
         --color-bg: #ffffff;
-        --color-surface: rgba(0, 0, 0, 0.028);
+        --color-surface: rgba(0, 0, 0, 0.03);
         --color-surface-hover: rgba(0, 0, 0, 0.06);
-        --color-border: rgba(0, 0, 0, 0.08);
-        --color-border-strong: rgba(0, 0, 0, 0.16);
+        --color-border: rgba(0, 0, 0, 0.09);
+        --color-border-strong: rgba(0, 0, 0, 0.18);
         --color-text: #121212;
-        --color-text-secondary: #5c5c5c;
+        --color-text-secondary: #626262;
         --color-accent: #121212;
         --color-accent-hover: #2c2c2c;
         --color-accent-text: #ffffff;
         --color-thumb-bg: #f4f4f5;
-        --color-canvas-bg: #f8f8f9;
-        --color-canvas-dot: rgba(0, 0, 0, 0.11);
+        --color-canvas-bg: #f7f7f8;
+        --color-canvas-dot: rgba(0, 0, 0, 0.1);
       }
 
       * {
@@ -68,13 +68,12 @@
 
       .hero {
         text-align: center;
-        padding: 28px 0 20px;
+        padding: 28px 0 22px;
       }
 
       body.canvas-mode .hero,
       body.canvas-mode .footer,
       body.canvas-mode tetapux-ads,
-      body.canvas-mode .results-status,
       body.canvas-mode .pages-shell,
       body.canvas-mode .empty-state {
         display: none;
@@ -101,87 +100,53 @@
         font-variant-numeric: tabular-nums;
       }
 
-      .chrome-wrap {
+      .toolbar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
         position: relative;
         z-index: 20;
       }
 
-      body.canvas-mode .chrome-wrap {
+      body.canvas-mode .toolbar {
         position: fixed;
         top: 12px;
         left: 12px;
         right: 12px;
-        pointer-events: none;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        align-items: stretch;
-      }
-
-      body.canvas-mode .toolbar,
-      body.canvas-mode .filters {
-        pointer-events: auto;
         margin-bottom: 0;
-      }
-
-      body.canvas-mode .toolbar {
+        padding: 8px;
+        border-radius: 14px;
         background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        padding: 8px;
-        border-radius: 14px;
         box-shadow:
           0 1px 2px rgba(0, 0, 0, 0.06),
           0 8px 24px rgba(0, 0, 0, 0.08),
           0 0 0 1px rgba(0, 0, 0, 0.06);
       }
 
-      body.canvas-mode .filters {
-        background: rgba(255, 255, 255, 0.88);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        padding: 6px;
-        border-radius: 12px;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        scrollbar-width: none;
-        box-shadow:
-          0 1px 2px rgba(0, 0, 0, 0.05),
-          0 4px 14px rgba(0, 0, 0, 0.06),
-          0 0 0 1px rgba(0, 0, 0, 0.06);
-      }
-
-      body.canvas-mode .filters::-webkit-scrollbar {
-        display: none;
-      }
-
-      .toolbar {
-        display: flex;
-        gap: 8px;
-        align-items: center;
-        margin-bottom: 12px;
-        flex-wrap: wrap;
-      }
-
       .search-wrap {
         position: relative;
         flex: 1;
-        min-width: 200px;
+        min-width: 180px;
       }
 
       .search {
         width: 100%;
-        padding: 9px 40px 9px 36px;
+        height: 38px;
+        padding: 0 36px 0 34px;
         border: 1px solid var(--color-border);
         background-color: var(--color-surface);
         color: var(--color-text);
-        border-radius: 10px;
+        border-radius: 9px;
         font: inherit;
         font-size: 14px;
         background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM2NjYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMSIgY3k9IjExIiByPSI4Ii8+PHBhdGggZD0ibTIxIDIxLTQuMy00LjMiLz48L3N2Zz4=");
         background-position: 10px 50%;
         background-repeat: no-repeat;
-        background-size: 16px;
+        background-size: 15px;
         transition:
           border-color 150ms ease-out,
           box-shadow 150ms ease-out,
@@ -201,7 +166,7 @@
 
       .search-kbd {
         position: absolute;
-        right: 10px;
+        right: 9px;
         top: 50%;
         transform: translateY(-50%);
         font-size: 11px;
@@ -210,9 +175,36 @@
         border: 1px solid var(--color-border);
         background: var(--color-bg);
         border-radius: 5px;
-        padding: 2px 6px;
+        padding: 1px 6px;
         pointer-events: none;
-        line-height: 1.2;
+        line-height: 1.3;
+      }
+
+      .cat-select {
+        height: 38px;
+        padding: 0 30px 0 11px;
+        border: 1px solid var(--color-border);
+        border-radius: 9px;
+        background-color: var(--color-surface);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23626262' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 9px center;
+        color: var(--color-text);
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 500;
+        appearance: none;
+        cursor: pointer;
+        max-width: 240px;
+        font-variant-numeric: tabular-nums;
+        transition:
+          border-color 150ms ease-out,
+          background-color 150ms ease-out;
+      }
+
+      .cat-select:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
       }
 
       .toolbar-actions {
@@ -224,7 +216,7 @@
       .view-switch {
         display: inline-flex;
         padding: 3px;
-        border-radius: 10px;
+        border-radius: 9px;
         border: 1px solid var(--color-border);
         background: var(--color-surface);
         gap: 2px;
@@ -234,10 +226,10 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 6px 10px 6px 8px;
-        min-height: 32px;
+        padding: 0 10px 0 8px;
+        height: 30px;
         border: none;
-        border-radius: 7px;
+        border-radius: 6px;
         background: transparent;
         color: var(--color-text-secondary);
         font: inherit;
@@ -252,8 +244,8 @@
       }
 
       .view-btn svg {
-        width: 15px;
-        height: 15px;
+        width: 14px;
+        height: 14px;
         flex-shrink: 0;
       }
 
@@ -275,14 +267,14 @@
       }
 
       .btn {
-        padding: 9px 14px;
-        border-radius: 10px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 9px;
         font: inherit;
-        font-size: 14px;
-        font-weight: 500;
+        font-size: 13.5px;
+        font-weight: 600;
         cursor: pointer;
         white-space: nowrap;
-        min-height: 38px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -307,79 +299,13 @@
         background: var(--color-accent);
         color: var(--color-accent-text);
         border: 1px solid var(--color-accent);
-        font-weight: 600;
       }
 
       .secondary-btn {
         background: var(--color-bg);
         color: var(--color-text);
         border: 1px solid var(--color-border-strong);
-      }
-
-      .filters {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 14px;
-      }
-
-      .filter-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 5px 10px;
-        min-height: 32px;
-        border: 1px solid var(--color-border);
-        background: var(--color-surface);
-        color: var(--color-text);
-        border-radius: 8px;
-        font: inherit;
-        font-size: 12.5px;
         font-weight: 500;
-        cursor: pointer;
-        white-space: nowrap;
-        transition:
-          background-color 140ms ease-out,
-          border-color 140ms ease-out,
-          color 140ms ease-out,
-          scale 160ms ease-out;
-      }
-
-      .filter-chip:active {
-        scale: 0.97;
-      }
-
-      .filter-chip:focus-visible {
-        outline: 2px solid var(--color-accent);
-        outline-offset: 2px;
-      }
-
-      .filter-chip[aria-pressed="true"] {
-        background: var(--color-accent);
-        color: var(--color-accent-text);
-        border-color: var(--color-accent);
-      }
-
-      .filter-count {
-        font-size: 11px;
-        font-variant-numeric: tabular-nums;
-        opacity: 0.65;
-      }
-
-      .filter-chip[aria-pressed="true"] .filter-count {
-        opacity: 0.85;
-      }
-
-      .results-status {
-        font-size: 12px;
-        color: var(--color-text-secondary);
-        margin-bottom: 8px;
-        min-height: 18px;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .results-status[hidden] {
-        display: none;
       }
 
       .pages-shell {
@@ -406,6 +332,7 @@
         display: flex;
         align-items: flex-end;
         padding-bottom: 4px;
+        font-variant-numeric: tabular-nums;
       }
 
       .v-card {
@@ -420,7 +347,6 @@
         text-decoration: none;
         overflow: hidden;
         transition:
-          background-color 140ms ease-out,
           border-color 140ms ease-out,
           box-shadow 160ms ease-out;
       }
@@ -526,7 +452,7 @@
       .c-cluster {
         position: absolute;
         border-radius: 16px;
-        background: rgba(255, 255, 255, 0.58);
+        background: rgba(255, 255, 255, 0.62);
         border: 1px solid rgba(0, 0, 0, 0.07);
         pointer-events: none;
       }
@@ -544,7 +470,7 @@
       }
 
       .c-cluster-count {
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 500;
         color: var(--color-text-secondary);
         font-variant-numeric: tabular-nums;
@@ -601,9 +527,9 @@
         bottom: 14px;
         z-index: 25;
         align-items: center;
-        gap: 6px;
-        padding: 5px;
-        border-radius: 12px;
+        gap: 4px;
+        padding: 4px;
+        border-radius: 11px;
         background: rgba(255, 255, 255, 0.92);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
@@ -711,40 +637,15 @@
         margin-top: 32px;
         padding-top: 20px;
         border-top: 1px solid rgba(0, 0, 0, 0.06);
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        align-items: center;
-      }
-
-      .footer-links {
-        display: flex;
-        gap: 16px;
-        flex-wrap: wrap;
-        justify-content: center;
       }
 
       .footer a {
         color: var(--color-text-secondary);
         text-decoration: none;
         font-size: 13px;
+        margin: 0 10px;
         text-underline-position: from-font;
         text-decoration-skip-ink: auto;
-      }
-
-      .shortcuts-hint {
-        font-size: 12px;
-        color: var(--color-text-secondary);
-      }
-
-      .shortcuts-hint kbd {
-        display: inline-block;
-        padding: 1px 5px;
-        border: 1px solid var(--color-border);
-        border-radius: 4px;
-        background: var(--color-surface);
-        font: inherit;
-        font-size: 11px;
       }
 
       @media (hover: hover) {
@@ -754,22 +655,13 @@
         }
 
         .secondary-btn:hover,
-        .hud-btn:hover {
-          background: var(--color-surface-hover);
+        .hud-btn:hover,
+        .cat-select:hover {
+          background-color: var(--color-surface-hover);
         }
 
         .view-btn:not([aria-pressed="true"]):hover {
           color: var(--color-text);
-        }
-
-        .filter-chip:hover {
-          background: var(--color-surface-hover);
-          border-color: var(--color-border-strong);
-        }
-
-        .filter-chip[aria-pressed="true"]:hover {
-          background: var(--color-accent-hover);
-          border-color: var(--color-accent-hover);
         }
 
         .v-card:hover,
@@ -795,7 +687,7 @@
         }
       }
 
-      @media (max-width: 640px) {
+      @media (max-width: 680px) {
         body:not(.canvas-mode) {
           padding: 16px 14px 40px;
         }
@@ -809,11 +701,16 @@
         }
 
         .toolbar {
-          flex-direction: column;
-          align-items: stretch;
+          gap: 6px;
+        }
+
+        .cat-select {
+          flex: 1;
+          max-width: none;
         }
 
         .toolbar-actions {
+          width: 100%;
           justify-content: space-between;
         }
 
@@ -827,7 +724,7 @@
         .search,
         .btn,
         .view-btn,
-        .filter-chip,
+        .cat-select,
         .v-card,
         .v-row,
         .c-card,
@@ -838,7 +735,6 @@
 
         .btn:active,
         .view-btn:active,
-        .filter-chip:active,
         .hud-btn:active,
         .v-card:hover .thumb-img {
           scale: none;
@@ -857,51 +753,46 @@
       </p>
     </div>
 
-    <div class="chrome-wrap">
-      <div class="toolbar">
-        <div class="search-wrap">
-          <input
-            type="search"
-            class="search"
-            id="searchInput"
-            placeholder="Search pages..."
-            aria-label="Search simulation pages"
-            autocomplete="off"
-          />
-          <span class="search-kbd" aria-hidden="true">/</span>
-        </div>
-        <div class="toolbar-actions">
-          <div class="view-switch" role="group" aria-label="Layout view">
-            <button type="button" class="view-btn" id="viewGridBtn" aria-pressed="true">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                <rect x="2" y="2" width="5" height="5" rx="1" />
-                <rect x="9" y="2" width="5" height="5" rx="1" />
-                <rect x="2" y="9" width="5" height="5" rx="1" />
-                <rect x="9" y="9" width="5" height="5" rx="1" />
-              </svg>
-              Grid
-            </button>
-            <button type="button" class="view-btn" id="viewListBtn" aria-pressed="false">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-                <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
-              </svg>
-              List
-            </button>
-            <button type="button" class="view-btn" id="viewCanvasBtn" aria-pressed="false">
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6 2.5H2.5V6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
-              </svg>
-              Canvas
-            </button>
-          </div>
-          <button type="button" class="btn random-btn" id="randomBtn">Random page</button>
-        </div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input
+          type="search"
+          class="search"
+          id="searchInput"
+          placeholder="Search pages..."
+          aria-label="Search simulation pages"
+          autocomplete="off"
+        />
+        <span class="search-kbd" aria-hidden="true">/</span>
       </div>
-
-      <div class="filters" id="categoryFilters" role="group" aria-label="Filter by category"></div>
+      <select class="cat-select" id="categorySelect" aria-label="Filter by category"></select>
+      <div class="toolbar-actions">
+        <div class="view-switch" role="group" aria-label="Layout view">
+          <button type="button" class="view-btn" id="viewGridBtn" aria-pressed="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="2" y="2" width="5" height="5" rx="1" />
+              <rect x="9" y="2" width="5" height="5" rx="1" />
+              <rect x="2" y="9" width="5" height="5" rx="1" />
+              <rect x="9" y="9" width="5" height="5" rx="1" />
+            </svg>
+            Grid
+          </button>
+          <button type="button" class="view-btn" id="viewListBtn" aria-pressed="false">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
+            </svg>
+            List
+          </button>
+          <button type="button" class="view-btn" id="viewCanvasBtn" aria-pressed="false">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2.5H2.5V6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
+            </svg>
+            Canvas
+          </button>
+        </div>
+        <button type="button" class="btn random-btn" id="randomBtn">Random</button>
+      </div>
     </div>
-
-    <div class="results-status" id="resultsStatus" role="status" hidden></div>
 
     <div class="pages-shell">
       <div class="pages-virtual" id="virtualMount"></div>
@@ -1257,21 +1148,16 @@
 
     <div class="empty-state" id="emptyState" hidden>
       <h3>No matching pages</h3>
-      <p>Try a different search term or clear your active filters to see every simulation.</p>
-      <button type="button" class="btn secondary-btn" id="clearFiltersBtn">Clear filters</button>
+      <p>Try a different search term or reset your filter.</p>
+      <button type="button" class="btn secondary-btn" id="clearFiltersBtn">Reset filters</button>
     </div>
 
     <tetapux-ads width="100%" style="margin-top: 24px; display: block"></tetapux-ads>
 
     <div class="footer">
-      <div class="footer-links">
-        <a href="/tetapux/about.html">About</a>
-        <a href="/tetapux/ads/index.html">Ads</a>
-        <a href="https://doctoredits.com/1889022">Locker</a>
-      </div>
-      <div class="shortcuts-hint">
-        Shortcuts: <kbd>/</kbd> search, <kbd>Esc</kbd> clear, <kbd>r</kbd> random page, <kbd>c</kbd> canvas
-      </div>
+      <a href="/tetapux/about.html">About</a>
+      <a href="/tetapux/ads/index.html">Ads</a>
+      <a href="https://doctoredits.com/1889022">Locker</a>
     </div>
 
     <script>
@@ -1282,7 +1168,7 @@
         const canvasWorld = document.getElementById("canvasWorld");
         const canvasHint = document.getElementById("canvasHint");
         const searchInput = document.getElementById("searchInput");
-        const filtersContainer = document.getElementById("categoryFilters");
+        const categorySelect = document.getElementById("categorySelect");
         const randomBtn = document.getElementById("randomBtn");
         const viewGridBtn = document.getElementById("viewGridBtn");
         const viewListBtn = document.getElementById("viewListBtn");
@@ -1293,7 +1179,6 @@
         const zoomFitBtn = document.getElementById("zoomFitBtn");
         const emptyState = document.getElementById("emptyState");
         const clearFiltersBtn = document.getElementById("clearFiltersBtn");
-        const resultsStatus = document.getElementById("resultsStatus");
 
         function thumbUrlFor(href) {
           const slug = href
@@ -1340,6 +1225,17 @@
           if (pick) location.href = pick.href;
         }
 
+        const allOpt = document.createElement("option");
+        allOpt.value = "all";
+        allOpt.textContent = `All categories (${allItems.length})`;
+        categorySelect.appendChild(allOpt);
+        sections.forEach((sec) => {
+          const opt = document.createElement("option");
+          opt.value = sec.id;
+          opt.textContent = `${sec.name} (${sec.items.length})`;
+          categorySelect.appendChild(opt);
+        });
+
         let viewMode = "grid";
         let activeCategory = "all";
         let virtualNodes = [];
@@ -1367,11 +1263,11 @@
               count += matched.length;
             }
           }
-          return { filtered: out, count, query };
+          return { filtered: out, count };
         }
 
         function computeVirtualLayout() {
-          const { filtered, count, query } = getFilteredSections();
+          const { filtered, count } = getFilteredSections();
           const width = virtualMount.clientWidth || Math.min(window.innerWidth - 40, 1200);
           const nodes = [];
           let y = 0;
@@ -1385,7 +1281,7 @@
             const cardH = thumbH + 48;
 
             filtered.forEach((sec, sIdx) => {
-              const headingH = sIdx === 0 ? 28 : 42;
+              const headingH = sIdx === 0 ? 26 : 40;
               nodes.push({
                 key: `h:${sec.id}`,
                 type: "heading",
@@ -1420,7 +1316,7 @@
             const rowH = 40;
 
             filtered.forEach((sec, sIdx) => {
-              const headingH = sIdx === 0 ? 28 : 40;
+              const headingH = sIdx === 0 ? 26 : 38;
               nodes.push({
                 key: `h:${sec.id}`,
                 type: "heading",
@@ -1455,16 +1351,7 @@
 
           for (const el of mountedVirtual.values()) el.remove();
           mountedVirtual.clear();
-
           emptyState.hidden = count > 0;
-          if (query || activeCategory !== "all") {
-            resultsStatus.hidden = false;
-            resultsStatus.textContent = `Showing ${count} of ${allItems.length} pages`;
-          } else {
-            resultsStatus.hidden = true;
-            resultsStatus.textContent = "";
-          }
-
           renderVirtualWindow();
         }
 
@@ -1622,9 +1509,9 @@
         function fitRectInCanvas(rx, ry, rw, rh) {
           const vw = window.innerWidth;
           const vh = window.innerHeight;
-          const topPad = 128;
-          const sidePad = 40;
-          const bottomPad = 68;
+          const topPad = 82;
+          const sidePad = 36;
+          const bottomPad = 64;
           const availW = Math.max(200, vw - sidePad * 2);
           const availH = Math.max(200, vh - topPad - bottomPad);
           const scale = Math.min(1.15, Math.max(0.14, Math.min(availW / rw, availH / rh)));
@@ -1745,7 +1632,7 @@
           }
 
           canvasHint.textContent = hasFilter
-            ? `${matchedCount} matching pages · Drag to pan, scroll to zoom`
+            ? `${matchedCount} matching · Drag to pan, scroll to zoom`
             : `${allItems.length} pages · Drag to pan, scroll to zoom`;
         }
 
@@ -1857,8 +1744,7 @@
         zoomInBtn.addEventListener("click", () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1.25));
         zoomOutBtn.addEventListener("click", () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 0.8));
         zoomResetBtn.addEventListener("click", () => {
-          const factor = 1 / camera.scale;
-          zoomAt(window.innerWidth / 2, window.innerHeight / 2, factor);
+          zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1 / camera.scale);
         });
         zoomFitBtn.addEventListener("click", fitAllCanvas);
 
@@ -1886,43 +1772,11 @@
           }
         }
 
-        function buildFilterChip(id, label, count) {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "filter-chip";
-          btn.dataset.category = id;
-          btn.setAttribute("aria-pressed", id === activeCategory ? "true" : "false");
-
-          const nameSpan = document.createElement("span");
-          nameSpan.textContent = label;
-
-          const countSpan = document.createElement("span");
-          countSpan.className = "filter-count";
-          countSpan.textContent = String(count);
-
-          btn.append(nameSpan, countSpan);
-          btn.addEventListener("click", () => {
-            activeCategory = id;
-            updateFilterButtons();
-            if (viewMode === "canvas") {
-              focusCategoryInCanvas(id);
-            } else {
-              computeVirtualLayout();
-            }
-          });
-          return btn;
-        }
-
-        filtersContainer.appendChild(buildFilterChip("all", "All", allItems.length));
-        sections.forEach((sec) => {
-          filtersContainer.appendChild(buildFilterChip(sec.id, sec.name, sec.items.length));
+        categorySelect.addEventListener("change", () => {
+          activeCategory = categorySelect.value;
+          if (viewMode === "canvas") focusCategoryInCanvas(activeCategory);
+          else computeVirtualLayout();
         });
-
-        function updateFilterButtons() {
-          filtersContainer.querySelectorAll(".filter-chip").forEach((chip) => {
-            chip.setAttribute("aria-pressed", chip.dataset.category === activeCategory ? "true" : "false");
-          });
-        }
 
         function goRandom() {
           const { filtered } = getFilteredSections();
@@ -1940,7 +1794,7 @@
         clearFiltersBtn.addEventListener("click", () => {
           searchInput.value = "";
           activeCategory = "all";
-          updateFilterButtons();
+          categorySelect.value = "all";
           if (viewMode === "canvas") fitAllCanvas();
           else computeVirtualLayout();
           searchInput.focus();
