@@ -5,43 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>URGENT! Download Available!</title>
     <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: sans-serif;
+        font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding-top: 15em;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 150px 16px 64px;
         margin: 0;
+        background: #f8fafc;
+        color: #1e293b;
       }
 
-      /* Notification Popup Styles */
       .notification-popup {
         position: fixed;
-        /* Fixed position to stay in place */
-        top: 20px;
-        /* Distance from the top */
-        left: 20px;
-        /* Distance from the left */
+        top: 16px;
+        left: 16px;
         background-color: #fff;
-        /* White background */
-        border: 1px solid #ccc;
-        /* Light gray border */
-        border-radius: 5px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-        /* Subtle shadow */
-        padding: 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+        padding: 16px;
         z-index: 1000;
-        /* Ensure it's on top of everything */
         animation: slideIn 0.3s ease-out;
-        max-width: 350px;
-        /* Maximum width of the popup */
-        width: 100%;
-        /* Take up full width of its parent */
+        width: min(350px, calc(100vw - 32px));
       }
 
       @keyframes slideIn {
         from {
-          transform: translateY(-100%);
+          transform: translateY(-24px);
           opacity: 0;
         }
 
@@ -52,74 +51,92 @@
       }
 
       .notification-popup h3 {
-        margin-top: 0;
-        margin-bottom: 8px;
-        font-size: 1.1em;
-        color: #333;
-        /* Dark gray title */
+        margin: 0 0 6px;
+        font-size: 1rem;
+        color: #0f172a;
       }
 
       .notification-popup p {
-        margin-bottom: 12px;
-        font-size: 0.9em;
-        color: #555;
-        /* Medium gray text */
+        margin: 0 0 12px;
+        font-size: 0.88rem;
+        line-height: 1.45;
+        color: #475569;
       }
 
       .notification-popup .button-container {
         display: flex;
         justify-content: flex-end;
-        /* Align buttons to the right */
+        gap: 8px;
       }
 
       .notification-popup button {
-        padding: 8px 15px;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 0.9em;
-        margin-left: 8px;
-        /* Space between buttons */
-        transition: background-color 0.3s ease;
-      }
-
-      .notification-popup .allow-button {
-        background-color: #4caf50;
-        /* Green */
-        color: white;
-      }
-
-      .notification-popup .deny-button {
-        background-color: #f44336;
-        /* Red */
-        color: white;
-      }
-
-      .notification-popup button:hover {
-        opacity: 0.8;
-        /* Slightly reduce opacity on hover */
-      }
-
-      /* Download Area Styles (No Container) */
-      #downloadArea {
-        text-align: center;
-        margin-top: 20px;
-      }
-
-      .verification {
-        margin-top: 20px;
-      }
-
-      .verification button {
-        padding: 12px 25px;
-        background-color: #007bff;
-        color: white;
+        padding: 8px 14px;
         border: none;
         border-radius: 5px;
         cursor: pointer;
-        font-size: 16px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        transition: opacity 0.2s ease;
+      }
+
+      .notification-popup .allow-button {
+        background-color: #16a34a;
+        color: #fff;
+      }
+
+      .notification-popup .deny-button {
+        background-color: #dc2626;
+        color: #fff;
+      }
+
+      .notification-popup button:hover {
+        opacity: 0.88;
+      }
+
+      #downloadArea {
+        text-align: center;
+        max-width: 440px;
+        width: 100%;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 32px 24px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      }
+
+      .shield-icon {
+        width: 76px;
+        height: 76px;
+        margin-bottom: 12px;
+      }
+
+      #downloadArea h1 {
+        margin: 0 0 8px;
+        font-size: 1.65rem;
+        color: #0f172a;
+      }
+
+      .verification {
+        margin-top: 16px;
+      }
+
+      .verification p {
+        margin: 0 0 18px;
+        color: #475569;
+        font-size: 0.96rem;
+      }
+
+      .verify-btn {
+        padding: 12px 28px;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 600;
         animation: pulse 1.5s infinite alternate;
-        /* Pulsing button! */
+        transition: background-color 0.2s ease;
       }
 
       @keyframes pulse {
@@ -128,52 +145,232 @@
         }
 
         to {
-          transform: scale(1.1);
+          transform: scale(1.07);
         }
       }
 
-      .verification button:hover {
+      .verify-btn:hover {
         background-color: #0056b3;
       }
 
-      .footer {
-        margin-top: 30px;
-        font-size: 0.8em;
-        color: #777;
+      .retry-banner {
+        display: none;
+        margin-top: 18px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        font-size: 0.88rem;
+        line-height: 1.45;
+      }
+
+      .retry-banner.visible {
+        display: block;
+      }
+
+      .retry-banner button {
+        margin-top: 8px;
+        background: #991b1b;
+        color: #fff;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 5px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.68);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-dialog {
+        width: 100%;
+        max-width: 500px;
+        background: #fff;
+        color: #111827;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+        max-height: 90vh;
+        overflow-y: auto;
+        text-align: left;
+      }
+
+      .debrief-kicker {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #b91c1c;
+        background: #fee2e2;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .debrief-dialog h2 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+      }
+
+      .debrief-dialog p {
+        margin: 0 0 12px;
+        font-size: 0.92rem;
+        line-height: 1.5;
+        color: #374151;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 18px;
+        font-size: 0.88rem;
+        line-height: 1.55;
+        color: #1f2937;
+      }
+
+      .debrief-list li {
+        margin-bottom: 6px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 9px 15px;
+        border-radius: 7px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid #d1d5db;
+        background: #f9fafb;
+        color: #111827;
+      }
+
+      .debrief-btn-primary {
+        background: #111827;
+        color: #fff;
+        border-color: #111827;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .notification-popup,
+        .verify-btn {
+          animation: none;
+          transition: none;
+        }
       }
     </style>
   </head>
 
   <body>
-    <!-- Notification Popup -->
-    <div class="notification-popup">
+    <div class="notification-popup" id="notifPopup">
       <h3>Website Wants to Show Notifications</h3>
       <p>
-        Click "Allow" to receive important updates and notifications from this
-        site.
+        Click "Allow" to receive important updates and notifications from this site.
       </p>
       <div class="button-container">
-        <button class="deny-button">Block</button>
-        <button class="allow-button">Allow</button>
+        <button type="button" class="deny-button" id="denyBtn">Block</button>
+        <button type="button" class="allow-button" id="allowBtn">Allow</button>
       </div>
     </div>
 
-    <!-- Download Area (No Container) -->
-    <div id="downloadArea">
-      <img
-        src="https://upload.wikimedia.org/wikipedia/commons/8/85/Microsoft_Defender_2020_Fluent_Design_icon.png"
-        style="width: 80px"
-        alt="Windows Defender Logo"
-      />
+    <main id="downloadArea">
+      <svg class="shield-icon" viewBox="0 0 64 64" role="img" aria-label="Security shield icon">
+        <path d="M32 5L9 14v16c0 15.2 9.8 25.4 23 29 13.2-3.6 23-13.8 23-29V14L32 5z" fill="#0078d4" />
+        <path d="M32 5v26H9V14L32 5z" fill="#28a8ea" />
+        <path d="M32 31h23c-.5 13.4-9.8 23.4-23 27V31z" fill="#005a9e" />
+        <path d="M32 5l23 9v17H32V5z" fill="#50e6ff" opacity="0.45" />
+      </svg>
       <h1>Download Available Now</h1>
 
       <div class="verification">
         <p>Prove you're not a human by accepting notifications</p>
-        <button onclick="location.href='/pages/winr-captcha.html'">
-          I'm Human
-        </button>
+        <button type="button" class="verify-btn" id="humanBtn">I'm Human</button>
+      </div>
+
+      <div class="retry-banner" id="retryBanner">
+        Good call clicking Block! Real scam sites try to pressure you into clicking Allow anyway.
+        <div>
+          <button type="button" id="learnMoreBtn">See why this is a scam</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="debrief-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-dialog">
+        <span class="debrief-kicker">Tetapux Simulation Debrief</span>
+        <h2 id="debriefTitle">Notification-Bait Download Trap</h2>
+        <p id="debriefSummary">
+          No file was downloaded and no browser notifications were enabled. Scam download portals use fake "verify you're human" gates to trick visitors into granting push notification permissions.
+        </p>
+        <ul class="debrief-list">
+          <li><strong>Permission abuse:</strong> Accepting browser notifications lets a site send fake virus alerts and phishing popups even after you close the tab.</li>
+          <li><strong>Borrowed trust:</strong> A generic "Download Available Now" page with a Microsoft Defender-style shield does not mean the download is real or scanned.</li>
+          <li><strong>Nonsensical copy:</strong> Notice the prompt even says "Prove you're not a human" while the pulsing button says "I'm Human".</li>
+          <li><strong>What to do:</strong> Always click Block on unexpected notification prompts and close suspicious download redirect pages.</li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="closeDebrief">Back to simulation</button>
+          <a class="debrief-btn debrief-btn-primary" href="/tetapux/">Return to Tetapux</a>
+        </div>
       </div>
     </div>
+
+    <script>
+      const allowBtn = document.getElementById("allowBtn");
+      const denyBtn = document.getElementById("denyBtn");
+      const humanBtn = document.getElementById("humanBtn");
+      const retryBanner = document.getElementById("retryBanner");
+      const learnMoreBtn = document.getElementById("learnMoreBtn");
+      const notifPopup = document.getElementById("notifPopup");
+      const modal = document.getElementById("debriefModal");
+      const closeBtn = document.getElementById("closeDebrief");
+      let lastTrigger = humanBtn;
+
+      function openModal(trigger) {
+        lastTrigger = trigger || humanBtn;
+        modal.classList.add("open");
+        closeBtn.focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+        if (lastTrigger) lastTrigger.focus();
+      }
+
+      allowBtn.addEventListener("click", () => openModal(allowBtn));
+      humanBtn.addEventListener("click", () => openModal(humanBtn));
+      learnMoreBtn.addEventListener("click", () => openModal(learnMoreBtn));
+      denyBtn.addEventListener("click", () => {
+        notifPopup.style.display = "none";
+        retryBanner.classList.add("visible");
+      });
+
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+      });
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>

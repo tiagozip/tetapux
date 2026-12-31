@@ -5,90 +5,285 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chrome Update</title>
     <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: Arial, sans-serif;
+        font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
         background-color: #f9f9f9;
+        color: #202124;
         display: flex;
         justify-content: center;
         align-items: center;
         min-height: 100vh;
         margin: 0;
-        padding: 0;
+        padding: 24px 16px 64px;
       }
 
       .container {
         text-align: center;
         background-color: #fff;
-        padding: 50px;
-        border-radius: 8px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        padding: 44px 36px;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e8eaed;
+        width: 100%;
+        max-width: 500px;
       }
 
       .logo {
-        width: 150px;
-        margin-bottom: 20px;
+        width: 96px;
+        height: 96px;
+        margin: 0 auto 20px;
+        display: block;
+      }
+
+      .version-pill {
+        display: inline-block;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #b45309;
+        background: #fef3c7;
+        border: 1px solid #fde68a;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 14px;
       }
 
       h1 {
-        font-size: 28px;
-        color: #222;
+        font-size: 1.65rem;
+        line-height: 1.25;
+        color: #202124;
+        margin: 0 0 14px;
       }
 
       p {
-        font-size: 16px;
-        color: #555;
-        margin-bottom: 30px;
+        font-size: 0.98rem;
+        line-height: 1.55;
+        color: #5f6368;
+        margin: 0 0 28px;
       }
 
       .button {
         background-color: #1a73e8;
         color: #fff;
-        padding: 12px 24px;
+        padding: 13px 28px;
         border: none;
-        border-radius: 4px;
+        border-radius: 6px;
         cursor: pointer;
-        font-size: 16px;
-        transition: background-color 0.3s ease;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background-color 0.2s ease, transform 0.15s ease;
       }
 
       .button:hover {
-        background-color: #0d47a1;
+        background-color: #1557b0;
       }
 
-      .devices {
-        margin-top: 40px;
+      .button:active {
+        transform: scale(0.98);
       }
 
-      .laptop,
-      .phone {
-        max-width: 40%;
-        height: auto;
+      .button:focus-visible {
+        outline: 2px solid #1a73e8;
+        outline-offset: 2px;
       }
-      .laptop {
-        width: 400px;
+
+      .meta-note {
+        margin: 22px 0 0;
+        font-size: 0.8rem;
+        color: #80868b;
       }
-      .phone {
-        width: 150px;
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.68);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-dialog {
+        width: 100%;
+        max-width: 500px;
+        background: #fff;
+        color: #111827;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+        max-height: 90vh;
+        overflow-y: auto;
+        text-align: left;
+      }
+
+      .debrief-kicker {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #b91c1c;
+        background: #fee2e2;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .debrief-dialog h2 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+      }
+
+      .debrief-dialog p {
+        margin: 0 0 12px;
+        font-size: 0.92rem;
+        line-height: 1.5;
+        color: #374151;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 18px;
+        font-size: 0.88rem;
+        line-height: 1.55;
+        color: #1f2937;
+      }
+
+      .debrief-list li {
+        margin-bottom: 6px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 9px 15px;
+        border-radius: 7px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid #d1d5db;
+        background: #f9fafb;
+        color: #111827;
+      }
+
+      .debrief-btn-primary {
+        background: #111827;
+        color: #fff;
+        border-color: #111827;
+      }
+
+      @media (max-width: 480px) {
+        .container {
+          padding: 32px 20px;
+        }
+
+        h1 {
+          font-size: 1.4rem;
+        }
+
+        .button {
+          width: 100%;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .button {
+          transition: none;
+        }
+
+        .button:active {
+          transform: none;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <img
-        src="https://www.google.com/chrome/static/images/chrome-logo.svg"
-        alt="Google Chrome"
-        class="logo"
-      />
+    <main class="container">
+      <svg class="logo" viewBox="0 0 96 96" role="img" aria-label="Browser logo">
+        <defs>
+          <clipPath id="ringClip">
+            <circle cx="48" cy="48" r="44" />
+          </clipPath>
+        </defs>
+        <g clip-path="url(#ringClip)">
+          <path d="M48 4h48v44H48L26 10z" fill="#ea4335" />
+          <path d="M48 48h48v48H28z" fill="#fbbc04" />
+          <path d="M0 4h32l16 44-20 48H0z" fill="#34a853" />
+          <path d="M48 26h44L70 64 48 48z" fill="#fbbc04" />
+          <path d="M12 16l36 32-18 44H4V16z" fill="#34a853" />
+          <path d="M12 16h80v10H48L28 48z" fill="#ea4335" />
+        </g>
+        <circle cx="48" cy="48" r="22" fill="#fff" />
+        <circle cx="48" cy="48" r="17" fill="#1a73e8" />
+      </svg>
+      <span class="version-pill">Critical security update recommended</span>
       <h1>You are using an older version of Chrome</h1>
       <p>
-        Update now to keep your Chrome browser running smoothly and securely.
-        <br />
+        Update now to keep your Chrome browser running smoothly and securely.<br />
         Your download will begin automatically. If not, click here:
       </p>
-      <button class="button" onclick="location.href='/pages/makeithappy.html'">
-        Update Chrome
-      </button>
+      <button type="button" class="button" id="updateBtn">Update Chrome</button>
+      <p class="meta-note">Installer: ChromeUpdate_Patch_2026.exe (simulation only)</p>
+    </main>
+
+    <div class="debrief-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-dialog">
+        <span class="debrief-kicker">Tetapux Simulation Debrief</span>
+        <h2 id="debriefTitle">Fake Browser Update Lure (SocGholish / ClearFake)</h2>
+        <p>
+          No installer was downloaded. Fake "Your browser is out of date" pages are one of the most active malware delivery campaigns on the web, often injected into compromised legitimate websites.
+        </p>
+        <ul class="debrief-list">
+          <li><strong>Browsers update themselves:</strong> Chrome, Firefox, Edge, and Safari update automatically in the background and never ask you to download a patch from a random webpage.</li>
+          <li><strong>Check the address bar:</strong> Official Chrome downloads only come from google.com/chrome, or inside your browser's own Settings &gt; About Chrome menu.</li>
+          <li><strong>Any browser sees the same page:</strong> These lures often claim "Chrome is outdated" even if you open them in Safari, Firefox, or on a phone.</li>
+          <li><strong>Real-world payload:</strong> Running the downloaded script or executable typically installs info-stealers or remote-access trojans.</li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="closeDebrief">Back to simulation</button>
+          <a class="debrief-btn debrief-btn-primary" href="/tetapux/">Return to Tetapux</a>
+        </div>
+      </div>
     </div>
+
+    <script>
+      const updateBtn = document.getElementById("updateBtn");
+      const modal = document.getElementById("debriefModal");
+      const closeBtn = document.getElementById("closeDebrief");
+
+      function openModal() {
+        modal.classList.add("open");
+        closeBtn.focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+        updateBtn.focus();
+      }
+
+      updateBtn.addEventListener("click", openModal);
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+      });
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>

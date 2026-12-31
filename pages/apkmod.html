@@ -1,174 +1,297 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Free Apk Mod No Virus Exploit Virus Working 2036</title>
+    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Free Apk Mod No Virus Exploit Virus Working 2036</title>
     <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: "Roboto", sans-serif;
+        font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         margin: 0;
         padding: 0;
         background-color: #f0f0f0;
         color: #212121;
-        display: flex; /* Added to enable sidebar layout */
-      }
-
-      .container {
-        max-width: 600px;
-        margin: 0 auto;
-        background-color: #fff;
-        box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
-        flex: 2; /* Occupies more space for the main content */
+        display: flex;
+        min-height: 100vh;
       }
 
       .sidebar {
-        width: 100%;
-        max-width: 150px; /* Adjust width as needed */
-        background-color: #eee;
-        padding: 16px;
-        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-        flex: 1; /* Occupies less space for the sidebar */
-        margin-right: 20px;
+        width: 210px;
+        flex-shrink: 0;
+        background-color: #eaeaea;
+        padding: 20px 16px;
+        border-right: 1px solid #ddd;
       }
 
       .sidebar h2 {
-        font-size: 1.2rem;
-        margin-bottom: 8px;
+        font-size: 1rem;
+        margin: 0 0 12px;
+        color: #424242;
       }
 
       .sidebar ul {
         list-style: none;
         padding: 0;
-      }
-
-      .sidebar li {
-        margin-bottom: 8px;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
       }
 
       .sidebar a {
         text-decoration: none;
         color: #212121;
         display: block;
-        padding: 8px;
-        border-radius: 4px;
-        transition: background-color 0.2s;
+        padding: 8px 10px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        transition: background-color 0.2s ease;
       }
 
-      .sidebar a:hover {
-        background-color: #ddd;
+      .sidebar a:hover,
+      .sidebar a.active {
+        background-color: #d8d8d8;
+        font-weight: 600;
       }
 
-      .header {
-        padding: 16px;
+      .main-wrap {
+        flex: 1;
+        min-width: 0;
+        padding: 20px 16px 64px;
+        display: flex;
+        justify-content: center;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 680px;
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+
+      .store-bar {
         display: flex;
         align-items: center;
-        background-color: #fafafa;
+        gap: 10px;
+        padding: 16px 20px;
         border-bottom: 1px solid #eee;
       }
 
-      .header img {
-        width: 64px;
-        height: 64px;
-        border-radius: 8px;
-        margin-right: 16px;
-        object-fit: cover;
+      .store-bar svg {
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+      }
+
+      .store-name {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #3c4043;
+        letter-spacing: -0.01em;
+      }
+
+      .store-badge {
+        margin-left: auto;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #137333;
+        background: #e6f4ea;
+        padding: 4px 8px;
+        border-radius: 999px;
+      }
+
+      .header {
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background-color: #fafafa;
+        border-bottom: 1px solid #eee;
+        flex-wrap: wrap;
+      }
+
+      .app-icon {
+        width: 68px;
+        height: 68px;
+        border-radius: 14px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
       }
 
       .header-info {
-        flex-grow: 1;
+        flex: 1;
+        min-width: 200px;
       }
 
       .header-info h1 {
-        font-size: 1.5rem;
+        font-size: 1.45rem;
         margin: 0;
+        line-height: 1.25;
       }
 
       .header-info p {
         font-size: 0.875rem;
-        color: #757575;
-        margin: 4px 0;
+        color: #137333;
+        font-weight: 500;
+        margin: 4px 0 0;
       }
 
       .install-button {
-        background-color: red;
+        background-color: #e53935;
         font-weight: 800;
-        color: white;
+        color: #fff;
         border: none;
-        padding: 10px 16px;
-        border-radius: 4px;
+        padding: 12px 20px;
+        border-radius: 6px;
         font-size: 1rem;
         cursor: pointer;
-        transition: background-color 0.2s;
+        transition: background-color 0.2s ease, transform 0.15s ease;
       }
 
       .install-button:hover {
         background-color: #36c476;
       }
 
-      /* Rating and Stats Section */
+      .install-button:active {
+        transform: scale(0.98);
+      }
+
+      .install-button:focus-visible {
+        outline: 2px solid #212121;
+        outline-offset: 2px;
+      }
+
       .rating-stats {
         display: flex;
-        padding: 16px;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px 28px;
+        padding: 14px 20px;
         border-bottom: 1px solid #eee;
       }
 
       .rating {
         display: flex;
         align-items: center;
-        margin-right: 24px;
+        gap: 6px;
       }
 
-      .rating i {
+      .rating svg {
+        width: 18px;
+        height: 18px;
         color: #ffc107;
-        margin-right: 4px;
       }
 
       .rating span {
-        font-size: 1rem;
-        font-weight: bold;
+        font-size: 0.95rem;
+        font-weight: 700;
       }
 
       .downloads,
       .age {
         font-size: 0.875rem;
-        color: #757575;
-        margin-right: 16px;
+        color: #616161;
       }
 
-      /* Screenshots Section */
       .screenshots {
-        padding: 16px;
+        padding: 16px 20px;
+        display: flex;
+        gap: 12px;
         overflow-x: auto;
-        white-space: nowrap;
         border-bottom: 1px solid #eee;
       }
 
-      .screenshot {
-        width: 200px;
-        height: 360px;
-        object-fit: cover;
-        border-radius: 8px;
-        margin-right: 8px;
-        display: inline-block;
+      .shot-card {
+        flex: 0 0 185px;
+        height: 310px;
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: #fff;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
       }
 
-      /* Description Section */
+      .shot-1 {
+        background: linear-gradient(155deg, #0f9d58, #0b5d34);
+      }
+
+      .shot-2 {
+        background: linear-gradient(155deg, #1a73e8, #0d3c7a);
+      }
+
+      .shot-3 {
+        background: linear-gradient(155deg, #f4b400, #c66900);
+      }
+
+      .shot-tag {
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: rgba(0, 0, 0, 0.25);
+        padding: 4px 8px;
+        border-radius: 999px;
+        align-self: flex-start;
+      }
+
+      .shot-value {
+        font-size: 1.35rem;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      .shot-sub {
+        font-size: 0.78rem;
+        opacity: 0.92;
+        line-height: 1.35;
+      }
+
+      .shot-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 6px;
+        padding: 7px 10px;
+        text-align: center;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
       .description {
-        padding: 16px;
-        font-size: 0.9rem;
-        line-height: 1.5;
+        padding: 20px;
+        font-size: 0.92rem;
+        line-height: 1.55;
       }
 
-      /* Additional Information */
+      .description h2 {
+        margin: 0 0 12px;
+        font-size: 1.15rem;
+      }
+
+      .description hr {
+        border: none;
+        border-top: 1px solid #eee;
+        margin: 18px 0;
+      }
+
       .additional-info {
-        padding: 16px;
-        font-size: 0.8rem;
-        color: #757575;
+        padding: 16px 20px 24px;
+        font-size: 0.85rem;
+        color: #616161;
+        border-top: 1px solid #eee;
+        background: #fafafa;
       }
 
       .additional-info h3 {
         font-size: 1rem;
-        margin-bottom: 8px;
+        margin: 12px 0 8px;
         color: #212121;
       }
 
@@ -176,187 +299,328 @@
         margin: 4px 0;
       }
 
-      .logo {
-        margin-top: 20px;
-        margin-left: 60px;
-        margin-bottom: 20px;
-        height: 30px;
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.68);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-dialog {
+        width: 100%;
+        max-width: 500px;
+        background: #fff;
+        color: #111827;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .debrief-kicker {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #b91c1c;
+        background: #fee2e2;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .debrief-dialog h2 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+      }
+
+      .debrief-dialog p {
+        margin: 0 0 12px;
+        font-size: 0.92rem;
+        line-height: 1.5;
+        color: #374151;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 18px;
+        font-size: 0.88rem;
+        line-height: 1.55;
+        color: #1f2937;
+      }
+
+      .debrief-list li {
+        margin-bottom: 6px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 9px 15px;
+        border-radius: 7px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid #d1d5db;
+        background: #f9fafb;
+        color: #111827;
+      }
+
+      .debrief-btn-primary {
+        background: #111827;
+        color: #fff;
+        border-color: #111827;
+      }
+
+      @media (max-width: 760px) {
+        body {
+          flex-direction: column;
+        }
+
+        .sidebar {
+          width: 100%;
+          border-right: none;
+          border-bottom: 1px solid #ddd;
+          padding: 12px 16px;
+        }
+
+        .sidebar ul {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+
+        .main-wrap {
+          padding: 12px 10px 64px;
+        }
+
+        .install-button {
+          width: 100%;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sidebar a,
+        .install-button {
+          transition: none;
+        }
+
+        .install-button:active {
+          transform: none;
+        }
       }
     </style>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-      integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
   </head>
   <body>
-    <div class="sidebar">
+    <aside class="sidebar">
       <h2>More Apps</h2>
       <ul>
-        <li><a href="/tetapux/pages/apkmod.html">Google Wallet Exploit</a></li>
+        <li><a class="active" href="/tetapux/pages/apkmod.html">Google Wallet Exploit</a></li>
         <li><a href="/tetapux/pages/robhack.html">Roblox Hacks</a></li>
       </ul>
-    </div>
-    <div class="container">
-      <img
-        src="https://cdn.glitch.global/cbb58682-7814-4e21-a791-7965cc901a5b/Frame%2018%20Prototype.png"
-        class="logo"
-      />
-      <div class="header">
-        <img
-          src="https://cdn.glitch.global/cbb58682-7814-4e21-a791-7965cc901a5b/SCR-20250209-onmk.png"
-          alt="App Icon"
-        />
-        <div class="header-info">
-          <h1>Google Wallet Exploit</h1>
-          <p>No virus; Trusted Apk Mods Infinite Money Glitches, Mods, Apk</p>
+    </aside>
+
+    <main class="main-wrap">
+      <div class="container">
+        <div class="store-bar">
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <polygon points="4,3 20,16 4,29" fill="#4285f4" />
+            <polygon points="4,3 22,12 17,16" fill="#34a853" />
+            <polygon points="4,29 17,16 22,20" fill="#ea4335" />
+            <polygon points="22,12 29,16 22,20 17,16" fill="#fbbc04" />
+          </svg>
+          <span class="store-name">Play Mod Store</span>
+          <span class="store-badge">100% No Virus</span>
         </div>
-        <button
-          class="install-button"
-          onclick="location.href='/pages/winr-captcha.html'"
-        >
-          Install Mod Free
-        </button>
-      </div>
 
-      <div class="rating-stats">
-        <div class="rating">
-          <i class="fas fa-star"></i>
-          <span>5 stars</span>
+        <div class="header">
+          <svg class="app-icon" viewBox="0 0 68 68" role="img" aria-label="Google Wallet Exploit icon">
+            <rect width="68" height="68" rx="14" fill="#1e293b" />
+            <rect x="10" y="14" width="48" height="16" rx="5" fill="#4285f4" />
+            <rect x="10" y="22" width="48" height="16" rx="5" fill="#34a853" />
+            <rect x="10" y="30" width="48" height="16" rx="5" fill="#fbbc04" />
+            <rect x="10" y="38" width="48" height="18" rx="6" fill="#ea4335" />
+            <circle cx="50" cy="48" r="12" fill="#111827" stroke="#facc15" stroke-width="2" />
+            <text x="50" y="52" text-anchor="middle" fill="#facc15" font-size="11" font-weight="800" font-family="sans-serif">$∞</text>
+          </svg>
+          <div class="header-info">
+            <h1>Google Wallet Exploit</h1>
+            <p>No virus; Trusted Apk Mods Infinite Money Glitches, Mods, Apk</p>
+          </div>
+          <button type="button" class="install-button" id="installBtn">
+            Install Mod Free
+          </button>
         </div>
-        <div class="downloads">10B+ Downloads</div>
-        <div class="age">Rated for 3+</div>
+
+        <div class="rating-stats">
+          <div class="rating">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+            </svg>
+            <span>5 stars</span>
+          </div>
+          <div class="downloads">10B+ Downloads</div>
+          <div class="age">Rated for 3+</div>
+        </div>
+
+        <div class="screenshots" aria-label="App screenshots">
+          <div class="shot-card shot-1">
+            <span class="shot-tag">WALLET GLITCH v17</span>
+            <div>
+              <div class="shot-value">$999,999,999</div>
+              <div class="shot-sub">Instant balance unlocked with zero root required.</div>
+            </div>
+            <div class="shot-btn">GENERATE CASH</div>
+          </div>
+          <div class="shot-card shot-2">
+            <span class="shot-tag">SAFE &amp; TRUSTED</span>
+            <div>
+              <div class="shot-value">0 Viruses Found</div>
+              <div class="shot-sub">Verified by Definitely Real Antivirus 2036.</div>
+            </div>
+            <div class="shot-btn">100% WORKING</div>
+          </div>
+          <div class="shot-card shot-3">
+            <span class="shot-tag">LIMITED OFFER</span>
+            <div>
+              <div class="shot-value">Infinite Funds</div>
+              <div class="shot-sub">Act now before Google patches the secret loophole!</div>
+            </div>
+            <div class="shot-btn">CLAIM NOW</div>
+          </div>
+        </div>
+
+        <div class="description">
+          <h2>About this app</h2>
+          <p>Google Wallet Exploit - UNLOCK UNLIMITED FUNDS! 💰💰💰</p>
+          <p>
+            Tired of being broke? Our EXCLUSIVE "Google Wallet Exploit" APK gives
+            you INSTANT access to *UNLIMITED* money! 🤑🤑🤑 This is NOT a joke!
+            We've discovered a secret loophole (🤫🤫🤫) that allows you to
+            generate FREE cash directly into your Google Wallet. 🥶🙏🥶🙏
+          </p>
+          <p>
+            ✅ NO VIRUSES! (Guaranteed! 😉)<br />
+            ✅ 100% WORKING! (Trust us! 🙏)<br />
+            ✅ INFINITE MONEY! (Seriously! 💸💸💸)
+          </p>
+          <p>
+            Download our "Trusted Apk Mods" version NOW and become a MILLIONAIRE
+            overnight! 💎👑 This is a LIMITED-TIME offer! Don't miss out on this
+            incredible opportunity! Click the button above! 👆👆👆
+          </p>
+          <hr />
+          <p>🔥 UNLOCK UNLIMITED GOOGLE WALLET CASH! 🔥 (No Root Required!)</p>
+          <p>💰💰💰 Discover the SECRET Google Wallet Exploit! 💰💰💰</p>
+          <p>
+            Are you struggling financially? Do you dream of having UNLIMITED funds
+            at your fingertips? Our revolutionary "Google Wallet Exploit" APK is
+            your answer! Forget boring surveys and tedious tasks - this is REAL,
+            INSTANT MONEY! 💸💸💸
+          </p>
+          <p>
+            ✅ INFINITE MONEY GLITCH! (Guaranteed to Work!)<br />
+            ✅ NO ROOT REQUIRED! (Easy Installation!)<br />
+            ✅ SAFE &amp; SECURE! (No Virus - We Promise! 😉)<br />
+            ✅ MOD APK MAGIC! (The Ultimate Hack Tool!)
+          </p>
+          <p>
+            Our team of expert modders has discovered a hidden loophole in the
+            Google Wallet system. This EXCLUSIVE exploit allows you to generate
+            UNLIMITED FREE cash directly into your account. Imagine:
+          </p>
+          <p>
+            * Paying off all your debts! 💳❌<br />
+            * Buying your dream car! 🚗💨<br />
+            * Traveling the world in style! ✈️🌍<br />
+            * Living the life of luxury! 💎🥂
+          </p>
+          <p>
+            This is NOT a drill! This is your chance to achieve financial freedom!
+            Download our "Trusted Apk Mods Infinite Money Glitches" version NOW
+            and experience the power of UNLIMITED MONEY!
+          </p>
+          <p>
+            🔥 Google Wallet Hack, Free Money, Unlimited Funds, Exploit APK, Mod
+            APK, No Root, Glitch, Cash Generator, Money Hack, Android Hack, Google
+            Pay Hack, Trusted Mod, Safe Download, No Virus 🔥
+          </p>
+          <p>
+            WARNING: This offer is extremely limited! Act NOW before Google
+            patches the exploit! Don't miss out on this once-in-a-lifetime
+            opportunity!
+          </p>
+        </div>
+
+        <div class="additional-info">
+          <p><b>No virus, Exploit working 2026</b></p>
+          <h3>Additional Information</h3>
+          <p><b>Updated</b>: March 26, 2025</p>
+          <p><b>Size</b>: 12.6 GB</p>
+          <p><b>Installs</b>: 10,000,000+</p>
+          <p><b>Current Version</b>: 17.2.8</p>
+          <p><b>Requires Android</b>: 6.0 and up</p>
+        </div>
       </div>
+    </main>
 
-      <div class="screenshots">
-        <img
-          class="screenshot"
-          src="https://play-lh.googleusercontent.com/iBMFgdYQn4E0SKU40vIehbe8dYaY4BiZRbvrRQkR4B_WndIYsu2qVSjVckvhneavO00=w1052-h592-rw"
-          alt="Screenshot 1"
-        />
-        <img
-          class="screenshot"
-          src="https://play-lh.googleusercontent.com/eWh2_0Sao8CGC5Y--kYF2HXXjuHDRk2ilUGoEsV6mpGRSobgzGnr2jzuQnksNsi0fFE=w1052-h592-rw"
-          alt="Screenshot 2"
-        />
-        <img
-          class="screenshot"
-          src="https://play-lh.googleusercontent.com/byroF_bRAGztyRqC9d3yzwBpSw8QINrRCyn2V3elAsdPqvRSNHIfedd1mpa-obs3-vcG=w1052-h592-rw"
-          alt="Screenshot 3"
-        />
-      </div>
-
-      <div class="description">
-        <h2>About this app</h2>
-        <p>Google Wallet Exploit - UNLOCK UNLIMITED FUNDS! 💰💰💰</p>
+    <div class="debrief-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-dialog">
+        <span class="debrief-kicker">Tetapux Simulation Debrief</span>
+        <h2 id="debriefTitle">Fake Modded APK &amp; "Infinite Money" Trap</h2>
         <p>
-          Tired of being broke? Our EXCLUSIVE "Google Wallet Exploit" APK gives
-          you INSTANT access to *UNLIMITED* money! 🤑🤑🤑 This is NOT a joke!
-          We've discovered a secret loophole (🤫🤫🤫) that allows you to
-          generate FREE cash directly into your Google Wallet. 🥶🙏🥶🙏
+          No file was downloaded. In the real world, fake app store pages like this lure people into sideloading Android malware, banking trojans, or spyware.
         </p>
-        <p>
-          ✅ NO VIRUSES! (Guaranteed! 😉)
-          <br />
-          ✅ 100% WORKING! (Trust us! 🙏)
-          <br />
-          ✅ INFINITE MONEY! (Seriously! 💸💸💸)
-          <br />
-        </p>
-        <p>
-          Download our "Trusted Apk Mods" version NOW and become a MILLIONAIRE
-          overnight! 💎👑 This is a LIMITED-TIME offer! Don't miss out on this
-          incredible opportunity! Click the link below! 👇👇👇
-        </p>
-        <hr />
-
-        <p>🔥 UNLOCK UNLIMITED GOOGLE WALLET CASH! 🔥 (No Root Required!)</p>
-
-        <p>💰💰💰 Discover the SECRET Google Wallet Exploit! 💰💰💰</p>
-
-        <p>
-          Are you struggling financially? Do you dream of having UNLIMITED funds
-          at your fingertips? Our revolutionary "Google Wallet Exploit" APK is
-          your answer! Forget boring surveys and tedious tasks – this is REAL,
-          INSTANT MONEY! 💸💸💸
-        </p>
-
-        <p>
-          ✅ INFINITE MONEY GLITCH! (Guaranteed to Work!)
-          <br />
-          ✅ NO ROOT REQUIRED! (Easy Installation!)
-          <br />
-          ✅ SAFE & SECURE! (No Virus - We Promise! 😉)
-          <br />
-          ✅ MOD APK MAGIC! (The Ultimate Hack Tool!)
-        </p>
-
-        <p>
-          Our team of expert modders has discovered a hidden loophole in the
-          Google Wallet system. This EXCLUSIVE exploit allows you to generate
-          UNLIMITED FREE cash directly into your account. Imagine:
-        </p>
-
-        <p>
-          * Paying off all your debts! 💳❌
-          <br />
-          * Buying your dream car! 🚗💨
-          <br />
-          * Traveling the world in style! ✈️🌍
-          <br />
-          * Living the life of luxury! 💎🥂
-        </p>
-
-        <p>
-          This is NOT a drill! This is your chance to achieve financial freedom!
-          Download our "Trusted Apk Mods Infinite Money Glitches" version NOW
-          and experience the power of UNLIMITED MONEY!
-        </p>
-
-        <p>
-          🔥 Google Wallet Hack, Free Money, Unlimited Funds, Exploit APK, Mod
-          APK, No Root, Glitch, Cash Generator, Money Hack, Android Hack, Google
-          Pay Hack, Trusted Mod, Safe Download, No Virus 🔥
-        </p>
-
-        <p>
-          WARNING: This offer is extremely limited! Act NOW before Google
-          patches the exploit! Don't miss out on this once-in-a-lifetime
-          opportunity!
-        </p>
-      </div>
-
-      <div class="additional-info">
-        <p><b>No virus, Exploit working 2026</b></p>
-        <h3>Additional Information</h3>
-        <p>
-          <b>Updated</b>
-          : March 26, 2025
-        </p>
-        <p>
-          <b>Size</b>
-          : 12.6 GB
-        </p>
-        <p>
-          <b>Installs</b>
-          : 10,000,000+
-        </p>
-        <p>
-          <b>Current Version</b>
-          : 17.2.8
-        </p>
-        <p>
-          <b>Requires Android</b>
-          : 6.0 and up
-        </p>
+        <ul class="debrief-list">
+          <li><strong>Impossible promises:</strong> No APK can generate free money in Google Wallet or any payment service.</li>
+          <li><strong>Absurd metadata:</strong> "10B+ Downloads" (more than Earth's population), "12.6 GB" for a wallet mod, and keyword-stuffed titles ("No Virus Working 2036").</li>
+          <li><strong>Impersonated store UI:</strong> Scammers copy the Google Play layout on a random domain to make sideloading feel safe.</li>
+          <li><strong>False urgency:</strong> "Act NOW before Google patches the exploit" pushes you to install before thinking.</li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="closeDebrief">Back to simulation</button>
+          <a class="debrief-btn debrief-btn-primary" href="/tetapux/">Return to Tetapux</a>
+        </div>
       </div>
     </div>
+
+    <script>
+      const installBtn = document.getElementById("installBtn");
+      const modal = document.getElementById("debriefModal");
+      const closeBtn = document.getElementById("closeDebrief");
+
+      function openModal() {
+        modal.classList.add("open");
+        closeBtn.focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+        installBtn.focus();
+      }
+
+      installBtn.addEventListener("click", openModal);
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+      });
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>

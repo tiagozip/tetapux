@@ -1,100 +1,310 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Adware Popup Hell</title>
     <style>
-      body {
-        font-family: sans-serif;
-        overflow: hidden;
-        background-color: black;
-        animation: bbg 3s infinite;
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
       }
 
-      @keyframes bbg {
-        from {
-          background-color: black;
+      body {
+        font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        overflow: hidden;
+        margin: 0;
+        min-height: 100vh;
+        background-color: #1a0606;
+        color: #fff;
+        animation: backdropPulse 5s ease-in-out infinite;
+      }
+
+      @keyframes backdropPulse {
+        0%,
+        100% {
+          background-color: #1a0606;
         }
-        20% {
-          background-color: red;
+        50% {
+          background-color: #3f0909;
         }
-        40% {
-          background-color: green;
-        }
-        60% {
-          background-color: blue;
-        }
-        80% {
-          background-color: red;
-        }
-        to {
-          background-color: black;
-        }
+      }
+
+      .control-bar {
+        position: fixed;
+        top: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 5000;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: rgba(15, 23, 42, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        max-width: calc(100vw - 24px);
+      }
+
+      .control-title {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #fca5a5;
+        margin-right: 4px;
+      }
+
+      .control-btn {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        border-radius: 6px;
+        padding: 6px 11px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .control-btn:hover {
+        background: #334155;
+      }
+
+      .control-btn-accent {
+        background: #dc2626;
+        border-color: #ef4444;
+      }
+
+      .control-btn-accent:hover {
+        background: #b91c1c;
+      }
+
+      .stage {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
       }
 
       .popup {
         position: absolute;
-        top: 0;
-        left: 0;
-        width: 300px;
-        padding: 20px;
-        background-color: white;
-        border: 1px solid #ccc;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        z-index: 2;
-        text-align: center;
-        animation: enter 0.5s, bg 1s infinite;
+        width: min(290px, calc(100vw - 24px));
+        background-color: #fff;
+        color: #111827;
+        border: 2px solid #dc2626;
+        border-radius: 8px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+        overflow: hidden;
+        animation: enter 0.28s ease-out;
       }
 
-      @keyframes bg {
-        from {
-          background-color: red;
-        }
-        50% {
-          background-color: white;
-        }
-        to {
-          background-color: red;
-        }
+      .popup-bar {
+        background: #dc2626;
+        color: #fff;
+        padding: 7px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        font-weight: 700;
       }
 
-      .button {
-        background-color: red;
-        color: white;
-        padding: 10px 20px;
+      .popup-close {
+        background: rgba(255, 255, 255, 0.2);
         border: none;
+        color: #fff;
+        width: 22px;
+        height: 22px;
+        border-radius: 4px;
         cursor: pointer;
-        margin: 5px;
-        animation: btn 1s infinite;
+        font-weight: 700;
+        line-height: 1;
       }
 
-      @keyframes btn {
-        0% {
-          transform: scale(1);
-        }
-        50% {
-          transform: scale(1.5);
-        }
+      .popup-body {
+        padding: 14px 16px 16px;
+        text-align: center;
+      }
+
+      .popup-body h3 {
+        margin: 0 0 6px;
+        font-size: 0.98rem;
+        color: #991b1b;
+      }
+
+      .popup-body p {
+        margin: 0 0 12px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: #374151;
+      }
+
+      .popup-action {
+        background-color: #dc2626;
+        color: #fff;
+        padding: 9px 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 0.84rem;
+        font-weight: 800;
+        animation: btnPulse 1.6s ease-in-out infinite;
+      }
+
+      .popup-action:hover {
+        background-color: #991b1b;
+      }
+
+      @keyframes btnPulse {
+        0%,
         100% {
           transform: scale(1);
+        }
+        50% {
+          transform: scale(1.06);
         }
       }
 
       @keyframes enter {
-        0% {
-          transform: scale(0);
+        from {
+          transform: scale(0.84);
+          opacity: 0;
         }
-        50% {
-          transform: scale(1.2);
-        }
-        100% {
+        to {
           transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.78);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-dialog {
+        width: 100%;
+        max-width: 500px;
+        background: #fff;
+        color: #111827;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .debrief-kicker {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #b91c1c;
+        background: #fee2e2;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 10px;
+      }
+
+      .debrief-dialog h2 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+      }
+
+      .debrief-dialog p {
+        margin: 0 0 12px;
+        font-size: 0.92rem;
+        line-height: 1.5;
+        color: #374151;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 18px;
+        font-size: 0.88rem;
+        line-height: 1.55;
+        color: #1f2937;
+      }
+
+      .debrief-list li {
+        margin-bottom: 6px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 9px 15px;
+        border-radius: 7px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        border: 1px solid #d1d5db;
+        background: #f9fafb;
+        color: #111827;
+      }
+
+      .debrief-btn-primary {
+        background: #111827;
+        color: #fff;
+        border-color: #111827;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        body,
+        .popup,
+        .popup-action {
+          animation: none;
         }
       }
     </style>
   </head>
   <body>
+    <header class="control-bar" aria-label="Simulation controls">
+      <span class="control-title">Adware Popup Hell</span>
+      <button type="button" class="control-btn" id="toggleBtn">Pause Storm</button>
+      <button type="button" class="control-btn" id="clearBtn">Clear Popups</button>
+      <button type="button" class="control-btn control-btn-accent" id="infoBtn">Why is this a scam?</button>
+    </header>
+
+    <main class="stage" id="stage" aria-live="off"></main>
+
+    <div class="debrief-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-dialog">
+        <span class="debrief-kicker">Tetapux Simulation Debrief</span>
+        <h2 id="debriefTitle">Scareware Popup Flood &amp; Tech-Support Scam</h2>
+        <p>
+          Your device is completely safe. Scareware pages flood the screen with fake virus alerts and urgent buttons to trigger panic and get you to call a fake tech-support number or install remote-access software.
+        </p>
+        <ul class="debrief-list">
+          <li><strong>Websites cannot scan your computer:</strong> A browser tab has no way to detect viruses on your operating system.</li>
+          <li><strong>Manufactured panic:</strong> All-caps warnings ("IMMEDIATE ACTION REQUIRED!", "PHONE TECH SUPPORT NOW!") are designed to stop you from thinking clearly.</li>
+          <li><strong>No real browser popups were spawned:</strong> Real scareware often abuses fullscreen mode and looping audio to make you feel locked out.</li>
+          <li><strong>How to escape for real:</strong> Close the tab (Ctrl+W / Cmd+W), press Esc to leave fullscreen, or force-quit the browser. Never call the number or click "Take Action".</li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="closeDebrief">Back to simulation</button>
+          <a class="debrief-btn debrief-btn-primary" href="/tetapux/">Return to Tetapux</a>
+        </div>
+      </div>
+    </div>
+
     <script>
-      const arrayTitle = [
+      const titles = [
         "IMMEDIATE ACTION REQUIRED!",
         "VIRUSES FOUND",
         "SECURE YOUR COMPUTER",
@@ -103,33 +313,132 @@
         "VIRUSES FOUND, TAKE ACTION",
       ];
 
-      const arrayMsg = [
+      const messages = [
         "URGENT",
         "WARNING",
         "YOU HAVE BEEN INFECTED",
         "SECURE YOUR PC",
       ];
 
-      function createPopup(title, msg, top, left) {
-        const popup = document.createElement("div");
-        popup.classList.add("popup");
-        popup.style.top = top + "px";
-        popup.style.left = left + "px";
-        popup.innerHTML = `<h3>${title}!</h3><p>${msg}</p><button class="button" onclick="this.parentElement.remove();">TAKE ACTION NOW</button>`;
-        document.body.appendChild(popup);
+      const stage = document.getElementById("stage");
+      const toggleBtn = document.getElementById("toggleBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const infoBtn = document.getElementById("infoBtn");
+      const modal = document.getElementById("debriefModal");
+      const closeBtn = document.getElementById("closeDebrief");
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let timerId = null;
+      let paused = prefersReducedMotion;
+      let zCounter = 10;
+
+      function getMaxPopups() {
+        return window.innerWidth < 640 ? 6 : 10;
       }
 
-      setInterval(function () {
-        const newTop = Math.random() * window.innerHeight * 0.8;
-        const newLeft = Math.random() * window.innerWidth * 0.8;
-        createPopup(
-          arrayTitle[Math.floor(Math.random() * arrayTitle.length)],
-          arrayMsg[Math.floor(Math.random() * arrayMsg.length)],
-          newTop,
-          newLeft
-        );
-      }, 50);
+      function createPopup() {
+        const maxPopups = getMaxPopups();
+        while (stage.children.length >= maxPopups) {
+          stage.firstElementChild.remove();
+        }
+
+        const title = titles[Math.floor(Math.random() * titles.length)];
+        const msg = messages[Math.floor(Math.random() * messages.length)];
+        const popupWidth = Math.min(290, window.innerWidth - 24);
+        const popupHeight = 165;
+        const topMin = 78;
+        const maxLeft = Math.max(12, window.innerWidth - popupWidth - 12);
+        const maxTop = Math.max(topMin, window.innerHeight - popupHeight - 48);
+        const left = Math.round(12 + Math.random() * Math.max(0, maxLeft - 12));
+        const top = Math.round(topMin + Math.random() * Math.max(0, maxTop - topMin));
+
+        const popup = document.createElement("div");
+        popup.className = "popup";
+        popup.style.top = `${top}px`;
+        popup.style.left = `${left}px`;
+        popup.style.zIndex = String(++zCounter);
+        popup.innerHTML = `
+          <div class="popup-bar">
+            <span>System Alert</span>
+            <button type="button" class="popup-close" aria-label="Dismiss popup">×</button>
+          </div>
+          <div class="popup-body">
+            <h3>${title}</h3>
+            <p>${msg}</p>
+            <button type="button" class="popup-action">TAKE ACTION NOW</button>
+          </div>
+        `;
+
+        popup.querySelector(".popup-close").addEventListener("click", () => {
+          popup.remove();
+        });
+        popup.querySelector(".popup-action").addEventListener("click", () => {
+          openModal();
+        });
+
+        stage.appendChild(popup);
+      }
+
+      function stopStorm() {
+        paused = true;
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        toggleBtn.textContent = "Resume Storm";
+      }
+
+      function startStorm() {
+        paused = false;
+        toggleBtn.textContent = "Pause Storm";
+        if (timerId === null) {
+          timerId = setInterval(createPopup, 750);
+        }
+      }
+
+      function openModal() {
+        stopStorm();
+        modal.classList.add("open");
+        closeBtn.focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+        infoBtn.focus();
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        if (paused) {
+          createPopup();
+          startStorm();
+        } else {
+          stopStorm();
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        stage.innerHTML = "";
+      });
+
+      infoBtn.addEventListener("click", openModal);
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && modal.classList.contains("open")) closeModal();
+      });
+
+      for (let i = 0; i < 3; i += 1) {
+        createPopup();
+      }
+
+      if (prefersReducedMotion) {
+        toggleBtn.textContent = "Resume Storm";
+      } else {
+        startStorm();
+      }
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>
