@@ -1,170 +1,318 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Your ChatGPT password reset code is 967004</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <style type="text/css">
-      @font-face {
-        font-family: "Söhne";
-        src: url(https://cdn.openai.com/common/fonts/soehne/soehne-buch.woff2)
-            format("woff2");
-        font-style: normal;
-        font-weight: 400;
-        font-display: swap;
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
       }
-      .ExternalClass,
-      .ExternalClass div,
-      .ExternalClass font,
-      .ExternalClass p,
-      .ExternalClass span,
-      .ExternalClass td,
-      img {
-        line-height: 100%;
-      }
-      #outlook a {
+
+      html,
+      body {
+        margin: 0;
         padding: 0;
-      }
-      .ExternalClass,
-      .ReadMsgBody {
-        width: 100%;
-      }
-      a,
-      blockquote,
-      body,
-      li,
-      p,
-      table,
-      td {
+        min-height: 100%;
+        background-color: #ffffff;
+        color: #353740;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
         -webkit-text-size-adjust: 100%;
-        -ms-text-size-adjust: 100%;
       }
-      table,
-      td {
-        mso-table-lspace: 0;
-        mso-table-rspace: 0;
+
+      .email-shell {
+        width: 100%;
+        max-width: 592px;
+        margin: 0 auto;
+        padding: 48px 20px 64px;
       }
-      img {
-        -ms-interpolation-mode: bicubic;
+
+      .brand-top {
+        margin-bottom: 32px;
+      }
+
+      .brand-mark {
+        display: block;
+        width: 32px;
+        height: 32px;
+        color: #202123;
+      }
+
+      .email-body p {
+        font-size: 16px;
+        line-height: 1.55;
+        margin: 0 0 20px;
+        color: #353740;
+      }
+
+      .email-body a {
+        color: #111111;
+        text-decoration: underline;
+        word-break: break-word;
+      }
+
+      .email-body a:hover {
+        color: #000000;
+      }
+
+      .signoff {
+        margin-top: 28px;
+        color: #8f8f8f;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      .divider {
         border: 0;
-        height: auto;
-        outline: 0;
+        height: 1px;
+        background: #e5e5e5;
+        margin: 40px 0;
+      }
+
+      .email-footer {
+        color: #6e6e80;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .wordmark {
+        display: block;
+        height: 20px;
+        width: auto;
+        color: #202123;
+        margin-bottom: 16px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .footer-links a {
+        color: #8f8f8f;
+        text-decoration: underline;
+        width: fit-content;
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.62);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-dialog {
+        width: 100%;
+        max-width: 500px;
+        background: #ffffff;
+        color: #111827;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+        border: 1px solid #e5e7eb;
+        animation: modalPop 180ms ease-out;
+      }
+
+      @keyframes modalPop {
+        from {
+          opacity: 0;
+          transform: translateY(8px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #fef2f2;
+        color: #b91c1c;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+
+      .debrief-dialog h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        line-height: 1.3;
+        color: #111827;
+      }
+
+      .debrief-dialog p {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #4b5563;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 18px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #1f2937;
+      }
+
+      .debrief-list li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        appearance: none;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #111827;
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
         text-decoration: none;
       }
-      table {
-        border-collapse: collapse !important;
-      }
-      #bodyCell,
-      #bodyTable,
-      body {
-          height: 100% !important;
-          margin: 0;
-          padding: 0;
-          font-family: Söhne, Roboto, Helvetica, Arial, sans-serif;
-        }
 
-      #bodyCell {
-        padding: 20px;
+      .debrief-btn-primary {
+        background: #111827;
+        border-color: #111827;
+        color: #ffffff;
       }
-      #bodyTable {
-        width: 560px;
+
+      .debrief-btn:hover {
+        opacity: 0.9;
       }
-      @media only screen and (max-width: 480px) {
-        #bodyCell,
-        #bodyTable,
-        body {
-          width: 100% !important;
+
+      @media (max-width: 480px) {
+        .email-shell {
+          padding: 32px 16px 56px;
         }
-        a,
-        blockquote,
-        body,
-        li,
-        p,
-        table,
-        td {
-          -webkit-text-size-adjust: none !important;
-        }
-        body {
-          min-width: 100% !important;
-        }
-        #bodyTable {
-          max-width: 560px !important;
-        }
-        #signIn {
-          max-width: 280px !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .debrief-dialog {
+          animation: none;
         }
       }
     </style>
-    <!--[if mso]>
-        <style type="text/css">
-          #bodyCell,
-          #bodyTable,
-          body {
-            font-family: Helvetica, Arial, sans-serif; !important
-          }
-        </style>
-    <![endif]-->
-
   </head>
-  <body style="-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;height:100% ;margin:0;padding:0;font-family:Söhne, Roboto, Helvetica, Arial, sans-serif;">
-    <center>
-      <table style="width:560px;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;mso-table-lspace:0pt;mso-table-rspace:0pt;margin:0;padding:0;border-collapse:collapse ;height:100% ;background-color:#ffffff;font-family:Söhne, Roboto, Helvetica, Arial, sans-serif;" align="center" border="0" cellpadding="0" cellspacing="0" height="100%" width="100%" id="bodyTable">
-        <tr>
-          <td align="center" valign="top" id="bodyCell" style="-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;mso-table-lspace:0pt;mso-table-rspace:0pt;margin:0;padding:0 16px;height:100% ;font-family:Söhne, Roboto, Helvetica, Arial, sans-serif;">
-            <div class="top" style="background-color: #ffffff;color:#202123; padding: 56px 0 32px 0;">
-              <p style="text-align: left;-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%; margin: 0;">
+  <body>
+    <main class="email-shell">
+      <div class="brand-top">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" role="img" aria-label="ChatGPT">
+          <path
+            d="M29.02 13.09a7.17 7.17 0 0 0-.62-5.89 7.26 7.26 0 0 0-7.82-3.48A7.18 7.18 0 0 0 15.17 1a7.26 7.26 0 0 0-6.92 5.02 7.18 7.18 0 0 0-4.79 3.48 7.26 7.26 0 0 0 .89 8.51 7.17 7.17 0 0 0 .62 5.89 7.26 7.26 0 0 0 7.82 3.48A7.18 7.18 0 0 0 18.2 30.1a7.26 7.26 0 0 0 6.92-5.02 7.18 7.18 0 0 0 4.79-3.48 7.26 7.26 0 0 0-.89-8.51ZM18.2 28.22a5.38 5.38 0 0 1-3.46-1.26l.17-.1 5.75-3.32a.94.94 0 0 0 .47-.81v-8.1l2.43 1.4a.09.09 0 0 1 .05.07v6.71a5.41 5.41 0 0 1-5.41 5.41ZM6.57 23.25a5.38 5.38 0 0 1-.64-3.63l.17.1 5.75 3.32a.94.94 0 0 0 .94 0l7.02-4.05v2.81a.09.09 0 0 1-.04.08l-5.81 3.35a5.41 5.41 0 0 1-7.39-1.98Zm-1.51-12.56a5.38 5.38 0 0 1 2.82-2.37v6.83a.93.93 0 0 0 .47.81l7.02 4.05-2.43 1.4a.09.09 0 0 1-.09 0L7.04 18.06a5.41 5.41 0 0 1-1.98-7.37Zm19.97 4.64-7.02-4.05 2.43-1.4a.09.09 0 0 1 .09 0l5.81 3.35a5.41 5.41 0 0 1-.84 9.74v-6.83a.94.94 0 0 0-.47-.81Zm2.42-3.64-.17-.1-5.75-3.32a.94.94 0 0 0-.94 0l-7.02 4.05V9.51a.09.09 0 0 1 .04-.08l5.81-3.35a5.41 5.41 0 0 1 8.03 5.61Zm-15.2 5-2.43-1.4a.09.09 0 0 1-.05-.07V8.51a5.41 5.41 0 0 1 8.87-4.15l-.17.1-5.75 3.32a.94.94 0 0 0-.47.81v8.1Zm1.32-2.85 3.12-1.8 3.12 1.8v3.6l-3.12 1.8-3.12-1.8v-3.6Z"
+            fill="currentColor"
+          />
+        </svg>
+      </div>
 
-                  <img src="https://cdn.openai.com/API/logo-assets/opeani-logo-email-header-full-bleed.png" alt="ChatGPT" title="" style="width:32px;height:32px;-ms-interpolation-mode: bicubic;border: 0;line-height: 100%;outline: none;text-decoration: none;">
+      <article class="email-body">
+        <p>Hello,</p>
+        <p>
+          Your OpenAI account is currently secured with SMS-based Two-Factor
+          Authentication (2FA). Beginning January 1, 2026, SMS 2FA will no
+          longer be supported.
+        </p>
+        <p>
+          To maintain uninterrupted access to ChatGPT and other OpenAI services,
+          you must update your account to use an authenticator app or hardware
+          token. Please update your 2FA settings at:
+          <a href="#debrief" data-lure="security-link">https://auth.openai.com/settings/security</a>
+        </p>
+        <p>Thank you for taking action to keep your account secure.</p>
+        <div class="signoff">
+          Best,<br />
+          The ChatGPT team
+        </div>
+      </article>
 
-              </p>
-            </div>
-            <table class="main" style="-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;mso-table-lspace:0;mso-table-rspace:0;border-collapse:collapse ;">
-              <tr>
-                  <td style="background-color:#ffffff;color:#353740;text-align:left;line-height:1.5;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;mso-table-lspace:0;mso-table-rspace:0;">
-                      <p style="font-size:16px;line-height:24px;margin:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-Hello,<br><br>
-Your OpenAI account is currently secured with SMS-based Two-Factor Authentication (2FA). Beginning January 1, 2026, SMS 2FA will no longer be supported.<br><br>
-To maintain uninterrupted access to ChatGPT and other OpenAI services, you must update your account to use an authenticator app or hardware token. Please update your 2FA settings at: 
-<a href="https://auth.openai.com/settings/security" style="color:black">https://auth.openai.com/settings/security</a><br><br>
-Thank you for taking action to keep your account secure.
+      <hr class="divider" />
 
+      <footer class="email-footer">
+        <svg class="wordmark" viewBox="0 0 112 28" fill="none" role="img" aria-label="OpenAI">
+          <text x="0" y="21" fill="currentColor" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.4">OpenAI</text>
+        </svg>
+        <div class="footer-links">
+          <a href="#debrief" data-lure="chatgpt-link">ChatGPT</a>
+          <a href="#debrief" data-lure="help-link">Help center</a>
+        </div>
+      </footer>
+    </main>
 
-                      </p>
+    <div class="debrief-backdrop" id="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+      <div class="debrief-dialog">
+        <span class="debrief-badge">Tetapux Simulation Debrief</span>
+        <h2 id="debrief-title">You clicked a 2FA deprecation phishing lure</h2>
+        <p>
+          Nothing was sent and you were not redirected. Attackers love fake
+          "2FA migration" emails because they sound helpful and security-minded
+          while pushing you straight into a credential-harvesting login page.
+        </p>
+        <ul class="debrief-list">
+          <li><strong>Subject and body mismatch:</strong> the page title claims to be a password reset code (967004), while the email body talks about SMS 2FA deprecation. Sloppy template reuse is a classic phish tell.</li>
+          <li><strong>Artificial lockout deadline:</strong> threatening "uninterrupted access" loss by a fixed date pressures you to click without verifying.</li>
+          <li><strong>Generic greeting:</strong> "Hello," with no account identifier or email address.</li>
+          <li><strong>How to stay safe:</strong> never change 2FA or passwords through an email link. Open the official site directly from your browser or bookmark instead.</li>
+        </ul>
+        <div class="debrief-actions">
+          <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+          <button type="button" class="debrief-btn debrief-btn-primary" id="debrief-close">Close</button>
+        </div>
+      </div>
+    </div>
 
-                      <p style="-webkit-text-size-adjust: 100%;-ms-text-size-adjust: 100%; margin: 0; color: #8F8F8F;">
-                        <br>Best,<br>The ChatGPT team
-                      </p>
-                  </td>
-              </tr>
+    <script>
+      const modal = document.getElementById("debrief-modal");
+      const closeBtn = document.getElementById("debrief-close");
 
-              <tr>
-                <td style="-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;mso-table-lspace:0;mso-table-rspace:0;">
-                    <p style="height:1px;width:100%;background:#E5E5E5;margin:40px 0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;"></p>
-                </td>
-              </tr>
-            </table>
-            <table class="footer" style="text-align:left;background:#ffffff;color:#6e6e80;width:100%;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;mso-table-lspace:0;mso-table-rspace:0;border-collapse:collapse ;">
-                <tr>
-                    <td style="-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;mso-table-lspace:0;mso-table-rspace:0;">
-                        <img src="https://cdn.openai.com/API/logo-assets/openai-logo-email-header-1.png" width="64" alt="OpenAI" title="" style="width:64px;height:auto;-ms-interpolation-mode: bicubic;border: 0;line-height: 100%;outline: none;text-decoration: none;margin-bottom: 16px;">
+      function openDebrief(event) {
+        event.preventDefault();
+        modal.classList.add("open");
+        closeBtn.focus();
+      }
 
-                    </td>
-                </tr>
-                <tr>
-                    <td style="font-size:12px;line-height:16px;padding-bottom:16px;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;mso-table-lspace:0;mso-table-rspace:0;">
-                        <p style="margin:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+      document.querySelectorAll("[data-lure]").forEach((el) => {
+        el.addEventListener("click", openDebrief);
+      });
 
-                                <a style="color:#8F8F8F;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;" href="https://chatgpt.com">ChatGPT</a>
+      closeBtn.addEventListener("click", () => {
+        modal.classList.remove("open");
+      });
 
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+          modal.classList.remove("open");
+        }
+      });
 
-                        </p>
-                        <p style="margin:0;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
-                            <a style="color:#8F8F8F;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;" href="https://help.openai.com/en">Help center</a>
-                        </p>
-                    </td>
-                </tr>
-            </table>
-          </td>
-        </tr>
-      </table>
-    </center>
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          modal.classList.remove("open");
+        }
+      });
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
 </html>

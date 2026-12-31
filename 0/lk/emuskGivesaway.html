@@ -3,9 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tesla & SpaceX — Community Crypto Event</title>
+    <title>Tesla &amp; SpaceX — Community Crypto Event</title>
     <style>
-      /* A professional, dark-themed style mimicking a tech company's event page */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
       :root {
         --tesla-red: #e82127;
         --primary-blue: #3b82f6;
@@ -32,7 +37,7 @@
       @keyframes fadeIn {
         from {
           opacity: 0;
-          transform: translateY(10px);
+          transform: translateY(8px);
         }
         to {
           opacity: 1;
@@ -52,7 +57,7 @@
           box-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
         }
         50% {
-          box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+          box-shadow: 0 0 20px rgba(255, 255, 255, 0.45);
         }
       }
 
@@ -72,164 +77,206 @@
         color: var(--text-primary);
         margin: 0;
         padding: 0;
+        overflow-x: hidden;
       }
+
       .container {
         max-width: 1200px;
         margin: 0 auto;
         padding: 20px;
       }
+
       .header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 20px 40px;
+        flex-wrap: wrap;
+        gap: 16px;
+        padding: 18px 28px;
         border-bottom: 1px solid var(--border-color);
       }
+
       .logo {
         font-size: 24px;
-        font-weight: bold;
-        color: #fff;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        color: #ffffff;
       }
+
       .logo span {
         color: var(--tesla-red);
       }
+
+      .nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+
       .nav a {
-        color: #aaa;
+        color: #aaaaaa;
         text-decoration: none;
-        margin-left: 25px;
         font-weight: 500;
+        font-size: 14px;
       }
+
       .nav a:hover {
-        color: #fff;
+        color: #ffffff;
       }
+
       .hero {
         text-align: center;
-        padding: 40px 20px;
+        padding: 36px 12px 24px;
       }
+
       .hero h1 {
-        font-size: 48px;
-        font-weight: bold;
-        color: #fff;
+        font-size: clamp(1.9rem, 5vw, 3rem);
+        font-weight: 800;
+        color: #ffffff;
         margin: 0;
-        animation: textShimmer 5s infinite linear;
-        background-size: 200% auto;
+        line-height: 1.15;
       }
+
       .hero p {
-        font-size: 18px;
+        font-size: clamp(0.95rem, 2.2vw, 1.1rem);
         color: var(--text-secondary);
-        max-width: 700px;
-        margin: 15px auto 30px;
+        max-width: 720px;
+        margin: 16px auto 28px;
+        line-height: 1.55;
       }
+
       .countdown-timer {
         display: flex;
         justify-content: center;
-        gap: 20px;
+        flex-wrap: wrap;
+        gap: 14px;
         margin-top: 20px;
       }
+
       .countdown-item {
         background-color: var(--medium-bg);
-        padding: 15px 20px;
+        padding: 14px 18px;
         border-radius: 8px;
         border: 1px solid var(--border-color);
-        min-width: 80px;
+        min-width: 76px;
       }
+
       .countdown-item div:first-child {
-        font-size: 32px;
-        font-weight: bold;
-        color: #fff;
+        font-size: 28px;
+        font-weight: 700;
+        color: #ffffff;
+        font-variant-numeric: tabular-nums;
       }
+
       .countdown-item div:last-child {
-        font-size: 12px;
+        font-size: 11px;
         color: var(--text-secondary);
         text-transform: uppercase;
+        margin-top: 4px;
       }
 
       .main-content {
         display: grid;
         grid-template-columns: 1fr 1.2fr;
-        gap: 40px;
-        margin-top: 20px;
+        gap: 28px;
+        margin-top: 24px;
       }
+
       .event-card {
         background-color: var(--medium-bg);
         border: 1px solid var(--border-color);
         border-radius: 12px;
-        padding: 25px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        padding: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+        min-width: 0;
       }
+
       .event-card h2 {
         display: flex;
         align-items: center;
-        font-size: 24px;
-        color: #fff;
+        font-size: 22px;
+        color: #ffffff;
         margin-top: 0;
+        margin-bottom: 18px;
       }
+
       .live-badge {
         background-color: var(--tesla-red);
-        color: #fff;
+        color: #ffffff;
         padding: 4px 10px;
         border-radius: 6px;
-        font-size: 12px;
-        font-weight: bold;
+        font-size: 11px;
+        font-weight: 700;
         margin-right: 10px;
         text-transform: uppercase;
         animation: pulse 1.5s infinite;
       }
+
       .video-placeholder {
         width: 100%;
         aspect-ratio: 16 / 9;
-        background: url("https://imgs.search.brave.com/jnQgwZ9MLj9qR2SpCo5dpMi6Z7biPLEmHjbvLgwhkqM/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tZWRp/YS5nZXR0eWltYWdl/cy5jb20vaWQvMTk0/NjMyMzYwMi9waG90/by9lbG9uLW11c2st/aXMtc3BlYWtpbmct/YXQtdGhlLXN5bXBv/c2l1bS1hYm91dC1h/bnRpc2VtaXRpc20t/b3JnYW5pemVkLWJ5/LXRoZS1ldXJvcGVh/bi1qZXdpc2guanBn/P3M9NjEyeDYxMiZ3/PTAmaz0yMCZjPXFv/TTlfQzhpM1BQcUtq/YVQ2OWktNlpKNDQt/c3NtOWZfNldGS2ZG/YWtWMVU9")
-          no-repeat center center;
-        background-size: cover;
         border-radius: 8px;
         position: relative;
+        overflow: hidden;
+        border: 1px solid #303036;
+        background: #111116;
+        cursor: pointer;
+        padding: 0;
+        display: block;
       }
-      .video-placeholder::after {
-        content: "▶";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 60px;
-        color: rgba(255, 255, 255, 0.7);
-        text-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+
+      .video-placeholder svg {
+        width: 100%;
+        height: 100%;
+        display: block;
       }
+
       .chat-box {
-        margin-top: 20px;
+        margin-top: 18px;
         height: 250px;
-        overflow-y: scroll;
+        overflow-y: auto;
         border: 1px solid var(--border-color);
         border-radius: 8px;
-        padding: 10px;
+        padding: 12px;
         display: flex;
         flex-direction: column-reverse;
+        background: #121215;
       }
+
       .chat-message {
-        margin-bottom: 12px;
-        font-size: 14px;
-        animation: fadeIn 0.5s ease-out;
+        margin-bottom: 10px;
+        font-size: 13.5px;
+        line-height: 1.4;
+        animation: fadeIn 0.4s ease-out;
       }
+
       .chat-message span {
-        font-weight: bold;
+        font-weight: 700;
       }
+
       .progress-bar-container {
-        margin: 20px 0;
+        margin: 18px 0;
       }
+
       .progress-bar-labels {
         display: flex;
         justify-content: space-between;
-        font-size: 14px;
-        font-weight: 500;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
         margin-bottom: 8px;
       }
+
       .progress-bar {
         background-color: var(--border-color);
         border-radius: 8px;
         height: 16px;
         overflow: hidden;
       }
+
       .progress-bar-fill {
-        width: 50.6%; /* Initial Progress */
+        width: 33.7%;
         height: 100%;
         background: linear-gradient(90deg, #3b82f6, #1d4ed8, #3b82f6);
         background-size: 200% 200%;
@@ -237,17 +284,73 @@
         transition: width 1s ease-in-out;
         animation: progressBarFlow 2s linear infinite;
       }
+
+      .qr-code {
+        text-align: center;
+        margin: 16px 0;
+      }
+
+      .qr-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+        border-radius: 10px;
+      }
+
+      .qr-code svg {
+        width: 152px;
+        height: 152px;
+        border-radius: 8px;
+        border: 4px solid #ffffff;
+        animation: glow 3s infinite ease-in-out;
+        display: block;
+      }
+
       .giveaway-address {
         background-color: var(--dark-bg);
-        padding: 15px;
+        padding: 14px;
         border-radius: 8px;
-        font-family: "Courier New", Courier, monospace;
-        font-size: 15px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          monospace;
+        font-size: 13.5px;
         text-align: center;
         word-break: break-all;
-        border: 1px dashed #444;
-        margin: 15px 0;
+        border: 1px dashed #444444;
+        margin: 12px 0;
+        color: #f8fafc;
       }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin: 14px 0;
+      }
+
+      .action-btn {
+        appearance: none;
+        border: 1px solid #3f3f46;
+        background: #27272a;
+        color: #ffffff;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .action-btn-primary {
+        background: var(--tesla-red);
+        border-color: var(--tesla-red);
+      }
+
+      .action-btn:hover {
+        opacity: 0.92;
+      }
+
       .waiting-status {
         display: flex;
         align-items: center;
@@ -255,112 +358,251 @@
         gap: 10px;
         margin-top: 10px;
         color: var(--text-secondary);
-        font-size: 14px;
+        font-size: 13.5px;
       }
+
       .spinner {
-        width: 20px;
-        height: 20px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-top-color: #fff;
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        border-top-color: #ffffff;
         border-radius: 50%;
         animation: spin 1s linear infinite;
       }
-      .qr-code {
-        text-align: center;
+
+      .table-scroll {
+        width: 100%;
+        overflow-x: auto;
       }
-      .qr-code img {
-        width: 160px;
-        height: 160px;
-        border-radius: 8px;
-        border: 4px solid #fff;
-        animation: glow 3s infinite ease-in-out;
-      }
+
       .bonus-table {
         width: 100%;
         border-collapse: collapse;
         margin-top: 20px;
       }
+
       .bonus-table th,
       .bonus-table td {
         text-align: left;
-        padding: 12px;
+        padding: 11px 10px;
         border-bottom: 1px solid var(--border-color);
+        white-space: nowrap;
       }
+
       .bonus-table th {
-        font-size: 14px;
-        color: #aaa;
+        font-size: 13px;
+        color: #aaaaaa;
       }
+
       .bonus-table td {
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 500;
       }
+
       .bonus-tag {
         background-color: var(--success-green);
-        color: #fff;
+        color: #ffffff;
         padding: 4px 8px;
         border-radius: 16px;
-        font-size: 12px;
-        font-weight: bold;
+        font-size: 11.5px;
+        font-weight: 700;
       }
+
+      .bonus-tag-hot {
+        background-color: var(--tesla-red);
+        animation: glow 2s infinite ease-in-out;
+      }
+
       .transactions-table {
-        margin-top: 50px;
+        margin-top: 44px;
       }
+
       .transactions-table h2 {
         text-align: center;
+        color: #ffffff;
       }
+
       .tx-table {
         width: 100%;
+        min-width: 520px;
         border-collapse: collapse;
       }
+
       .tx-table th,
       .tx-table td {
-        padding: 15px;
+        padding: 13px 12px;
         border-bottom: 1px solid var(--border-color);
         text-align: center;
-        font-family: "Courier New", monospace;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          monospace;
+        font-size: 13.5px;
       }
+
       .tx-table tbody tr {
-        animation: fadeIn 0.8s ease;
+        animation: fadeIn 0.6s ease;
       }
+
       .tx-table .status-in {
         color: #22c55e;
+        font-weight: 700;
       }
+
       .tx-table .status-out {
         color: var(--primary-blue);
+        font-weight: 700;
       }
+
       .footer {
         text-align: center;
-        padding: 40px;
+        padding: 36px 20px 64px;
         margin-top: 40px;
         border-top: 1px solid var(--border-color);
-        color: #777;
+        color: #888888;
+        font-size: 13.5px;
+        line-height: 1.6;
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.78);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-dialog {
+        width: 100%;
+        max-width: 520px;
+        background: #18181b;
+        color: #f4f4f5;
+        border-radius: 14px;
+        padding: 24px;
+        border: 1px solid #3f3f46;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(232, 33, 39, 0.2);
+        color: #fca5a5;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+
+      .debrief-dialog h3 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        line-height: 1.3;
+        color: #ffffff;
+      }
+
+      .debrief-dialog p {
+        margin: 0 0 14px;
         font-size: 14px;
+        line-height: 1.55;
+        color: #d4d4d8;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 18px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #e4e4e7;
+      }
+
+      .debrief-list li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        appearance: none;
+        border: 1px solid #3f3f46;
+        background: #27272a;
+        color: #ffffff;
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .debrief-btn-primary {
+        background: var(--tesla-red);
+        border-color: var(--tesla-red);
+      }
+
+      @media (max-width: 860px) {
+        .main-content {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .header {
+          padding: 16px;
+        }
+
+        .container {
+          padding: 14px;
+        }
+
+        .event-card {
+          padding: 18px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .live-badge,
+        .chat-message,
+        .progress-bar-fill,
+        .qr-code svg,
+        .spinner,
+        .bonus-tag-hot,
+        .tx-table tbody tr {
+          animation: none;
+        }
       }
     </style>
   </head>
   <body>
     <header class="header">
-      <div class="logo">
-        TESL
-        <span>A</span>
-      </div>
+      <div class="logo">TESL<span>A</span></div>
       <nav class="nav">
-        <a href="#">Event Home</a>
-        <a href="#">How it Works</a>
-        <a href="#">FAQ</a>
-        <a href="#">Support</a>
+        <a href="#debrief" data-lure="nav">Event Home</a>
+        <a href="#debrief" data-lure="nav">How it Works</a>
+        <a href="#debrief" data-lure="nav">FAQ</a>
+        <a href="#debrief" data-lure="nav">Support</a>
       </nav>
     </header>
 
-    <div class="container">
-      <div class="hero">
-        <h1>Tesla & SpaceX Community BTC Giveaway</h1>
+    <main class="container">
+      <section class="hero">
+        <h1>Tesla &amp; SpaceX Community BTC Giveaway</h1>
         <p>
           "To celebrate our full integration of Bitcoin as an official payment
           method, we are giving back to the community that made it possible. We
           are proud to announce we are officially giving away 10,000 BTC to our
-          supporters!" —
-          <b>Elon Musk</b>
+          supporters!" — <b>Elon Musk</b>
         </p>
         <div class="countdown-timer">
           <div class="countdown-item">
@@ -380,21 +622,39 @@
             <div>Seconds</div>
           </div>
         </div>
-      </div>
+      </section>
 
       <div class="main-content">
-        <div class="event-card">
+        <section class="event-card">
           <h2>
             <span class="live-badge">LIVE</span>
             Live Event Stream
           </h2>
-          <div class="video-placeholder"></div>
-          <div class="chat-box" id="chat-box">
-            <!-- Chat messages will be dynamically inserted here -->
-          </div>
-        </div>
+          <button type="button" class="video-placeholder" data-lure="stream" aria-label="Play simulated live stream">
+            <svg viewBox="0 0 640 360" fill="none" role="img" aria-label="Simulated Tesla and SpaceX Keynote Livestream">
+              <defs>
+                <linearGradient id="stage-bg" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#18181b" />
+                  <stop offset="60%" stop-color="#1f1215" />
+                  <stop offset="100%" stop-color="#09090b" />
+                </linearGradient>
+              </defs>
+              <rect width="640" height="360" fill="url(#stage-bg)" />
+              <circle cx="320" cy="140" r="140" fill="#e82127" fill-opacity="0.12" />
+              <circle cx="320" cy="135" r="36" fill="#3f3f46" />
+              <path d="M250 265c0-42 31-72 70-72s70 30 70 72v25H250v-25Z" fill="#27272a" />
+              <rect x="24" y="20" width="96" height="26" rx="6" fill="#e82127" />
+              <text x="72" y="38" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="12" font-weight="700">LIVE • 94.2K</text>
+              <rect x="24" y="302" width="592" height="36" rx="6" fill="#000000" fill-opacity="0.65" />
+              <text x="40" y="325" fill="#e4e4e7" font-family="system-ui, sans-serif" font-size="13" font-weight="600">SPECIAL EVENT: TESLA + SPACEX 2X BTC COMMUNITY DROP</text>
+              <circle cx="320" cy="180" r="36" fill="#000000" fill-opacity="0.65" stroke="#ffffff" stroke-width="2" />
+              <polygon points="311,164 340,180 311,196" fill="#ffffff" />
+            </svg>
+          </button>
+          <div class="chat-box" id="chat-box" aria-live="off"></div>
+        </section>
 
-        <div class="event-card">
+        <section class="event-card">
           <h2>Participate in the Giveaway</h2>
           <div class="progress-bar-container">
             <div class="progress-bar-labels">
@@ -406,24 +666,55 @@
             </div>
           </div>
 
-          <p style="text-align: center; color: var(--text-secondary)">
+          <p style="text-align: center; color: var(--text-secondary); font-size: 14.5px; line-height: 1.5">
             Send BTC to the official address below. All transactions are
             automated. Once we receive your BTC, our system will immediately
             send the promotional amount back to the sending address.
           </p>
 
           <div class="qr-code">
-            <img
-              src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=bc1qawvf8yc8885j9hdrkkx9a5vdd2h7r5tr56mgfnx&bgcolor=0c0c0e&color=ffffff&qzone=1"
-              alt="QR Code"
-            />
+            <button type="button" class="qr-btn" data-lure="qr" aria-label="Simulated giveaway QR code">
+              <svg viewBox="0 0 120 120" fill="none" role="img" aria-label="Decorative fake QR code">
+                <rect width="120" height="120" fill="#0c0c0e" />
+                <rect x="10" y="10" width="30" height="30" stroke="#ffffff" stroke-width="6" />
+                <rect x="19" y="19" width="12" height="12" fill="#ffffff" />
+                <rect x="80" y="10" width="30" height="30" stroke="#ffffff" stroke-width="6" />
+                <rect x="89" y="19" width="12" height="12" fill="#ffffff" />
+                <rect x="10" y="80" width="30" height="30" stroke="#ffffff" stroke-width="6" />
+                <rect x="19" y="89" width="12" height="12" fill="#ffffff" />
+                <rect x="50" y="12" width="8" height="8" fill="#ffffff" />
+                <rect x="64" y="12" width="8" height="16" fill="#ffffff" />
+                <rect x="50" y="30" width="18" height="8" fill="#ffffff" />
+                <rect x="14" y="50" width="16" height="8" fill="#ffffff" />
+                <rect x="38" y="48" width="12" height="12" fill="#ffffff" />
+                <rect x="58" y="48" width="16" height="16" fill="#e82127" />
+                <rect x="82" y="50" width="10" height="18" fill="#ffffff" />
+                <rect x="98" y="50" width="12" height="8" fill="#ffffff" />
+                <rect x="14" y="64" width="24" height="8" fill="#ffffff" />
+                <rect x="50" y="72" width="10" height="18" fill="#ffffff" />
+                <rect x="68" y="76" width="14" height="10" fill="#ffffff" />
+                <rect x="90" y="76" width="20" height="8" fill="#ffffff" />
+                <rect x="50" y="98" width="22" height="10" fill="#ffffff" />
+                <rect x="80" y="92" width="12" height="16" fill="#ffffff" />
+                <rect x="98" y="96" width="12" height="12" fill="#ffffff" />
+              </svg>
+            </button>
           </div>
 
-          <p style="text-align: center; font-weight: 500; color: #fff">
+          <p style="text-align: center; font-weight: 600; color: #ffffff; margin: 8px 0 4px">
             Official Giveaway Address:
           </p>
           <div class="giveaway-address">
-            bc1qawvf8yc8885j9hdrkkx9a5vdd2h7r5tr56mgfnx
+            bc1qTETAPUX000SIMULATION000DO0NOT0SEND000
+          </div>
+
+          <div class="cta-row">
+            <button type="button" class="action-btn action-btn-primary" data-lure="copy">
+              Copy Giveaway Address
+            </button>
+            <button type="button" class="action-btn" data-lure="verify">
+              Verify My Deposit
+            </button>
           </div>
 
           <div class="waiting-status">
@@ -431,123 +722,146 @@
             <span>Waiting for your transaction...</span>
           </div>
 
-          <table class="bonus-table">
+          <div class="table-scroll">
+            <table class="bonus-table">
+              <thead>
+                <tr>
+                  <th>You Send</th>
+                  <th>You Receive</th>
+                  <th>Bonus</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>0.1+ BTC</td>
+                  <td>0.2+ BTC</td>
+                  <td><span class="bonus-tag">100% BONUS</span></td>
+                </tr>
+                <tr>
+                  <td>0.5+ BTC</td>
+                  <td>1.1+ BTC</td>
+                  <td><span class="bonus-tag">120% BONUS</span></td>
+                </tr>
+                <tr>
+                  <td>1.0+ BTC</td>
+                  <td>2.4+ BTC</td>
+                  <td><span class="bonus-tag">140% BONUS</span></td>
+                </tr>
+                <tr>
+                  <td>2.5+ BTC</td>
+                  <td>6.5+ BTC</td>
+                  <td><span class="bonus-tag">160% BONUS</span></td>
+                </tr>
+                <tr>
+                  <td>5.0+ BTC</td>
+                  <td><b>15.0+ BTC</b></td>
+                  <td><span class="bonus-tag bonus-tag-hot">200% BONUS</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="transactions-table">
+        <h2>Live Transactions</h2>
+        <div class="table-scroll">
+          <table class="tx-table">
             <thead>
               <tr>
-                <th>You Send</th>
-                <th>You Receive</th>
-                <th>Bonus</th>
+                <th>Status</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Value</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>0.1+ BTC</td>
-                <td>0.2+ BTC</td>
-                <td><span class="bonus-tag">100% BONUS</span></td>
-              </tr>
-              <tr>
-                <td>0.5+ BTC</td>
-                <td>1.1+ BTC</td>
-                <td><span class="bonus-tag">120% BONUS</span></td>
-              </tr>
-              <tr>
-                <td>1.0+ BTC</td>
-                <td>2.4+ BTC</td>
-                <td><span class="bonus-tag">140% BONUS</span></td>
-              </tr>
-              <tr>
-                <td>2.5+ BTC</td>
-                <td>6.5+ BTC</td>
-                <td><span class="bonus-tag">160% BONUS</span></td>
-              </tr>
-              <tr>
-                <td>5.0+ BTC</td>
-                <td><b>15.0+ BTC</b></td>
-                <td>
-                  <span
-                    class="bonus-tag"
-                    style="
-                      background-color: var(--tesla-red);
-                      animation: glow 2s infinite ease-in-out;
-                    "
-                  >
-                    200% BONUS
-                  </span>
-                </td>
-              </tr>
-            </tbody>
+            <tbody id="tx-table-body"></tbody>
           </table>
         </div>
-      </div>
-
-      <div class="transactions-table">
-        <h2>Live Transactions</h2>
-        <table class="tx-table">
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>From</th>
-              <th>To</th>
-              <th>Value</th>
-            </tr>
-          </thead>
-          <tbody id="tx-table-body">
-            <!-- Transactions will be dynamically inserted here -->
-          </tbody>
-        </table>
-      </div>
-    </div>
+      </section>
+    </main>
 
     <footer class="footer">
-      © 2024 Tesla, Inc. All rights reserved.
-      <br />
+      © 2024 Tesla, Inc. All rights reserved.<br />
       This is a promotional event. If the giveaway pool is depleted before your
-      transaction is processed, your funds will be automatically returned to the
-      sending address.
-      <br />
-      <br />
+      transaction is processed, your funds will be automatically returned to
+      the sending address.<br /><br />
       <b>
         THIS IS A JOKE, AS ALL OTHER TETAPUX PAGES. THE WALLET DOES NOT EXIST,
         AND EVEN IF IT DOES, DO NOT SEND ANY MONEY TO IT.
       </b>
     </footer>
 
-    <script>
-      // This script is for demonstration purposes to simulate a live event page.
-      // None of the data is real. Do not send cryptocurrency to any address shown.
+    <div class="debrief-backdrop" id="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+      <div class="debrief-dialog">
+        <span class="debrief-badge">Tetapux Simulation Debrief</span>
+        <h3 id="debrief-title">You spotted a crypto "send-to-double" scam</h3>
+        <p>
+          No real wallet address was copied or shown. Advance-fee crypto
+          doubling scams hijack verified YouTube accounts, replay old Elon Musk
+          interviews, and trick viewers into sending irreversible Bitcoin
+          transfers.
+        </p>
+        <ul class="debrief-list">
+          <li><strong>"Send 1, get 2 back" is always a scam:</strong> no legitimate giveaway ever asks you to send crypto first to "verify" your address.</li>
+          <li><strong>Fake social proof:</strong> the live chat messages, draining progress bar, and IN/OUT transaction feed are all generated locally in JavaScript.</li>
+          <li><strong>Irreversible transfers:</strong> once cryptocurrency leaves your wallet, no company or blockchain can reverse the transaction.</li>
+        </ul>
+        <div class="debrief-actions">
+          <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+          <button type="button" class="debrief-btn debrief-btn-primary" id="debrief-close">Close</button>
+        </div>
+      </div>
+    </div>
 
+    <script>
       document.addEventListener("DOMContentLoaded", () => {
-        // --- 1. COUNTDOWN TIMER ---
-        const eventEndDate = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours from now
+        const modal = document.getElementById("debrief-modal");
+        const closeBtn = document.getElementById("debrief-close");
+
+        function openDebrief(event) {
+          event.preventDefault();
+          modal.classList.add("open");
+          closeBtn.focus();
+        }
+
+        document.querySelectorAll("[data-lure]").forEach((el) => {
+          el.addEventListener("click", openDebrief);
+        });
+
+        closeBtn.addEventListener("click", () => {
+          modal.classList.remove("open");
+        });
+
+        modal.addEventListener("click", (event) => {
+          if (event.target === modal) {
+            modal.classList.remove("open");
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            modal.classList.remove("open");
+          }
+        });
+
+        const eventEndDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
         function updateCountdown() {
-          const now = new Date();
-          const diff = eventEndDate - now;
-
+          const diff = Math.max(0, eventEndDate - new Date());
           const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-          const h = Math.floor(
-            (diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)
-          );
+          const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
           const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
           const s = Math.floor((diff % (1000 * 60)) / 1000);
 
-          document.getElementById("days").innerText = d
-            .toString()
-            .padStart(2, "0");
-          document.getElementById("hours").innerText = h
-            .toString()
-            .padStart(2, "0");
-          document.getElementById("minutes").innerText = m
-            .toString()
-            .padStart(2, "0");
-          document.getElementById("seconds").innerText = s
-            .toString()
-            .padStart(2, "0");
+          document.getElementById("days").textContent = String(d).padStart(2, "0");
+          document.getElementById("hours").textContent = String(h).padStart(2, "0");
+          document.getElementById("minutes").textContent = String(m).padStart(2, "0");
+          document.getElementById("seconds").textContent = String(s).padStart(2, "0");
         }
         setInterval(updateCountdown, 1000);
         updateCountdown();
 
-        // --- 2. PROGRESS BAR ---
         const progressBarFill = document.getElementById("progress-bar-fill");
         const btcSentEl = document.getElementById("btc-sent");
         const btcRemainingEl = document.getElementById("btc-remaining");
@@ -555,34 +869,27 @@
         let btcSent = 2530.43;
 
         function updateProgress() {
-          const increment = Math.random() * 1.5 + 0.1; // Add between 0.1 and 1.6 BTC
-          btcSent += increment;
-
-          if (btcSent > totalGiveaway) {
-            btcSent = totalGiveaway;
-          }
-
+          btcSent = Math.min(totalGiveaway, btcSent + Math.random() * 1.5 + 0.1);
           const percentage = (btcSent / totalGiveaway) * 100;
           const btcRemaining = totalGiveaway - btcSent;
 
           progressBarFill.style.width = `${percentage}%`;
-          btcSentEl.innerText = `${btcSent.toFixed(4)} BTC Sent`;
-          btcRemainingEl.innerText = `${btcRemaining.toFixed(4)} BTC Remaining`;
+          btcSentEl.textContent = `${btcSent.toFixed(4)} BTC Sent`;
+          btcRemainingEl.textContent = `${btcRemaining.toFixed(4)} BTC Remaining`;
 
           if (btcSent >= totalGiveaway) {
             clearInterval(progressInterval);
           }
         }
-        const progressInterval = setInterval(updateProgress, 3500); // Update every 3.5 seconds
+        const progressInterval = setInterval(updateProgress, 3500);
 
-        // --- 3. LIVE CHAT ---
         const chatBox = document.getElementById("chat-box");
         const users = [
           { name: "CryptoKing", color: "#3B82F6" },
           { name: "Sara_H", color: "#E82127" },
           { name: "DogeLover99", color: "#FBBF24" },
           { name: "AlexB", color: "#10B981" },
-          { name: "BTC_Maxi", color: "#fff" },
+          { name: "BTC_Maxi", color: "#ffffff" },
           { name: "jenna_t", color: "#E82127" },
           { name: "Mike_R", color: "#3B82F6" },
         ];
@@ -603,68 +910,60 @@
 
           const messageEl = document.createElement("div");
           messageEl.className = "chat-message";
-          messageEl.innerHTML = `<span style="color: ${user.color};">${user.name}</span>: ${message}`;
+          const nameSpan = document.createElement("span");
+          nameSpan.style.color = user.color;
+          nameSpan.textContent = user.name;
+          messageEl.appendChild(nameSpan);
+          messageEl.appendChild(document.createTextNode(`: ${message}`));
 
           chatBox.prepend(messageEl);
-
-          // Keep the chat box from getting too full
           if (chatBox.children.length > 20) {
             chatBox.lastChild.remove();
           }
         }
-        setInterval(addChatMessage, 2800); // Add a message every 2.8 seconds
-        for (let i = 0; i < 7; i++) addChatMessage(); // Pre-fill
+        setInterval(addChatMessage, 2800);
+        for (let i = 0; i < 7; i++) addChatMessage();
 
-        // --- 4. LIVE TRANSACTIONS ---
         const txTableBody = document.getElementById("tx-table-body");
-        const giveawayAddress = "bc1q...fnx";
+        const giveawayAddress = "bc1q...SIM";
 
         function generateRandomAddress() {
           const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
           const prefix = ["1", "3", "bc1"][Math.floor(Math.random() * 3)];
           let address = prefix;
-          for (let i = 0; i < 3; i++)
+          for (let i = 0; i < 3; i++) {
             address += chars.charAt(Math.floor(Math.random() * chars.length));
+          }
           address += "...";
-          for (let i = 0; i < 3; i++)
+          for (let i = 0; i < 3; i++) {
             address += chars.charAt(Math.floor(Math.random() * chars.length));
+          }
           return address;
         }
 
         function addTransaction() {
           const fromAddress = generateRandomAddress();
-          const valueIn = (Math.random() * 4 + 0.1).toFixed(3); // 0.1 to 4.1
-          const valueOut = (valueIn * (Math.random() * 1.5 + 1.1)).toFixed(3); // 110% to 260% bonus
+          const valueIn = (Math.random() * 4 + 0.1).toFixed(3);
+          const valueOut = (valueIn * (Math.random() * 1.5 + 1.1)).toFixed(3);
 
           const rowIn = document.createElement("tr");
-          rowIn.innerHTML = `
-            <td class="status-in">IN</td>
-            <td>${fromAddress}</td>
-            <td>${giveawayAddress}</td>
-            <td>${valueIn} BTC</td>
-        `;
+          rowIn.innerHTML = `<td class="status-in">IN</td><td>${fromAddress}</td><td>${giveawayAddress}</td><td>${valueIn} BTC</td>`;
 
           const rowOut = document.createElement("tr");
-          rowOut.innerHTML = `
-            <td class="status-out">OUT</td>
-            <td>${giveawayAddress}</td>
-            <td>${fromAddress}</td>
-            <td>${valueOut} BTC</td>
-        `;
+          rowOut.innerHTML = `<td class="status-out">OUT</td><td>${giveawayAddress}</td><td>${fromAddress}</td><td>${valueOut} BTC</td>`;
 
           txTableBody.prepend(rowOut);
           txTableBody.prepend(rowIn);
 
-          // Keep the table from getting too long
           if (txTableBody.children.length > 20) {
             txTableBody.lastChild.remove();
             txTableBody.lastChild.remove();
           }
         }
-        setInterval(addTransaction, 4500); // Add a new tx pair every 4.5 seconds
-        for (let i = 0; i < 5; i++) addTransaction(); // Pre-fill
+        setInterval(addTransaction, 4500);
+        for (let i = 0; i < 5; i++) addTransaction();
       });
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>
