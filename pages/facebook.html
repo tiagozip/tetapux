@@ -1,885 +1,512 @@
 <!DOCTYPE html>
 <html lang="en">
-  <style>
-    * {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont,
-        ".SFNSText-Regular", sans-serif;
-    }
-
-    body {
-      margin: 0;
-    }
-
-    .w-50 {
-      width: 50%;
-      float: left;
-    }
-
-    .main-contend-section {
-      background-color: #f0f2f5;
-      padding: 130px 0 184px 0;
-    }
-
-    .main-container {
-      overflow: hidden;
-      width: 80%;
-      margin: auto;
-    }
-
-    .main-contend-section .logo img {
-      width: 300px;
-      margin-top: 46px;
-      margin-left: 22px;
-    }
-
-    .main-contend-section .fb-tag-line h3 {
-      color: #1c1e21;
-      font-size: 25.1px;
-      font-weight: normal;
-      margin: 0;
-      margin-left: 50px;
-      margin-top: -10px;
-    }
-
-    .main-contend-section .form-section {
-      width: 396px;
-      background-color: #ffffff;
-      padding: 16px 16px 0;
-      border-radius: 8px;
-      box-sizing: border-box;
-      margin-left: 90px;
-      margin-top: 2px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.1);
-    }
-
-    .main-contend-section .form-section input[type="text"] {
-      padding: 15px 0 17px 16px;
-      width: 100%;
-      display: block;
-      box-sizing: border-box;
-      font-size: 16px;
-      border-radius: 6px;
-      border: 1px solid #dddfe2;
-      margin-bottom: 12px;
-    }
-
-    .main-contend-section .form-section input[type="password"] {
-      padding: 15px 0 17px 16px;
-      width: 100%;
-      display: block;
-      box-sizing: border-box;
-      font-size: 16px;
-      border-radius: 6px;
-      border: 1px solid #dddfe2;
-      margin-bottom: 12px;
-    }
-
-    ::placeholder {
-      color: #1d2129;
-    }
-
-    .main-contend-section .form-section input[type="text"]:focus,
-    .main-contend-section .form-section input[type="password"]:focus {
-      border-color: #1877f2;
-      box-shadow: 0 0 0 2px #e7f3ff;
-      outline: none;
-    }
-
-    .main-contend-section .form-section input[type="submit"] {
-      background-color: #1877f2;
-      padding: 11px 0 12px 0;
-      width: 100%;
-      box-sizing: border-box;
-      border: 1px solid #1877f2;
-      border-radius: 6px;
-      font-size: 20px;
-      color: #ffffff;
-      font-weight: bold;
-    }
-
-    .main-contend-section .form-section input[type="submit"]:hover {
-      background-color: #166fe5;
-    }
-
-    .main-contend-section .form-section input[type="submit"]:focus {
-      box-shadow: 0 0 1px 2px rgba(88, 144, 255, 0.75),
-        0 1px 1px rgba(0, 0, 0, 0.15);
-      outline: none;
-    }
-
-    .main-contend-section .form-section a[class="forgot"] {
-      text-align: center;
-      color: #1877f2;
-      font-size: 14px;
-      display: block;
-
-      text-decoration: none;
-      margin-top: 16px;
-    }
-
-    .main-contend-section .form-section a[class="forgot"]:hover {
-      text-decoration: underline;
-    }
-
-    .main-contend-section .form-section .line {
-      border-top: 1px solid #dadde1;
-      margin-top: 22px;
-    }
-
-    .main-contend-section .form-section a[class="create-new-acc"] {
-      background-color: #42b72a;
-      padding: 13px 6px 15px 6px;
-      width: 54%;
-      box-sizing: border-box;
-      border-radius: 6px;
-      font-size: 17px;
-      color: #ffffff;
-      font-weight: bold;
-
-      display: inline-block;
-      border: none;
-      text-decoration: none;
-      text-align: center;
-      margin: 26px 0 24px 83px;
-    }
-
-    .main-contend-section .form-section a[class="create-new-acc"]:hover {
-      background-color: #36a420;
-    }
-
-    .main-contend-section .form-section a[class="create-new-acc"]:focus {
-      box-shadow: 0 0 1px 2px rgba(88, 144, 255, 0.75),
-        0 1px 1px rgba(0, 0, 0, 0.15);
-      outline: none;
-    }
-
-    .main-contend-section .create-page p {
-      font-size: 14px;
-      text-align: center;
-      margin-top: 28px;
-      margin-left: 38px;
-
-      color: #1c1e21;
-    }
-
-    .main-contend-section .create-page p > a {
-      text-decoration: none;
-      color: #1c1e21;
-      font-weight: bold;
-    }
-
-    .main-contend-section .create-page p > a:hover {
-      text-decoration: underline;
-    }
-
-    .footer-section {
-      background-color: #ffffff;
-    }
-
-    .footer-section .footer-container {
-      width: 80%;
-      margin: auto;
-      overflow: hidden;
-      box-sizing: border-box;
-      padding: 25px 0 0 0;
-    }
-
-    .footer-section .footer-container ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .footer-section .language-section {
-      font-size: 12px;
-
-      margin-left: 50px;
-    }
-
-    .footer-section .footer-container .language-section li {
-      display: inline;
-      color: #737373;
-      margin-right: 8px;
-    }
-
-    .footer-section .footer-container .language-section li > a {
-      color: #8a8d91;
-      text-decoration: none;
-    }
-
-    .footer-section .footer-container .language-section .add-more-icon {
-      color: #626978;
-      width: 25px;
-      height: 18px;
-      border: 1px solid #ccd0d5;
-      display: inline-block;
-      text-align: center;
-      font-size: 18px;
-      text-decoration: none;
-      background-color: #f5f6f7;
-    }
-
-    .footer-section .footer-container .language-section .add-more-icon:focus {
-      box-shadow: 0 0 1px 2px rgba(88, 144, 255, 0.75),
-        0 1px 1px rgba(0, 0, 0, 0.15);
-      outline: none;
-    }
-
-    .footer-section .footer-container .language-section .add-more-icon:hover {
-      text-decoration: none;
-    }
-
-    .footer-section .footer-container .language-section li > a:hover {
-      text-decoration: underline;
-    }
-
-    .footer-section .other-pages-link .line {
-      border-top: 1px solid #dddfe2;
-      width: 980px;
-      margin: 10px 0 5px 0;
-    }
-
-    .footer-section .other-pages-link li {
-      display: inline;
-      font-size: 12px;
-
-      margin-right: 15px;
-    }
-
-    .footer-section .other-pages-link {
-      margin-left: 50px;
-      padding-right: 50px;
-      box-sizing: border-box;
-    }
-
-    .footer-section .other-pages-link li > a {
-      text-decoration: none;
-      color: #8a8d91;
-    }
-
-    .footer-section .other-pages-link li > a:hover {
-      text-decoration: underline;
-    }
-
-    .footer-section .other-pages-link li > a > .ad-icon {
-      width: 14px;
-      box-sizing: border-box;
-      padding-left: 3px;
-      display: inline-block;
-    }
-
-    .footer-section .other-pages-link li > a > .ad-icon img {
-      width: 100%;
-    }
-
-    .footer-section .copywrite {
-      font-size: 11px;
-      color: #737373;
-      margin: 0;
-      margin-left: 50px;
-
-      margin-top: 20px;
-      margin-bottom: 20px;
-    }
-
-    body {
-      margin: 0;
-    }
-
-    @media only screen and (min-width: 2560px) {
-      .main-contend-section .form-section {
-        margin-left: 325px;
-      }
-
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 45.1px;
-      }
-
-      .main-contend-section .logo img {
-        width: 450px;
-        margin-top: 46px;
-        margin-left: 8px;
-      }
-
-      .main-contend-section .form-section {
-        margin-left: 200px;
-        width: 631px;
-        padding: 20px 20px 0;
-      }
-
-      .main-contend-section .form-section input[type="text"] {
-        padding: 22px 0 23px 22px;
-        font-size: 24px;
-        margin-bottom: 18px;
-      }
-
-      .main-contend-section .form-section input[type="password"] {
-        padding: 22px 0 23px 22px;
-        font-size: 24px;
-        margin-bottom: 18px;
-      }
-
-      .main-contend-section .form-section input[type="submit"] {
-        padding: 18px 0 19px 0;
-        font-size: 30px;
-      }
-
-      .main-contend-section .form-section a[class="forgot"] {
-        font-size: 22px;
-        margin-top: 22px;
-      }
-
-      .main-contend-section .form-section a[class="create-new-acc"] {
-        padding: 18px 17px 19px 21px;
-        width: 61%;
-        margin: 31px 0 35px 125px;
-        font-size: 30px;
-      }
-
-      .footer-section .language-section {
-        font-size: 18px;
-      }
-
-      .footer-section .other-pages-link {
-        font-size: 18px;
-      }
-
-      .footer-section .copywrite {
-        font-size: 18px;
-      }
-    }
-
-    @media only screen and (max-width: 1440px) {
-      .main-contend-section .form-section {
-        margin-left: 105px;
-      }
-    }
-
-    @media only screen and (min-width: 1024px) and (max-width: 1230px) {
-      .main-contend-section .form-section {
-        width: 361px;
-        margin-left: 40px;
-        margin-top: 2px;
-      }
-    }
-
-    @media only screen and (max-width: 1024px) {
-      .main-contend-section .logo img {
-        width: 250px;
-      }
-
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 18.1px;
-      }
-
-      .main-contend-section .form-section {
-        width: 325px;
-        margin-left: 60px;
-      }
-
-      .main-contend-section .form-section input[type="text"] {
-        padding: 13px 0 12px 12px;
-      }
-
-      .main-contend-section .form-section input[type="password"] {
-        padding: 13px 0 12px 12px;
-      }
-
-      .main-contend-section .form-section input[type="submit"] {
-        padding: 7px 0 8px 0;
-      }
-
-      .main-contend-section .form-section .line {
-        margin-top: 14px;
-      }
-
-      .main-contend-section .form-section a[class="create-new-acc"] {
-        width: 65%;
-        margin: 13px 0 16px 60px;
-        padding: 11px 6px 11px 6px;
-      }
-    }
-
-    @media only screen and (max-width: 965px) and (min-width: 769px) {
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 18.1px;
-        margin-left: 44px;
-      }
-
-      .main-contend-section .logo img {
-        width: 220px;
-      }
-
-      .main-contend-section .form-section {
-        width: 298px;
-        margin-left: 10px;
-      }
-
-      .main-contend-section .form-section a[class="create-new-acc"] {
-        width: 67%;
-        margin: 11px 0 13px 53px;
-        padding: 11px 6px 11px 6px;
-      }
-
-      .main-contend-section .create-page p {
-        font-size: 12px;
-        margin-top: 19px;
-        margin-left: 3px;
-      }
-    }
-
-    @media only screen and (max-width: 768px) {
-      .main-contend-section .w-50 {
-        float: none;
-        width: 100%;
-      }
-
-      .main-contend-section {
-        padding: 0 0 90px 0;
-      }
-
-      .main-contend-section .logo img {
-        width: 300px;
-        margin-left: 157px;
-        margin-top: 12px;
-      }
-
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 29px;
-      }
-
-      .fb-tag-line {
-        margin: 0 0 30px 8px;
-      }
-
-      .main-contend-section .form-section {
-        width: 395px;
-        margin-left: 110px;
-      }
-
-      .main-contend-section .form-section input[type="text"] {
-        padding: 15px 0 17px 16px;
-      }
-
-      .main-contend-section .form-section input[type="password"] {
-        padding: 15px 0 17px 16px;
-      }
-
-      .main-contend-section .form-section input[type="submit"] {
-        padding: 11px 0 12px 8px;
-      }
-
-      .main-contend-section .form-section .line {
-        margin-top: 16px;
-      }
-
-      .main-contend-section .form-section a[class="create-new-acc"] {
-        margin: 20px 0 18px 62px;
-        padding: 14px 6px 14px 6px;
-      }
-
-      .main-contend-section .create-page p {
-        margin-left: 0;
-      }
-
-      .footer-section .footer-container {
-        width: 94%;
-      }
-
-      .footer-section .other-pages-link .line {
-        width: 620px;
-      }
-
-      .footer-section .other-pages-link li {
-        margin-right: 8px;
-      }
-    }
-
-    @media only screen and (max-width: 680px) {
-      .main-contend-section .logo img {
-        width: 260px;
-      }
-
-      .fb-tag-line {
-        margin: 0 0 30px 0px;
-      }
-
-      .main-contend-section .form-section {
-        width: 395px;
-        margin-left: 80px;
-      }
-
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 28px;
-      }
-    }
-
-    @media only screen and (max-width: 620px) {
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 25px;
-      }
-
-      .main-contend-section .logo img {
-        width: 280px;
-        margin-left: 125px;
-      }
-
-      .main-contend-section .form-section {
-        width: 380px;
-        margin-left: 60px;
-      }
-    }
-
-    @media only screen and (max-width: 530px) {
-      .main-contend-section .logo img {
-        width: 260px;
-        margin-left: 92px;
-      }
-
-      .fb-tag-line {
-        margin: 0 0 30px -6px;
-      }
-
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 21px;
-      }
-
-      .main-contend-section .form-section {
-        width: 350px;
-        margin-left: 33px;
-      }
-    }
-
-    @media only screen and (max-width: 500px) {
-      .main-contend-section .form-section {
-        width: 370px;
-        margin-left: 16px;
-      }
-
-      .main-contend-section .logo img {
-        width: 250px;
-        margin-left: 75px;
-      }
-
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 20px;
-      }
-
-      .main-contend-section .fb-tag-line h3 {
-        margin-left: 25px;
-      }
-    }
-
-    @media only screen and (max-width: 480px) {
-      .main-contend-section .logo img {
-        width: 250px;
-        margin-left: 87px;
-      }
-
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 20px;
-      }
-
-      .fb-tag-line {
-        margin: 0 0 25px -8px;
-      }
-
-      .main-contend-section .form-section {
-        width: 340px;
-        margin-left: 30px;
-      }
-    }
-
-    @media only screen and (max-width: 425px) {
-      .main-contend-section {
-        padding: 0 0 40px 0;
-      }
-
-      .main-contend-section .logo img {
-        width: 210px;
-        margin-left: 70px;
-      }
-
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 18px;
-      }
-
-      .fb-tag-line {
-        margin: 5px 0 30px 0;
-      }
-
-      .main-contend-section .form-section {
-        width: 320px;
-        margin-left: 10px;
-      }
-
-      .main-contend-section .form-section input[type="text"] {
-        padding: 11px 0 13px 12px;
-        font-size: 14px;
-      }
-
-      .main-contend-section .form-section input[type="password"] {
-        padding: 11px 0 13px 12px;
-        font-size: 14px;
-      }
-
-      .main-contend-section .form-section input[type="submit"] {
-        padding: 7px 0 8px 4px;
-        font-size: 19px;
-      }
-
-      .main-contend-section .form-section a[class="forgot"] {
-        margin-top: 12px;
-        font-size: 13px;
-      }
-
-      .main-contend-section .form-section .line {
-        margin-top: 12px;
-      }
-
-      .main-contend-section .form-section a[class="create-new-acc"] {
-        font-size: 15px;
-        margin: 15px 0 13px 56px;
-        padding: 12px 6px 12px 6px;
-      }
-    }
-
-    @media only screen and (max-width: 375px) {
-      .main-container {
-        width: 91%;
-      }
-
-      .footer-section .language-section {
-        margin-left: 22px;
-      }
-
-      .footer-section .other-pages-link {
-        margin-left: 22px;
-      }
-
-      .footer-section .other-pages-link .line {
-        width: 300px;
-      }
-
-      .footer-section .copywrite {
-        margin-left: 22px;
-      }
-    }
-
-    @media only screen and (max-width: 320px) {
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 17px;
-      }
-
-      .main-contend-section .form-section {
-        width: 303px;
-      }
-    }
-
-    @media only screen and (max-width: 320px) {
-      .main-contend-section {
-        padding: 0 0 25px 0;
-      }
-
-      .footer-section .footer-container {
-        padding: 18px 0 0 0;
-      }
-
-      .main-container {
-        width: 90%;
-      }
-
-      .main-contend-section .logo img {
-        width: 200px;
-        margin-left: 50px;
-      }
-
-      .fb-tag-line {
-        margin: 5px 0 30px -13px;
-      }
-
-      .main-contend-section .fb-tag-line h3 {
-        font-size: 16px;
-      }
-
-      .main-contend-section .form-section {
-        width: 278px;
-        margin-left: 5px;
-      }
-
-      .footer-section .language-section {
-        margin-left: 20px;
-      }
-
-      .footer-section .other-pages-link {
-        margin-left: 20px;
-      }
-
-      .footer-section .other-pages-link .line {
-        width: 260px;
-      }
-
-      .footer-section .copywrite {
-        margin-left: 20px;
-      }
-    }
-  </style>
-
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Log‍‍in | FaceBook</title>
+    <title>Log in | FaceBook</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont,
+          ".SFNSText-Regular", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #ffffff;
+        color: #1c1e21;
+      }
+
+      .main-content-section {
+        background-color: #f0f2f5;
+        padding: 72px 16px 112px;
+      }
+
+      .main-container {
+        max-width: 980px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 48px;
+      }
+
+      .brand-col {
+        flex: 1 1 500px;
+        max-width: 520px;
+      }
+
+      .logo {
+        margin-bottom: 12px;
+      }
+
+      .logo svg {
+        display: block;
+        width: 260px;
+        max-width: 100%;
+        height: auto;
+      }
+
+      .fb-tag-line h1 {
+        color: #1c1e21;
+        font-size: 26px;
+        font-weight: 400;
+        line-height: 1.25;
+        margin: 0;
+        text-wrap: pretty;
+      }
+
+      .auth-col {
+        flex: 0 0 396px;
+        max-width: 100%;
+      }
+
+      .form-section {
+        width: 100%;
+        background-color: #ffffff;
+        padding: 16px 16px 24px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.1);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .form-section input[type="text"],
+      .form-section input[type="password"] {
+        padding: 14px 16px;
+        width: 100%;
+        display: block;
+        font-size: 16px;
+        border-radius: 6px;
+        border: 1px solid #dddfe2;
+        margin-bottom: 12px;
+        color: #1c1e21;
+        background-color: #ffffff;
+      }
+
+      .form-section input::placeholder {
+        color: #65676b;
+      }
+
+      .form-section input[type="text"]:focus-visible,
+      .form-section input[type="password"]:focus-visible {
+        border-color: #1877f2;
+        box-shadow: 0 0 0 2px #e7f3ff;
+        outline: none;
+      }
+
+      .login-btn {
+        background-color: #1877f2;
+        padding: 12px 16px;
+        width: 100%;
+        border: 1px solid #1877f2;
+        border-radius: 6px;
+        font-size: 20px;
+        color: #ffffff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 160ms ease-out, scale 160ms ease-out;
+      }
+
+      .login-btn:active {
+        scale: 0.98;
+      }
+
+      .login-btn:focus-visible,
+      .forgot:focus-visible,
+      .create-new-acc:focus-visible,
+      .create-page a:focus-visible,
+      .footer-section a:focus-visible {
+        outline: 2px solid #1877f2;
+        outline-offset: 2px;
+      }
+
+      .forgot {
+        text-align: center;
+        color: #1877f2;
+        font-size: 14px;
+        display: block;
+        text-decoration: none;
+        margin-top: 16px;
+      }
+
+      .line {
+        border-top: 1px solid #dadde1;
+        margin: 20px 0;
+      }
+
+      .create-wrap {
+        text-align: center;
+      }
+
+      .create-new-acc {
+        background-color: #42b72a;
+        padding: 14px 20px;
+        border-radius: 6px;
+        font-size: 17px;
+        color: #ffffff;
+        font-weight: 700;
+        display: inline-block;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 160ms ease-out, scale 160ms ease-out;
+      }
+
+      .create-new-acc:active {
+        scale: 0.98;
+      }
+
+      .create-page p {
+        font-size: 14px;
+        text-align: center;
+        margin: 24px 0 0;
+        color: #1c1e21;
+      }
+
+      .create-page a {
+        text-decoration: none;
+        color: #1c1e21;
+        font-weight: 700;
+      }
+
+      .footer-section {
+        background-color: #ffffff;
+        padding: 24px 16px 36px;
+      }
+
+      .footer-container {
+        max-width: 980px;
+        margin: 0 auto;
+      }
+
+      .footer-container ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        align-items: center;
+      }
+
+      .language-section li {
+        font-size: 12px;
+        color: #737373;
+      }
+
+      .language-section li > a,
+      .other-pages-link li > a {
+        color: #737373;
+        text-decoration: none;
+      }
+
+      .language-section .add-more-icon {
+        color: #626978;
+        min-width: 28px;
+        height: 20px;
+        border: 1px solid #ccd0d5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        background-color: #f5f6f7;
+        border-radius: 2px;
+      }
+
+      .other-pages-link .line {
+        border-top: 1px solid #dddfe2;
+        margin: 12px 0;
+      }
+
+      .other-pages-link li {
+        font-size: 12px;
+      }
+
+      .copywrite {
+        font-size: 11px;
+        color: #737373;
+        margin: 18px 0 0;
+      }
+
+      .copywrite p {
+        margin: 0;
+        font-weight: 500;
+        max-width: 460px;
+        line-height: 1.45;
+      }
+
+      .debrief-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 2000;
+      }
+
+      .debrief-overlay.open {
+        display: flex;
+      }
+
+      .debrief-dialog {
+        width: 100%;
+        max-width: 480px;
+        background: #ffffff;
+        color: #121212;
+        border-radius: 12px;
+        padding: 22px 24px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24), 0 2px 8px rgba(0, 0, 0, 0.12);
+      }
+
+      .debrief-title {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+        line-height: 1.3;
+        color: #111827;
+      }
+
+      .debrief-lead {
+        margin: 0 0 14px;
+        font-size: 0.94rem;
+        line-height: 1.5;
+        color: #374151;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 1.2rem;
+        display: grid;
+        gap: 6px;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        color: #1f2937;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #111827;
+        transition: background-color 150ms ease-out, scale 150ms ease-out;
+      }
+
+      .debrief-btn-primary {
+        background: #1877f2;
+        border-color: #1877f2;
+        color: #ffffff;
+      }
+
+      .debrief-btn:active {
+        scale: 0.98;
+      }
+
+      .debrief-btn:focus-visible {
+        outline: 2px solid #1877f2;
+        outline-offset: 2px;
+      }
+
+      @media (hover: hover) {
+        .login-btn:hover,
+        .debrief-btn-primary:hover {
+          background-color: #166fe5;
+        }
+
+        .create-new-acc:hover {
+          background-color: #36a420;
+        }
+
+        .forgot:hover,
+        .create-page a:hover,
+        .language-section li > a:hover,
+        .other-pages-link li > a:hover {
+          text-decoration: underline;
+        }
+
+        .language-section .add-more-icon:hover {
+          text-decoration: none;
+          background-color: #ebedf0;
+        }
+
+        .debrief-btn:not(.debrief-btn-primary):hover {
+          background-color: #f3f4f6;
+        }
+      }
+
+      @media (max-width: 860px) {
+        .main-content-section {
+          padding: 36px 16px 56px;
+        }
+
+        .main-container {
+          flex-direction: column;
+          text-align: center;
+          gap: 28px;
+        }
+
+        .brand-col {
+          flex: 0 1 auto;
+        }
+
+        .logo svg {
+          margin: 0 auto;
+          width: 220px;
+        }
+
+        .fb-tag-line h1 {
+          font-size: 20px;
+        }
+
+        .auth-col {
+          flex: 0 1 auto;
+          width: 100%;
+          max-width: 396px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .login-btn,
+        .create-new-acc,
+        .debrief-btn {
+          transition: none;
+        }
+      }
+    </style>
   </head>
 
   <body>
-    <div class="main-contend-section">
+    <main class="main-content-section">
       <div class="main-container">
-        <div class="w-50">
+        <div class="brand-col">
           <div class="logo">
-            <img
-              src="https://static.xx.fbcdn.net/rsrc.php/y1/r/4lCu2zih0ca.svg"
-            />
+            <svg
+              viewBox="0 0 280 56"
+              role="img"
+              aria-label="Facebook"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <text
+                x="0"
+                y="44"
+                fill="#1877f2"
+                font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+                font-size="48"
+                font-weight="800"
+                letter-spacing="-2"
+              >
+                facebook
+              </text>
+            </svg>
           </div>
           <div class="fb-tag-line">
-            <h3 id="tnk">
+            <h1>
               Connect with friends and the world around you on Facebook.
-            </h3>
+            </h1>
           </div>
         </div>
-        <div class="w-50">
+        <div class="auth-col">
           <div class="form-section">
-            <form action="/tetapux/pages/human.html" method="POST">
+            <form id="fb-login-form" novalidate>
+              <label for="email-or-number" class="sr-only">
+                Email address or phone number
+              </label>
               <input
                 type="text"
                 name="email-or-number"
                 id="email-or-number"
                 placeholder="Email address or phone number"
+                autocomplete="off"
               />
+              <label for="password" class="sr-only">Password</label>
               <input
                 type="password"
                 name="password"
                 id="password"
                 placeholder="Password"
+                autocomplete="off"
               />
-              <input type="submit" name="submit" id="submit" value="Log In" />
+              <button type="submit" class="login-btn" id="submit">
+                Log In
+              </button>
               <a
-                href="/tetapux/pages/allowvideo.html"
-                target="_self"
+                href="#debrief"
                 class="forgot"
+                data-debrief-trigger="forgot"
               >
                 Forgotten password?
               </a>
               <div class="line"></div>
-              <a
-                href="/tetapux/pages/raffle.html"
-                target="_self"
-                class="create-new-acc"
-              >
-                Create Old Account
-              </a>
+              <div class="create-wrap">
+                <button
+                  type="button"
+                  class="create-new-acc"
+                  data-debrief-trigger="create"
+                >
+                  Create Old Account
+                </button>
+              </div>
             </form>
           </div>
           <div class="create-page">
             <p>
-              <a href="/tetapux/pages/allowvideo.html" target="_self">
-                Create a Page
-              </a>
+              <a href="#debrief" data-debrief-trigger="page">Create a Page</a>
               for a celebrity, brand or business.
             </p>
           </div>
         </div>
       </div>
-    </div>
-    <div class="footer-section">
+    </main>
+
+    <footer class="footer-section">
       <div class="footer-container">
         <div class="language-section">
           <ul>
             <li>English (UK)</li>
+            <li><a href="#debrief" data-debrief-trigger="footer">বাংলা</a></li>
+            <li><a href="#debrief" data-debrief-trigger="footer">অসমীয়া</a></li>
+            <li><a href="#debrief" data-debrief-trigger="footer">हिन्दी</a></li>
+            <li><a href="#debrief" data-debrief-trigger="footer">Bahasa Indonesia</a></li>
+            <li><a href="#debrief" data-debrief-trigger="footer">नेपाली</a></li>
+            <li><a href="#debrief" data-debrief-trigger="footer">中文(简体)</a></li>
+            <li><a href="#debrief" data-debrief-trigger="footer">العربية</a></li>
+            <li><a href="#debrief" data-debrief-trigger="footer">Bahasa Melayu</a></li>
+            <li><a href="#debrief" data-debrief-trigger="footer">Español</a></li>
+            <li><a href="#debrief" data-debrief-trigger="footer">Português (Brasil)</a></li>
             <li>
               <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                বাংলা
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                অসমীয়া
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                हिन्दी
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                Bahasa Indonesia
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                नेपाली
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                中文(简体)
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                العربية
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                Bahasa Melayu
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                Español
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                Português (Brasil)
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
+                href="#debrief"
                 class="add-more-icon"
+                aria-label="More languages"
+                data-debrief-trigger="footer"
               >
                 +
               </a>
@@ -889,32 +516,115 @@
         <div class="other-pages-link">
           <div class="line"></div>
           <ul>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                Sign Up
-              </a>
-            </li>
-            <li>
-              <a
-                href="/tetapux/thousands/coinmintcrypto-2025-localization.html"
-                target="_self"
-              >
-                Log In
-              </a>
-            </li>
+            <li><a href="#debrief" data-debrief-trigger="footer">Sign Up</a></li>
+            <li><a href="#debrief" data-debrief-trigger="footer">Log In</a></li>
           </ul>
         </div>
         <div class="copywrite">
-          <p style="font-weight:500;max-width:400px;">
+          <p>
             Joke under fair use. Login credentials are not submitted anywhere.
             Not affiliated with Facebook or Meta Inc.
           </p>
         </div>
       </div>
+    </footer>
+
+    <div
+      id="debrief-modal"
+      class="debrief-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debrief-heading"
+    >
+      <div class="debrief-dialog">
+        <h2 id="debrief-heading" class="debrief-title">
+          Simulation debrief: Credential phishing clone
+        </h2>
+        <p class="debrief-lead">
+          Nothing was sent or stored. Real phishing kits copy familiar login
+          screens like this to harvest your email and password before
+          redirecting you to another trap.
+        </p>
+        <ul class="debrief-list">
+          <li>
+            <strong>Wrong domain:</strong> Check the browser address bar. A real
+            Facebook sign-in only happens on facebook.com.
+          </li>
+          <li>
+            <strong>Subtle copy errors:</strong> Notice "FaceBook" in the tab
+            title and "Create Old Account" on the green button.
+          </li>
+          <li>
+            <strong>No password manager autofill:</strong> Password managers
+            refuse to autofill on lookalike domains, which is a strong warning.
+          </li>
+          <li>
+            <strong>Dead or mismatched footer links:</strong> Cloned pages often
+            wire secondary links to unrelated pages or placeholders.
+          </li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="close-debrief">
+            Keep inspecting
+          </button>
+          <a href="/tetapux/" class="debrief-btn debrief-btn-primary">
+            Return to Tetapux
+          </a>
+        </div>
+      </div>
     </div>
+
+    <script>
+      (() => {
+        const form = document.getElementById("fb-login-form");
+        const modal = document.getElementById("debrief-modal");
+        const closeBtn = document.getElementById("close-debrief");
+        const passwordInput = document.getElementById("password");
+        let lastTrigger = null;
+
+        function openDebrief(trigger) {
+          lastTrigger = trigger || document.activeElement;
+          if (passwordInput) {
+            passwordInput.value = "";
+          }
+          modal.classList.add("open");
+          closeBtn.focus();
+        }
+
+        function closeDebrief() {
+          modal.classList.remove("open");
+          if (lastTrigger && typeof lastTrigger.focus === "function") {
+            lastTrigger.focus();
+          }
+        }
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          openDebrief(document.getElementById("submit"));
+        });
+
+        document.querySelectorAll("[data-debrief-trigger]").forEach((el) => {
+          el.addEventListener("click", (event) => {
+            event.preventDefault();
+            openDebrief(el);
+          });
+        });
+
+        closeBtn.addEventListener("click", closeDebrief);
+
+        modal.addEventListener("click", (event) => {
+          if (event.target === modal) {
+            closeDebrief();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && modal.classList.contains("open")) {
+            closeDebrief();
+          }
+        });
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>

@@ -1,14 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>What is Tetapux?</title>
-    <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-
     <style>
+      :root {
+        --color-bg: #ffffff;
+        --color-surface: #f7f7f8;
+        --color-border: #e4e4e7;
+        --color-text: #121212;
+        --color-text-muted: #52525b;
+        --color-accent: #0284c7;
+        --color-accent-hover: #0369a1;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --color-bg: #0f0f11;
+          --color-surface: #18181b;
+          --color-border: #27272a;
+          --color-text: #f4f4f5;
+          --color-text-muted: #a1a1aa;
+          --color-accent: #38bdf8;
+          --color-accent-hover: #7dd3fc;
+        }
+      }
+
       * {
         box-sizing: border-box;
+      }
+
+      html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
 
       body {
@@ -16,64 +41,281 @@
           "Geist Sans", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif,
           Helvetica, "Apple Color Emoji", Arial, "Segoe UI Emoji",
           "Segoe UI Symbol";
-        margin: 4em auto;
-        max-width: 550px;
-        padding: 0 1em;
-        color: #121212;
-        line-height: 1.5;
+        background-color: var(--color-bg);
+        color: var(--color-text);
+        margin: 0;
+        padding: 4rem 1.25rem 5rem;
+        line-height: 1.6;
       }
 
-      h1 {
-        font-size: 1.8em;
-        margin-bottom: 0.2em;
-      }
-
-      p {
-        color: hsla(0, 0%, 0%, 0.842);
+      main {
+        margin: 0 auto;
+        max-width: 620px;
       }
 
       .back {
-        color: black;
+        color: var(--color-text);
         text-decoration: none;
         position: fixed;
         top: 20px;
         left: 20px;
-        transition: opacity 0.2s;
+        opacity: 0.55;
+        font-size: 0.95rem;
+        padding: 6px 8px;
+        border-radius: 6px;
+        transition: opacity 160ms ease-out;
       }
 
-      .back:not(:hover) {
-        opacity: 0.4;
+      .back:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+      }
+
+      @media (hover: hover) {
+        .back:hover {
+          opacity: 1;
+        }
+
+        a:hover {
+          color: var(--color-accent-hover);
+        }
+      }
+
+      h1,
+      h2,
+      h3 {
+        text-wrap: balance;
+        scroll-margin-top: 2rem;
+        line-height: 1.25;
+      }
+
+      h1 {
+        font-size: 1.9rem;
+        margin: 0 0 0.75rem;
+        letter-spacing: -0.02em;
+      }
+
+      h2 {
+        font-size: 1.2rem;
+        margin: 2.25rem 0 0.75rem;
+        letter-spacing: -0.01em;
+      }
+
+      p {
+        color: var(--color-text-muted);
+        margin: 0 0 0.9rem;
+        text-wrap: pretty;
+        overflow-wrap: break-word;
       }
 
       a {
-        color: #05aafc;
+        color: var(--color-accent);
+        text-underline-position: from-font;
+        text-decoration-skip-ink: auto;
+        transition: color 150ms ease-out;
+      }
+
+      .credits {
+        margin-top: 1.25rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--color-border);
+      }
+
+      .family-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .family-item {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        padding: 0.9rem 1rem;
+      }
+
+      .family-item strong {
+        display: block;
+        color: var(--color-text);
+        font-size: 0.98rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .family-item p {
+        margin: 0;
+        font-size: 0.93rem;
+      }
+
+      .callout {
+        background-color: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+      }
+
+      .callout p:last-child {
+        margin-bottom: 0;
+      }
+
+      .checklist {
+        margin: 0;
+        padding-left: 1.2rem;
+        display: grid;
+        gap: 0.5rem;
+        color: var(--color-text-muted);
+      }
+
+      .checklist li {
+        text-wrap: pretty;
+      }
+
+      .checklist strong {
+        color: var(--color-text);
+      }
+
+      @media (max-width: 820px) {
+        body {
+          padding-top: 1.75rem;
+        }
+
+        .back {
+          position: static;
+          display: inline-block;
+          margin-bottom: 1.25rem;
+          padding-left: 0;
+          opacity: 0.8;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .back,
+        a {
+          transition: none;
+        }
       }
     </style>
   </head>
 
   <body>
-    <a href="/tetapux/" class="back">← Back</a>
     <main>
+      <a href="/tetapux/" class="back">← Back</a>
       <h1>What is Tetapux?</h1>
       <p>
-        Tetapux is collection of fake phishing, scam, adware, fake giveaways and
-        CAPTCHAs, and more typical malvertising pages. It's designed to help
-        users learn to identify phishing pages, and to help protect against
-        phishing attacks, inspired by Hetapus and Hetapugs.
+        Tetapux is a collection of fake phishing, scam, adware, fake giveaways
+        and CAPTCHAs, and more typical malvertising pages. It's designed to help
+        you learn to identify phishing pages and protect against social
+        engineering attacks, inspired by Hetapus and Hetapugs.
       </p>
       <p>
         It's quite useful for phishing simulations and for learning about
-        phishing and malware.
+        phishing and malware. Every page is an educational simulation only:
+        nothing you type is submitted, stored, or sent anywhere.
       </p>
-      <!-- prettier-ignore -->
-      <p>
+      <p class="credits">
         Made by
         <a href="https://opuadm.com/" target="_blank" rel="follow referrer noopener">Opua</a>,
         <a href="https://tiago.zip/" target="_blank" rel="follow referrer noopener">tiago</a>
         and
         <a href="https://vin.nekoweb.org/" target="_blank" rel="follow referrer noopener">VINgaming1113</a>
       </p>
+
+      <section aria-labelledby="attack-families">
+        <h2 id="attack-families">Main attack families in Tetapux</h2>
+        <ul class="family-list">
+          <li class="family-item">
+            <strong>ClickFix and FileFix</strong>
+            <p>
+              Fake CAPTCHAs, cookie walls, and verification prompts that tell
+              you to copy a command into Windows Run, Terminal, or the File
+              Explorer address bar. Attackers use this to bypass browser
+              download warnings by making you run the payload yourself.
+            </p>
+          </li>
+          <li class="family-item">
+            <strong>Credential and OAuth phishing</strong>
+            <p>
+              Cloned login pages, fake copyright appeal portals, and
+              Browser-in-the-Browser popups designed to steal passwords, session
+              tokens, or app permissions on a lookalike address.
+            </p>
+          </li>
+          <li class="family-item">
+            <strong>Scareware and fake antivirus</strong>
+            <p>
+              Flashing full-screen warnings, fake Windows Defender scans, siren
+              audio, and browser notification traps built to trigger panic and
+              push you into downloading malware or calling fake tech support.
+            </p>
+          </li>
+          <li class="family-item">
+            <strong>Fake giveaways and affiliate scams</strong>
+            <p>
+              Unrealistic offers like free Nitro, downloadable RAM, raffles, and
+              prize claims that trade impossible rewards for account logins,
+              notification spam, or unwanted installers.
+            </p>
+          </li>
+          <li class="family-item">
+            <strong>Happy Phone lore</strong>
+            <p>
+              Tetapux's recurring fictional universe of over-the-top popups,
+              broken localization detours, and absurd scam tropes woven through
+              the collection as a running joke.
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="blind-test-mode">
+        <h2 id="blind-test-mode">Using Blind Test Mode</h2>
+        <div class="callout">
+          <p>
+            Turn on <strong>Blind test mode</strong> on the
+            <a href="/tetapux/">Tetapux index</a> to hide category headings and
+            page titles. Use <strong>Random blind test</strong> or open
+            unlabeled links to practice identifying the scam pattern cold
+            without hints.
+          </p>
+          <p>
+            Before clicking any button on a test page, inspect the real browser
+            address bar, hover links, and list the red flags you spot. Then
+            interact with the page to compare your notes with the debrief.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="red-flags">
+        <h2 id="red-flags">Universal red-flags checklist</h2>
+        <ul class="checklist">
+          <li>
+            <strong>Check the real address bar:</strong> Ignore fake URL bars or
+            padlock icons drawn inside a page or popup.
+          </li>
+          <li>
+            <strong>Never paste web commands into Run or Terminal:</strong> No
+            legitimate CAPTCHA or document viewer requires executing a command.
+          </li>
+          <li>
+            <strong>Pause on urgency and sirens:</strong> Countdowns, flashing
+            red alerts, and copyright threats exist to rush you past your own
+            judgment.
+          </li>
+          <li>
+            <strong>Deny surprise notification prompts:</strong> Websites do not
+            need notification permission to play videos, verify you are human,
+            or clean a virus.
+          </li>
+          <li>
+            <strong>Verify account alerts yourself:</strong> Open a new tab and
+            type the official domain directly instead of logging in through a
+            link.
+          </li>
+        </ul>
+      </section>
     </main>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>

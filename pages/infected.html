@@ -1,109 +1,66 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Your Device May Be Infected!</title>
     <style>
-      @keyframes progressPulse {
-        0% {
-          opacity: 1;
-        }
-
-        50% {
-          opacity: 0.7;
-        }
-
-        100% {
-          opacity: 1;
-        }
-      }
-
-      @keyframes threatAppear {
-        from {
-          opacity: 0;
-          transform: translateY(-10px);
-        }
-
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      @keyframes scanComplete {
-        0% {
-          transform: scale(1);
-        }
-
-        50% {
-          transform: scale(1.02);
-        }
-
-        100% {
-          transform: scale(1);
-        }
-      }
-
-      @keyframes buttonPress {
-        0% {
-          transform: scale(1);
-        }
-
-        50% {
-          transform: scale(0.98);
-        }
-
-        100% {
-          transform: scale(1);
-        }
+      * {
+        box-sizing: border-box;
       }
 
       body {
-        font-family: "Segoe UI", Arial, sans-serif;
+        font-family: "Segoe UI", ui-sans-serif, -apple-system, BlinkMacSystemFont,
+          Roboto, Arial, sans-serif;
         display: flex;
         justify-content: center;
         align-items: center;
         min-height: 100vh;
         margin: 0;
+        padding: 12px;
         overflow: hidden;
-        background-image: url("https://i.ibb.co/HLRmP2xB/Red-Windows-Background.jpg");
-        background-size: cover;
-        background-position: center right;
+        background-color: #3b0505;
+        background-image: radial-gradient(
+            circle at 22% 28%,
+            rgba(220, 38, 38, 0.72),
+            transparent 48%
+          ),
+          radial-gradient(
+            circle at 78% 72%,
+            rgba(153, 27, 27, 0.85),
+            transparent 55%
+          ),
+          linear-gradient(135deg, #2a0404 0%, #6b0f0f 52%, #1d0303 100%);
         user-select: none;
       }
 
       #scan-container {
-        background-color: white;
-        border-radius: 0;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-        width: 700px;
+        background-color: #ffffff;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 4px 12px rgba(0, 0, 0, 0.25);
+        width: min(700px, calc(100vw - 24px));
+        height: min(600px, calc(100vh - 24px));
         position: relative;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        overflow: auto;
-        transform-origin: top;
-        height: 600px;
-        transition: opacity 0.2s;
-      }
-
-      #scan-container.minimized {
-        transform: scale(0);
-        opacity: 0;
+        border: 1px solid rgba(0, 0, 0, 0.16);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
       }
 
       #scan-container.maximized {
         width: 100vw;
         height: 100vh;
-        border-radius: 0;
+        border: none;
       }
 
       .window-header {
         background-color: #1f1f1f;
-        padding: 0;
-        height: 32px;
+        height: 36px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         user-select: none;
-        cursor: move;
+        cursor: grab;
+        flex-shrink: 0;
       }
 
       .window-header:active {
@@ -111,7 +68,7 @@
       }
 
       .window-title {
-        font-size: 12px;
+        font-size: 13px;
         color: #ffffff;
         margin-left: 12px;
         font-weight: 400;
@@ -131,454 +88,596 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: all 0.1s ease-in-out;
-        position: relative;
-        overflow: hidden;
+        color: #ffffff;
+        transition: background-color 120ms ease-out;
       }
 
-      .window-button:hover {
-        background-color: rgba(255, 255, 255, 0.1);
-      }
-
-      .window-button.close:hover {
-        background-color: #e81123;
-      }
-
-      .window-button::before {
-        content: "";
-        width: 10px;
-        height: 10px;
-        display: block;
-        transition: transform 0.2s;
-      }
-
-      .window-button:active::before {
-        transform: scale(0.9);
-      }
-
-      .minimize::before {
-        border-bottom: 1px solid #fff;
+      .window-button:focus-visible,
+      #secure-btn:focus-visible,
+      .debrief-btn:focus-visible {
+        outline: 2px solid #2563eb;
+        outline-offset: 2px;
       }
 
       .maximize::before {
-        border: 1px solid #fff;
+        content: "";
+        width: 10px;
+        height: 10px;
+        border: 1px solid #ffffff;
+        display: block;
       }
 
       .close::before {
         content: "×";
-        color: #fff;
         font-size: 20px;
         line-height: 1;
       }
 
       .window-content {
-        padding: 24px;
-        transition: padding 0.3s;
-      }
-
-      .maximized .window-content {
-        padding: 32px;
+        padding: 24px 20px 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow-y: auto;
+        flex: 1 1 auto;
       }
 
       .header {
         display: flex;
         align-items: center;
         flex-direction: column;
-        gap: 20px;
-        margin-bottom: 30px;
-        transition: all 0.3s;
+        gap: 14px;
+        margin-bottom: 22px;
+        text-align: center;
+        max-width: 540px;
       }
 
-      .header img {
-        width: 120px;
-        height: auto;
-        transition: width 0.3s;
-      }
-
-      .maximized .header img {
-        width: 150px;
-      }
-
-      .header h2 {
-        margin: 0;
-        color: red;
-        font-size: 24px;
-        font-weight: 700;
-        margin-bottom: 0px;
+      .shield-icon {
+        width: 96px;
+        height: 96px;
         display: block;
-        animation: bigfont 0.2s infinite;
+      }
+
+      .header h1 {
+        margin: 0;
+        color: #dc2626;
+        font-size: clamp(1.35rem, 4vw, 1.65rem);
+        font-weight: 700;
+        animation: bigfont 0.35s infinite;
       }
 
       @keyframes bigfont {
         to {
-          color: black;
+          color: #111111;
         }
-      }
-
-      .maximized .header h2 {
-        font-size: 28px;
       }
 
       .header p {
         margin: 0;
-        font-size: 20px;
-        font-weight: 400;
-        margin-top: 5px;
-        text-align: center;
-        transition: font-size 0.3s;
-      }
-
-      .window-content {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+        font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+        line-height: 1.45;
+        color: #1f2937;
       }
 
       #secure-btn {
-        padding: 12px 24px;
-        background-color: red;
-        color: white;
+        padding: 13px 26px;
+        background-color: #dc2626;
+        color: #ffffff;
         border: none;
         border-radius: 6px;
         font-size: 16px;
-        font-weight: 500;
+        font-weight: 600;
         cursor: pointer;
-        transform: scale(1.1);
-        animation: scale 1s infinite;
+        animation: pulseBtn 1.1s infinite;
+        transition: background-color 150ms ease-out, scale 150ms ease-out;
       }
 
-      .free {
-        text-align: center;
+      #secure-btn:active {
+        scale: 0.97;
       }
 
-      .virus {
-        background-color: #ff000045;
-        padding: 10px;
-        border-radius: 10px;
-        font-family: monospace;
-        margin-top: 0px;
-        color: #7c0000;
-        animation: virus 2s infinite, enter 0.5s;
-        margin-bottom: 3px;
-      }
-
-      @keyframes enter {
+      @keyframes pulseBtn {
         0% {
-          transform: scale(0);
+          transform: scale(1);
         }
-
-        80% {
-          transform: scale(1.2);
+        50% {
+          transform: scale(1.06);
         }
         100% {
           transform: scale(1);
         }
       }
 
-      @keyframes virus {
-        0% {
-          background-color: red;
-          color: white;
-        }
-
-        50% {
-          background-color: #ff000045;
-          color: #7c0000;
-        }
-
-        100% {
-          background-color: red;
-          color: white;
-        }
-      }
-
-      @keyframes scale {
-        0% {
-          transform: scale(1.1);
-        }
-
-        50% {
-          transform: scale(1.2);
-        }
-
-        100% {
-          transform: scale(1.1);
-        }
+      .free {
+        text-align: center;
+        font-size: 13px;
+        font-weight: 700;
+        color: #374151;
+        margin: 12px 0 8px;
       }
 
       .muchvirus {
         font-size: 20px;
-        margin-bottom: 8px;
-        color: red;
-        display: block;
-        transition: transform 0.1s;
+        font-weight: 700;
+        margin: 8px 0 12px;
+        color: #dc2626;
+        font-variant-numeric: tabular-nums;
+        transition: transform 120ms ease-out;
+      }
+
+      .virus-list {
+        width: 100%;
+        max-width: 560px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .virus {
+        background-color: #fee2e2;
+        padding: 9px 12px;
+        border-radius: 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          monospace;
+        font-size: 13px;
+        color: #7f1d1d;
+        word-break: break-word;
+        text-align: center;
+        animation: virusFlash 2s infinite, enterItem 0.35s ease-out;
+      }
+
+      @keyframes enterItem {
+        0% {
+          transform: scale(0.92);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      @keyframes virusFlash {
+        0% {
+          background-color: #dc2626;
+          color: #ffffff;
+        }
+        50% {
+          background-color: #fecaca;
+          color: #7f1d1d;
+        }
+        100% {
+          background-color: #dc2626;
+          color: #ffffff;
+        }
+      }
+
+      .debrief-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 2000;
+      }
+
+      .debrief-overlay.open {
+        display: flex;
+      }
+
+      .debrief-dialog {
+        width: 100%;
+        max-width: 500px;
+        background: #ffffff;
+        color: #111827;
+        border-radius: 12px;
+        padding: 22px 24px;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.4);
+        user-select: text;
+      }
+
+      .debrief-dialog h2 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+        line-height: 1.3;
+      }
+
+      .debrief-dialog p {
+        margin: 0 0 14px;
+        font-size: 0.94rem;
+        line-height: 1.5;
+        color: #374151;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 1.2rem;
+        display: grid;
+        gap: 7px;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        color: #1f2937;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #111827;
+        transition: background-color 150ms ease-out, scale 150ms ease-out;
+      }
+
+      .debrief-btn-primary {
+        background: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+      }
+
+      .debrief-btn:active {
+        scale: 0.97;
+      }
+
+      @media (hover: hover) {
+        .window-button:hover {
+          background-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .window-button.close:hover {
+          background-color: #e81123;
+        }
+
+        #secure-btn:hover {
+          background-color: #b91c1c;
+        }
+
+        .debrief-btn-primary:hover {
+          background-color: #1d4ed8;
+        }
+
+        .debrief-btn:not(.debrief-btn-primary):hover {
+          background-color: #f3f4f6;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .header h1,
+        #secure-btn,
+        .virus {
+          animation: none;
+        }
+
+        .window-button,
+        #secure-btn,
+        .muchvirus,
+        .debrief-btn {
+          transition: none;
+        }
       }
     </style>
   </head>
 
   <body>
-    <div id="scan-container">
-      <div class="window-header">
+    <main id="scan-container">
+      <div class="window-header" id="window-header">
         <div class="window-title">Windows Defender Security</div>
         <div class="window-controls">
-          <button class="window-button maximize"></button>
+          <button
+            type="button"
+            class="window-button maximize"
+            id="maximize-btn"
+            aria-label="Toggle maximize window"
+          ></button>
+          <button
+            type="button"
+            class="window-button close"
+            id="close-win-btn"
+            aria-label="Close window"
+          ></button>
         </div>
       </div>
       <div class="window-content">
         <div class="header">
-          <img
-            src="https://upload.wikimedia.org/wikipedia/commons/8/85/Microsoft_Defender_2020_Fluent_Design_icon.png"
-            alt="McAfee Logo"
-          />
-          <h2>Your Device Has Been Infected!</h2>
+          <svg
+            class="shield-icon"
+            viewBox="0 0 96 96"
+            role="img"
+            aria-label="Fake Windows Defender shield icon"
+          >
+            <defs>
+              <linearGradient id="shieldBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M48 8L16 20v24c0 22 14 37 32 44 18-7 32-22 32-44V20L48 8z"
+              fill="url(#shieldBg)"
+            />
+            <path
+              d="M48 16v64c13-6 24-18 24-36V25L48 16z"
+              fill="rgba(255,255,255,0.18)"
+            />
+            <path
+              d="M36 49l8 8 17-18"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <h1>Your Device Has Been Infected!</h1>
           <p>
             Windows Defender has detected a Malware virus in your computer.
             Secure your device now to avoid getting infected.
           </p>
         </div>
 
-        <button
-          id="secure-btn"
-          onclick="location.href='/pages/winr-captcha.html'"
-        >
+        <button type="button" id="secure-btn">
           Secure Your Computer Now
         </button>
         <p class="free">100% SAFE AND FREE DOWNLOAD</p>
 
-        <p class="muchvirus">
-          <span>3</span>
+        <p class="muchvirus" role="status" aria-live="polite">
+          <span id="virus-count">0</span>
           VIRUSES FOUND
         </p>
-        <div class="virus" style="display: none">
-          RANSOMWARE.WANNACRY_TROJANv181.31.525 [CRITICAL]
+
+        <div class="virus-list">
+          <div class="virus" style="display: none">
+            RANSOMWARE.WANNACRY_TROJANv181.31.525 [CRITICAL]
+          </div>
+          <div class="virus" style="display: none">
+            TROJAN.SSSTEAL3RBNK13719037 [WARNING]
+          </div>
+          <div class="virus" style="display: none">
+            DESTRUCTIVE/918156295.WTRJK [CRITICAL]
+          </div>
+          <div class="virus" style="display: none">
+            DNST3L4R_DNGR5v91827682641,3u [100 DANGER]
+          </div>
+          <div class="virus" style="display: none">
+            SPYWARE.KEYLOGGERVX_420.1337 [SEVERE]
+          </div>
+          <div class="virus" style="display: none">
+            TROJAN.Z3RO-D4Y_EXPLO1T [CRITICAL]
+          </div>
+          <div class="virus" style="display: none">
+            WORM.SELFREPLIC8TR_9981 [HIGH]
+          </div>
+          <div class="virus" style="display: none">
+            MALWARE.R00T-K1T_X3220 [DANGER]
+          </div>
+          <div class="virus" style="display: none">
+            RANSOM.LOCKY-XV_9090 [CRITICAL]
+          </div>
+          <div class="virus" style="display: none">
+            VIRUS.MEMZ_PAYLOAD_A23 [SEVERE]
+          </div>
+          <div class="virus" style="display: none">
+            TROJAN.BACKDOOR_LIMBO.521 [WARNING]
+          </div>
+          <div class="virus" style="display: none">
+            ADWARE.INTRUSIV3_POPRUSHv22.9 [LOW]
+          </div>
+          <div class="virus" style="display: none">
+            WORM.AUTOEXEC.B00TY_77 [HIGH]
+          </div>
+          <div class="virus" style="display: none">
+            SPYWARE.SNOOPRAT_0081 [DANGER]
+          </div>
+          <div class="virus" style="display: none">
+            DNSTUNNEL.S4MPH1SH [CRITICAL]
+          </div>
+          <div class="virus" style="display: none">
+            CRYPTOJACK.CPU_ABUSERv666 [EXTREME]
+          </div>
+          <div class="virus" style="display: none">
+            TROJAN.SOCIALENGR_WRM32 [WARNING]
+          </div>
+          <div class="virus" style="display: none">
+            DESTRUCTIVE.WIPEOUT_404 [FATAL]
+          </div>
+          <div class="virus" style="display: none">
+            BOTNET.ZOMBIE_PUPPET_1307 [HIGH]
+          </div>
+          <div class="virus" style="display: none">
+            MALWARE.DLLINJECT_R3V [DANGER]
+          </div>
+          <div class="virus" style="display: none">
+            ADWARE.REDIRECTION_F4RM [LOW]
+          </div>
+          <div class="virus" style="display: none">
+            EXPLOIT.JS_PWNDOORv1.3 [WARNING]
+          </div>
+          <div class="virus" style="display: none">
+            TROJAN.REVERSE_SHELL-XPT [CRITICAL]
+          </div>
         </div>
-        <div class="virus" style="display: none">
-          TROJAN.SSSTEAL3RBNK13719037 [WARNING]
-        </div>
-        <div class="virus" style="display: none">
-          DESTRUCTIVE/918156295.WTRJK [CRITICAL]
-        </div>
-        <div class="virus" style="display: none">
-          DNST3L4R_DNGR5v91827682641,3u [100 DANGER]
-        </div>
-        <div class="virus" style="display: none">
-          SPYWARE.KEYLOGGERVX_420.1337 [SEVERE]
-        </div>
-        <div class="virus" style="display: none">
-          TROJAN.Z3RO-D4Y_EXPLO1T [CRITICAL]
-        </div>
-        <div class="virus" style="display: none">
-          WORM.SELFREPLIC8TR_9981 [HIGH]
-        </div>
-        <div class="virus" style="display: none">
-          MALWARE.R00T-K1T_X3220 [DANGER]
-        </div>
-        <div class="virus" style="display: none">
-          RANSOM.LOCKY-XV_9090 [CRITICAL]
-        </div>
-        <div class="virus" style="display: none">
-          VIRUS.MEMZ_PAYLOAD_A23 [SEVERE]
-        </div>
-        <div class="virus" style="display: none">
-          TROJAN.BACKDOOR_LIMBO.521 [WARNING]
-        </div>
-        <div class="virus" style="display: none">
-          ADWARE.INTRUSIV3_POPRUSHv22.9 [LOW]
-        </div>
-        <div class="virus" style="display: none">
-          WORM.AUTOEXEC.B00TY_77 [HIGH]
-        </div>
-        <div class="virus" style="display: none">
-          SPYWARE.SNOOPRAT_0081 [DANGER]
-        </div>
-        <div class="virus" style="display: none">
-          DNSTUNNEL.S4MPH1SH [CRITICAL]
-        </div>
-        <div class="virus" style="display: none">
-          CRYPTOJACK.CPU_ABUSERv666 [EXTREME]
-        </div>
-        <div class="virus" style="display: none">
-          TROJAN.SOCIALENGR_WRM32 [WARNING]
-        </div>
-        <div class="virus" style="display: none">
-          DESTRUCTIVE.WIPEOUT_404 [FATAL]
-        </div>
-        <div class="virus" style="display: none">
-          BOTNET.ZOMBIE_PUPPET_1307 [HIGH]
-        </div>
-        <div class="virus" style="display: none">
-          MALWARE.DLLINJECT_R3V [DANGER]
-        </div>
-        <div class="virus" style="display: none">
-          ADWARE.REDIRECTION_F4RM [LOW]
-        </div>
-        <div class="virus" style="display: none">
-          EXPLOIT.JS_PWNDOORv1.3 [WARNING]
-        </div>
-        <div class="virus" style="display: none">
-          TROJAN.REVERSE_SHELL-XPT [CRITICAL]
+      </div>
+    </main>
+
+    <div
+      id="debrief-modal"
+      class="debrief-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debrief-heading"
+    >
+      <div class="debrief-dialog">
+        <h2 id="debrief-heading">
+          Simulation debrief: Fake antivirus scareware
+        </h2>
+        <p>
+          Nothing was downloaded and no scan happened. Scareware pages imitate
+          Windows Defender inside a browser tab to scare you into installing
+          real malware or calling a fake support number.
+        </p>
+        <ul class="debrief-list">
+          <li>
+            <strong>Fake OS window:</strong> That "Windows Defender Security"
+            window is just HTML inside your browser tab, not a real operating
+            system app.
+          </li>
+          <li>
+            <strong>Impossible web scan:</strong> Websites are sandboxed and
+            cannot scan your drive for Trojans or ransomware.
+          </li>
+          <li>
+            <strong>Scareware copy tells:</strong> Flashing counters, "100% SAFE
+            AND FREE DOWNLOAD", and dramatic fake virus names exist only to
+            trigger panic.
+          </li>
+          <li>
+            <strong>Where real security lives:</strong> Always open Windows
+            Security directly from your Start menu or system tray, never from a
+            webpage button.
+          </li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="close-debrief">
+            Keep inspecting
+          </button>
+          <a href="/tetapux/" class="debrief-btn debrief-btn-primary">
+            Return to Tetapux
+          </a>
         </div>
       </div>
     </div>
 
     <script>
-      const container = document.getElementById("scan-container");
+      (() => {
+        const container = document.getElementById("scan-container");
+        const header = document.getElementById("window-header");
+        const maximizeBtn = document.getElementById("maximize-btn");
+        const closeWinBtn = document.getElementById("close-win-btn");
+        const secureBtn = document.getElementById("secure-btn");
+        const virusCountEl = document.getElementById("virus-count");
+        const counterWrap = document.querySelector(".muchvirus");
+        const debriefModal = document.getElementById("debrief-modal");
+        const closeDebriefBtn = document.getElementById("close-debrief");
 
-      [...document.querySelectorAll(".virus")].forEach((virus, i) => {
-        setTimeout(function () {
-          virus.style.display = "block";
-          document.querySelector(".muchvirus span").textContent = i + 1;
-          document.querySelector(".muchvirus").style.transform = "scale(1.1)";
-          setTimeout(function () {
-            document.querySelector(".muchvirus").style.transform = "scale(1)";
-          }, 200);
-        }, i * 350);
-      });
+        const viruses = Array.from(document.querySelectorAll(".virus"));
+        viruses.forEach((virus, i) => {
+          setTimeout(() => {
+            virus.style.display = "block";
+            virusCountEl.textContent = String(i + 1);
+            counterWrap.style.transform = "scale(1.08)";
+            setTimeout(() => {
+              counterWrap.style.transform = "scale(1)";
+            }, 160);
+          }, i * 350);
+        });
 
-      let isDragging = false;
-      let currentX;
-      let currentY;
-      let initialX;
-      let initialY;
-      let xOffset = 0;
-      let yOffset = 0;
+        let isDragging = false;
+        let startX = 0;
+        let startY = 0;
+        let xOffset = 0;
+        let yOffset = 0;
 
-      container.addEventListener("mousedown", dragStart);
-      document.addEventListener("mousemove", drag);
-      document.addEventListener("mouseup", dragEnd);
-
-      function dragStart(e) {
-        if (
-          e.target.closest(".window-header") &&
-          !e.target.closest(".window-controls")
-        ) {
-          initialX = e.clientX - xOffset;
-          initialY = e.clientY - yOffset;
-          isDragging = true;
+        function applyOffset() {
+          container.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
         }
-      }
 
-      function drag(e) {
-        if (isDragging) {
-          e.preventDefault();
-          currentX = e.clientX - initialX;
-          currentY = e.clientY - initialY;
-          xOffset = currentX;
-          yOffset = currentY;
-          container.style.transform = `translate(${currentX}px, ${currentY}px)`;
-        }
-      }
-
-      function dragEnd() {
-        isDragging = false;
-      }
-
-      document
-        .querySelector(".maximize")
-        .addEventListener("click", function () {
+        function clampOffset() {
           if (container.classList.contains("maximized")) {
-            container.classList.remove("maximized");
-            container.style.width = "700px";
-            container.style.height = "600px";
-            container.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
-          } else {
-            container.classList.add("maximized");
             xOffset = 0;
             yOffset = 0;
-            container.style.width = "100vw";
-            container.style.height = "100vh";
-            container.style.transform = "translate(0, 0)";
+            applyOffset();
+            return;
           }
-        });
-
-      // Keep window within viewport bounds
-      function constrainToViewport() {
-        const rect = container.getBoundingClientRect();
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
-
-        if (rect.left < 0) xOffset = 0;
-        if (rect.top < 0) yOffset = 0;
-        if (rect.right > viewportWidth) xOffset = viewportWidth - rect.width;
-        if (rect.bottom > viewportHeight)
-          yOffset = viewportHeight - rect.height;
-
-        container.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
-      }
-
-      container.addEventListener("mousedown", () => {
-        document.querySelectorAll("#scan-container").forEach((win) => {
-          win.style.zIndex = "1";
-        });
-        container.style.zIndex = "2";
-      });
-
-      window.addEventListener("resize", () => {
-        if (container.classList.contains("maximized")) {
-          container.style.width = "100vw";
-          container.style.height = "100vh";
+          const maxX = Math.max(0, (window.innerWidth - container.offsetWidth) / 2);
+          const maxY = Math.max(0, (window.innerHeight - container.offsetHeight) / 2);
+          xOffset = Math.min(Math.max(xOffset, -maxX), maxX);
+          yOffset = Math.min(Math.max(yOffset, -maxY), maxY);
+          applyOffset();
         }
-        constrainToViewport();
-      });
 
-      container
-        .querySelector(".window-header")
-        .addEventListener("dblclick", (e) => {
-          if (!e.target.closest(".window-controls")) {
-            document.querySelector(".maximize").click();
-          }
-        });
-
-      container.addEventListener("touchstart", (e) => {
-        if (
-          e.target.closest(".window-header") &&
-          !e.target.closest(".window-controls")
-        ) {
-          const touch = e.touches[0];
-          initialX = touch.clientX - xOffset;
-          initialY = touch.clientY - yOffset;
+        header.addEventListener("pointerdown", (event) => {
+          if (event.target.closest(".window-controls")) return;
+          if (container.classList.contains("maximized")) return;
+          startX = event.clientX - xOffset;
+          startY = event.clientY - yOffset;
           isDragging = true;
+          header.setPointerCapture(event.pointerId);
+        });
+
+        header.addEventListener("pointermove", (event) => {
+          if (!isDragging) return;
+          xOffset = event.clientX - startX;
+          yOffset = event.clientY - startY;
+          clampOffset();
+        });
+
+        header.addEventListener("pointerup", () => {
+          isDragging = false;
+        });
+
+        header.addEventListener("pointercancel", () => {
+          isDragging = false;
+        });
+
+        function toggleMaximize() {
+          container.classList.toggle("maximized");
+          if (container.classList.contains("maximized")) {
+            xOffset = 0;
+            yOffset = 0;
+            applyOffset();
+          } else {
+            clampOffset();
+          }
         }
-      });
 
-      container.addEventListener("touchmove", (e) => {
-        if (isDragging) {
-          e.preventDefault();
-          const touch = e.touches[0];
-          currentX = touch.clientX - initialX;
-          currentY = touch.clientY - initialY;
-          xOffset = currentX;
-          yOffset = currentY;
-          container.style.transform = `translate(${currentX}px, ${currentY}px)`;
+        maximizeBtn.addEventListener("click", toggleMaximize);
+        header.addEventListener("dblclick", (event) => {
+          if (!event.target.closest(".window-controls")) {
+            toggleMaximize();
+          }
+        });
+
+        window.addEventListener("resize", clampOffset);
+
+        function openDebrief() {
+          debriefModal.classList.add("open");
+          closeDebriefBtn.focus();
         }
-      });
 
-      container.addEventListener("touchend", () => {
-        isDragging = false;
-      });
+        function closeDebrief() {
+          debriefModal.classList.remove("open");
+          secureBtn.focus();
+        }
 
-      function snapToEdge() {
-        const threshold = 20;
-        const rect = container.getBoundingClientRect();
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
+        secureBtn.addEventListener("click", openDebrief);
+        closeWinBtn.addEventListener("click", openDebrief);
+        closeDebriefBtn.addEventListener("click", closeDebrief);
 
-        if (rect.left < threshold) xOffset = 0;
-        if (rect.top < threshold) yOffset = 0;
-        if (viewportWidth - rect.right < threshold)
-          xOffset = viewportWidth - rect.width;
-        if (viewportHeight - rect.bottom < threshold)
-          yOffset = viewportHeight - rect.height;
+        debriefModal.addEventListener("click", (event) => {
+          if (event.target === debriefModal) {
+            closeDebrief();
+          }
+        });
 
-        container.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
-      }
-
-      const originalDragEnd = dragEnd;
-      dragEnd = function () {
-        originalDragEnd();
-        snapToEdge();
-      };
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+            closeDebrief();
+          }
+        });
+      })();
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>
