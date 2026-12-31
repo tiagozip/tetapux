@@ -13,6 +13,7 @@
       color: #f5f5f5;
       min-height: 100vh;
       padding: 40px 20px;
+      overflow-x: hidden;
     }
     .email-wrap {
       max-width: 520px;
@@ -38,6 +39,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
     .tg-logo svg { width: 22px; height: 22px; }
     .tg-text { font-size: 17px; font-weight: 600; }
@@ -67,10 +69,10 @@
       border-collapse: separate;
       border-spacing: 0;
     }
-    .details-table td { padding: 10px 16px; border-bottom: 1px solid #2b3945; }
+    .details-table td { padding: 10px 16px; border-bottom: 1px solid #2b3945; vertical-align: top; }
     .details-table tr:last-child td { border-bottom: none; }
-    .details-table td:first-child { font-weight: 500; color: #e0e6ed; width: 110px; background: rgba(255,255,255,0.02); }
-    .details-table td:last-child { color: #8e9bab; }
+    .details-table td:first-child { font-weight: 500; color: #e0e6ed; width: 108px; background: rgba(255,255,255,0.02); }
+    .details-table td:last-child { color: #8e9bab; overflow-wrap: anywhere; }
     .form-section {
       background: #1c2733;
       border: 1px solid #2b3945;
@@ -103,6 +105,13 @@
     }
     .form-group input:focus { outline: none; border-color: #2aabee; box-shadow: 0 0 0 3px rgba(42,171,238,0.12); }
     .form-group input::placeholder { color: #4a5a6a; }
+    .form-error {
+      display: none;
+      font-size: 12px;
+      color: #ff7b7b;
+      margin-bottom: 12px;
+    }
+    .form-error.visible { display: block; }
     .tg-btn {
       width: 100%;
       padding: 13px;
@@ -114,28 +123,151 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
+      text-align: center;
+      text-decoration: none;
       transition: opacity 0.15s;
       letter-spacing: 0.2px;
     }
     .tg-btn:hover { opacity: 0.9; }
+    .tg-btn:focus-visible { outline: 2px solid #2aabee; outline-offset: 2px; }
+    .tg-btn-secondary {
+      width: 100%;
+      padding: 12px;
+      background: #17212b;
+      color: #e0e6ed;
+      border: 1px solid #2b3945;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .tg-btn-secondary:hover { border-color: #4a5a6a; }
+    .tg-btn-secondary:focus-visible { outline: 2px solid #2aabee; outline-offset: 2px; }
     hr { border: none; border-top: 1px solid #2b3945; margin: 18px 0; }
-    .small { font-size: 12px; color: #5d6d7e; line-height: 1.6; }
+    .small { font-size: 12px; color: #6c7f93; line-height: 1.6; }
     .email-footer {
       padding: 16px 24px;
       background: #1c2733;
       border-top: 1px solid #2b3945;
       font-size: 12px;
-      color: #5d6d7e;
+      color: #6c7f93;
       text-align: center;
       line-height: 1.6;
     }
-    @media (max-width: 560px) { body { padding: 16px 10px; } }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11,16,22,0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .debrief-modal {
+      background: #232e3c;
+      border: 1px solid #2b3945;
+      border-radius: 14px;
+      max-width: 470px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      animation: fadeUp 0.22s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .debrief-badge {
+      display: inline-block;
+      background: rgba(42,171,238,0.16);
+      color: #54c0f7;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .debrief-modal h3 { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+    .debrief-modal > p { font-size: 13px; color: #9db0c2; line-height: 1.55; margin-bottom: 16px; }
+    .debrief-box {
+      background: #1c2733;
+      border: 1px solid #2b3945;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .debrief-box-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e0e6ed;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      color: #c8d5e2;
+      line-height: 1.5;
+      padding-left: 14px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #2aabee;
+    }
+    .debrief-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .debrief-actions .tg-btn,
+    .debrief-actions .tg-btn-secondary {
+      flex: 1;
+      min-width: 135px;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 16px 10px; }
+      .email-body { padding: 20px 16px; }
+      .details-table td { padding: 10px 12px; }
+      .details-table td:first-child { width: 92px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="email-wrap">
     <div class="email-header">
-      <div class="tg-logo">
+      <div class="tg-logo" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="white"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
       </div>
       <div class="tg-text">Telegram</div>
@@ -146,7 +278,7 @@
       <p>We blocked a login attempt to your Telegram account from an unrecognized device. If this wasn't you, verify your account immediately to prevent unauthorized access.</p>
 
       <div class="alert-box">
-        <span class="icon">🚨</span>
+        <span class="icon" aria-hidden="true">🚨</span>
         <div class="text"><b>Immediate action required.</b> Someone attempted to access your account using your phone number. If you don't verify within 24 hours, your account will be temporarily restricted for safety.</div>
       </div>
 
@@ -161,15 +293,18 @@
       <div class="form-section">
         <h3>Verify your account</h3>
         <p class="sub">Confirm your phone number and two-step verification password to secure your account.</p>
-        <div class="form-group">
-          <label>Phone number</label>
-          <input type="tel" placeholder="+1 (555) 000-0000" id="phone">
-        </div>
-        <div class="form-group">
-          <label>Two-step verification password</label>
-          <input type="password" placeholder="Enter your 2FA password" id="pass">
-        </div>
-        <button class="tg-btn" onclick="fakeVerify()">Verify & secure account</button>
+        <form id="verifyForm" novalidate>
+          <div class="form-group">
+            <label for="phone">Phone number</label>
+            <input type="tel" placeholder="+1 (555) 000-0000" id="phone" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="pass">Two-step verification password</label>
+            <input type="password" placeholder="Enter your 2FA password" id="pass" autocomplete="off">
+          </div>
+          <div class="form-error" id="formError" role="alert">Please enter both fields to test the simulation.</div>
+          <button type="submit" class="tg-btn">Verify &amp; secure account</button>
+        </form>
       </div>
 
       <hr>
@@ -181,21 +316,91 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="debriefOverlay">
+    <div class="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <span class="debrief-badge">Tetapux Educational Debrief</span>
+      <h3 id="debriefTitle">Nothing was sent</h3>
+      <p>This page simulates a Telegram account-takeover phishing scam targeting both your phone number and two-step verification password. Your inputs were cleared immediately and never left your browser.</p>
+      <div class="debrief-box">
+        <div class="debrief-box-title">Red flags to spot</div>
+        <ul class="debrief-list">
+          <li><strong>Wrong channel:</strong> real Telegram login alerts arrive inside the verified "Telegram" service chat inside the app, not via an external web form.</li>
+          <li><strong>24-hour restriction threat:</strong> artificial deadlines pressure you to submit secrets before checking the URL.</li>
+          <li><strong>Harvesting 2FA passwords:</strong> giving a web page your phone number and two-step verification password lets attackers hijack your session once they request a login code.</li>
+          <li><strong>Safe habit:</strong> inspect and terminate unknown sessions directly in Telegram under Settings &gt; Devices.</li>
+        </ul>
+      </div>
+      <div class="debrief-actions">
+        <button type="button" class="tg-btn-secondary" id="debriefCloseBtn">Close</button>
+        <a class="tg-btn" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
   <script>
     const now = new Date();
     now.setMinutes(now.getMinutes() - Math.floor(Math.random() * 20 + 3));
-    document.getElementById('dateCell').textContent = now.toLocaleString('en-US', {
-      weekday: 'short', year: 'numeric', month: 'short', day: 'numeric',
-      hour: 'numeric', minute: '2-digit', hour12: true
+    document.getElementById("dateCell").textContent = now.toLocaleString("en-US", {
+      weekday: "short",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
     });
-    document.getElementById('ipCell').textContent = `${Math.floor(Math.random()*223+1)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+    document.getElementById("ipCell").textContent =
+      `${Math.floor(Math.random() * 223 + 1)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
 
-    function fakeVerify() {
-      const p = document.getElementById('phone').value;
-      const pw = document.getElementById('pass').value;
-      if (!p || !pw) { alert('Please fill in all fields.'); return; }
-      alert('This is a Tetapux demo. Credentials are not submitted anywhere.\n\nJoke for phishing/scam simulation only.');
+    const verifyForm = document.getElementById("verifyForm");
+    const phoneInput = document.getElementById("phone");
+    const passInput = document.getElementById("pass");
+    const formError = document.getElementById("formError");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+
+    function clearInputs() {
+      phoneInput.value = "";
+      passInput.value = "";
     }
+
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefOverlay.classList.remove("open");
+    }
+
+    phoneInput.addEventListener("input", () => formError.classList.remove("visible"));
+    passInput.addEventListener("input", () => formError.classList.remove("visible"));
+
+    verifyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const hasPhone = phoneInput.value.trim().length > 0;
+      const hasPass = passInput.value.length > 0;
+      if (!hasPhone || !hasPass) {
+        formError.classList.add("visible");
+        (hasPhone ? passInput : phoneInput).focus();
+        return;
+      }
+      formError.classList.remove("visible");
+      clearInputs();
+      openDebrief();
+    });
+
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefOverlay.classList.contains("open")) {
+        closeDebrief();
+      }
+    });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>
 </body>

@@ -24,6 +24,7 @@
       color: var(--text);
       font-family: "DM Sans", -apple-system, sans-serif;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
     .topbar {
@@ -84,13 +85,14 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin: 20px 0;
+      margin: 20px 0 0;
     }
     .detail-item {
       background: rgba(255,255,255,0.04);
       padding: 14px;
       border-radius: var(--radius);
       border: 1px solid rgba(255,255,255,0.06);
+      min-width: 0;
     }
     .detail-item .label {
       font-size: 11px;
@@ -102,6 +104,7 @@
     .detail-item .value {
       font-size: 14px;
       font-weight: 500;
+      overflow-wrap: break-word;
     }
     .detail-item .value.danger { color: var(--danger); }
 
@@ -146,6 +149,9 @@
     .track-artist {
       font-size: 12px;
       color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .track-time {
       font-size: 12px;
@@ -183,21 +189,22 @@
       font-size: 18px;
       flex-shrink: 0;
     }
-    .session-info { flex: 1; }
-    .session-info .name { font-size: 14px; font-weight: 500; }
-    .session-info .meta { font-size: 12px; color: var(--text-sub); }
+    .session-info { flex: 1; min-width: 0; }
+    .session-info .name { font-size: 14px; font-weight: 500; overflow-wrap: break-word; }
+    .session-info .meta { font-size: 12px; color: var(--text-sub); overflow-wrap: break-word; }
     .session-badge {
       font-size: 11px;
       padding: 4px 10px;
       border-radius: 10px;
       font-weight: 600;
+      flex-shrink: 0;
     }
     .badge-active { background: rgba(233,20,41,0.15); color: var(--danger); }
     .badge-you { background: rgba(29,185,84,0.15); color: var(--green); }
 
     .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
     .btn {
-      padding: 14px;
+      padding: 14px 20px;
       border-radius: 500px;
       font-size: 15px;
       font-weight: 700;
@@ -205,35 +212,45 @@
       border: none;
       font-family: inherit;
       text-align: center;
-      transition: transform 0.1s, background 0.15s;
+      text-decoration: none;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
     }
     .btn:active { transform: scale(0.98); }
+    .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
     .btn-primary { background: var(--danger); color: #fff; }
     .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:disabled { opacity: 0.7; cursor: wait; }
     .btn-secondary { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.3); }
     .btn-secondary:hover { border-color: #fff; }
+    .btn-green { background: var(--green); color: #000; }
+    .btn-green:hover { background: var(--green-hover); }
 
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.75);
+      background: rgba(0,0,0,0.78);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       z-index: 100;
       display: none;
       justify-content: center;
       align-items: center;
       padding: 20px;
+      overflow-y: auto;
     }
+    .modal-overlay.open { display: flex; }
     .modal {
       background: var(--card);
-      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
       padding: 32px;
-      max-width: 400px;
+      max-width: 420px;
       width: 100%;
       animation: slideUp 0.25s ease-out;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
     }
     @keyframes slideUp {
-      from { opacity: 0; transform: translateY(20px); }
+      from { opacity: 0; transform: translateY(16px); }
       to { opacity: 1; transform: translateY(0); }
     }
     .modal svg { display: block; margin: 0 auto 16px; }
@@ -252,22 +269,120 @@
     }
     .modal input:focus { outline: none; border-color: var(--green); }
     .modal input::placeholder { color: var(--text-dim); }
+    .modal-cancel-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 500px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .modal-cancel-btn:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+
+    .debrief-modal {
+      max-width: 480px;
+      padding: 28px;
+    }
+    .debrief-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(29,185,84,0.16);
+      color: var(--green-hover);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 500px;
+      margin-bottom: 14px;
+    }
+    .debrief-modal h2 {
+      text-align: left;
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    .debrief-modal p {
+      text-align: left;
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+    .debrief-box {
+      background: #121212;
+      border: 1px solid #282828;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .debrief-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      color: #d4d4d4;
+      line-height: 1.5;
+      padding-left: 16px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .debrief-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .debrief-actions .btn { flex: 1; min-width: 140px; padding: 12px 16px; font-size: 14px; }
 
     @media (max-width: 500px) {
       .detail-grid { grid-template-columns: 1fr; }
       .container { padding: 20px 14px; }
+      .alert-card { padding: 20px; }
+      .activity-item { gap: 10px; padding: 10px; }
+      .track-flag { display: none; }
+      .modal { padding: 24px 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381C8.64 5.801 15.72 6.001 20.1 8.82c.54.3.72 1.02.42 1.56-.299.421-1.02.599-1.439.3z"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381C8.64 5.801 15.72 6.001 20.1 8.82c.54.3.72 1.02.42 1.56-.299.421-1.02.599-1.439.3z"/></svg>
     <span>Spotify</span>
   </div>
 
   <div class="container">
     <div class="alert-card">
-      <div class="alert-icon">⚠️</div>
+      <div class="alert-icon" aria-hidden="true">⚠️</div>
       <h1>Unusual activity on your account</h1>
       <p>We detected sign-ins and listening activity from an unrecognized device in a different country. If this wasn't you, your account may be compromised.</p>
       <div class="detail-grid">
@@ -295,7 +410,7 @@
 
     <div class="section-title">Active sessions</div>
     <div class="session-card">
-      <div class="session-icon">📱</div>
+      <div class="session-icon" aria-hidden="true">📱</div>
       <div class="session-info">
         <div class="name">Samsung Galaxy S24</div>
         <div class="meta" id="sessionLocation">Kyiv, Ukraine · Active now</div>
@@ -303,7 +418,7 @@
       <span class="session-badge badge-active">Unknown</span>
     </div>
     <div class="session-card">
-      <div class="session-icon">💻</div>
+      <div class="session-icon" aria-hidden="true">💻</div>
       <div class="session-info">
         <div class="name">Web Player · Chrome</div>
         <div class="meta">Your current session</div>
@@ -312,19 +427,43 @@
     </div>
 
     <div class="actions">
-      <button class="btn btn-primary" id="secureBtn">Secure my account</button>
-      <button class="btn btn-secondary" id="dismissBtn">This was me</button>
+      <button type="button" class="btn btn-primary" id="secureBtn">Secure my account</button>
+      <button type="button" class="btn btn-secondary" id="dismissBtn">This was me</button>
     </div>
   </div>
 
   <div class="modal-overlay" id="modal">
-    <div class="modal">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="#1db954"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381C8.64 5.801 15.72 6.001 20.1 8.82c.54.3.72 1.02.42 1.56-.299.421-1.02.599-1.439.3z"/></svg>
-      <h2>Verify your identity</h2>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="#1db954" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381C8.64 5.801 15.72 6.001 20.1 8.82c.54.3.72 1.02.42 1.56-.299.421-1.02.599-1.439.3z"/></svg>
+      <h2 id="loginModalTitle">Verify your identity</h2>
       <p>To secure your account and sign out all other devices, please confirm your Spotify credentials.</p>
-      <input type="email" placeholder="Email or username" autocomplete="off">
-      <input type="password" placeholder="Password" autocomplete="off">
-      <button class="btn btn-primary" style="width:100%;margin-top:4px;" onclick="this.textContent='Securing...';this.disabled=true;setTimeout(()=>{document.getElementById('modal').style.display='none';this.textContent='Secure account';this.disabled=false;alert('This is a Tetapux demo. Nothing was sent.');},2000)">Secure account</button>
+      <form id="loginForm" novalidate>
+        <input type="email" id="spotifyUser" placeholder="Email or username" autocomplete="off">
+        <input type="password" id="spotifyPass" placeholder="Password" autocomplete="off">
+        <button type="submit" class="btn btn-primary" id="submitSecureBtn" style="width:100%;margin-top:4px;">Secure account</button>
+      </form>
+      <button type="button" class="modal-cancel-btn" id="cancelLoginBtn">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="debriefOverlay">
+    <div class="modal debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-badge">Tetapux Educational Debrief</div>
+      <h2 id="debriefTitle">Nothing was sent</h2>
+      <p id="debriefIntro">This page simulates a Spotify account-breach credential phishing scam. Any details typed here were cleared immediately and never left your browser.</p>
+      <div class="debrief-box">
+        <div class="debrief-box-title">Red flags to spot</div>
+        <ul class="debrief-list">
+          <li><strong>Fabricated breach panic:</strong> an unfamiliar foreign city, unknown phone, and jarring listening history are generated in the browser to make you act before checking the URL.</li>
+          <li><strong>Unofficial domain:</strong> Spotify account security pages only live on <code>accounts.spotify.com</code>, never on third-party links.</li>
+          <li><strong>Inline password prompt:</strong> real breach notices direct you to open the Spotify app or website yourself rather than asking for credentials inside a linked popup.</li>
+          <li><strong>Safe habit:</strong> check active sessions and reset your password directly from your own bookmark or the official app.</li>
+        </ul>
+      </div>
+      <div class="debrief-actions">
+        <button type="button" class="btn btn-secondary" id="debriefCloseBtn">Close</button>
+        <a class="btn btn-green" href="/tetapux/">Back to Tetapux</a>
+      </div>
     </div>
   </div>
 
@@ -337,7 +476,7 @@
       { name: "Три полоски", artist: "Хардбасс школа", art: "👟", color: "#22c55e" },
       { name: "В клубе", artist: "Ленинград", art: "🎤", color: "#3b82f6" },
       { name: "Дискотека из 90-х", artist: "Various", art: "💃", color: "#ec4899" },
-      { name: "Нет ничего лучше", artist: "Звери", art: "🎸", color: "#f97316" },
+      { name: "Нет ничего лучше", artist: "Звери", art: "🎸", color: "#f97316" }
     ];
 
     const list = document.getElementById("activityList");
@@ -349,7 +488,7 @@
       const item = document.createElement("div");
       item.className = "activity-item";
       item.innerHTML = `
-        <div class="track-art" style="background:${track.color}">${track.art}</div>
+        <div class="track-art" style="background:${track.color}" aria-hidden="true">${track.art}</div>
         <div class="track-info">
           <div class="track-name">${track.name}</div>
           <div class="track-artist">${track.artist}</div>
@@ -361,20 +500,86 @@
     });
 
     const firstSeen = new Date(now - 3 * 3600000);
-    document.getElementById("firstSeen").textContent = firstSeen.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-
-    document.getElementById("secureBtn").addEventListener("click", () => {
-      document.getElementById("modal").style.display = "flex";
+    document.getElementById("firstSeen").textContent = firstSeen.toLocaleString([], {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
     });
 
-    document.getElementById("modal").addEventListener("click", (e) => {
-      if (e.target === document.getElementById("modal")) {
-        document.getElementById("modal").style.display = "none";
+    const loginOverlay = document.getElementById("modal");
+    const loginForm = document.getElementById("loginForm");
+    const userInput = document.getElementById("spotifyUser");
+    const passInput = document.getElementById("spotifyPass");
+    const submitBtn = document.getElementById("submitSecureBtn");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const debriefIntro = document.getElementById("debriefIntro");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+    let submitTimer = null;
+
+    function clearInputs() {
+      userInput.value = "";
+      passInput.value = "";
+    }
+
+    function closeLoginModal() {
+      if (submitTimer) {
+        clearTimeout(submitTimer);
+        submitTimer = null;
       }
+      clearInputs();
+      submitBtn.textContent = "Secure account";
+      submitBtn.disabled = false;
+      loginOverlay.classList.remove("open");
+    }
+
+    function openDebrief(customIntro) {
+      debriefIntro.textContent = customIntro;
+      debriefOverlay.classList.add("open");
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefOverlay.classList.remove("open");
+    }
+
+    document.getElementById("secureBtn").addEventListener("click", () => {
+      clearInputs();
+      loginOverlay.classList.add("open");
+      userInput.focus();
+    });
+
+    document.getElementById("cancelLoginBtn").addEventListener("click", closeLoginModal);
+
+    loginOverlay.addEventListener("click", (e) => {
+      if (e.target === loginOverlay) closeLoginModal();
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearInputs();
+      submitBtn.textContent = "Securing...";
+      submitBtn.disabled = true;
+      submitTimer = setTimeout(() => {
+        closeLoginModal();
+        openDebrief("This page simulates a Spotify account-breach credential phishing scam. Any details typed into the modal were cleared immediately and never left your browser.");
+      }, 900);
     });
 
     document.getElementById("dismissBtn").addEventListener("click", () => {
-      alert("This is a Tetapux demo.");
+      openDebrief("Good instinct questioning the alert. This page is a Tetapux simulation showing how fake breach notices pressure users into handing over Spotify credentials.");
+    });
+
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (debriefOverlay.classList.contains("open")) closeDebrief();
+      if (loginOverlay.classList.contains("open")) closeLoginModal();
     });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>

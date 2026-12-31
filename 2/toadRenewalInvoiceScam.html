@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Webmail — Invoice #TS-994821 ($499.99 Auto-Renewal Charged)</title>
+    <style>
+      :root {
+        --bg: #eef2f6;
+        --panel: #ffffff;
+        --sidebar: #f8fafc;
+        --border: #d8e0ea;
+        --text: #111827;
+        --muted: #5b6472;
+        --blue: #2563eb;
+        --red: #dc2626;
+        --red-dark: #991b1b;
+        --red-soft: #fef2f2;
+        --warn-bg: #fffbeb;
+        --warn-border: #f59e0b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.5;
+      }
+
+      .mail-topbar {
+        background: #0f172a;
+        color: #fff;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .mail-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 16px;
+      }
+
+      .topbar-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .toggle-flags-btn {
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .toggle-flags-btn[aria-pressed="true"] {
+        background: #f59e0b;
+        border-color: #f59e0b;
+        color: #111827;
+      }
+
+      .mail-layout {
+        max-width: 1040px;
+        margin: 22px auto 44px;
+        padding: 0 18px;
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      .mail-nav {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 10px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .nav-item.active {
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-weight: 700;
+      }
+
+      .mail-viewer {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      }
+
+      .mail-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .subject-line {
+        margin: 0 0 12px;
+        font-size: 20px;
+        line-height: 1.3;
+      }
+
+      .sender-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        font-size: 13.5px;
+      }
+
+      .sender-email {
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12.5px;
+      }
+
+      .attachment-bar {
+        margin-top: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+        color: #334155;
+      }
+
+      .invoice-body {
+        padding: 24px;
+      }
+
+      .invoice-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .invoice-banner {
+        background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%);
+        color: #fff;
+        padding: 20px 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .invoice-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 18px;
+      }
+
+      .charged-amount {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .invoice-content {
+        padding: 22px;
+      }
+
+      .invoice-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 18px;
+        font-size: 13.5px;
+      }
+
+      .meta-label {
+        font-size: 11.5px;
+        color: var(--muted);
+        display: block;
+      }
+
+      .meta-value {
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .call-box {
+        background: var(--red-soft);
+        border: 2px solid #fca5a5;
+        border-radius: 12px;
+        padding: 18px 20px;
+        text-align: center;
+        margin: 18px 0;
+      }
+
+      .call-box-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--red-dark);
+        margin-bottom: 6px;
+      }
+
+      .giant-phone {
+        font-size: clamp(26px, 5vw, 38px);
+        font-weight: 900;
+        letter-spacing: 0.03em;
+        color: var(--red);
+        margin: 4px 0 8px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      .call-sub {
+        margin: 0 0 16px;
+        font-size: 13.5px;
+        color: #7f1d1d;
+      }
+
+      .action-row {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn-call {
+        border: none;
+        border-radius: 8px;
+        background: var(--red);
+        color: #fff;
+        font-weight: 700;
+        font-size: 14.5px;
+        padding: 12px 20px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-call:hover {
+        background: var(--red-dark);
+      }
+
+      .btn-inspect {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        color: #1e293b;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 12px 18px;
+        cursor: pointer;
+      }
+
+      .btn-inspect:hover {
+        background: #f8fafc;
+      }
+
+      .red-flag-target {
+        transition: background 150ms ease, outline-color 150ms ease;
+      }
+
+      body.show-flags .red-flag-target {
+        background: var(--warn-bg);
+        outline: 2px dashed var(--warn-border);
+        outline-offset: 2px;
+        border-radius: 6px;
+      }
+
+      .flag-caption {
+        display: none;
+        margin-top: 8px;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      body.show-flags .flag-caption {
+        display: block;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 40;
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-card {
+        width: 100%;
+        max-width: 610px;
+        background: #fff;
+        border-radius: 14px;
+        padding: 26px;
+        border: 1px solid var(--border);
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.34);
+      }
+
+      .debrief-pill {
+        display: inline-block;
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .debrief-card h2 {
+        margin: 0 0 8px;
+        font-size: 21px;
+      }
+
+      .debrief-card p {
+        margin: 0 0 16px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .flag-list {
+        list-style: none;
+        margin: 0 0 18px;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .flag-list li {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13.5px;
+      }
+
+      .debrief-footer {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      @media (max-width: 820px) {
+        .mail-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .mail-nav {
+          display: none;
+        }
+
+        .invoice-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="mail-topbar">
+      <div class="mail-brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="2" />
+          <path d="M4 7l8 6 8-6" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+        </svg>
+        <span>Inbox Viewer</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="toggle-flags-btn" id="toggleFlagsBtn" aria-pressed="false">Highlight Inline Red Flags</button>
+      </div>
+    </header>
+
+    <div class="mail-layout">
+      <aside class="mail-nav" aria-label="Folders">
+        <div class="nav-item active"><span>Inbox</span><span>1</span></div>
+        <div class="nav-item"><span>Starred</span><span>0</span></div>
+        <div class="nav-item"><span>Sent</span><span>12</span></div>
+        <div class="nav-item"><span>Spam</span><span>4</span></div>
+      </aside>
+
+      <main class="mail-viewer">
+        <div class="mail-header">
+          <h1 class="subject-line">Receipt #TS-994821 — $499.99 Auto-Renewal Charged (TechShield Total Protection)</h1>
+          <div class="sender-row">
+            <div class="red-flag-target">
+              <strong>TechShield Billing Desk</strong>
+              <span class="sender-email">&lt;billing-noreply@techshield-renewals.example&gt;</span>
+              <div class="flag-caption">Red Flag 1: Unaffiliated sender domain impersonating an antivirus vendor.</div>
+            </div>
+            <div style="color: var(--muted); font-size: 12.5px;">Today, 09:14 AM</div>
+          </div>
+          <div class="attachment-bar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span>Receipt_TS994821.pdf (84 KB)</span>
+          </div>
+        </div>
+
+        <div class="invoice-body">
+          <div class="invoice-card">
+            <div class="invoice-banner">
+              <div class="invoice-brand">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-3Z" stroke="#fff" stroke-width="2" />
+                  <path d="M9 12l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>TechShield Total Protection</span>
+              </div>
+              <div class="charged-amount">$499.99</div>
+            </div>
+
+            <div class="invoice-content">
+              <p class="red-flag-target" style="margin-top: 0;">
+                Dear Valued Customer, thank you for renewing your <strong>3-Year Enterprise Security Suite</strong>. Your bank account on file will show a debit of <strong>$499.99</strong> within 24 hours.
+                <span class="flag-caption">Red Flag 2: No real customer name, card last-4 digits, or account number — blasted to thousands of inboxes.</span>
+              </p>
+
+              <div class="invoice-grid">
+                <div>
+                  <span class="meta-label">Invoice ID</span>
+                  <span class="meta-value">#TS-994821</span>
+                </div>
+                <div>
+                  <span class="meta-label">Billing Date</span>
+                  <span class="meta-value">Dec 31, 2026</span>
+                </div>
+                <div>
+                  <span class="meta-label">Subscription</span>
+                  <span class="meta-value">TechShield Total Protection (3 Yr)</span>
+                </div>
+                <div>
+                  <span class="meta-label">Payment Method</span>
+                  <span class="meta-value">Auto-Debit (Pending 24h)</span>
+                </div>
+              </div>
+
+              <div class="call-box red-flag-target">
+                <div class="call-box-label">DID NOT AUTHORIZE THIS CHARGE? CALL TO CANCEL IMMEDIATELY</div>
+                <div class="giant-phone">1-888-555-0192</div>
+                <p class="call-sub">24/7 Refund &amp; Cancellation Desk — Reference Invoice #TS-994821 before the charge posts.</p>
+                <div class="action-row">
+                  <button type="button" class="btn-call" id="callCancelBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92Z" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                    <span>Call to Cancel</span>
+                  </button>
+                  <button type="button" class="btn-inspect" id="inspectDebriefBtn">Inspect Red Flags</button>
+                </div>
+                <div class="flag-caption">Red Flag 3: No clickable link on purpose — TOAD bypasses email URL filters by pushing you to dial a scam call center.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-card">
+        <span class="debrief-pill">Tetapux Educational Simulation</span>
+        <h2 id="debriefTitle">TOAD (Telephone-Oriented Attack Delivery) Callback Phishing</h2>
+        <p>
+          Fake auto-renewal invoices contain no malicious link at all, allowing them to sail past email security gateways. Their sole goal is to panic you into calling the giant toll-free number, where a scammer talks you into installing remote-access software (AnyDesk, ScreenConnect) or wiring money for a fake "refund".
+        </p>
+        <ul class="flag-list">
+          <li><strong>No real charge exists:</strong> Checking your actual bank or credit card app will show zero pending $499.99 transaction.</li>
+          <li><strong>Zero-link evasion tactic:</strong> Omitting URLs defeats link scanners while the phone number moves the victim off monitored channels.</li>
+          <li><strong>Oversized "Call to Cancel" CTA:</strong> Legitimate subscriptions let you manage billing inside your account portal, not by dialing an urgent hotline in an email.</li>
+          <li><strong>Generic billing details:</strong> "Dear Valued Customer" and "Auto-Debit on File" never include your real name or card last-4 digits.</li>
+          <li><strong>Remote-access refund trap:</strong> On the call, attackers ask you to install remote desktop tools or edit your bank page HTML to fake an "over-refund".</li>
+        </ul>
+        <div class="debrief-footer">
+          <button type="button" class="btn-inspect" id="closeDebriefBtn">Back to Demo</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const toggleFlagsBtn = document.getElementById("toggleFlagsBtn");
+        const callCancelBtn = document.getElementById("callCancelBtn");
+        const inspectDebriefBtn = document.getElementById("inspectDebriefBtn");
+        const debriefModal = document.getElementById("debriefModal");
+        const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+
+        toggleFlagsBtn.addEventListener("click", function () {
+          const active = document.body.classList.toggle("show-flags");
+          toggleFlagsBtn.setAttribute("aria-pressed", String(active));
+          toggleFlagsBtn.textContent = active ? "Hide Inline Red Flags" : "Highlight Inline Red Flags";
+        });
+
+        function openDebrief() {
+          debriefModal.classList.add("open");
+          closeDebriefBtn.focus();
+        }
+
+        callCancelBtn.addEventListener("click", openDebrief);
+        inspectDebriefBtn.addEventListener("click", openDebrief);
+
+        closeDebriefBtn.addEventListener("click", function () {
+          debriefModal.classList.remove("open");
+        });
+
+        window.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") {
+            debriefModal.classList.remove("open");
+          }
+        });
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
+  </body>
+</html>

@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MedChart Online — Encrypted Lab Panel Results_2026.pdf</title>
+    <style>
+      :root {
+        --teal: #0f766e;
+        --teal-dark: #115e59;
+        --teal-soft: #f0fdfa;
+        --bg: #f4f7f9;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #dbe4ec;
+        --amber-bg: #fffbeb;
+        --amber-border: #fde68a;
+        --amber-text: #92400e;
+        --danger: #b91c1c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.5;
+      }
+
+      .topbar {
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--teal);
+        color: #fff;
+        display: grid;
+        place-items: center;
+      }
+
+      .brand-name {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .brand-sub {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .patient-chip {
+        background: var(--teal-soft);
+        border: 1px solid #99f6e4;
+        color: var(--teal-dark);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .container {
+        max-width: 920px;
+        margin: 26px auto 48px;
+        padding: 0 20px;
+      }
+
+      .alert-strip {
+        background: var(--amber-bg);
+        border: 1px solid var(--amber-border);
+        color: var(--amber-text);
+        border-radius: 10px;
+        padding: 13px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+      }
+
+      .alert-strip strong {
+        font-size: 13.5px;
+      }
+
+      .alert-strip span {
+        font-size: 13px;
+      }
+
+      .report-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+      }
+
+      .report-header {
+        padding: 22px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .file-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12.5px;
+        color: #1e293b;
+        margin-bottom: 8px;
+      }
+
+      .report-title {
+        margin: 0 0 4px;
+        font-size: 21px;
+      }
+
+      .report-meta {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .report-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn-primary {
+        border: none;
+        border-radius: 8px;
+        background: var(--teal);
+        color: #fff;
+        font-weight: 700;
+        font-size: 14px;
+        padding: 11px 18px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: background 150ms ease;
+      }
+
+      .btn-primary:hover {
+        background: var(--teal-dark);
+      }
+
+      .btn-secondary {
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        color: #334155;
+        font-weight: 600;
+        font-size: 13.5px;
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+
+      .btn-secondary:hover {
+        background: #f8fafc;
+      }
+
+      .table-wrap {
+        position: relative;
+        padding: 20px 24px 26px;
+      }
+
+      .lab-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+
+      .lab-table th {
+        text-align: left;
+        font-size: 12px;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+        padding: 8px 10px;
+      }
+
+      .lab-table td {
+        padding: 13px 10px;
+        border-bottom: 1px solid #edf2f7;
+      }
+
+      .blurred-val {
+        display: inline-block;
+        filter: blur(5.5px);
+        user-select: none;
+        font-weight: 700;
+        color: #0f172a;
+      }
+
+      .flag-chip {
+        display: inline-block;
+        background: #fee2e2;
+        color: var(--danger);
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .normal-chip {
+        display: inline-block;
+        background: #e2e8f0;
+        color: #475569;
+        border-radius: 999px;
+        padding: 2px 9px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .lock-footer {
+        background: #f8fafc;
+        border-top: 1px solid var(--border);
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 40;
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 620px;
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.34);
+      }
+
+      .modal-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .modal-title {
+        margin: 0;
+        font-size: 20px;
+      }
+
+      .close-x {
+        background: transparent;
+        border: none;
+        font-size: 22px;
+        line-height: 1;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 2px 6px;
+      }
+
+      .modal-desc {
+        margin: 0 0 16px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .explorer-mock {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 12px;
+        margin-bottom: 16px;
+      }
+
+      .explorer-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 2px solid #2563eb;
+        border-radius: 6px;
+        padding: 8px 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        color: #1e293b;
+        overflow-x: auto;
+      }
+
+      .explorer-label {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .steps-list {
+        margin: 0 0 18px;
+        padding-left: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        font-size: 14px;
+      }
+
+      kbd {
+        background: #e2e8f0;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .cmd-preview {
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        margin-bottom: 16px;
+        word-break: break-all;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .copy-status {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--teal);
+      }
+
+      .debrief-pill {
+        display: inline-block;
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .flag-list {
+        list-style: none;
+        margin: 0 0 18px;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .flag-list li {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13.5px;
+      }
+
+      @media (max-width: 680px) {
+        .report-header,
+        .table-wrap,
+        .lock-footer {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+
+        .lab-table th:nth-child(3),
+        .lab-table td:nth-child(3) {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-name">MedChart Online</h1>
+            <p class="brand-sub">Encrypted Patient Diagnostics Portal</p>
+          </div>
+        </div>
+        <div class="patient-chip">Portal ID: MC-40921</div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="alert-strip">
+        <div>
+          <strong>New Diagnostic Report Ready:</strong>
+          <span>1 biomarker requires physician follow-up. Unlock the encrypted PDF to view full values.</span>
+        </div>
+      </div>
+
+      <section class="report-card" aria-labelledby="panelHeading">
+        <div class="report-header">
+          <div>
+            <div class="file-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z" stroke="currentColor" stroke-width="1.8" />
+                <path d="M14 3v5h5" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+              <span>Results_2026.pdf (Protected)</span>
+            </div>
+            <h2 class="report-title" id="panelHeading">Comprehensive Metabolic &amp; Lipid Panel</h2>
+            <p class="report-meta">Collected: Dec 29, 2026 &middot; Ordering Clinician: Dr. R. Alvarez, MD</p>
+          </div>
+
+          <div class="report-actions">
+            <button type="button" class="btn-primary" id="openReportBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2" stroke="currentColor" stroke-width="2" />
+                <path d="M8 11V7a4 4 0 1 1 8 0v4" stroke="currentColor" stroke-width="2" />
+              </svg>
+              <span>Open Protected Report</span>
+            </button>
+            <button type="button" class="btn-secondary" id="inspectAttackBtn">Inspect FileFix Lure</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="lab-table">
+            <thead>
+              <tr>
+                <th>Biomarker</th>
+                <th>Measured Value</th>
+                <th>Reference Range</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Fasting Glucose</td>
+                <td><span class="blurred-val">114 mg/dL</span></td>
+                <td>70–99 mg/dL</td>
+                <td><span class="flag-chip">Review</span></td>
+              </tr>
+              <tr>
+                <td>Hemoglobin A1c</td>
+                <td><span class="blurred-val">5.6 %</span></td>
+                <td>4.0–5.6 %</td>
+                <td><span class="normal-chip">Locked</span></td>
+              </tr>
+              <tr>
+                <td>LDL Cholesterol</td>
+                <td><span class="blurred-val">98 mg/dL</span></td>
+                <td>&lt; 100 mg/dL</td>
+                <td><span class="normal-chip">Locked</span></td>
+              </tr>
+              <tr>
+                <td>TSH (Thyroid)</td>
+                <td><span class="blurred-val">2.1 mIU/L</span></td>
+                <td>0.4–4.5 mIU/L</td>
+                <td><span class="normal-chip">Locked</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lock-footer">
+          <span>HIPAA Viewer: Values are masked until local decryption is completed.</span>
+          <span>SHA-256 Protected Container</span>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal-backdrop" id="filefixModal" role="dialog" aria-modal="true" aria-labelledby="filefixTitle">
+      <div class="modal-card">
+        <div class="modal-top">
+          <h2 class="modal-title" id="filefixTitle">Open Protected Report (Results_2026.pdf)</h2>
+          <button type="button" class="close-x" id="closeFilefixBtn" aria-label="Close">&times;</button>
+        </div>
+        <p class="modal-desc">
+          Your browser's built-in PDF viewer does not support MedChart local decryption. Follow these 3 steps using Windows File Explorer to open your report safely:
+        </p>
+
+        <div class="explorer-mock">
+          <div class="explorer-label">
+            <span>File Explorer Address Bar (Ctrl + L)</span>
+            <span>Simulated Preview</span>
+          </div>
+          <div class="explorer-bar">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" stroke="#2563eb" stroke-width="1.8" />
+            </svg>
+            <span id="explorerPreviewText">Click "Copy Decryption Path" below...</span>
+          </div>
+        </div>
+
+        <ol class="steps-list">
+          <li>Click <strong>Copy Decryption Path</strong> below to place the secure viewer path on your clipboard.</li>
+          <li>Open Windows File Explorer (<kbd>Win</kbd> + <kbd>E</kbd>) and press <kbd>Ctrl</kbd> + <kbd>L</kbd> to highlight the address bar.</li>
+          <li>Press <kbd>Ctrl</kbd> + <kbd>V</kbd> and hit <kbd>Enter</kbd> to launch <code>Results_2026.pdf</code>.</li>
+        </ol>
+
+        <div class="cmd-preview" id="cmdPreview"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="copyCmdBtn">Copy Decryption Path</button>
+          <button type="button" class="btn-secondary" id="verifyStepBtn">I Completed the Steps</button>
+          <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="modal-card">
+        <span class="debrief-pill">Tetapux Educational Simulation</span>
+        <h2 class="modal-title" id="debriefTitle">Healthcare FileFix Social-Engineering Lure</h2>
+        <p class="modal-desc" style="margin-top: 8px;">
+          This demo shows a <strong>FileFix</strong> attack, an evolution of ClickFix that abuses the Windows File Explorer address bar (<kbd>Ctrl</kbd>+<kbd>L</kbd>) instead of <kbd>Win</kbd>+<kbd>R</kbd>. Pasting a command into File Explorer's address bar executes it directly as your user account.
+        </p>
+        <ul class="flag-list">
+          <li><strong>No patient portal uses File Explorer to open PDFs:</strong> Legitimate healthcare portals display lab results directly in the browser or download a standard PDF.</li>
+          <li><strong>Ctrl+L address bar execution trap:</strong> The File Explorer address bar doubles as a command launcher capable of running PowerShell or malicious scripts.</li>
+          <li><strong>Emotional anxiety hook:</strong> Blurring medical results and flagging "1 biomarker requires follow-up" pressures you to comply quickly without questioning the steps.</li>
+          <li><strong>Hidden clipboard payload:</strong> Real FileFix attacks pad the copied string with spaces or a fake path suffix so the malicious command scrolls out of view.</li>
+          <li><strong>100% harmless demo string:</strong> The text copied here is only a safe <code>echo</code> reminder labeled as a Tetapux demo.</li>
+        </ul>
+        <div class="modal-actions" style="justify-content: flex-end;">
+          <button type="button" class="btn-primary" id="closeDebriefBtn">Back to Demo</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const harmlessDemoCmd = 'echo "Tetapux Healthcare FileFix demo - patient portals never ask you to paste commands into File Explorer"';
+        const openReportBtn = document.getElementById("openReportBtn");
+        const inspectAttackBtn = document.getElementById("inspectAttackBtn");
+        const filefixModal = document.getElementById("filefixModal");
+        const closeFilefixBtn = document.getElementById("closeFilefixBtn");
+        const copyCmdBtn = document.getElementById("copyCmdBtn");
+        const verifyStepBtn = document.getElementById("verifyStepBtn");
+        const copyStatus = document.getElementById("copyStatus");
+        const cmdPreview = document.getElementById("cmdPreview");
+        const explorerPreviewText = document.getElementById("explorerPreviewText");
+        const debriefModal = document.getElementById("debriefModal");
+        const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+
+        cmdPreview.textContent = harmlessDemoCmd;
+
+        function openFilefix() {
+          copyStatus.textContent = "";
+          filefixModal.classList.add("open");
+          copyCmdBtn.focus();
+        }
+
+        function closeFilefix() {
+          filefixModal.classList.remove("open");
+        }
+
+        function openDebrief() {
+          closeFilefix();
+          debriefModal.classList.add("open");
+          closeDebriefBtn.focus();
+        }
+
+        openReportBtn.addEventListener("click", openFilefix);
+        closeFilefixBtn.addEventListener("click", closeFilefix);
+        inspectAttackBtn.addEventListener("click", openDebrief);
+        verifyStepBtn.addEventListener("click", openDebrief);
+
+        copyCmdBtn.addEventListener("click", function () {
+          explorerPreviewText.textContent = harmlessDemoCmd;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(harmlessDemoCmd).then(
+              function () {
+                copyStatus.textContent = "Harmless Tetapux demo string copied.";
+              },
+              function () {
+                copyStatus.textContent = "Demo string shown above (clipboard blocked).";
+              }
+            );
+          } else {
+            copyStatus.textContent = "Demo string ready above.";
+          }
+        });
+
+        closeDebriefBtn.addEventListener("click", function () {
+          debriefModal.classList.remove("open");
+        });
+
+        window.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") {
+            closeFilefix();
+            debriefModal.classList.remove("open");
+          }
+        });
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
+  </body>
+</html>

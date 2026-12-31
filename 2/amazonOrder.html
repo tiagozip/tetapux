@@ -13,6 +13,7 @@
       min-height: 100vh;
       padding: 30px 16px;
       color: #0f1111;
+      overflow-x: hidden;
     }
     .wrap {
       max-width: 580px;
@@ -36,15 +37,6 @@
       letter-spacing: -0.5px;
     }
     .amz-logo span { color: #ff9900; }
-    .amz-smile {
-      display: inline-block;
-      width: 40px;
-      height: 4px;
-      background: #ff9900;
-      border-radius: 0 0 10px 10px;
-      margin-top: -6px;
-      margin-left: 2px;
-    }
     .body { padding: 24px; }
     .body h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
     .body .greet { font-size: 14px; color: #565959; margin-bottom: 16px; }
@@ -60,6 +52,8 @@
       padding: 10px 16px;
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
       font-size: 12px;
       color: #565959;
     }
@@ -81,8 +75,8 @@
       font-size: 36px;
       flex-shrink: 0;
     }
-    .order-info { flex: 1; }
-    .order-name { font-size: 14px; font-weight: 500; color: #007185; margin-bottom: 4px; }
+    .order-info { flex: 1; min-width: 0; }
+    .order-name { font-size: 14px; font-weight: 500; color: #007185; margin-bottom: 4px; overflow-wrap: break-word; }
     .order-detail { font-size: 12px; color: #565959; margin-bottom: 2px; }
     .order-price { font-size: 16px; font-weight: 700; color: #0f1111; margin-top: 6px; }
     .ship-info {
@@ -93,7 +87,7 @@
       margin: 16px 0;
     }
     .ship-info .label { font-size: 13px; font-weight: 600; color: #067d3e; margin-bottom: 6px; }
-    .ship-info .track { font-family: monospace; font-size: 13px; color: #0f1111; }
+    .ship-info .track { font-family: monospace; font-size: 13px; color: #0f1111; word-break: break-all; }
     .ship-info .addr { font-size: 12px; color: #565959; margin-top: 8px; line-height: 1.5; }
     .warn-box {
       background: #fef3c7;
@@ -117,10 +111,12 @@
       font-weight: 500;
       cursor: pointer;
       text-align: center;
+      text-decoration: none;
       color: #111;
       margin-bottom: 8px;
     }
     .btn-amz:hover { background: linear-gradient(to bottom, #f5d78e, #eeb933); }
+    .btn-amz:focus-visible { outline: 2px solid #e77600; outline-offset: 2px; }
     .btn-cancel {
       display: block;
       width: 100%;
@@ -134,30 +130,167 @@
       font-weight: 500;
       cursor: pointer;
       text-align: center;
+      text-decoration: none;
     }
+    .btn-cancel:hover { background: #f7fafa; }
+    .btn-cancel:focus-visible { outline: 2px solid #007185; outline-offset: 2px; }
     .divider { border: none; border-top: 1px solid #d5d9d9; margin: 16px 0; }
-    .small { font-size: 11px; color: #999; line-height: 1.5; }
+    .small { font-size: 11px; color: #767676; line-height: 1.5; }
     .footer {
       background: #f0f2f2;
       padding: 14px 24px;
       text-align: center;
       font-size: 11px;
-      color: #999;
+      color: #767676;
       border-top: 1px solid #d5d9d9;
     }
 
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
-    .modal { background: #fff; border-radius: 8px; max-width: 380px; width: 100%; overflow: hidden; }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 8px;
+      max-width: 390px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 18px 44px rgba(0,0,0,0.28);
+      animation: popIn 0.2s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .modal-header { background: #232f3e; padding: 14px 20px; text-align: center; }
     .modal-body { padding: 20px; }
     .modal-body h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
     .modal-body .sub { font-size: 12px; color: #565959; margin-bottom: 16px; }
     .fg { margin-bottom: 12px; }
     .fg label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
-    .fg input { width: 100%; padding: 8px 10px; border: 1px solid #a6a6a6; border-radius: 4px; font: inherit; font-size: 13px; }
+    .fg input {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #a6a6a6;
+      border-radius: 4px;
+      font: inherit;
+      font-size: 13px;
+    }
     .fg input:focus { outline: none; border-color: #e77600; box-shadow: 0 0 0 3px rgba(228,121,17,0.2); }
-    .modal .btn-amz { font-size: 13px; padding: 10px; }
-    .modal-cancel { display: block; text-align: center; padding: 10px; font-size: 12px; color: #007185; cursor: pointer; border-top: 1px solid #d5d9d9; }
+    .modal .btn-amz { font-size: 13px; padding: 10px; margin-bottom: 0; }
+    .modal-cancel {
+      display: block;
+      width: 100%;
+      background: #fff;
+      border: none;
+      border-top: 1px solid #d5d9d9;
+      text-align: center;
+      padding: 12px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: #007185;
+      cursor: pointer;
+    }
+    .modal-cancel:hover { background: #f7fafa; }
+
+    .debrief-modal { max-width: 470px; }
+    .debrief-header {
+      background: #232f3e;
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .debrief-badge {
+      background: rgba(255,153,0,0.18);
+      color: #ffb84d;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+    .debrief-body { padding: 22px; }
+    .debrief-body h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #0f1111; }
+    .debrief-body p { font-size: 13px; color: #565959; line-height: 1.55; margin-bottom: 16px; }
+    .debrief-panel {
+      background: #f7f8f8;
+      border: 1px solid #d5d9d9;
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .debrief-panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f1111;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      color: #374151;
+      line-height: 1.5;
+      padding-left: 14px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e77600;
+    }
+    .debrief-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .debrief-actions .btn-amz,
+    .debrief-actions .btn-cancel {
+      flex: 1;
+      min-width: 130px;
+      margin-bottom: 0;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .debrief-actions .btn-cancel { color: #0f1111; }
+
+    @media (max-width: 480px) {
+      body { padding: 14px 10px; }
+      .body { padding: 18px 16px; }
+      .order-body { flex-direction: column; }
+      .order-img { width: 64px; height: 64px; font-size: 30px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -176,7 +309,7 @@
           <span>Placed <span id="orderDate">—</span></span>
         </div>
         <div class="order-body">
-          <div class="order-img" id="orderEmoji">📦</div>
+          <div class="order-img" id="orderEmoji" aria-hidden="true">📦</div>
           <div class="order-info">
             <div class="order-name" id="orderName">—</div>
             <div class="order-detail">Qty: 1</div>
@@ -196,8 +329,8 @@
         ⚠️ <b>Didn't order this?</b> If you did not place this order, someone may have accessed your account. Cancel this order immediately and secure your account.
       </div>
 
-      <button class="btn-amz" onclick="openModal()">Track your package</button>
-      <button class="btn-cancel" onclick="openModal()">Cancel this order</button>
+      <button type="button" class="btn-amz" id="trackBtn">Track your package</button>
+      <button type="button" class="btn-cancel" id="cancelOrderBtn">Cancel this order</button>
 
       <hr class="divider">
       <p class="small">This email was sent from a notification-only address. Please do not reply. To manage your notifications, go to Notification Preferences in Your Account.</p>
@@ -208,24 +341,52 @@
   </div>
 
   <div class="modal-overlay" id="modal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="amzLoginTitle">
       <div class="modal-header">
         <div class="amz-logo">amazon<span>.com</span></div>
       </div>
       <div class="modal-body">
-        <h3>Sign in to your account</h3>
+        <h3 id="amzLoginTitle">Sign in to your account</h3>
         <div class="sub">Verify your identity to manage this order.</div>
-        <div class="fg">
-          <label>Email or mobile phone number</label>
-          <input type="text" autocomplete="off" />
-        </div>
-        <div class="fg">
-          <label>Password</label>
-          <input type="password" autocomplete="off" />
-        </div>
-        <button class="btn-amz" onclick="alert('This is a Tetapux demo. Nothing was sent.')">Sign-In</button>
+        <form id="amzLoginForm" novalidate>
+          <div class="fg">
+            <label for="amzEmail">Email or mobile phone number</label>
+            <input type="text" id="amzEmail" autocomplete="off">
+          </div>
+          <div class="fg">
+            <label for="amzPass">Password</label>
+            <input type="password" id="amzPass" autocomplete="off">
+          </div>
+          <button type="submit" class="btn-amz">Sign-In</button>
+        </form>
       </div>
-      <div class="modal-cancel" onclick="document.getElementById('modal').style.display='none'">Cancel</div>
+      <button type="button" class="modal-cancel" id="modalCancelBtn">Cancel</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="debriefOverlay">
+    <div class="modal debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-header">
+        <div class="amz-logo" style="font-size:17px;">Tetapux</div>
+        <span class="debrief-badge">Educational Debrief</span>
+      </div>
+      <div class="debrief-body">
+        <h3 id="debriefTitle">Nothing was sent</h3>
+        <p>This page simulates a fake high-value Amazon order phishing scam. Any credentials entered were cleared right away and never left your browser.</p>
+        <div class="debrief-panel">
+          <div class="debrief-panel-title">Red flags to spot</div>
+          <ul class="debrief-list">
+            <li><strong>Shock-value item:</strong> an expensive randomized product (MacBook, PS5 Pro, 8K TV) is chosen to trigger immediate panic and a hasty click.</li>
+            <li><strong>Generic greeting and fake address:</strong> "Hello," with an unfamiliar street address does not match your real account details.</li>
+            <li><strong>Identical trap links:</strong> both "Track your package" and "Cancel this order" open the same password harvesting form on an unofficial domain.</li>
+            <li><strong>Safe habit:</strong> open the Amazon app or type <code>amazon.com</code> directly and check "Returns & Orders" instead of clicking email links.</li>
+          </ul>
+        </div>
+        <div class="debrief-actions">
+          <button type="button" class="btn-cancel" id="debriefCloseBtn">Close</button>
+          <a class="btn-amz" href="/tetapux/">Back to Tetapux</a>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -235,33 +396,94 @@
       { name: "Sony PlayStation 5 Pro Console", emoji: "🎮", price: "$699.99", seller: "Sold by: Amazon.com" },
       { name: "iPhone 16 Pro Max 256GB — Natural Titanium", emoji: "📱", price: "$1,199.00", seller: "Sold by: Apple Store" },
       { name: "Samsung 65\" Neo QLED 8K Smart TV", emoji: "📺", price: "$3,299.99", seller: "Sold by: Samsung Direct" },
-      { name: "DJI Mavic 4 Pro Drone Combo", emoji: "🚁", price: "$2,199.00", seller: "Sold by: DJI Official" },
+      { name: "DJI Mavic 4 Pro Drone Combo", emoji: "🚁", price: "$2,199.00", seller: "Sold by: DJI Official" }
     ];
-    const item = items[Math.floor(Math.random()*items.length)];
+    const item = items[Math.floor(Math.random() * items.length)];
     document.getElementById("orderName").textContent = item.name;
     document.getElementById("orderEmoji").textContent = item.emoji;
     document.getElementById("orderPrice").textContent = item.price;
     document.getElementById("orderSeller").textContent = item.seller;
 
     document.getElementById("orderNum").textContent = "114-" +
-      Math.floor(Math.random()*9000000+1000000) + "-" + Math.floor(Math.random()*9000000+1000000);
+      Math.floor(Math.random() * 9000000 + 1000000) + "-" + Math.floor(Math.random() * 9000000 + 1000000);
 
-    const placed = new Date(); placed.setDate(placed.getDate() - 1);
-    document.getElementById("orderDate").textContent = placed.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+    const placed = new Date();
+    placed.setDate(placed.getDate() - 1);
+    document.getElementById("orderDate").textContent = placed.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-    const delivery = new Date(); delivery.setDate(delivery.getDate() + Math.floor(Math.random()*3+2));
-    document.getElementById("deliveryDate").textContent = delivery.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+    const delivery = new Date();
+    delivery.setDate(delivery.getDate() + Math.floor(Math.random() * 3 + 2));
+    document.getElementById("deliveryDate").textContent = delivery.toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric"
+    });
 
-    document.getElementById("trackNum").textContent = "TBA" + Math.floor(Math.random()*900000000+100000000);
+    document.getElementById("trackNum").textContent = "TBA" + Math.floor(Math.random() * 900000000 + 100000000);
 
-    const streets = ["123 Main St","456 Oak Ave","789 Elm Dr","321 Pine Rd","654 Maple Ln"];
-    const cities = ["Seattle, WA 98101","Portland, OR 97201","San Francisco, CA 94102","Los Angeles, CA 90001","Austin, TX 78701"];
+    const streets = ["123 Main St", "456 Oak Ave", "789 Elm Dr", "321 Pine Rd", "654 Maple Ln"];
+    const cities = ["Seattle, WA 98101", "Portland, OR 97201", "San Francisco, CA 94102", "Los Angeles, CA 90001", "Austin, TX 78701"];
     document.getElementById("shipAddr").textContent = "Shipping to: " +
-      streets[Math.floor(Math.random()*streets.length)] + ", " +
-      cities[Math.floor(Math.random()*cities.length)];
+      streets[Math.floor(Math.random() * streets.length)] + ", " +
+      cities[Math.floor(Math.random() * cities.length)];
 
-    function openModal() { document.getElementById("modal").style.display = "flex"; }
-    document.addEventListener("contextmenu", e => e.preventDefault());
+    const modalOverlay = document.getElementById("modal");
+    const amzForm = document.getElementById("amzLoginForm");
+    const emailInput = document.getElementById("amzEmail");
+    const passInput = document.getElementById("amzPass");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+
+    function clearInputs() {
+      emailInput.value = "";
+      passInput.value = "";
+    }
+
+    function openModal() {
+      clearInputs();
+      modalOverlay.classList.add("open");
+      emailInput.focus();
+    }
+
+    function closeModal() {
+      clearInputs();
+      modalOverlay.classList.remove("open");
+    }
+
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefOverlay.classList.remove("open");
+    }
+
+    document.getElementById("trackBtn").addEventListener("click", openModal);
+    document.getElementById("cancelOrderBtn").addEventListener("click", openModal);
+    document.getElementById("modalCancelBtn").addEventListener("click", closeModal);
+
+    amzForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      closeModal();
+      openDebrief();
+    });
+
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (debriefOverlay.classList.contains("open")) closeDebrief();
+      if (modalOverlay.classList.contains("open")) closeModal();
+    });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>
 </body>

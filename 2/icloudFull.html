@@ -22,6 +22,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -39,7 +40,7 @@
       top: 0;
       z-index: 10;
     }
-    .nav svg { fill: var(--text); }
+    .nav svg { fill: var(--text); flex-shrink: 0; }
     .nav span { font-size: 17px; font-weight: 600; }
 
     .container { max-width: 600px; margin: 0 auto; padding: 20px 16px 40px; }
@@ -56,6 +57,7 @@
       gap: 14px;
       margin-bottom: 20px;
     }
+    .storage-header > div:last-child { min-width: 0; }
     .cloud-icon {
       width: 50px;
       height: 50px;
@@ -65,6 +67,7 @@
       align-items: center;
       justify-content: center;
       font-size: 24px;
+      flex-shrink: 0;
     }
     .storage-header h1 { font-size: 22px; font-weight: 700; }
     .storage-header p { font-size: 13px; color: var(--text-secondary); }
@@ -89,17 +92,16 @@
     }
 
     .breakdown {
-      display: flex;
-      gap: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       margin: 20px 0 0;
     }
     .breakdown-item {
-      flex: 1;
       text-align: center;
-      padding: 12px 0;
+      padding: 12px 4px;
       border-right: 0.5px solid var(--border);
     }
-    .breakdown-item:last-child { border: none; }
+    .breakdown-item:last-child { border-right: none; }
     .breakdown-item .dot {
       display: inline-block;
       width: 8px;
@@ -137,6 +139,7 @@
       color: var(--red);
       font-weight: 600;
       margin-top: 6px;
+      font-variant-numeric: tabular-nums;
     }
 
     .photo-section {
@@ -188,6 +191,9 @@
       overflow: hidden;
     }
     .action-row {
+      width: 100%;
+      background: none;
+      border: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -195,11 +201,13 @@
       border-bottom: 0.5px solid var(--border);
       cursor: pointer;
       transition: background 0.1s;
-      text-decoration: none;
+      text-align: left;
+      font-family: var(--font);
       color: inherit;
     }
-    .action-row:last-child { border: none; }
+    .action-row:last-child { border-bottom: none; }
     .action-row:active { background: #e5e5ea; }
+    .action-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
     .action-label { font-size: 15px; }
     .action-label.primary { color: var(--blue); font-weight: 500; }
     .action-label.danger { color: var(--red); font-weight: 500; }
@@ -208,25 +216,30 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.4);
+      background: rgba(0,0,0,0.45);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       z-index: 100;
       display: none;
       justify-content: center;
       align-items: flex-end;
       padding: 20px;
+      overflow-y: auto;
     }
+    .modal-overlay.open { display: flex; }
+    .modal-overlay.centered { align-items: center; }
     .modal-sheet {
       background: var(--card);
-      border-radius: 14px;
-      max-width: 380px;
+      border-radius: 16px;
+      max-width: 390px;
       width: 100%;
       overflow: hidden;
-      animation: slideUp 0.3s ease-out;
+      animation: slideUp 0.28s ease-out;
+      box-shadow: 0 20px 48px rgba(0,0,0,0.22);
     }
     @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
+      from { opacity: 0; transform: translateY(36px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .modal-sheet .header {
       padding: 20px 20px 0;
@@ -246,24 +259,121 @@
       color: var(--text);
       margin-bottom: 10px;
     }
+    .modal-sheet input:last-child { margin-bottom: 0; }
     .modal-sheet input:focus { outline: none; border-color: var(--blue); }
     .modal-btns { border-top: 0.5px solid var(--border); }
     .modal-btn {
       display: block;
       width: 100%;
-      padding: 16px;
+      padding: 15px;
       text-align: center;
-      font-size: 17px;
+      font-size: 16px;
       font-family: var(--font);
       background: none;
       border: none;
       border-bottom: 0.5px solid var(--border);
       cursor: pointer;
       color: var(--blue);
-      font-weight: 500;
+      font-weight: 600;
+      text-decoration: none;
     }
-    .modal-btn:last-child { border: none; color: var(--text-secondary); }
+    .modal-btn:last-child { border-bottom: none; color: var(--text-secondary); font-weight: 500; }
     .modal-btn:active { background: #e5e5ea; }
+    .modal-btn:disabled { opacity: 0.6; cursor: wait; }
+    .modal-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+
+    .debrief-sheet {
+      max-width: 460px;
+      padding: 24px;
+    }
+    .debrief-pill {
+      display: inline-block;
+      background: rgba(0,122,255,0.12);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .debrief-sheet h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .debrief-sheet > p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .debrief-list-box {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .debrief-list-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      line-height: 1.48;
+      padding-left: 14px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+    .debrief-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .debrief-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .debrief-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .debrief-btn-primary { background: var(--blue); color: #fff; }
+    .debrief-btn-primary:hover { background: var(--blue-hover); }
+    .debrief-btn-secondary { background: var(--bg); color: var(--text); }
+
+    @media (max-width: 420px) {
+      .breakdown { grid-template-columns: repeat(2, 1fr); }
+      .breakdown-item:nth-child(2) { border-right: none; }
+      .breakdown-item:nth-child(1),
+      .breakdown-item:nth-child(2) { border-bottom: 0.5px solid var(--border); }
+      .storage-card { padding: 18px; }
+      .photo-thumb { font-size: 22px; }
+    }
 
     @media (prefers-color-scheme: dark) {
       :root {
@@ -274,22 +384,33 @@
         --border: rgba(84,84,88,0.65);
       }
       .nav { background: rgba(28,28,30,0.72); }
+      .bar-container { background: #2c2c2e; }
       .action-row:active { background: #2c2c2e; }
       .modal-btn:active { background: #2c2c2e; }
       .modal-sheet input { background: #2c2c2e; }
+      .debrief-list-box { background: #2c2c2e; }
+      .debrief-btn-secondary { background: #2c2c2e; color: #fff; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
   <div class="nav">
-    <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 0a6 6 0 0 0-5.97 5.34C1.72 6.08 0 8.17 0 10.75 0 13.65 2.35 16 5.25 16h9.5C17.65 16 20 13.65 20 10.75c0-2.58-1.72-4.67-3.97-5.41A6.01 6.01 0 0 0 10 0z"/></svg>
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0a6 6 0 0 0-5.97 5.34C1.72 6.08 0 8.17 0 10.75 0 13.65 2.35 16 5.25 16h9.5C17.65 16 20 13.65 20 10.75c0-2.58-1.72-4.67-3.97-5.41A6.01 6.01 0 0 0 10 0z"/></svg>
     <span>iCloud</span>
   </div>
 
   <div class="container">
     <div class="storage-card">
       <div class="storage-header">
-        <div class="cloud-icon">☁️</div>
+        <div class="cloud-icon" aria-hidden="true">☁️</div>
         <div>
           <h1>iCloud Storage</h1>
           <p>4.97 GB of 5 GB used</p>
@@ -323,7 +444,7 @@
     </div>
 
     <div class="warning-card">
-      <div class="warning-icon">⚠️</div>
+      <div class="warning-icon" aria-hidden="true">⚠️</div>
       <div>
         <h2>Your iCloud is almost full</h2>
         <p>New photos, videos, and backups can no longer be saved. Your 12,847 photos and 3 device backups are at risk of being permanently deleted.</p>
@@ -338,34 +459,57 @@
     </div>
 
     <div class="actions">
-      <a class="action-row" id="upgradeBtn">
+      <button type="button" class="action-row" id="upgradeBtn">
         <span class="action-label primary">Upgrade to iCloud+ (50 GB)</span>
-        <span class="action-arrow">›</span>
-      </a>
-      <a class="action-row" id="verifyBtn">
+        <span class="action-arrow" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="action-row" id="verifyBtn">
         <span class="action-label primary">Verify account to keep data</span>
-        <span class="action-arrow">›</span>
-      </a>
-      <a class="action-row">
+        <span class="action-arrow" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="action-row" id="manageBtn">
         <span class="action-label">Manage Storage</span>
-        <span class="action-arrow">›</span>
-      </a>
+        <span class="action-arrow" aria-hidden="true">›</span>
+      </button>
     </div>
   </div>
 
   <div class="modal-overlay" id="modal">
-    <div class="modal-sheet">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="appleModalTitle">
       <div class="header">
-        <h2>Sign in with Apple ID</h2>
+        <h2 id="appleModalTitle">Sign in with Apple ID</h2>
         <p>Verify your identity to prevent automatic data cleanup</p>
       </div>
-      <div class="fields">
-        <input type="email" placeholder="Apple ID" autocomplete="off" id="appleId">
-        <input type="password" placeholder="Password" autocomplete="off" id="applePw">
+      <form id="appleForm" novalidate>
+        <div class="fields">
+          <input type="email" placeholder="Apple ID" autocomplete="off" id="appleId">
+          <input type="password" placeholder="Password" autocomplete="off" id="applePw">
+        </div>
+        <div class="modal-btns">
+          <button type="submit" class="modal-btn" id="signInBtn">Sign In</button>
+          <button type="button" class="modal-btn" id="cancelAppleBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay centered" id="debriefOverlay">
+    <div class="modal-sheet debrief-sheet" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <span class="debrief-pill">Tetapux Educational Debrief</span>
+      <h2 id="debriefTitle">Nothing was sent</h2>
+      <p>This page simulates an iCloud storage scareware and Apple ID credential phishing page. Everything typed into the sign-in sheet was cleared immediately and never left your browser.</p>
+      <div class="debrief-list-box">
+        <div class="debrief-list-title">Red flags to spot</div>
+        <ul class="debrief-list">
+          <li><strong>Fake 24-hour deletion timer:</strong> Apple does not wipe your photos overnight when iCloud fills up; syncing simply pauses until you free space or upgrade.</li>
+          <li><strong>Hardcoded fear triggers:</strong> "4.97 GB of 5 GB" and "12,847 photos" are generic numbers meant to make you panic about losing memories.</li>
+          <li><strong>Same trap on every row:</strong> every action leads to an Apple ID password prompt on an unofficial URL.</li>
+          <li><strong>Safe habit:</strong> check your real iCloud storage inside your device Settings app or by typing <code>icloud.com</code> yourself.</li>
+        </ul>
       </div>
-      <div class="modal-btns">
-        <button class="modal-btn" id="signInBtn">Sign In</button>
-        <button class="modal-btn" onclick="document.getElementById('modal').style.display='none'">Cancel</button>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-btn debrief-btn-secondary" id="debriefCloseBtn">Close</button>
+        <a class="debrief-btn debrief-btn-primary" href="/tetapux/">Back to Tetapux</a>
       </div>
     </div>
   </div>
@@ -379,6 +523,7 @@
       div.className = "photo-thumb";
       div.style.background = colors[i];
       div.textContent = p;
+      div.setAttribute("aria-hidden", "true");
       grid.appendChild(div);
     });
 
@@ -395,36 +540,79 @@
       const h = Math.floor(secs / 3600);
       const m = Math.floor((secs % 3600) / 60);
       const s = secs % 60;
-      cdEl.textContent = `Automatic cleanup in ${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+      cdEl.textContent = `Automatic cleanup in ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }, 1000);
 
-    document.getElementById("verifyBtn").addEventListener("click", (e) => {
-      e.preventDefault();
-      document.getElementById("modal").style.display = "flex";
-    });
-    document.getElementById("upgradeBtn").addEventListener("click", (e) => {
-      e.preventDefault();
-      document.getElementById("modal").style.display = "flex";
-    });
+    const modalOverlay = document.getElementById("modal");
+    const appleForm = document.getElementById("appleForm");
+    const appleIdInput = document.getElementById("appleId");
+    const applePwInput = document.getElementById("applePw");
+    const signInBtn = document.getElementById("signInBtn");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+    let verifyTimer = null;
 
-    document.getElementById("signInBtn").addEventListener("click", () => {
-      const btn = document.getElementById("signInBtn");
-      btn.textContent = "Verifying...";
-      btn.disabled = true;
-      setTimeout(() => {
-        document.getElementById("modal").style.display = "none";
-        btn.textContent = "Sign In";
-        btn.disabled = false;
-        document.getElementById("appleId").value = "";
-        document.getElementById("applePw").value = "";
-        alert("This is a Tetapux demo. Nothing was sent.");
-      }, 2000);
-    });
+    function clearAppleInputs() {
+      appleIdInput.value = "";
+      applePwInput.value = "";
+    }
 
-    document.getElementById("modal").addEventListener("click", (e) => {
-      if (e.target === document.getElementById("modal")) {
-        document.getElementById("modal").style.display = "none";
+    function openAppleModal() {
+      clearAppleInputs();
+      modalOverlay.classList.add("open");
+      appleIdInput.focus();
+    }
+
+    function closeAppleModal() {
+      if (verifyTimer) {
+        clearTimeout(verifyTimer);
+        verifyTimer = null;
       }
+      clearAppleInputs();
+      signInBtn.textContent = "Sign In";
+      signInBtn.disabled = false;
+      modalOverlay.classList.remove("open");
+    }
+
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefOverlay.classList.remove("open");
+    }
+
+    document.getElementById("verifyBtn").addEventListener("click", openAppleModal);
+    document.getElementById("upgradeBtn").addEventListener("click", openAppleModal);
+    document.getElementById("manageBtn").addEventListener("click", openAppleModal);
+    document.getElementById("cancelAppleBtn").addEventListener("click", closeAppleModal);
+
+    appleForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearAppleInputs();
+      signInBtn.textContent = "Verifying...";
+      signInBtn.disabled = true;
+      verifyTimer = setTimeout(() => {
+        closeAppleModal();
+        openDebrief();
+      }, 900);
+    });
+
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) closeAppleModal();
+    });
+
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (debriefOverlay.classList.contains("open")) closeDebrief();
+      if (modalOverlay.classList.contains("open")) closeAppleModal();
     });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>

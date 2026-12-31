@@ -7,10 +7,11 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Motiva Sans', Arial, Helvetica, sans-serif;
+      font-family: "Motiva Sans", Arial, Helvetica, sans-serif;
       background: linear-gradient(180deg, #1b2838 0%, #171a21 100%);
       color: #c7d5e0;
       min-height: 100vh;
+      overflow-x: hidden;
     }
     .top-nav {
       background: #171a21;
@@ -49,8 +50,9 @@
       border-radius: 4px;
       border: 1px solid #2a475e;
       position: relative;
+      max-width: 100%;
     }
-    .cd-unit { text-align: center; }
+    .cd-unit { text-align: center; min-width: 48px; }
     .cd-num { font-size: 28px; font-weight: 700; color: #66c0f4; font-variant-numeric: tabular-nums; }
     .cd-label { font-size: 10px; text-transform: uppercase; color: #8f98a0; letter-spacing: 1px; }
     .game-grid {
@@ -58,7 +60,7 @@
       margin: 32px auto;
       padding: 0 24px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
       gap: 16px;
     }
     .game-card {
@@ -66,10 +68,15 @@
       border-radius: 4px;
       overflow: hidden;
       border: 1px solid #2a475e;
-      transition: transform 0.15s, box-shadow 0.15s;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
       cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      color: inherit;
     }
-    .game-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+    .game-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.4); border-color: #66c0f4; }
+    .game-card:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
     .game-img {
       width: 100%;
       height: 120px;
@@ -82,7 +89,7 @@
     .game-info { padding: 12px 14px; }
     .game-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 4px; }
     .game-tags { font-size: 11px; color: #8f98a0; margin-bottom: 10px; }
-    .price-row { display: flex; align-items: center; gap: 8px; }
+    .price-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .discount-badge { background: #4c6b22; color: #a4d007; font-size: 14px; font-weight: 700; padding: 2px 6px; border-radius: 2px; }
     .old-price { text-decoration: line-through; color: #8f98a0; font-size: 13px; }
     .new-price { color: #a4d007; font-size: 14px; font-weight: 600; }
@@ -95,9 +102,10 @@
       text-align: center;
     }
     .claim-box p { font-size: 14px; color: #8f98a0; margin-bottom: 16px; }
-    .claim-form { display: flex; gap: 8px; max-width: 450px; margin: 0 auto; }
+    .claim-form { display: flex; gap: 8px; max-width: 520px; margin: 0 auto; }
     .claim-form input {
       flex: 1;
+      min-width: 0;
       padding: 10px 14px;
       background: #1b2838;
       border: 1px solid #2a475e;
@@ -118,13 +126,135 @@
       cursor: pointer;
       font-family: inherit;
       white-space: nowrap;
+      text-decoration: none;
+      text-align: center;
     }
     .claim-btn:hover { background: linear-gradient(135deg, #66c0f4 0%, #2196e3 100%); }
-    .footer-bar { text-align: center; padding: 16px; font-size: 11px; color: #556772; border-top: 1px solid #2a475e; }
+    .claim-btn:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
+    .claim-btn-secondary {
+      padding: 10px 20px;
+      background: #1b2838;
+      color: #c7d5e0;
+      border: 1px solid #2a475e;
+      border-radius: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      text-align: center;
+    }
+    .claim-btn-secondary:hover { border-color: #66c0f4; color: #fff; }
+    .claim-btn-secondary:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
+    .footer-bar { text-align: center; padding: 16px; font-size: 11px; color: #677d8c; border-top: 1px solid #2a475e; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11,16,22,0.8);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+    .debrief-modal {
+      background: #16202d;
+      border: 1px solid #2a475e;
+      border-radius: 6px;
+      max-width: 480px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+      animation: fadeUp 0.2s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .debrief-badge {
+      display: inline-block;
+      background: rgba(102,192,244,0.16);
+      color: #66c0f4;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 3px;
+      margin-bottom: 12px;
+    }
+    .debrief-modal h2 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .debrief-modal > p { font-size: 13px; color: #9fb4c4; line-height: 1.55; margin-bottom: 16px; }
+    .debrief-box {
+      background: #1b2838;
+      border: 1px solid #2a475e;
+      border-radius: 4px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .debrief-box-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      color: #c7d5e0;
+      line-height: 1.5;
+      padding-left: 14px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #66c0f4;
+    }
+    .debrief-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .debrief-actions .claim-btn,
+    .debrief-actions .claim-btn-secondary {
+      flex: 1;
+      min-width: 135px;
+    }
+
     @media (max-width: 600px) {
-      .hero h1 { font-size: 24px; }
+      .hero { padding: 34px 16px; }
+      .hero h1 { font-size: 26px; }
       .nav-links { display: none; }
+      .countdown-bar { gap: 12px; padding: 10px 18px; }
+      .cd-num { font-size: 22px; }
+      .game-grid, .claim-section { padding: 0 16px; }
       .claim-form { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .game-card:hover { transform: none; }
     }
   </style>
 </head>
@@ -143,23 +273,101 @@
     </div>
   </div>
   <div class="game-grid">
-    <div class="game-card"><div class="game-img">🏙️</div><div class="game-info"><div class="game-title">Cyber Protocol 2078</div><div class="game-tags">Open World, RPG, Action</div><div class="price-row"><span class="discount-badge">-100%</span><span class="old-price">$59.99</span><span class="new-price">FREE</span></div></div></div>
-    <div class="game-card"><div class="game-img">⚔️</div><div class="game-info"><div class="game-title">Elder Realms: Skyward</div><div class="game-tags">Adventure, Fantasy, Multiplayer</div><div class="price-row"><span class="discount-badge">-100%</span><span class="old-price">$49.99</span><span class="new-price">FREE</span></div></div></div>
-    <div class="game-card"><div class="game-img">🚗</div><div class="game-info"><div class="game-title">Grand Velocity Auto VI</div><div class="game-tags">Racing, Open World, Crime</div><div class="price-row"><span class="discount-badge">-100%</span><span class="old-price">$69.99</span><span class="new-price">FREE</span></div></div></div>
+    <button type="button" class="game-card"><div class="game-img" aria-hidden="true">🏙️</div><div class="game-info"><div class="game-title">Cyber Protocol 2078</div><div class="game-tags">Open World, RPG, Action</div><div class="price-row"><span class="discount-badge">-100%</span><span class="old-price">$59.99</span><span class="new-price">FREE</span></div></div></button>
+    <button type="button" class="game-card"><div class="game-img" aria-hidden="true">⚔️</div><div class="game-info"><div class="game-title">Elder Realms: Skyward</div><div class="game-tags">Adventure, Fantasy, Multiplayer</div><div class="price-row"><span class="discount-badge">-100%</span><span class="old-price">$49.99</span><span class="new-price">FREE</span></div></div></button>
+    <button type="button" class="game-card"><div class="game-img" aria-hidden="true">🚗</div><div class="game-info"><div class="game-title">Grand Velocity Auto VI</div><div class="game-tags">Racing, Open World, Crime</div><div class="price-row"><span class="discount-badge">-100%</span><span class="old-price">$69.99</span><span class="new-price">FREE</span></div></div></button>
   </div>
-  <div class="claim-section"><div class="claim-box">
+  <div class="claim-section" id="claimSection"><div class="claim-box">
     <p>Enter your Steam username to add all 3 games to your library instantly.</p>
-    <div class="claim-form">
-      <input type="text" placeholder="Steam username">
-      <input type="password" placeholder="Password">
-      <button class="claim-btn" onclick="alert('This is a Tetapux demo. Nothing was sent.')">Claim Games</button>
-    </div>
+    <form class="claim-form" id="claimForm" novalidate>
+      <input type="text" id="steamUser" placeholder="Steam username" autocomplete="off">
+      <input type="password" id="steamPass" placeholder="Password" autocomplete="off">
+      <button type="submit" class="claim-btn">Claim Games</button>
+    </form>
   </div></div>
   <div class="footer-bar">© 2026 Valve Corporation. All rights reserved. All trademarks are property of their respective owners.</div>
+
+  <div class="modal-overlay" id="debriefOverlay">
+    <div class="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <span class="debrief-badge">Tetapux Educational Debrief</span>
+      <h2 id="debriefTitle">Nothing was sent</h2>
+      <p>This page simulates a fake Steam free-game giveaway designed to harvest Steam usernames and passwords. Anything entered into the form was cleared immediately and never left your browser.</p>
+      <div class="debrief-box">
+        <div class="debrief-box-title">Red flags to spot</div>
+        <ul class="debrief-list">
+          <li><strong>Too-good-to-be-true bait:</strong> 100% off flagship games paired with a ticking countdown timer to push you into logging in without verifying the site.</li>
+          <li><strong>Raw password box on a giveaway page:</strong> real Valve promotions happen inside the Steam client or on <code>store.steampowered.com</code>, never via an inline password form on an external URL.</li>
+          <li><strong>Account and inventory theft risk:</strong> attackers use stolen Steam logins to drain CS2/TF2 items and message your friends with the same scam link.</li>
+          <li><strong>Safe habit:</strong> check promotions inside the Steam app and keep Steam Guard Mobile Authenticator enabled.</li>
+        </ul>
+      </div>
+      <div class="debrief-actions">
+        <button type="button" class="claim-btn-secondary" id="debriefCloseBtn">Close</button>
+        <a class="claim-btn" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
   <script>
-    let total = 3*3600+47*60+12;
-    function tick(){if(total<=0)return;total--;document.getElementById("cdH").textContent=String(Math.floor(total/3600)).padStart(2,"0");document.getElementById("cdM").textContent=String(Math.floor((total%3600)/60)).padStart(2,"0");document.getElementById("cdS").textContent=String(total%60).padStart(2,"0");}
-    tick();setInterval(tick,1000);
+    let total = 3 * 3600 + 47 * 60 + 12;
+    function tick() {
+      if (total <= 0) return;
+      total--;
+      document.getElementById("cdH").textContent = String(Math.floor(total / 3600)).padStart(2, "0");
+      document.getElementById("cdM").textContent = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+      document.getElementById("cdS").textContent = String(total % 60).padStart(2, "0");
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    const claimForm = document.getElementById("claimForm");
+    const userInput = document.getElementById("steamUser");
+    const passInput = document.getElementById("steamPass");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function clearInputs() {
+      userInput.value = "";
+      passInput.value = "";
+    }
+
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefOverlay.classList.remove("open");
+    }
+
+    document.querySelectorAll(".game-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.getElementById("claimSection").scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "center"
+        });
+        userInput.focus();
+      });
+    });
+
+    claimForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearInputs();
+      openDebrief();
+    });
+
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefOverlay.classList.contains("open")) {
+        closeDebrief();
+      }
+    });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>
 </body>

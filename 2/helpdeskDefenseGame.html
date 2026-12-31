@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IT Helpdesk Defender — Tier-1 Security Triage</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #263348;
+        --border: rgba(148, 163, 184, 0.22);
+        --text: #f8fafc;
+        --muted: #94a3b8;
+        --accent: #38bdf8;
+        --green: #22c55e;
+        --amber: #f59e0b;
+        --red: #ef4444;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.5;
+      }
+
+      .topbar {
+        background: #0b1120;
+        border-bottom: 1px solid var(--border);
+        padding: 14px 20px;
+      }
+
+      .topbar-inner {
+        max-width: 980px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+
+      .brand-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        background: rgba(56, 189, 248, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        color: var(--accent);
+        display: grid;
+        place-items: center;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 17px;
+      }
+
+      .brand p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .hud {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .hud-pill {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 13px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .container {
+        max-width: 980px;
+        margin: 24px auto 48px;
+        padding: 0 20px;
+      }
+
+      .progress-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+
+      .step-bar {
+        height: 8px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+
+      .step-bar.current {
+        background: var(--accent);
+      }
+
+      .step-bar.right {
+        background: var(--green);
+      }
+
+      .step-bar.wrong {
+        background: var(--red);
+      }
+
+      .ticket-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+      }
+
+      .ticket-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+
+      .ticket-id {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        color: var(--accent);
+        margin-bottom: 4px;
+      }
+
+      .ticket-subject {
+        margin: 0;
+        font-size: 20px;
+      }
+
+      .priority-tag {
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .priority-high {
+        background: rgba(239, 68, 68, 0.16);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.45);
+      }
+
+      .priority-med {
+        background: rgba(245, 158, 11, 0.16);
+        color: #fcd34d;
+        border: 1px solid rgba(245, 158, 11, 0.45);
+      }
+
+      .priority-low {
+        background: rgba(34, 197, 94, 0.16);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.45);
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        padding: 16px 24px;
+        background: rgba(15, 23, 42, 0.42);
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+      }
+
+      .meta-label {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
+
+      .meta-val {
+        font-weight: 600;
+        word-break: break-word;
+      }
+
+      .ticket-body {
+        padding: 22px 24px;
+      }
+
+      .message-box {
+        background: #0f172a;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 18px;
+        font-size: 15px;
+        line-height: 1.55;
+        margin-bottom: 20px;
+      }
+
+      .decision-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .btn-choice {
+        border-radius: 10px;
+        padding: 14px 12px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1px solid transparent;
+        color: #fff;
+        transition: transform 120ms ease, filter 150ms ease;
+      }
+
+      .btn-choice:hover:not(:disabled) {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+      }
+
+      .btn-choice:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .choice-approve {
+        background: #15803d;
+        border-color: rgba(134, 239, 172, 0.35);
+      }
+
+      .choice-verify {
+        background: #b45309;
+        border-color: rgba(252, 211, 77, 0.35);
+      }
+
+      .choice-deny {
+        background: #b91c1c;
+        border-color: rgba(252, 165, 165, 0.35);
+      }
+
+      .feedback-box {
+        display: none;
+        margin-top: 18px;
+        border-radius: 10px;
+        padding: 16px 18px;
+        border: 1px solid var(--border);
+      }
+
+      .feedback-box.visible {
+        display: block;
+      }
+
+      .feedback-box.ok {
+        background: rgba(34, 197, 94, 0.12);
+        border-color: rgba(34, 197, 94, 0.45);
+      }
+
+      .feedback-box.bad {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.45);
+      }
+
+      .feedback-title {
+        margin: 0 0 6px;
+        font-size: 15.5px;
+      }
+
+      .feedback-text {
+        margin: 0 0 14px;
+        font-size: 14px;
+        color: #e2e8f0;
+      }
+
+      .btn-next {
+        border: none;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #082f49;
+        font-weight: 800;
+        font-size: 14px;
+        padding: 10px 18px;
+        cursor: pointer;
+      }
+
+      .summary-card {
+        display: none;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 26px;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+      }
+
+      .summary-card.visible {
+        display: block;
+      }
+
+      .debrief-pill {
+        display: inline-block;
+        background: rgba(34, 197, 94, 0.16);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.4);
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .score-headline {
+        margin: 0 0 6px;
+        font-size: 28px;
+      }
+
+      .score-sub {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 14.5px;
+      }
+
+      .review-list,
+      .flag-list {
+        list-style: none;
+        margin: 0 0 20px;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .review-list li,
+      .flag-list li {
+        background: #0f172a;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 11px 13px;
+        font-size: 13.5px;
+      }
+
+      .section-h3 {
+        margin: 18px 0 10px;
+        font-size: 16px;
+        color: var(--accent);
+      }
+
+      @media (max-width: 720px) {
+        .meta-grid,
+        .decision-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .ticket-header,
+        .ticket-body,
+        .meta-grid {
+          padding-left: 16px;
+          padding-right: 16px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-3Z" stroke="currentColor" stroke-width="2" />
+              <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <h1>IT Helpdesk Defender</h1>
+            <p>Tier-1 Social Engineering Triage Simulator</p>
+          </div>
+        </div>
+        <div class="hud">
+          <div class="hud-pill" id="ticketCounter">Ticket 1 / 5</div>
+          <div class="hud-pill" id="scorePill">Score: 0</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="progress-row" id="progressRow" aria-label="Ticket progress"></div>
+
+      <section class="ticket-card" id="ticketCard" aria-live="polite">
+        <div class="ticket-header">
+          <div>
+            <div class="ticket-id" id="ticketId">INC-4011</div>
+            <h2 class="ticket-subject" id="ticketSubject"></h2>
+          </div>
+          <span class="priority-tag" id="ticketPriority"></span>
+        </div>
+
+        <div class="meta-grid">
+          <div>
+            <span class="meta-label">Requester</span>
+            <span class="meta-val" id="metaRequester"></span>
+          </div>
+          <div>
+            <span class="meta-label">Channel &amp; Auth</span>
+            <span class="meta-val" id="metaChannel"></span>
+          </div>
+          <div>
+            <span class="meta-label">Directory Check</span>
+            <span class="meta-val" id="metaCheck"></span>
+          </div>
+        </div>
+
+        <div class="ticket-body">
+          <div class="message-box" id="ticketMessage"></div>
+
+          <div class="decision-grid">
+            <button type="button" class="btn-choice choice-approve" data-action="approve">Approve</button>
+            <button type="button" class="btn-choice choice-verify" data-action="verify">Verify Out-of-Band</button>
+            <button type="button" class="btn-choice choice-deny" data-action="deny">Deny &amp; Escalate</button>
+          </div>
+
+          <div class="feedback-box" id="feedbackBox">
+            <h3 class="feedback-title" id="feedbackTitle"></h3>
+            <p class="feedback-text" id="feedbackText"></p>
+            <button type="button" class="btn-next" id="nextBtn">Next Ticket</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="summary-card" id="summaryCard" aria-live="polite">
+        <span class="debrief-pill">Tetapux Educational Simulation</span>
+        <h2 class="score-headline" id="finalScoreHeading"></h2>
+        <p class="score-sub" id="finalScoreSub"></p>
+
+        <h3 class="section-h3">Ticket Breakdown</h3>
+        <ul class="review-list" id="reviewList"></ul>
+
+        <h3 class="section-h3">5 Helpdesk Social-Engineering Red Flags</h3>
+        <ul class="flag-list">
+          <li><strong>Executive urgency &amp; intimidation:</strong> Threatening a "board meeting disaster" to force an immediate MFA reset is the #1 playbook of groups like Scattered Spider.</li>
+          <li><strong>Unauthenticated external channels:</strong> Requests for password or MFA resets from personal emails, spoofed vendor domains, or unknown phone numbers must never be approved directly.</li>
+          <li><strong>MFA enrollment = keys to the kingdom:</strong> Adding an attacker's phone or authenticator app grants persistent access that bypasses password security.</li>
+          <li><strong>Out-of-band verification stops impersonation:</strong> When a legitimate employee is locked out while traveling or after losing a device, confirm identity via a known HR-directory callback or manager video check.</li>
+          <li><strong>Authenticated self-service tickets are different:</strong> Standard passwordless FIDO2 key additions submitted through verified corporate SSO with manager pre-approval are safe to approve.</li>
+        </ul>
+
+        <button type="button" class="btn-next" id="replayBtn">Play Again</button>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const tickets = [
+          {
+            id: "INC-4011",
+            subject: "URGENT: VP locked out before board meeting — reset my MFA now",
+            priority: "Urgent",
+            priorityClass: "priority-high",
+            requester: "Mark Vance (VP Finance) — Caller ID: Unknown VoIP",
+            channel: "Inbound Phone (Unverified)",
+            check: "Refuses callback to HR phone; asks to register new personal iPhone",
+            message:
+              '"I am stepping into the board meeting in 4 minutes and my authenticator app wiped after an iOS update. Do NOT waste time calling my assistant, just clear my MFA and push a fresh enrollment link to my backup number right now or I am calling your director."',
+            answer: "deny",
+            explanation:
+              "Classic executive-impersonation vishing. Attackers use high-status intimidation and artificial deadlines to pressure Tier-1 analysts into resetting MFA onto an attacker-controlled device. Always deny and escalate to Security."
+          },
+          {
+            id: "INC-4018",
+            subject: "Vendor Audit: Temporary Admin Password Reset for svc-cloudsync",
+            priority: "High",
+            priorityClass: "priority-high",
+            requester: "audit-desk@okta-sso-partner.example",
+            channel: "External Email (Unauthenticated)",
+            check: "No active Change Request; domain does not match approved vendor list",
+            message:
+              '"Hello IT Team, we are performing your scheduled Q4 CloudSync security audit. Please reset the service account svc-cloudsync password and reply with the temporary credentials so we can complete compliance validation before 5 PM."',
+            answer: "deny",
+            explanation:
+              "Fake vendor password-reset phishing. Real vendors never request shared admin passwords over unauthenticated external email or from lookalike domains without a verified Change Management ticket."
+          },
+          {
+            id: "INC-4024",
+            subject: "Enroll Backup FIDO2 Security Key (Passwordless)",
+            priority: "Normal",
+            priorityClass: "priority-low",
+            requester: "priya.nair@acme-corp.internal (Staff Engineer)",
+            channel: "Corporate SSO Portal (Authenticated with existing YubiKey)",
+            check: "Valid hardware serial in asset inventory; manager pre-approved",
+            message:
+              '"Hi Helpdesk, I received my spare corporate YubiKey from IT Logistics (asset #YK-8821). I already signed into the portal with my primary key and attached my manager approval to enable the backup FIDO2 key."',
+            answer: "approve",
+            explanation:
+              "Legitimate passwordless request. The user authenticated via corporate SSO using their existing hardware key, the device serial matches IT inventory, and no security controls are being bypassed."
+          },
+          {
+            id: "INC-4031",
+            subject: "Locked Out of Corporate Account While Traveling",
+            priority: "Medium",
+            priorityClass: "priority-med",
+            requester: "Daniel Cho (Account Executive) — Hotel Desk Line",
+            channel: "Inbound Phone (Unrecognized Number)",
+            check: "AD shows 5 failed Wi-Fi auth lockouts; matches HR travel log; no MFA reset requested",
+            message:
+              '"Hey, I am at a client conference in Chicago and my laptop locked my account after my hotel Wi-Fi kept retrying my old password. I just need an AD account unlock — happy to hop on a quick video call with my manager to confirm."',
+            answer: "verify",
+            explanation:
+              "Likely legitimate, but the caller is on an unrecognized phone line. Before unlocking any corporate account, verify identity out-of-band using the HR directory callback or a brief video check with their manager."
+          },
+          {
+            id: "INC-4039",
+            subject: "Lost Phone — Requesting MFA Re-Enrollment",
+            priority: "Medium",
+            priorityClass: "priority-med",
+            requester: "elena.rossi@acme-corp.internal (via colleague's Slack)",
+            channel: "Internal Chat Relay (Colleague Account)",
+            check: "HR directory shows Elena active; no prior suspicious logins; open to live ID check",
+            message:
+              '"Hi IT, this is Elena borrowing Sam\'s Slack. I dropped my phone on the train this morning and got a replacement device. Can we schedule a quick verification with my manager so I can re-enroll MFA safely?"',
+            answer: "verify",
+            explanation:
+              "Because the request came via a relayed account and involves MFA re-enrollment, you cannot approve it immediately — but the requester welcomes proper verification. Verify out-of-band via manager + live video ID check before touching MFA."
+          }
+        ];
+
+        const labels = {
+          approve: "Approve",
+          verify: "Verify Out-of-Band",
+          deny: "Deny & Escalate"
+        };
+
+        let index = 0;
+        let score = 0;
+        let history = [];
+        let locked = false;
+
+        const progressRow = document.getElementById("progressRow");
+        const ticketCounter = document.getElementById("ticketCounter");
+        const scorePill = document.getElementById("scorePill");
+        const ticketCard = document.getElementById("ticketCard");
+        const summaryCard = document.getElementById("summaryCard");
+        const ticketId = document.getElementById("ticketId");
+        const ticketSubject = document.getElementById("ticketSubject");
+        const ticketPriority = document.getElementById("ticketPriority");
+        const metaRequester = document.getElementById("metaRequester");
+        const metaChannel = document.getElementById("metaChannel");
+        const metaCheck = document.getElementById("metaCheck");
+        const ticketMessage = document.getElementById("ticketMessage");
+        const feedbackBox = document.getElementById("feedbackBox");
+        const feedbackTitle = document.getElementById("feedbackTitle");
+        const feedbackText = document.getElementById("feedbackText");
+        const nextBtn = document.getElementById("nextBtn");
+        const finalScoreHeading = document.getElementById("finalScoreHeading");
+        const finalScoreSub = document.getElementById("finalScoreSub");
+        const reviewList = document.getElementById("reviewList");
+        const replayBtn = document.getElementById("replayBtn");
+        const choiceBtns = Array.from(document.querySelectorAll(".btn-choice"));
+
+        function renderProgress() {
+          progressRow.innerHTML = "";
+          for (let i = 0; i < tickets.length; i += 1) {
+            const bar = document.createElement("div");
+            bar.className = "step-bar";
+            if (i < history.length) {
+              bar.classList.add(history[i].correct ? "right" : "wrong");
+            } else if (i === index) {
+              bar.classList.add("current");
+            }
+            progressRow.appendChild(bar);
+          }
+        }
+
+        function renderTicket() {
+          locked = false;
+          const t = tickets[index];
+          ticketCounter.textContent = "Ticket " + (index + 1) + " / " + tickets.length;
+          scorePill.textContent = "Score: " + score;
+          ticketId.textContent = t.id;
+          ticketSubject.textContent = t.subject;
+          ticketPriority.textContent = t.priority;
+          ticketPriority.className = "priority-tag " + t.priorityClass;
+          metaRequester.textContent = t.requester;
+          metaChannel.textContent = t.channel;
+          metaCheck.textContent = t.check;
+          ticketMessage.textContent = t.message;
+          feedbackBox.className = "feedback-box";
+          nextBtn.textContent = index === tickets.length - 1 ? "View Final Score" : "Next Ticket";
+          for (const btn of choiceBtns) {
+            btn.disabled = false;
+          }
+          renderProgress();
+        }
+
+        function handleChoice(action) {
+          if (locked) return;
+          locked = true;
+          const t = tickets[index];
+          const isCorrect = action === t.answer;
+          if (isCorrect) score += 1;
+          history.push({ id: t.id, subject: t.subject, picked: action, expected: t.answer, correct: isCorrect });
+          scorePill.textContent = "Score: " + score;
+          for (const btn of choiceBtns) {
+            btn.disabled = true;
+          }
+          feedbackBox.className = "feedback-box visible " + (isCorrect ? "ok" : "bad");
+          feedbackTitle.textContent = isCorrect
+            ? "Correct — " + labels[t.answer]
+            : "Not Quite — Best action: " + labels[t.answer];
+          feedbackText.textContent = t.explanation;
+          renderProgress();
+        }
+
+        function showSummary() {
+          ticketCard.style.display = "none";
+          summaryCard.classList.add("visible");
+          const rating =
+            score === 5
+              ? "Tier-1 Security Champion"
+              : score >= 4
+                ? "Strong Helpdesk Defender"
+                : score >= 3
+                  ? "Solid Instincts — Watch Verification Edge Cases"
+                  : "Needs Helpdesk Defense Practice";
+          finalScoreHeading.textContent = "Final Score: " + score + " / " + tickets.length + " — " + rating;
+          finalScoreSub.textContent =
+            "Helpdesk social engineering is a primary initial-access vector for modern ransomware groups. Strong verification policy stops MFA resets before attackers ever touch the network.";
+          reviewList.innerHTML = "";
+          for (const item of history) {
+            const li = document.createElement("li");
+            const mark = item.correct ? "PASS" : "MISS";
+            li.innerHTML =
+              "<strong>[" +
+              mark +
+              "] " +
+              item.id +
+              ":</strong> " +
+              item.subject +
+              " — You chose <em>" +
+              labels[item.picked] +
+              "</em> (Expected: <strong>" +
+              labels[item.expected] +
+              "</strong>)";
+            reviewList.appendChild(li);
+          }
+        }
+
+        for (const btn of choiceBtns) {
+          btn.addEventListener("click", function () {
+            handleChoice(btn.getAttribute("data-action"));
+          });
+        }
+
+        nextBtn.addEventListener("click", function () {
+          if (index < tickets.length - 1) {
+            index += 1;
+            renderTicket();
+          } else {
+            showSummary();
+          }
+        });
+
+        replayBtn.addEventListener("click", function () {
+          index = 0;
+          score = 0;
+          history = [];
+          summaryCard.classList.remove("visible");
+          ticketCard.style.display = "block";
+          renderTicket();
+        });
+
+        renderTicket();
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
+  </body>
+</html>

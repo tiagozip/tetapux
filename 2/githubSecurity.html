@@ -13,6 +13,7 @@
       min-height: 100vh;
       padding: 40px 20px;
       color: #1f2328;
+      overflow-x: hidden;
     }
     .email-wrap {
       max-width: 560px;
@@ -38,6 +39,7 @@
       align-items: center;
       justify-content: center;
       font-size: 18px;
+      flex-shrink: 0;
     }
     .gh-name { color: #fff; font-size: 16px; font-weight: 600; }
     .email-body { padding: 28px 24px; }
@@ -71,17 +73,18 @@
       overflow: hidden;
       margin-bottom: 18px;
       font-size: 13px;
+      border-collapse: collapse;
     }
     .details-table tr { border-bottom: 1px solid #d0d7de; }
     .details-table tr:last-child { border-bottom: none; }
-    .details-table td { padding: 10px 14px; }
+    .details-table td { padding: 10px 14px; vertical-align: top; }
     .details-table td:first-child {
       font-weight: 500;
       color: #1f2328;
-      width: 120px;
+      width: 112px;
       background: #f6f8fa;
     }
-    .details-table td:last-child { color: #57606a; }
+    .details-table td:last-child { color: #57606a; overflow-wrap: anywhere; }
     .flag-emoji { font-size: 16px; }
     .btn-primary {
       display: block;
@@ -96,10 +99,12 @@
       font-weight: 600;
       cursor: pointer;
       text-align: center;
+      text-decoration: none;
       margin-bottom: 14px;
       transition: background 0.15s;
     }
     .btn-primary:hover { background: #a40e26; }
+    .btn-primary:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
     .btn-secondary {
       display: block;
       width: 100%;
@@ -112,17 +117,39 @@
       font-weight: 500;
       cursor: pointer;
       text-align: center;
-      color: #57606a;
+      text-decoration: none;
+      color: #1f2328;
       margin-bottom: 14px;
+      transition: background 0.15s;
     }
+    .btn-secondary:hover { background: #eaeef2; }
+    .btn-secondary:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
+    .btn-gh-green {
+      display: block;
+      width: 100%;
+      padding: 10px 14px;
+      background: #1f883d;
+      color: #fff;
+      border: 1px solid rgba(31,35,40,0.15);
+      border-radius: 6px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-gh-green:hover { background: #1a7f37; }
+    .btn-gh-green:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
     .divider { border: none; border-top: 1px solid #d0d7de; margin: 18px 0; }
-    .small { font-size: 12px; color: #8b949e; line-height: 1.5; }
+    .small { font-size: 12px; color: #6e7781; line-height: 1.5; }
     .email-footer {
       padding: 16px 24px;
       background: #f6f8fa;
       border-top: 1px solid #d0d7de;
       font-size: 12px;
-      color: #8b949e;
+      color: #6e7781;
       text-align: center;
       line-height: 1.5;
     }
@@ -131,20 +158,30 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.5);
+      background: rgba(31,35,40,0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       z-index: 100;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      overflow-y: auto;
     }
+    .modal-overlay.open { display: flex; }
     .modal {
       background: #fff;
+      border: 1px solid #d0d7de;
       border-radius: 12px;
       max-width: 400px;
       width: 100%;
       overflow: hidden;
-      box-shadow: 0 8px 40px rgba(0,0,0,0.2);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.22);
+      animation: fadeUp 0.2s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .modal-header {
       background: #24292f;
@@ -173,21 +210,118 @@
       font: inherit;
       font-size: 14px;
       background: #f6f8fa;
+      color: #1f2328;
     }
     .form-group input:focus { outline: none; border-color: #0969da; box-shadow: 0 0 0 3px rgba(9,105,218,0.15); }
     .modal .btn-primary { margin-top: 4px; margin-bottom: 0; }
     .modal-footer {
-      padding: 12px 20px;
       border-top: 1px solid #d0d7de;
-      text-align: center;
     }
-    .modal-footer a { font-size: 12px; color: #0969da; text-decoration: none; cursor: pointer; }
+    .modal-cancel-btn {
+      display: block;
+      width: 100%;
+      padding: 12px 20px;
+      background: #fff;
+      border: none;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: #0969da;
+      cursor: pointer;
+    }
+    .modal-cancel-btn:hover { background: #f6f8fa; }
+
+    .debrief-modal { max-width: 470px; }
+    .debrief-header {
+      background: #24292f;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .debrief-header-title { color: #fff; font-size: 14px; font-weight: 600; }
+    .debrief-pill {
+      background: rgba(56,139,253,0.2);
+      color: #79c0ff;
+      border: 1px solid rgba(56,139,253,0.35);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .debrief-body { padding: 22px; }
+    .debrief-body h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+    .debrief-body p { font-size: 13px; color: #57606a; line-height: 1.55; margin-bottom: 16px; }
+    .debrief-box {
+      background: #f6f8fa;
+      border: 1px solid #d0d7de;
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .debrief-box-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1f2328;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .debrief-list li {
+      font-size: 13px;
+      color: #24292f;
+      line-height: 1.5;
+      padding-left: 14px;
+      position: relative;
+    }
+    .debrief-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #1f883d;
+    }
+    .debrief-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .debrief-actions .btn-secondary,
+    .debrief-actions .btn-gh-green {
+      flex: 1;
+      min-width: 130px;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 16px 10px; }
+      .email-body { padding: 20px 16px; }
+      .details-table td:first-child { width: 92px; padding: 10px; }
+      .details-table td:last-child { padding: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="email-wrap">
     <div class="email-header">
-      <div class="gh-logo">🐙</div>
+      <div class="gh-logo" aria-hidden="true">🐙</div>
       <div class="gh-name">GitHub</div>
     </div>
     <div class="email-body">
@@ -196,20 +330,20 @@
       <p>We detected a sign-in to your GitHub account from a new device that we don't recognize. If this was you, you can safely ignore this email.</p>
 
       <div class="alert-box">
-        <span class="icon">⚠️</span>
+        <span class="icon" aria-hidden="true">⚠️</span>
         <div class="text">If you did <b>not</b> authorize this sign-in, your account may be compromised. We strongly recommend you secure your account immediately.</div>
       </div>
 
       <table class="details-table">
         <tr><td>Date</td><td id="dateCell">—</td></tr>
-        <tr><td>Location</td><td><span class="flag-emoji">🇷🇺</span> Moscow, Russia</td></tr>
+        <tr><td>Location</td><td><span class="flag-emoji" aria-hidden="true">🇷🇺</span> Moscow, Russia</td></tr>
         <tr><td>IP Address</td><td id="ipCell">—</td></tr>
         <tr><td>Device</td><td>Linux / Firefox 128.0</td></tr>
         <tr><td>Action</td><td>Accessed repositories, SSH keys, and personal access tokens</td></tr>
       </table>
 
-      <button class="btn-primary" onclick="openModal()">Secure your account</button>
-      <button class="btn-secondary" onclick="openModal()">Review security log</button>
+      <button type="button" class="btn-primary" id="secureBtn">Secure your account</button>
+      <button type="button" class="btn-secondary" id="reviewBtn">Review security log</button>
 
       <hr class="divider">
       <p class="small">If you did authorize this sign-in, no further action is needed. For your protection, we recommend enabling two-factor authentication if you haven't already.</p>
@@ -222,26 +356,54 @@
   </div>
 
   <div class="modal-overlay" id="modal">
-    <div class="modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ghLoginTitle">
       <div class="modal-header">
-        <div class="gh-logo">🐙</div>
+        <div class="gh-logo" aria-hidden="true">🐙</div>
         <span>Verify your identity</span>
       </div>
       <div class="modal-body">
-        <h3>Confirm your identity</h3>
+        <h3 id="ghLoginTitle">Confirm your identity</h3>
         <div class="sub">To secure your account, please verify your GitHub credentials.</div>
-        <div class="form-group">
-          <label>Username or email</label>
-          <input type="text" placeholder="username or email" autocomplete="off" />
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" placeholder="password" autocomplete="off" />
-        </div>
-        <button class="btn-primary" onclick="alert('This is a Tetapux demo. Your credentials were not sent anywhere.')">Sign in</button>
+        <form id="ghLoginForm" novalidate>
+          <div class="form-group">
+            <label for="ghUser">Username or email</label>
+            <input type="text" id="ghUser" placeholder="username or email" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="ghPass">Password</label>
+            <input type="password" id="ghPass" placeholder="password" autocomplete="off">
+          </div>
+          <button type="submit" class="btn-primary">Sign in</button>
+        </form>
       </div>
       <div class="modal-footer">
-        <a onclick="document.getElementById('modal').style.display='none'">Cancel</a>
+        <button type="button" class="modal-cancel-btn" id="cancelGhBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="debriefOverlay">
+    <div class="modal debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-header">
+        <span class="debrief-header-title">Tetapux</span>
+        <span class="debrief-pill">Educational Debrief</span>
+      </div>
+      <div class="debrief-body">
+        <h3 id="debriefTitle">Nothing was sent</h3>
+        <p>This page simulates a developer-targeted GitHub security alert phishing scam. Any credentials entered were cleared immediately and never left your browser.</p>
+        <div class="debrief-box">
+          <div class="debrief-box-title">Red flags to spot</div>
+          <ul class="debrief-list">
+            <li><strong>High-stakes panic copy:</strong> threatening that "repositories, SSH keys, and personal access tokens" were accessed from Moscow is designed to rush you into signing in.</li>
+            <li><strong>Generic greeting:</strong> "Hi there," never names your actual GitHub <code>@username</code>.</li>
+            <li><strong>Same credential trap on every button:</strong> both "Secure your account" and "Review security log" open an unofficial sign-in popup.</li>
+            <li><strong>Safe habit:</strong> navigate manually to <code>github.com/settings/security-log</code> and use passkeys or hardware 2FA so phished passwords alone cannot take over your account.</li>
+          </ul>
+        </div>
+        <div class="debrief-actions">
+          <button type="button" class="btn-secondary" id="debriefCloseBtn">Close</button>
+          <a class="btn-gh-green" href="/tetapux/">Back to Tetapux</a>
+        </div>
       </div>
     </div>
   </div>
@@ -250,16 +412,74 @@
     const now = new Date();
     now.setMinutes(now.getMinutes() - Math.floor(Math.random() * 30 + 5));
     document.getElementById("dateCell").textContent = now.toLocaleString("en-US", {
-      weekday: "short", year: "numeric", month: "short", day: "numeric",
-      hour: "numeric", minute: "2-digit", hour12: true
+      weekday: "short",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
     });
     document.getElementById("ipCell").textContent =
-      `${Math.floor(Math.random()*223+1)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+      `${Math.floor(Math.random() * 223 + 1)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+
+    const modalOverlay = document.getElementById("modal");
+    const ghForm = document.getElementById("ghLoginForm");
+    const userInput = document.getElementById("ghUser");
+    const passInput = document.getElementById("ghPass");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+
+    function clearInputs() {
+      userInput.value = "";
+      passInput.value = "";
+    }
 
     function openModal() {
-      document.getElementById("modal").style.display = "flex";
+      clearInputs();
+      modalOverlay.classList.add("open");
+      userInput.focus();
     }
-    document.addEventListener("contextmenu", e => e.preventDefault());
+
+    function closeModal() {
+      clearInputs();
+      modalOverlay.classList.remove("open");
+    }
+
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefOverlay.classList.remove("open");
+    }
+
+    document.getElementById("secureBtn").addEventListener("click", openModal);
+    document.getElementById("reviewBtn").addEventListener("click", openModal);
+    document.getElementById("cancelGhBtn").addEventListener("click", closeModal);
+
+    ghForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      closeModal();
+      openDebrief();
+    });
+
+    modalOverlay.addEventListener("click", (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (debriefOverlay.classList.contains("open")) closeDebrief();
+      if (modalOverlay.classList.contains("open")) closeModal();
+    });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>
 </body>

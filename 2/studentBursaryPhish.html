@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CampusNet Student Portal — STEM Grant Disbursement</title>
+    <style>
+      :root {
+        --navy: #0f2444;
+        --navy-deep: #09172d;
+        --gold: #c6962c;
+        --gold-soft: #fbf5e6;
+        --bg: #f2f5f9;
+        --card: #ffffff;
+        --text: #152238;
+        --muted: #5b697e;
+        --border: #dce3ee;
+        --danger: #b91c1c;
+        --danger-bg: #fef2f2;
+        --ok: #15803d;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        line-height: 1.5;
+      }
+
+      .browser-strip {
+        background: #e5eaf2;
+        border-bottom: 1px solid #cfd8e6;
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .url-pill {
+        width: 100%;
+        max-width: 720px;
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12.5px;
+        color: #334155;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+
+      .topbar {
+        background: var(--navy);
+        color: #fff;
+        border-bottom: 3px solid var(--gold);
+      }
+
+      .topbar-inner {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 20px;
+        letter-spacing: 0.01em;
+      }
+
+      .brand-sub {
+        margin: 2px 0 0;
+        font-size: 12.5px;
+        color: #c7d4e8;
+      }
+
+      .term-badge {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 12px;
+        color: #eef3fb;
+      }
+
+      .main-wrap {
+        max-width: 980px;
+        margin: 28px auto 48px;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 10px 28px rgba(15, 36, 68, 0.06);
+      }
+
+      .countdown-banner {
+        background: var(--danger-bg);
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .countdown-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--danger);
+      }
+
+      .countdown-desc {
+        font-size: 12.5px;
+        color: #7f1d1d;
+        margin-top: 2px;
+      }
+
+      .countdown-clock {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--danger);
+        background: #fff;
+        border: 1px solid #fca5a5;
+        border-radius: 8px;
+        padding: 6px 10px;
+        white-space: nowrap;
+      }
+
+      .grant-amount {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 34px;
+        font-weight: 700;
+        color: var(--navy);
+        margin: 6px 0 4px;
+      }
+
+      .grant-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e3a5f;
+      }
+
+      .grant-lead {
+        margin: 10px 0 18px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .summary-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13.5px;
+      }
+
+      .summary-table tr {
+        border-top: 1px solid var(--border);
+      }
+
+      .summary-table td {
+        padding: 10px 0;
+      }
+
+      .summary-table td:first-child {
+        color: var(--muted);
+      }
+
+      .summary-table td:last-child {
+        text-align: right;
+        font-weight: 600;
+      }
+
+      .status-pill {
+        display: inline-block;
+        background: var(--gold-soft);
+        color: #8a6110;
+        border: 1px solid #e7cf91;
+        border-radius: 999px;
+        padding: 2px 10px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .form-heading {
+        margin: 0 0 6px;
+        font-size: 19px;
+        color: var(--navy);
+      }
+
+      .form-sub {
+        margin: 0 0 18px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .section-tag {
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #475569;
+        margin: 16px 0 10px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .field {
+        margin-bottom: 13px;
+      }
+
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #27364f;
+        margin-bottom: 5px;
+      }
+
+      .field input {
+        width: 100%;
+        height: 40px;
+        border: 1px solid #c5d1e2;
+        border-radius: 7px;
+        padding: 0 12px;
+        font-size: 14px;
+        color: var(--text);
+        background: #fff;
+      }
+
+      .field input:focus {
+        outline: 2px solid #2563eb;
+        border-color: transparent;
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+      }
+
+      .btn-primary {
+        flex: 1;
+        min-width: 180px;
+        height: 44px;
+        border: none;
+        border-radius: 8px;
+        background: var(--navy);
+        color: #fff;
+        font-weight: 700;
+        font-size: 14.5px;
+        cursor: pointer;
+        transition: background 150ms ease;
+      }
+
+      .btn-primary:hover {
+        background: #173561;
+      }
+
+      .btn-outline {
+        height: 44px;
+        padding: 0 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #fff;
+        color: #334155;
+        font-weight: 600;
+        font-size: 13.5px;
+        cursor: pointer;
+      }
+
+      .btn-outline:hover {
+        background: #f8fafc;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(9, 23, 45, 0.72);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 40;
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-card {
+        width: 100%;
+        max-width: 600px;
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        padding: 26px;
+        box-shadow: 0 24px 60px rgba(9, 23, 45, 0.32);
+      }
+
+      .debrief-pill {
+        display: inline-block;
+        background: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+        border-radius: 999px;
+        padding: 4px 11px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+
+      .debrief-card h2 {
+        margin: 0 0 8px;
+        font-size: 22px;
+        color: var(--navy);
+      }
+
+      .debrief-card p {
+        margin: 0 0 16px;
+        font-size: 14px;
+        color: #475569;
+      }
+
+      .flag-list {
+        list-style: none;
+        margin: 0 0 18px;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .flag-list li {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13.5px;
+        color: #1e293b;
+      }
+
+      .debrief-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .cleared-msg {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ok);
+      }
+
+      @media (max-width: 820px) {
+        .main-wrap {
+          grid-template-columns: 1fr;
+          margin-top: 18px;
+        }
+
+        .field-row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="browser-strip">
+      <div class="url-pill">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2" stroke="#64748b" stroke-width="2" />
+          <path d="M8 11V7a4 4 0 1 1 8 0v4" stroke="#64748b" stroke-width="2" />
+        </svg>
+        <span>https://campusnet-bursary-verify.example/disbursement/stem-2026</span>
+      </div>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M24 4L40 10v13c0 10.2-6.8 17.8-16 21-9.2-3.2-16-10.8-16-21V10L24 4Z" fill="#173561" stroke="#c6962c" stroke-width="2.2" />
+            <path d="M15 19l9-4 9 4-9 4-9-4Z" fill="#f5d57a" />
+            <path d="M18 22v6c0 2 2.7 3.5 6 3.5s6-1.5 6-3.5v-6" stroke="#f5d57a" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M33 19v7" stroke="#f5d57a" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <div>
+            <h1 class="brand-title">CampusNet Student Portal</h1>
+            <p class="brand-sub">Office of Student Financial Aid &amp; Bursary Services</p>
+          </div>
+        </div>
+        <div class="term-badge">Academic Year 2026–2027</div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <section class="card" aria-labelledby="grantHeading">
+        <div class="countdown-banner">
+          <div>
+            <div class="countdown-label">48-HOUR DISBURSEMENT WINDOW</div>
+            <div class="countdown-desc">Unclaimed funds revert to the general scholarship pool.</div>
+          </div>
+          <div class="countdown-clock" id="countdownClock">47:59:42</div>
+        </div>
+
+        <h2 class="grant-title" id="grantHeading">STEM Grant Pending Disbursement</h2>
+        <div class="grant-amount">$2,400.00</div>
+        <p class="grant-lead">
+          Dear Student, your enrollment record matched eligibility for the Fall 2026 STEM Excellence Bursary. Confirm your university credentials and bank routing details to release direct deposit within 24 hours.
+        </p>
+
+        <table class="summary-table">
+          <tbody>
+            <tr>
+              <td>Award Reference</td>
+              <td>BUR-2026-88419</td>
+            </tr>
+            <tr>
+              <td>Disbursement Method</td>
+              <td>ACH Direct Deposit</td>
+            </tr>
+            <tr>
+              <td>Recipient</td>
+              <td>Verified Student Account</td>
+            </tr>
+            <tr>
+              <td>Status</td>
+              <td><span class="status-pill">Action Required</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card" aria-labelledby="verifyHeading">
+        <h2 class="form-heading" id="verifyHeading">Verify Identity &amp; Deposit Account</h2>
+        <p class="form-sub">Enter your CampusNet SSO login and checking account to release your $2,400.00 grant.</p>
+
+        <form id="bursaryForm" autocomplete="off">
+          <div class="section-tag">1. UNIVERSITY CREDENTIALS</div>
+          <div class="field">
+            <label for="eduEmail">University Email (.edu)</label>
+            <input id="eduEmail" type="email" placeholder="student@university.edu" required />
+          </div>
+          <div class="field">
+            <label for="eduPass">CampusNet Password</label>
+            <input id="eduPass" type="password" placeholder="Enter your portal password" required />
+          </div>
+
+          <div class="section-tag">2. DIRECT DEPOSIT ROUTING</div>
+          <div class="field-row">
+            <div class="field">
+              <label for="bankRouting">ABA Routing Number</label>
+              <input id="bankRouting" type="text" inputmode="numeric" placeholder="9-digit routing number" required />
+            </div>
+            <div class="field">
+              <label for="bankAccount">Account Number</label>
+              <input id="bankAccount" type="text" inputmode="numeric" placeholder="Checking account number" required />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Confirm &amp; Claim $2,400</button>
+            <button type="button" class="btn-outline" id="inspectRedFlagsBtn">Inspect Red Flags</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="debrief-card">
+        <span class="debrief-pill">Tetapux Educational Simulation</span>
+        <h2 id="debriefTitle">University Bursary &amp; Direct Deposit Phishing</h2>
+        <p>
+          Student grant and tuition-refund phishing pages impersonate university portals to steal both your <code>.edu</code> SSO account and banking details in one shot. Attackers reuse stolen campus logins to pivot into payroll, email, and other students.
+        </p>
+        <ul class="flag-list">
+          <li><strong>Non-.edu lookalike domain:</strong> The address bar shows <code>campusnet-bursary-verify.example</code> instead of your university's real <code>.edu</code> domain.</li>
+          <li><strong>Credentials + banking on one page:</strong> Real financial aid portals authenticate through official campus SSO first and never ask for passwords next to bank routing fields.</li>
+          <li><strong>Artificial 48-hour forfeiture countdown:</strong> Universities do not revoke awarded scholarships on a ticking 48-hour timer.</li>
+          <li><strong>Generic greeting:</strong> "Dear Student" and "Verified Student Account" lack your actual student ID, name, or department.</li>
+          <li><strong>Direct-deposit hijacking risk:</strong> Giving away SSO credentials lets attackers silently reroute real stipends and paychecks to their own bank account.</li>
+        </ul>
+        <div class="debrief-footer">
+          <span class="cleared-msg">All form fields were cleared locally. Nothing was transmitted.</span>
+          <button type="button" class="btn-primary" id="closeDebriefBtn" style="flex: 0 0 auto; min-width: 130px; height: 40px;">Back to Demo</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const clockEl = document.getElementById("countdownClock");
+        const form = document.getElementById("bursaryForm");
+        const inspectBtn = document.getElementById("inspectRedFlagsBtn");
+        const debriefModal = document.getElementById("debriefModal");
+        const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+        const inputs = [
+          document.getElementById("eduEmail"),
+          document.getElementById("eduPass"),
+          document.getElementById("bankRouting"),
+          document.getElementById("bankAccount"),
+        ];
+
+        let remaining = 47 * 3600 + 59 * 60 + 42;
+        setInterval(function () {
+          if (remaining > 0) {
+            remaining -= 1;
+            const hrs = String(Math.floor(remaining / 3600)).padStart(2, "0");
+            const mins = String(Math.floor((remaining % 3600) / 60)).padStart(2, "0");
+            const secs = String(remaining % 60).padStart(2, "0");
+            clockEl.textContent = hrs + ":" + mins + ":" + secs;
+          }
+        }, 1000);
+
+        function clearInputs() {
+          for (const input of inputs) {
+            input.value = "";
+          }
+        }
+
+        function openDebrief() {
+          clearInputs();
+          debriefModal.classList.add("open");
+          closeDebriefBtn.focus();
+        }
+
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          openDebrief();
+        });
+
+        inspectBtn.addEventListener("click", openDebrief);
+
+        closeDebriefBtn.addEventListener("click", function () {
+          debriefModal.classList.remove("open");
+        });
+
+        window.addEventListener("keydown", function (event) {
+          if (event.key === "Escape") {
+            debriefModal.classList.remove("open");
+          }
+        });
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
+  </body>
+</html>
