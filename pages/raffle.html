@@ -1,151 +1,446 @@
 <!DOCTYPE html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Congratulations!</title>
     <style>
-        * {
-            font-family: Roboto, Arial, Helvetica, sans-serif
-        }
+      * {
+        box-sizing: border-box;
+      }
 
-        body {
-            max-width: 600px;
-            margin: 2em auto;
-            line-height: 1.5;
-        }
+      body {
+        font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 20px 16px 64px;
+        line-height: 1.5;
+        color: #18181b;
+        background-color: #ffffff;
+      }
 
-        .top {
-            background-color: #E82C2A;
-            color: white;
-            padding: 5px;
-            text-align: center;
-            margin-bottom: 1em;
-        }
+      .top {
+        background-color: #e82c2a;
+        color: #ffffff;
+        padding: 10px 14px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 18px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+      }
 
-        .boxes {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 30px;
-        }
+      .prize-card {
+        display: flex;
+        justify-content: center;
+        margin: 16px 0;
+      }
 
-        .boxes button {
-            width: 130px;
-            height: 130px;
-            cursor: pointer;
-            background-color: transparent;
-            background-image: url("https://i.postimg.cc/Y0WTdV1k/Image-from-Google-Search.jpg");
-            border: none;
-            background-size: 100%;
-            background-repeat: no-repeat;
-            background-position: center;
-            transition: all .2s;
-        }
+      .prize-svg {
+        width: min(240px, 75vw);
+        height: auto;
+        border-radius: 16px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+      }
 
-        .boxes button:hover {
-            transform: scale(1.2)
-        }
+      .countdown-flash {
+        color: #dc2626;
+      }
 
-        canvas#tsparticles {
-            position: fixed;
-            top: 0px;
-            left: 0px;
-            right: 0px;
-            bottom: 0px;
-            pointer-events: none;
-        }
+      .boxes-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        max-width: 420px;
+        margin: 20px auto 0;
+      }
 
-        img {
-            width: 300px;
-            border-radius: 20px;
-            margin: 0px auto;
-            max-width: 300px;
+      .gift-btn {
+        aspect-ratio: 1 / 1;
+        width: 100%;
+        padding: 10px;
+        cursor: pointer;
+        background-color: #fef2f2;
+        border: 2px solid #fecaca;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
+      }
+
+      .gift-btn:hover:not(:disabled) {
+        transform: scale(1.06);
+        border-color: #ef4444;
+      }
+
+      .gift-btn:focus-visible {
+        outline: 2px solid #e82c2a;
+        outline-offset: 2px;
+      }
+
+      .gift-btn:disabled {
+        cursor: default;
+        transform: scale(0.94);
+      }
+
+      .gift-btn.miss {
+        background-color: #f4f4f5;
+        border-color: #d4d4d8;
+      }
+
+      .gift-btn.win {
+        background-color: #dcfce7;
+        border-color: #22c55e;
+      }
+
+      .gift-btn svg {
+        width: 78%;
+        height: 78%;
+        display: block;
+      }
+
+      #confetti-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 9998;
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.64);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-card {
+        width: min(480px, 100%);
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        background: #ffffff;
+        color: #18181b;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #fee2e2;
+        color: #b91c1c;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .debrief-card h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        line-height: 1.3;
+      }
+
+      .debrief-card p {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #3f3f46;
+      }
+
+      .debrief-card ul {
+        margin: 0 0 18px;
+        padding-left: 20px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #27272a;
+      }
+
+      .debrief-card li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid #d4d4d8;
+        background: #ffffff;
+        color: #18181b;
+      }
+
+      .debrief-btn-primary {
+        background: #e82c2a;
+        border-color: #e82c2a;
+        color: #ffffff;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .gift-btn {
+          transition: none;
         }
+      }
     </style>
-</head>
+  </head>
 
-<body>
-    <div class="top">Congratulations!</div>
-    <p>Dear user,<br>Congratulations! You're our millionth visitor and have been randomly selected to enter this survey.
-        It only takes a minute and you may win a prize: <b>iPhone 16 Pro Max</b>.</p> <img
-        src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2F149426355.v2.pressablecdn.com%2Fwp-content%2Fuploads%2F2023%2F10%2Fiphone-15-6c.jpg&f=1&nofb=1&ipt=6cc1a2ca1073ab54fdbb7484a22946d5ab7fbdebc8957e77dbe0d3c592867616&ipo=images">
+  <body>
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-    <p>You only have <b><span id="countdown">2:30</span></b> left to participate and win this fabulous prize!</p>
-    <p>To start, click on the correct box! Tries left: <span id="tries">5</span></p>
+    <div class="top" id="banner">Congratulations!</div>
 
-    <div class="boxes">
-        <button></button>
-        <button></button>
-        <button></button>
+    <p>
+      Dear user,<br />
+      Congratulations! You're our millionth visitor and have been randomly selected to enter this survey. It only takes a minute and you may win a prize: <b>iPhone 16 Pro Max</b>.
+    </p>
+
+    <div class="prize-card">
+      <svg class="prize-svg" viewBox="0 0 260 170" role="img" aria-label="Illustrated smartphone prize">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#18181b" />
+            <stop offset="100%" stop-color="#3f3f46" />
+          </linearGradient>
+          <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f97316" />
+            <stop offset="50%" stop-color="#ec4899" />
+            <stop offset="100%" stop-color="#6366f1" />
+          </linearGradient>
+        </defs>
+        <rect width="260" height="170" rx="16" fill="url(#bgGrad)" />
+        <rect x="64" y="16" width="66" height="138" rx="12" fill="#d4d4d8" />
+        <rect x="68" y="20" width="58" height="130" rx="9" fill="#27272a" />
+        <rect x="73" y="26" width="26" height="26" rx="7" fill="#3f3f46" />
+        <circle cx="80" cy="33" r="5" fill="#18181b" stroke="#71717a" stroke-width="1.5" />
+        <circle cx="80" cy="45" r="5" fill="#18181b" stroke="#71717a" stroke-width="1.5" />
+        <circle cx="92" cy="39" r="5" fill="#18181b" stroke="#71717a" stroke-width="1.5" />
+        <rect x="134" y="16" width="66" height="138" rx="12" fill="#d4d4d8" />
+        <rect x="138" y="20" width="58" height="130" rx="9" fill="url(#screenGrad)" />
+        <rect x="157" y="25" width="20" height="5" rx="2.5" fill="#09090b" />
+        <text x="167" y="92" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700" font-family="sans-serif">PRO MAX</text>
+      </svg>
     </div>
-    <div class="boxes">
-        <button></button>
-        <button></button>
-        <button></button>
-    </div>
-    <div class="boxes">
-        <button></button>
-        <button></button>
-        <button></button>
-    </div>
-</body><script src="/tetapux/disclaimer.js" async></script>
-<script src="https://cdn.jsdelivr.net/npm/js-confetti@latest/dist/js-confetti.browser.js"></script>
-<script>
-    const jsConfetti = new JSConfetti();
 
-    let i = 0;
-    document.querySelectorAll('button').forEach(button => {
-        button.addEventListener('click', () => {
-            document.querySelector("#tries").innerText = 4 - i;
-            if (i === 4) {
-                jsConfetti.addConfetti();
-                button.style.backgroundImage = 'url("https://upload.wikimedia.org/wikipedia/commons/a/ac/Approve_icon.svg")';
-                button.style.pointerEvents = "none";
-                button.style.transform = "scale(0.8)";
-                setTimeout(function () {
-                    button.style.backgroundImage = 'url("https://upload.wikimedia.org/wikipedia/commons/9/92/Loading_icon_cropped.gif")';
-                }, 2000);
-                setTimeout(function () {
+    <p>
+      You only have <b><span id="countdown">2:30</span></b> left to participate and win this fabulous prize!
+    </p>
+    <p>
+      To start, click on the correct box! Tries left: <b id="tries">5</b>
+    </p>
 
-                    location.href = "/tetapux/pages/raffle-2.html"
-                }, 3000)
-                return;
+    <div class="boxes-grid" id="boxes-grid">
+      <button type="button" class="gift-btn" aria-label="Gift box 1"></button>
+      <button type="button" class="gift-btn" aria-label="Gift box 2"></button>
+      <button type="button" class="gift-btn" aria-label="Gift box 3"></button>
+      <button type="button" class="gift-btn" aria-label="Gift box 4"></button>
+      <button type="button" class="gift-btn" aria-label="Gift box 5"></button>
+      <button type="button" class="gift-btn" aria-label="Gift box 6"></button>
+      <button type="button" class="gift-btn" aria-label="Gift box 7"></button>
+      <button type="button" class="gift-btn" aria-label="Gift box 8"></button>
+      <button type="button" class="gift-btn" aria-label="Gift box 9"></button>
+    </div>
+
+    <div
+      class="debrief-backdrop"
+      id="debrief-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debrief-title"
+    >
+      <div class="debrief-card">
+        <span class="debrief-badge">Tetapux educational debrief</span>
+        <h2 id="debrief-title">You always "win" on the last try</h2>
+        <p id="debrief-summary">
+          Every box you clicked was rigged: the script guarantees four misses and a win on your 5th click, no matter which boxes you pick.
+        </p>
+        <ul>
+          <li>"Millionth visitor" giveaways are never real; everyone who loads the page sees the exact same message.</li>
+          <li>The flashing 2:30 countdown creates artificial urgency so you rush into the next step without checking the URL.</li>
+          <li>After the rigged win, real prize scams ask for a "small shipping fee" on a credit card, harvest personal info, or push notification spam.</li>
+        </ul>
+        <div class="debrief-actions">
+          <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+          <button type="button" class="debrief-btn debrief-btn-primary" id="close-debrief">
+            Play again
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const GIFT_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="26" width="44" height="30" rx="4" fill="#ef4444"/><rect x="6" y="18" width="52" height="10" rx="3" fill="#dc2626"/><rect x="28" y="18" width="8" height="38" fill="#fbbf24"/><rect x="10" y="37" width="44" height="7" fill="#fbbf24"/><path d="M32 18C26 8 16 10 18 16c1.5 4 10 2 14 2zm0 0c6-10 16-8 14-2-1.5 4-10 2-14 2z" fill="#f59e0b"/></svg>`;
+        const CROSS_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#e4e4e7"/><path d="M22 22l20 20M42 22L22 42" stroke="#71717a" stroke-width="6" stroke-linecap="round"/></svg>`;
+        const CHECK_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="#22c55e"/><path d="M20 33l8 8 16-18" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+
+        const buttons = Array.from(document.querySelectorAll(".gift-btn"));
+        const triesEl = document.getElementById("tries");
+        const countdownEl = document.getElementById("countdown");
+        const bannerEl = document.getElementById("banner");
+        const debriefModal = document.getElementById("debrief-modal");
+        const debriefSummary = document.getElementById("debrief-summary");
+        const closeDebriefBtn = document.getElementById("close-debrief");
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+
+        let clicks = 0;
+        let timeLeft = 150;
+        let timerId = null;
+        let flashId = null;
+        let winModalTimer = null;
+
+        function launchConfetti() {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          const colors = ["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7"];
+          const pieces = Array.from({ length: 70 }, () => ({
+            x: Math.random() * canvas.width,
+            y: -20 - Math.random() * 120,
+            w: 7 + Math.random() * 6,
+            h: 4 + Math.random() * 5,
+            vx: (Math.random() - 0.5) * 4,
+            vy: 3 + Math.random() * 4,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.2,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          }));
+
+          let frame = 0;
+          function tick() {
+            frame++;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of pieces) {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.rot += p.vr;
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
             }
-            i++;
-            button.style.backgroundImage = 'url("https://i.postimg.cc/nhT17k6L/Cross-Icon-SVG.png")';
-            button.style.pointerEvents = "none";
-            button.style.transform = "scale(0.8)";
-        });
-    });
-
-    let timeLeft = 150;
-
-    function updateCountdown() {
-        let minutes = Math.floor(timeLeft / 60);
-        let seconds = timeLeft % 60;
-        document.getElementById("countdown").innerText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
-
-        document.getElementById("countdown").style.color = "red";
-        setTimeout(function () {
-            document.getElementById("countdown").style.color = "black";
-        }, 500)
-
-        if (timeLeft > 0) {
-            timeLeft--;
-            setTimeout(updateCountdown, 1000);
-        } else {
-            document.querySelector(".top").innerText = "Time's up!";
-            document.querySelectorAll('button').forEach(button => {
-                button.style.pointerEvents = "none";
-                button.style.opacity = ".4"
-            });
-
+            if (frame < 110) {
+              requestAnimationFrame(tick);
+            } else {
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+          }
+          requestAnimationFrame(tick);
         }
-    }
 
-    updateCountdown();
-</script>
-</script>
+        function openDebrief(timedOut) {
+          debriefSummary.textContent = timedOut
+            ? "Even when the fake timer runs out, real prize-scam sites usually reset it on reload. The countdown only exists to pressure you into clicking fast."
+            : "Every box you clicked was rigged: the script guarantees four misses and a win on your 5th click, no matter which boxes you pick.";
+          debriefModal.classList.add("open");
+          closeDebriefBtn.focus();
+        }
+
+        function tickCountdown() {
+          const minutes = Math.floor(timeLeft / 60);
+          const seconds = String(timeLeft % 60).padStart(2, "0");
+          countdownEl.textContent = `${minutes}:${seconds}`;
+          countdownEl.classList.add("countdown-flash");
+          clearTimeout(flashId);
+          flashId = setTimeout(() => {
+            countdownEl.classList.remove("countdown-flash");
+          }, 450);
+
+          if (timeLeft > 0) {
+            timeLeft--;
+            timerId = setTimeout(tickCountdown, 1000);
+          } else {
+            bannerEl.textContent = "Time's up!";
+            buttons.forEach((btn) => {
+              btn.disabled = true;
+            });
+            openDebrief(true);
+          }
+        }
+
+        function resetGame() {
+          clearTimeout(timerId);
+          clearTimeout(flashId);
+          clearTimeout(winModalTimer);
+          clicks = 0;
+          timeLeft = 150;
+          bannerEl.textContent = "Congratulations!";
+          triesEl.textContent = "5";
+          debriefModal.classList.remove("open");
+          buttons.forEach((btn) => {
+            btn.disabled = false;
+            btn.classList.remove("miss", "win");
+            btn.innerHTML = GIFT_SVG;
+          });
+          tickCountdown();
+        }
+
+        buttons.forEach((btn) => {
+          btn.innerHTML = GIFT_SVG;
+          btn.addEventListener("click", () => {
+            if (btn.disabled) return;
+            const remaining = 4 - clicks;
+            triesEl.textContent = String(remaining);
+
+            if (clicks === 4) {
+              btn.classList.add("win");
+              btn.innerHTML = CHECK_SVG;
+              buttons.forEach((b) => {
+                b.disabled = true;
+              });
+              clearTimeout(timerId);
+              launchConfetti();
+              winModalTimer = setTimeout(() => openDebrief(false), 1200);
+              return;
+            }
+
+            clicks++;
+            btn.disabled = true;
+            btn.classList.add("miss");
+            btn.innerHTML = CROSS_SVG;
+          });
+        });
+
+        closeDebriefBtn.addEventListener("click", resetGame);
+
+        debriefModal.addEventListener("click", (event) => {
+          if (event.target === debriefModal) {
+            resetGame();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+            resetGame();
+          }
+        });
+
+        tickCountdown();
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
+  </body>
 </html>

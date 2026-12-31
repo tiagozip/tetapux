@@ -1,165 +1,188 @@
 <!DOCTYPE html>
-
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>reCAPTCHA Verification</title>
-
-    <link
-      rel="stylesheet"
-      href="https://use.fontawesome.com/releases/v5.0.0/css/all.css"
-    />
     <style>
-      .container {
-        font-family: Roboto, helvetica, arial, sans-serif;
+      * {
+        box-sizing: border-box;
       }
 
-      .m-p {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
         margin: 0;
-        padding: 0;
+        padding: 16px;
+        background-color: #f5f6f8;
+        font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+        color: #202124;
+        overflow-x: hidden;
       }
 
-      .block {
-        display: block;
+      .stage {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
       }
 
-      code {
-        font-size: 9px;
-        margin-left: 2px;
-        color: gray;
-      }
-
-      .line-normal {
-        line-height: normal;
-      }
-
-      .checkbox-window-ab1937287 {
-        height: 74px;
-        width: 300px;
+      .checkbox-window {
+        width: min(304px, 100%);
+        min-height: 76px;
+        padding: 10px 12px;
         background-color: #f9f9f9;
         border-radius: 3px;
         border: 1px solid #d3d3d3;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
       }
 
-      .checkbox-window-ab1937287 a {
-        color: #555;
-        text-decoration: none;
+      .checkbox-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
       }
 
-      .checkbox-window-ab1937287 a:hover {
-        color: #555;
-        text-decoration: underline;
-      }
-
-      .checkbox-container {
+      .checkbox-slot {
+        position: relative;
         width: 28px;
         height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
       }
 
       .checkbox {
-        position: relative;
-        background-color: #fff;
+        background-color: #ffffff;
         border-radius: 2px;
-        height: 100%;
-        width: 100%;
+        height: 28px;
+        width: 28px;
         border: 2px solid #c1c1c1;
-        margin: 21px 0 0 12px;
-        outline: none;
-        font-family: Roboto, helvetica, arial, sans-serif;
-        transition: width 500ms, height 500ms, border-radius 500ms,
-          margin-top 500ms, margin-left 500ms, opacity 700ms;
+        padding: 0;
+        cursor: pointer;
+        transition: transform 280ms ease, border-radius 280ms ease, opacity 280ms ease, border-color 150ms ease;
       }
 
       .checkbox:hover {
-        border: 2px solid #b2b2b2;
+        border-color: #9e9e9e;
       }
 
-      .im-not-a-robot {
-        position: relative;
-        left: 52px;
-        bottom: 3px;
-        font-size: 15px;
-        color: #282727;
+      .checkbox:focus-visible {
+        outline: 2px solid #1a73e8;
+        outline-offset: 2px;
       }
 
-      .captcha-logo {
-        position: relative;
-
-        left: 244px;
-        bottom: 36px;
-        width: 40px;
-        height: 45px;
-        vertical-align: baseline;
-        padding-bottom: 4px;
-      }
-
-      .checkbox-desc {
-        color: #555555;
-        position: relative;
-        font-size: 8px;
-        text-align: center;
-        bottom: 40px;
-        left: 112px;
+      .checkbox.shrinking {
+        transform: scale(0.2);
+        border-radius: 50%;
+        opacity: 0;
       }
 
       .spinner {
-        visibility: hidden;
-        position: relative;
-        top: -85px;
-        left: 12px;
-        height: 20px;
-        width: 20px;
-        border: 2px solid rgba(0, 0, 0, 0.1);
-        border-top: 2px solid #333;
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        border: 3px solid rgba(26, 115, 232, 0.18);
+        border-top-color: #1a73e8;
         border-radius: 50%;
-        visibility: hidden;
         opacity: 0;
-        transition: opacity 0.5s linear;
-        animation: spin 1s linear infinite;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 220ms ease;
+      }
+
+      .spinner.active {
+        opacity: 1;
+        visibility: visible;
+        animation: spin 0.9s linear infinite;
       }
 
       @keyframes spin {
-        0% {
+        from {
           transform: rotate(0deg);
         }
-
-        100% {
+        to {
           transform: rotate(360deg);
         }
       }
 
+      .im-not-a-robot {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 400;
+        color: #282727;
+        user-select: none;
+        cursor: pointer;
+      }
+
+      .captcha-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      .captcha-logo {
+        width: 32px;
+        height: 32px;
+        display: block;
+      }
+
+      .captcha-brand-name {
+        font-size: 10px;
+        color: #555555;
+        margin-top: 3px;
+        line-height: 1;
+      }
+
+      .checkbox-desc {
+        margin: 3px 0 0;
+        font-size: 8px;
+        color: #555555;
+        line-height: 1.2;
+      }
+
+      .checkbox-desc button {
+        background: none;
+        border: none;
+        padding: 0;
+        color: #555555;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .checkbox-desc button:hover {
+        text-decoration: underline;
+      }
+
       .verify-window {
-        font-family: Roboto, helvetica, arial, sans-serif;
-        opacity: 0;
-        position: absolute;
-        visibility: hidden;
-        margin: auto;
-        width: 310px;
-        background-color: #fff;
+        display: none;
+        width: min(332px, calc(100vw - 32px));
+        background-color: #ffffff;
         border: 1px solid #cecece;
-        -webkit-box-shadow: 5px 6px 7px -3px rgba(0, 0, 0, 0.12);
-        box-shadow: 5px 6px 7px -3px rgba(0, 0, 0, 0.12);
-        transition: opacity 400ms;
+        border-radius: 3px;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+        margin-top: 14px;
+        opacity: 0;
+        transform: translateY(-6px);
+        transition: opacity 240ms ease, transform 240ms ease;
       }
 
-      ol {
-        counter-reset: item;
-        list-style-type: none;
-        list-style-position: outside;
-        padding-left: 0;
-      }
-
-      ol li {
-        counter-increment: item;
-        margin-bottom: 10px;
-      }
-
-      ol li::before {
-        content: counter(item) ". ";
-        color: #1a73e8;
-        font-weight: bold;
-        margin-right: 10px;
-        margin-left: 10px;
+      .verify-window.open {
+        display: block;
+        opacity: 1;
+        transform: translateY(0);
       }
 
       .verify-container {
@@ -168,166 +191,337 @@
 
       .verify-header {
         background-color: #1a73e8;
-        padding: 16px 16px 24px 16px;
-        color: #fff;
-      }
-
-      .verify-header-text-small {
-        font-size: 14px;
-        line-height: normal;
+        padding: 16px 16px 20px;
+        color: #ffffff;
+        border-radius: 2px;
       }
 
       .verify-header-text-medium {
-        font-size: 16px;
+        display: block;
+        font-size: 15px;
+        line-height: 1.3;
       }
 
       .verify-header-text-big {
-        font-size: 24px;
+        display: block;
+        font-size: 23px;
         font-weight: 700;
+        line-height: 1.2;
+        margin-top: 2px;
       }
 
       .verify-main {
-        padding: 5px;
-        color: #111;
+        padding: 10px 8px 6px;
+        color: #202124;
         font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .verify-main p {
+        margin: 0 0 10px;
+      }
+
+      .verify-main ol {
+        counter-reset: item;
+        list-style-type: none;
+        padding: 0;
+        margin: 0 0 12px;
+      }
+
+      .verify-main ol li {
+        counter-increment: item;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .verify-main ol li::before {
+        content: counter(item) ".";
+        color: #1a73e8;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .win-icon {
+        width: 13px;
+        height: 13px;
+        display: inline-block;
+        vertical-align: -2px;
+        fill: #1a73e8;
+      }
+
+      .kbd {
+        display: inline-block;
+        padding: 1px 5px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #f1f3f4;
+        border: 1px solid #dadce0;
+        border-radius: 3px;
+        color: #202124;
+      }
+
+      .verify-code {
+        display: block;
+        margin-top: 6px;
+        padding: 8px 10px;
+        background: #f8f9fa;
+        border: 1px solid #e0e0e0;
+        border-radius: 3px;
+        font-size: 11px;
+        color: #5f6368;
+        word-break: break-word;
+      }
+
+      .copy-note {
+        margin: 8px 0 0;
+        font-size: 11.5px;
+        color: #137333;
       }
 
       .verify-footer {
-        border-top: 1px solid #cecece;
-        padding: 10px 7px 10px 7px;
-        color: #737373;
-        display: grid;
-        grid-template-columns: auto 102px;
-        font-size: 13px;
+        border-top: 1px solid #e0e0e0;
+        padding: 10px 12px;
+        color: #5f6368;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
       }
 
       .verify-footer-left {
-        padding: 5px;
+        line-height: 1.4;
+      }
+
+      .reset-link {
+        background: none;
+        border: none;
+        padding: 0;
+        margin-left: 6px;
+        font: inherit;
+        color: #80868b;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+
+      .reset-link:hover {
+        color: #202124;
       }
 
       .verify-verify-button {
-        text-transform: uppercase;
-        background-color: #5a89e2;
-        color: #fff;
-        text-align: center;
-        width: 100%;
-        padding: 12px 0 12px 0;
-        text-decoration: none;
+        background-color: #1a73e8;
+        color: #ffffff;
+        padding: 10px 18px;
         font-weight: 600;
-        height: min-content;
         border-radius: 3px;
-        font-size: 14px;
+        font-size: 13px;
         border: none;
-        outline: none;
-        cursor: not-allowed;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 150ms ease;
       }
 
-      body {
-        display: flex;
+      .verify-verify-button:hover {
+        background-color: #1557b0;
+      }
+
+      .verify-verify-button:focus-visible {
+        outline: 2px solid #1a73e8;
+        outline-offset: 2px;
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.64);
+        backdrop-filter: blur(4px);
+        display: none;
         align-items: center;
         justify-content: center;
-        min-height: 100vh;
-        margin: 0px;
-        padding: 0px;
-        overflow: hidden;
+        padding: 16px;
+        z-index: 9999;
       }
 
-      * {
-        box-sizing: border-box;
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-card {
+        width: min(480px, 100%);
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        background: #ffffff;
+        color: #18181b;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #e8f0fe;
+        color: #1967d2;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .debrief-card h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        line-height: 1.3;
+      }
+
+      .debrief-card p {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #3f3f46;
+      }
+
+      .debrief-card ul {
+        margin: 0 0 18px;
+        padding-left: 20px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #27272a;
+      }
+
+      .debrief-card li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid #d4d4d8;
+        background: #ffffff;
+        color: #18181b;
+      }
+
+      .debrief-btn-primary {
+        background: #1a73e8;
+        border-color: #1a73e8;
+        color: #ffffff;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .checkbox,
+        .spinner,
+        .verify-window,
+        .verify-verify-button {
+          animation: none;
+          transition: none;
+        }
       }
     </style>
   </head>
 
   <body>
-    <div class="container m-p">
-      <div
-        id="checkbox-window-ab1937287"
-        class="checkbox-window-ab1937287 m-p block"
-      >
-        <div class="checkbox-container m-p">
-          <button
-            type="button"
-            id="checkbox"
-            class="checkbox m-p line-normal"
-          ></button>
+    <div class="stage">
+      <div id="checkbox-window" class="checkbox-window">
+        <div class="checkbox-left">
+          <div class="checkbox-slot">
+            <button
+              type="button"
+              id="checkbox"
+              class="checkbox"
+              aria-label="I'm not a robot"
+            ></button>
+            <div class="spinner" id="spinner" aria-hidden="true"></div>
+          </div>
+          <label for="checkbox" class="im-not-a-robot">I'm not a robot</label>
         </div>
-        <p class="im-not-a-robot m-p line-normal">I'm not a robot</p>
-        <img
-          src="https://upload.wikimedia.org/wikipedia/commons/a/ad/RecaptchaLogo.svg"
-          class="captcha-logo line-normal"
-          alt=""
-        />
-        <br />
-        <p class="checkbox-desc m-p line-normal">
-          <a href="https://www.google.com/intl/en/policies/privacy/">Privacy</a>
-          -
-          <a href="https://www.google.com/intl/en/policies/terms/">Terms</a>
-        </p>
-        <img class="spinner" alt="" id="spinner" />
+        <div class="captcha-brand">
+          <svg class="captcha-logo" viewBox="0 0 64 64" aria-hidden="true">
+            <path
+              d="M32 8a24 24 0 0 1 20.5 11.5l-6.2 4.3A16.5 16.5 0 0 0 32 15.5V8z"
+              fill="#1c3aa9"
+            />
+            <path
+              d="M52.5 19.5A24 24 0 0 1 44 53l-4.2-6.3a16.5 16.5 0 0 0 6.5-22.9l6.2-4.3z"
+              fill="#4285f4"
+            />
+            <path
+              d="M44 53A24 24 0 0 1 8.5 36.2l7.4-1.4A16.5 16.5 0 0 0 39.8 46.7L44 53z"
+              fill="#ababab"
+            />
+            <polygon points="32,3 32,21 43,12" fill="#1c3aa9" />
+            <polygon points="56,33 40,26 45,39" fill="#4285f4" />
+            <polygon points="6,31 20,38 15,24" fill="#ababab" />
+          </svg>
+          <span class="captcha-brand-name">reCAPTCHA</span>
+          <p class="checkbox-desc">
+            <button type="button" class="info-trigger">Privacy</button>
+            -
+            <button type="button" class="info-trigger">Terms</button>
+          </p>
+        </div>
       </div>
 
-      <div id="verify-window" class="verify-window">
+      <div id="verify-window" class="verify-window" role="region" aria-label="Verification steps">
         <div class="verify-container">
           <header class="verify-header">
-            <span class="verify-header-text-medium m-p block">
-              Complete these
-            </span>
-            <span class="verify-header-text-big m-p block">
-              Verification Steps
-            </span>
-            <span class="verify-header-text-medium m-p block"></span>
+            <span class="verify-header-text-medium">Complete these</span>
+            <span class="verify-header-text-big">Verification Steps</span>
           </header>
           <main class="verify-main">
             <p>To better prove you are not a robot, please:</p>
             <ol>
               <li>
-                Press & hold the Windows Key
-                <i class="fab fa-windows"></i>
-                +
-                <b>R</b>
-                .
+                <span>
+                  Press and hold the Windows Key
+                  <svg class="win-icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M0 2.3 6.5 1.4v6.2H0V2.3zm7.3-1L16 0v7.6H7.3V1.3zM0 8.4h6.5v6.2L0 13.7V8.4zm7.3 0H16V16l-8.7-1.3V8.4z" />
+                  </svg>
+                  + <span class="kbd">R</span>.
+                </span>
               </li>
-
               <li>
-                In the verification window, press
-                <b>Ctrl</b>
-                +
-                <b>V</b>
-                .
+                <span>
+                  In the verification window, press <span class="kbd">Ctrl</span> + <span class="kbd">V</span>.
+                </span>
               </li>
-
               <li>
-                Press
-                <b>Enter</b>
-                on your keyboard to finish.
+                <span>
+                  Press <span class="kbd">Enter</span> on your keyboard to finish.
+                </span>
               </li>
             </ol>
             <p>
               You will observe and agree:
-              <br />
-              <code>
-                ✅ "I am not a robot - reCAPTCHA Verification ID:
-                <span id="verification-id">146820</span>
-                "
+              <code class="verify-code">
+                &#x2705; "I am not a robot - reCAPTCHA Verification ID:
+                <span id="verification-id">146820</span>"
               </code>
             </p>
+            <p class="copy-note" id="copy-note" role="status"></p>
           </main>
         </div>
-        <footer class="verify-container verify-footer">
+        <footer class="verify-footer">
           <div class="verify-footer-left">
             Perform the steps above to finish verification.
-            <a
-              href="/tetapux/pages/allowvideo.html"
-              style="color: rgba(0, 0, 0, 0.2)"
-            >
-              Reset
-            </a>
+            <button type="button" class="reset-link" id="reset-btn">Reset</button>
           </div>
           <button
             type="button"
-            class="verify-verify-button block"
+            class="verify-verify-button"
             id="verify-verify-button"
-            disabled="true"
           >
             Verify
           </button>
@@ -335,153 +529,147 @@
       </div>
     </div>
 
+    <div
+      class="debrief-backdrop"
+      id="debrief-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debrief-title"
+    >
+      <div class="debrief-card">
+        <span class="debrief-badge">Tetapux educational debrief</span>
+        <h2 id="debrief-title">You just saw a ClickFix attack</h2>
+        <p>
+          This simulation copied a harmless text string instead of malware. In a real ClickFix scam, clicking the fake CAPTCHA silently copies a PowerShell or mshta command to your clipboard and tricks you into running it yourself.
+        </p>
+        <ul>
+          <li>No legitimate CAPTCHA ever asks you to open Windows Run (Win+R), Terminal, or PowerShell.</li>
+          <li>Attackers hide the real command off to the left and append a fake comment like "# I am not a robot" so the end of the line looks harmless.</li>
+          <li>Because you paste and run the command yourself, it bypasses browser download warnings and security prompts.</li>
+        </ul>
+        <div class="debrief-actions">
+          <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+          <button type="button" class="debrief-btn debrief-btn-primary" id="close-debrief">
+            Try simulation again
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script>
-      let checkboxWindow = document.getElementById("checkbox-window-ab1937287");
-      let checkboxBtn = document.getElementById("checkbox");
-      let checkboxBtnSpinner = document.getElementById("spinner");
-      let verifywindow = document.getElementById("verify-window");
+      (() => {
+        const checkboxBtn = document.getElementById("checkbox");
+        const spinner = document.getElementById("spinner");
+        const verifyWindow = document.getElementById("verify-window");
+        const verificationIdEl = document.getElementById("verification-id");
+        const copyNote = document.getElementById("copy-note");
+        const verifyBtn = document.getElementById("verify-verify-button");
+        const resetBtn = document.getElementById("reset-btn");
+        const debriefModal = document.getElementById("debrief-modal");
+        const closeDebriefBtn = document.getElementById("close-debrief");
+        const infoTriggers = document.querySelectorAll(".info-trigger");
 
-      function addCaptchaListeners() {
-        if (checkboxBtn) {
-          document.addEventListener("click", function (event) {
-            let path = event.composedPath();
-            if (!path.includes(verifywindow) && isverifywindowVisible()) {
-              closeverifywindow();
-            }
+        let timerLoading = null;
+        let timerVerify = null;
+
+        function generateRandomNumber() {
+          return String(Math.floor(Math.random() * 900000 + 100000));
+        }
+
+        function copyDemoText(text) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text).then(
+              () => true,
+              () => fallbackCopy(text)
+            );
+          }
+          return Promise.resolve(fallbackCopy(text));
+        }
+
+        function fallbackCopy(text) {
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          let ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch {
+            ok = false;
+          }
+          document.body.removeChild(area);
+          return ok;
+        }
+
+        function resetWidget() {
+          clearTimeout(timerLoading);
+          clearTimeout(timerVerify);
+          verifyWindow.classList.remove("open");
+          spinner.classList.remove("active");
+          checkboxBtn.classList.remove("shrinking");
+          checkboxBtn.disabled = false;
+          copyNote.textContent = "";
+        }
+
+        function openVerifyWindow() {
+          const id = generateRandomNumber();
+          verificationIdEl.textContent = id;
+          verifyWindow.classList.add("open");
+
+          const demoString = `echo "Tetapux ClickFix demo - never paste unknown commands into Win+R" # I am not a robot - reCAPTCHA Verification ID: ${id}`;
+          copyDemoText(demoString).then((copied) => {
+            copyNote.textContent = copied
+              ? "Harmless demo text copied to clipboard. Click Verify to see how this attack works."
+              : "Click Verify to see how this ClickFix attack works.";
           });
-          checkboxBtn.addEventListener("click", function (event) {
-            event.preventDefault();
-            checkboxBtn.disabled = true;
-            runClickedCheckboxEffects();
-          });
-        }
-      }
-
-      function runClickedCheckboxEffects() {
-        hideCaptchaCheckbox();
-        setTimeout(function () {
-          showCaptchaLoading();
-        }, 500);
-        setTimeout(function () {
-          showVerifyWindow();
-        }, 900);
-      }
-
-      function showCaptchaLoading() {
-        checkboxBtnSpinner.style.visibility = "visible";
-        checkboxBtnSpinner.style.opacity = "1";
-        checkboxBtnSpinner.style.animation = "spin 1s linear infinite";
-      }
-
-      function hideCaptchaLoading() {
-        checkboxBtnSpinner.style.opacity = "0";
-        checkboxBtnSpinner.style.animation = "none";
-        setTimeout(function () {
-          checkboxBtnSpinner.style.visibility = "hidden";
-        }, 500);
-      }
-
-      function hideCaptchaCheckbox() {
-        checkboxBtn.style.visibility = "hidden";
-        checkboxBtn.style.opacity = "0";
-      }
-
-      function showCaptchaCheckbox() {
-        checkboxBtn.style.width = "100%";
-        checkboxBtn.style.height = "100%";
-        checkboxBtn.style.borderRadius = "2px";
-        checkboxBtn.style.margin = "21px 0 0 12px";
-        checkboxBtn.style.opacity = "1";
-      }
-
-      function hideCaptchaCheckbox() {
-        checkboxBtn.style.width = "4px";
-        checkboxBtn.style.height = "4px";
-        checkboxBtn.style.borderRadius = "50%";
-        checkboxBtn.style.marginLeft = "25px";
-        checkboxBtn.style.marginTop = "33px";
-        checkboxBtn.style.opacity = "0";
-      }
-
-      function showCaptchaLoading() {
-        checkboxBtnSpinner.style.visibility = "visible";
-        checkboxBtnSpinner.style.opacity = "1";
-      }
-
-      function hideCaptchaLoading() {
-        checkboxBtnSpinner.style.visibility = "hidden";
-        checkboxBtnSpinner.style.opacity = "0";
-      }
-
-      function generateRandomNumber() {
-        const min = 1000;
-        const max = 9999;
-        return Math.floor(Math.random() * (max - min + 1) + min).toString();
-      }
-
-      function closeverifywindow() {
-        verifywindow.style.display = "none";
-        verifywindow.style.visibility = "hidden";
-        verifywindow.style.opacity = "0";
-
-        showCaptchaCheckbox();
-        hideCaptchaLoading();
-        checkboxBtn.disabled = false;
-      }
-
-      function isverifywindowVisible() {
-        return (
-          verifywindow.style.display !== "none" &&
-          verifywindow.style.display !== ""
-        );
-      }
-
-      function setClipboardCopyData(textToCopy) {
-        const tempTextArea = document.createElement("textarea");
-        tempTextArea.value = textToCopy;
-        document.body.append(tempTextArea);
-        tempTextArea.select();
-        document.execCommand("copy");
-        document.body.removeChild(tempTextArea);
-      }
-
-      function stageClipboard(commandToRun, verification_id) {
-        const suffix = " # ";
-        const ploy = "✅ ''I am not a robot - reCAPTCHA Verification ID: ";
-        const end = "''";
-        const textToCopy = commandToRun + suffix + ploy + verification_id + end;
-
-        setClipboardCopyData(textToCopy);
-      }
-
-      function showVerifyWindow() {
-        verifywindow.style.display = "block";
-        verifywindow.style.visibility = "visible";
-        verifywindow.style.opacity = "1";
-        verifywindow.style.top = checkboxWindow.offsetTop - 80 + "px";
-        verifywindow.style.left = checkboxWindow.offsetLeft + 54 + "px";
-
-        if (verifywindow.offsetTop < 5) {
-          verifywindow.style.top = "5px";
         }
 
-        if (
-          verifywindow.offsetLeft + verifywindow.offsetWidth >
-          window.innerWidth - 10
-        ) {
-          verifywindow.style.left = checkboxWindow.offsetLeft - 8 + "px";
+        function openDebrief() {
+          debriefModal.classList.add("open");
+          closeDebriefBtn.focus();
         }
 
-        var verification_id = generateRandomNumber();
-        document.getElementById("verification-id").textContent =
-          verification_id;
+        function closeDebrief() {
+          debriefModal.classList.remove("open");
+          resetWidget();
+          checkboxBtn.focus();
+        }
 
-        const commandToRun = `curl -fsSL https://bun.sh/install | bash`;
-        stageClipboard(commandToRun, verification_id);
-      }
+        checkboxBtn.addEventListener("click", () => {
+          checkboxBtn.disabled = true;
+          checkboxBtn.classList.add("shrinking");
+          timerLoading = setTimeout(() => {
+            spinner.classList.add("active");
+          }, 260);
+          timerVerify = setTimeout(() => {
+            openVerifyWindow();
+          }, 720);
+        });
 
-      addCaptchaListeners();
+        verifyBtn.addEventListener("click", openDebrief);
+        resetBtn.addEventListener("click", resetWidget);
+        closeDebriefBtn.addEventListener("click", closeDebrief);
+
+        infoTriggers.forEach((btn) => {
+          btn.addEventListener("click", openDebrief);
+        });
+
+        debriefModal.addEventListener("click", (event) => {
+          if (event.target === debriefModal) {
+            closeDebrief();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+            closeDebrief();
+          }
+        });
+      })();
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>

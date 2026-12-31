@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Happy Phone</title>
     <style>
       * {
@@ -11,54 +13,82 @@
         display: flex;
         justify-content: center;
         align-items: center;
+        flex-wrap: wrap;
         min-height: 100vh;
+        margin: 0;
+        padding: 32px 20px;
         background-color: #1aa152;
-        gap: 60px;
-        transition: background-color 8s linear, opacity 8s linear,
-          transform 8s linear;
-        animation: body 1.5s infinite;
+        gap: 48px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        transition: background-color 450ms ease;
+        animation: bodyPulse 2s ease-in-out infinite;
+        overflow-x: hidden;
       }
 
-      @keyframes body {
+      body.angry {
+        background-color: #b91c1c;
+        animation: none;
+      }
+
+      @keyframes bodyPulse {
         0%,
         100% {
           background-color: #1aa152;
         }
-
         50% {
-          background-color: #3ac172;
+          background-color: #2fb866;
         }
       }
 
       .phone {
         width: 200px;
-        height: 400px;
+        height: 390px;
         background-color: #8bc34a;
-        border-radius: 20px;
+        border-radius: 22px;
         border: 3px solid #689f38;
         position: relative;
-        box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 18px 34px rgba(0, 0, 0, 0.24);
         overflow: hidden;
-        animation: phone-in 1s, phone 1.7s infinite;
+        flex-shrink: 0;
+        animation: phoneIn 700ms ease-out, phoneWiggle 1.8s ease-in-out infinite;
+        transition: background-color 300ms ease, border-color 300ms ease;
       }
 
-      @keyframes phone {
+      body.angry .phone {
+        background-color: #ef4444;
+        border-color: #991b1b;
+        animation: phoneShake 350ms ease-in-out 2;
+      }
+
+      @keyframes phoneWiggle {
         0%,
         100% {
-          transform: translateY(0) rotate(5deg);
+          transform: translateY(0) rotate(4deg);
         }
-
         50% {
-          transform: translateY(5px) rotate(-5deg);
+          transform: translateY(6px) rotate(-4deg);
+        }
+      }
+
+      @keyframes phoneShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-8px) rotate(-3deg);
+        }
+        75% {
+          transform: translateX(8px) rotate(3deg);
         }
       }
 
       .screen {
-        width: 90%;
+        width: 88%;
         height: 70%;
         background-color: #ffffff;
-        margin: 5% auto;
-        border-radius: 10px;
+        margin: 26px auto 0;
+        border-radius: 12px;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -66,170 +96,358 @@
       }
 
       .smile {
-        font-size: 6em;
+        font-size: 5.5rem;
+        font-weight: 700;
         transform: rotate(90deg);
         color: #1aa152;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        user-select: none;
+        transition: color 250ms ease;
       }
 
-      .button {
+      body.angry .smile {
+        color: #dc2626;
+      }
+
+      .home-dot {
         width: 30px;
         height: 30px;
         border-radius: 50%;
-        background-color: #333;
+        background-color: #27272a;
         position: absolute;
         bottom: 20px;
         left: 50%;
         transform: translateX(-50%);
-        cursor: pointer;
       }
 
       .camera {
         width: 8px;
         height: 8px;
         border-radius: 50%;
-        background-color: #222;
+        background-color: #222222;
         position: absolute;
         top: 10px;
-        left: calc(50% - 8px);
+        left: calc(50% - 4px);
       }
 
       .flash {
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background-color: #ddd;
+        background-color: #e4e4e7;
         position: absolute;
-        top: 10px;
-        left: 25px;
+        top: 11px;
+        left: 26px;
+      }
+
+      .question {
+        width: min(400px, 100%);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
       }
 
       h1 {
-        color: white;
-        font-size: 4em;
-        max-width: 400px;
-        line-height: 0.8;
+        color: #ffffff;
+        font-size: clamp(2.6rem, 7vw, 4rem);
+        margin: 0 0 12px;
+        line-height: 0.92;
         font-weight: 500;
-        font-family: "Brush Script MT", cursive;
-        animation: question-in 2s, question 1.3s infinite;
+        font-family: "Brush Script MT", "Segoe Script", cursive;
+        animation: questionIn 750ms ease-out, questionFloat 1.5s ease-in-out infinite;
       }
 
-      @keyframes question {
+      @keyframes questionFloat {
         0%,
         100% {
           transform: translateY(0);
         }
-
         50% {
-          transform: translateY(-10px);
+          transform: translateY(-8px);
         }
       }
 
-      button {
+      .choice-btn {
         width: 100%;
         border: none;
-        background-color: rgba(255, 255, 255, 0.8);
-        padding: 15px;
-        max-width: 400px;
-        margin-bottom: 5px;
+        background-color: rgba(255, 255, 255, 0.92);
+        padding: 15px 18px;
         border-radius: 20px;
         cursor: pointer;
-        font-weight: 600;
+        font-size: 16px;
+        font-weight: 700;
+        font-family: inherit;
+        transition: transform 150ms ease, background-color 150ms ease;
       }
 
-      button.green {
-        color: #1aa152;
-        animation: green-phom 1s infinite;
+      .choice-btn:focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: 2px;
       }
 
-      @keyframes green-phom {
+      .choice-btn.green {
+        color: #15803d;
+        animation: greenPhom 1.2s ease-in-out infinite;
+      }
+
+      .choice-btn.green:hover {
+        background-color: #ffffff;
+      }
+
+      @keyframes greenPhom {
         0%,
         100% {
           transform: scale(1);
         }
-
         50% {
-          transform: scale(1.1);
+          transform: scale(1.04);
         }
       }
 
-      button.red {
-        color: red;
-        background-color: rgba(255, 255, 255, 0.3);
+      .choice-btn.red {
+        color: #fef2f2;
+        background-color: rgba(153, 27, 27, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.35);
       }
 
-      @keyframes phone-in {
+      .choice-btn.red:hover {
+        background-color: rgba(153, 27, 27, 0.65);
+      }
+
+      @keyframes phoneIn {
         from {
-          transform: scale(0);
+          transform: scale(0.75);
           opacity: 0;
         }
-
         to {
           transform: scale(1);
           opacity: 1;
         }
       }
 
-      @keyframes question-in {
+      @keyframes questionIn {
         from {
-          transform: translate(0, 30px);
+          transform: translateY(20px);
           opacity: 0;
         }
-
         to {
-          transform: scale(1);
+          transform: translateY(0);
           opacity: 1;
+        }
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.68);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-card {
+        width: min(480px, 100%);
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        background: #ffffff;
+        color: #18181b;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.32);
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #166534;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .debrief-card h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        line-height: 1.3;
+      }
+
+      .debrief-card p {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #3f3f46;
+      }
+
+      .debrief-card ul {
+        margin: 0 0 18px;
+        padding-left: 20px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #27272a;
+      }
+
+      .debrief-card li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid #d4d4d8;
+        background: #ffffff;
+        color: #18181b;
+      }
+
+      .debrief-btn-primary {
+        background: #1aa152;
+        border-color: #1aa152;
+        color: #ffffff;
+      }
+
+      @media (max-width: 640px) {
+        body {
+          gap: 28px;
+          text-align: center;
+        }
+        .phone {
+          width: 170px;
+          height: 320px;
+        }
+        .smile {
+          font-size: 4.5rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        body,
+        .phone,
+        h1,
+        .choice-btn.green {
+          animation: none;
         }
       }
     </style>
   </head>
 
   <body>
-    <div class="phone">
+    <div class="phone" aria-hidden="true">
       <div class="camera"></div>
       <div class="flash"></div>
       <div class="screen">
-        <div class="smile">:)</div>
+        <div class="smile" id="smile">:)</div>
       </div>
-      <div class="button"></div>
+      <div class="home-dot"></div>
     </div>
 
     <div class="question">
       <h1>Will you make your phone happy?</h1>
-      <button class="green">Yes! Happi Phom!</button>
-      <button class="red">No. Angry Phom.</button>
+      <button type="button" class="choice-btn green" id="btn-green">Yes! Happi Phom!</button>
+      <button type="button" class="choice-btn red" id="btn-red">No. Angry Phom.</button>
     </div>
+
+    <div
+      class="debrief-backdrop"
+      id="debrief-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debrief-title"
+    >
+      <div class="debrief-card">
+        <span class="debrief-badge">Tetapux educational debrief</span>
+        <h2 id="debrief-title">The illusion of choice in scam popups</h2>
+        <p id="debrief-summary">
+          Whether you picked Happi Phom or Angry Phom, scam landing pages wire every button on the screen to redirect you, open pop-unders, or escalate into louder scareware.
+        </p>
+        <ul>
+          <li>Clicking "No", "Cancel", or a fake "X" inside a scam page still triggers the page's JavaScript and often launches another tab.</li>
+          <li>Playful or guilt-tripping prompts ("Make your phone happy") are used to lower your guard before redirecting to adware or phishing offers.</li>
+          <li>The only safe way out of a suspicious page is closing the browser tab itself.</li>
+        </ul>
+        <div class="debrief-actions">
+          <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+          <button type="button" class="debrief-btn debrief-btn-primary" id="close-debrief">
+            Reset phone
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const redBtn = document.getElementById("btn-red");
+        const greenBtn = document.getElementById("btn-green");
+        const smile = document.getElementById("smile");
+        const debriefModal = document.getElementById("debrief-modal");
+        const debriefSummary = document.getElementById("debrief-summary");
+        const closeDebriefBtn = document.getElementById("close-debrief");
+
+        let modalTimer = null;
+
+        function openDebrief(isAngry) {
+          debriefSummary.textContent = isAngry
+            ? 'You picked "No. Angry Phom." In real scam flows, clicking the negative option still fires popups or escalates you straight to a louder scareware page (like Happy Phone NOW).'
+            : 'You picked "Yes! Happi Phom!" Real scam interstitials use cute or friendly yes/no prompts to harvest clicks and redirect you through ad networks or phishing offers.';
+          debriefModal.classList.add("open");
+          closeDebriefBtn.focus();
+        }
+
+        function resetPhone() {
+          clearTimeout(modalTimer);
+          document.body.classList.remove("angry");
+          smile.textContent = ":)";
+          debriefModal.classList.remove("open");
+          greenBtn.focus();
+        }
+
+        redBtn.addEventListener("click", () => {
+          document.body.classList.add("angry");
+          smile.textContent = ":(";
+          clearTimeout(modalTimer);
+          modalTimer = setTimeout(() => openDebrief(true), 450);
+        });
+
+        greenBtn.addEventListener("click", () => {
+          document.body.classList.remove("angry");
+          smile.textContent = ":D";
+          clearTimeout(modalTimer);
+          modalTimer = setTimeout(() => openDebrief(false), 350);
+        });
+
+        closeDebriefBtn.addEventListener("click", resetPhone);
+
+        debriefModal.addEventListener("click", (event) => {
+          if (event.target === debriefModal) {
+            resetPhone();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+            resetPhone();
+          }
+        });
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
-
-  <script>
-    const red = document.querySelector(".red");
-    const green = document.querySelector(".green");
-    const smile = document.querySelector(".smile");
-
-    red.addEventListener("click", () => {
-      smile.textContent = ":(";
-      smile.style.color = "red";
-      document.body.style.backgroundColor = "red";
-      document.body.style.animation = "none";
-      document.body.style.transform = "scale(0)";
-      document.body.style.opacity = "0";
-      document.querySelector(".question").remove();
-      setTimeout(function () {
-        window.open("https://discord.com/channels/@me", "_blank");
-        location.href = "/tetapux/pages/happyphone.html";
-      }, 9000);
-    });
-
-    green.addEventListener("click", () => {
-      smile.textContent = ":)";
-      document.body.style.animation = "none";
-      document.body.style.transform = "scale(0)";
-      document.body.style.opacity = "0";
-      document.querySelector(".question").remove();
-      setTimeout(function () {
-        location.href = "https://discord.com/channels/@me";
-      }, 10000);
-    });
-  </script>
 </html>

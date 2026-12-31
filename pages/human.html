@@ -5,22 +5,121 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Verify you are not a robot</title>
     <style>
+      * {
+        box-sizing: border-box;
+      }
+
       body {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 20px;
-        font-family: Arial, sans-serif;
-        min-height: 100vh;
-        margin: 0px;
-        padding: 0px;
         flex-direction: column;
+        gap: 20px;
+        font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px 16px;
+        background-color: #ffffff;
+        color: #202124;
+        text-align: center;
+        overflow-x: hidden;
       }
 
-      img.robot {
-        width: 200px;
+      .fake-browser-prompt {
+        position: fixed;
+        top: 14px;
+        left: 16px;
+        width: min(320px, calc(100vw - 32px));
+        background: #ffffff;
+        border: 1px solid #dadce0;
+        border-radius: 10px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+        padding: 14px 16px;
+        text-align: left;
+        z-index: 1000;
+        display: none;
+      }
+
+      .fake-browser-prompt.visible {
         display: block;
-        animation: float 2s infinite;
+      }
+
+      .prompt-site {
+        font-size: 13px;
+        font-weight: 600;
+        color: #202124;
+        margin: 0 0 8px;
+      }
+
+      .prompt-desc {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #5f6368;
+        margin: 0 0 14px;
+      }
+
+      .prompt-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .prompt-btn {
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid #dadce0;
+        background: #ffffff;
+        color: #1a73e8;
+      }
+
+      .prompt-btn-allow {
+        background: #1a73e8;
+        border-color: #1a73e8;
+        color: #ffffff;
+      }
+
+      .arrow-callout {
+        position: fixed;
+        top: 138px;
+        left: 44px;
+        display: none;
+        align-items: center;
+        gap: 10px;
+        z-index: 999;
+        animation: float 1.8s ease-in-out infinite;
+      }
+
+      .arrow-callout.visible {
+        display: flex;
+      }
+
+      .arrow-svg {
+        width: 48px;
+        height: 48px;
+        flex-shrink: 0;
+      }
+
+      .arrow-message {
+        font-size: 15px;
+        font-weight: 600;
+        color: #333333;
+        background: #fffbeb;
+        border: 1px solid #fcd34d;
+        border-radius: 8px;
+        padding: 8px 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .robot-art {
+        width: 176px;
+        height: 176px;
+        display: block;
+        animation: float 2.2s ease-in-out infinite;
       }
 
       @keyframes float {
@@ -28,13 +127,23 @@
         100% {
           transform: translateY(0);
         }
-
         50% {
           transform: translateY(-10px);
         }
       }
 
-      @import url("https://fonts.googleapis.com/css2?family=Roboto&display=swap");
+      .status-text {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 500;
+        color: #202124;
+        max-width: 360px;
+      }
+
+      .status-text.urgent {
+        color: #d93025;
+        font-weight: 600;
+      }
 
       .wrapper {
         background: #f9f9f9;
@@ -42,233 +151,372 @@
         align-items: center;
         justify-content: space-between;
         border: 1px solid #d3d3d3;
-        height: 80px;
-        width: 300px;
+        min-height: 78px;
+        width: min(304px, 100%);
+        padding: 10px 12px;
         border-radius: 3px;
-        box-shadow: 0 0 4px 1px rgb(0 0 0 / 8%);
-        -webkit-box-shadow: 0 0 4px 1px rgb(0 0 0 / 8%);
-        position: relative;
+        box-shadow: 0 0 4px 1px rgba(0, 0, 0, 0.08);
+      }
+
+      .wrapper.hidden {
+        display: none;
       }
 
       .left {
         display: flex;
         align-items: center;
+        gap: 12px;
       }
 
-      .recaptcha-checkbox-border {
-        -webkit-border-radius: 2px;
-        -moz-border-radius: 2px;
-        border-radius: 2px;
-        background-color: #fff;
+      .checkbox-btn {
+        position: relative;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        background: #ffffff;
         border: 2px solid #c1c1c1;
-        font-size: 1px;
-        height: 24px;
+        border-radius: 2px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: border-color 150ms ease;
+      }
+
+      .checkbox-btn:hover {
+        border-color: #9e9e9e;
+      }
+
+      .checkbox-btn:focus-visible {
+        outline: 2px solid #1a73e8;
+        outline-offset: 2px;
+      }
+
+      .checkbox-btn.loading {
+        border-color: transparent;
+        background: transparent;
+      }
+
+      .checkbox-btn.loading::after {
+        content: "";
         width: 24px;
-        z-index: 1;
-        margin: 0 12px 2px 12px;
-        transition: border 150ms ease-in-out;
-      }
-
-      .checked .recaptcha-checkbox-border {
-        visibility: hidden;
-      }
-
-      .recaptcha-checkbox-checkmark {
-        background-image: url(data:image/png;base64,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);
-        background-repeat: no-repeat;
-        border: none;
-        position: absolute;
-        height: 30px;
-        left: 6px;
-        outline: 0;
-        width: 38px;
-        display: none;
-      }
-
-      .checked .recaptcha-checkbox-checkmark {
-        background-image: none;
-        border: 4px solid rgba(0, 0, 0, 0.5);
-        border-top-color: black;
-        border-radius: 100px;
-        width: 25px;
-        height: 25px;
-        aspect-ratio: 1 / 1;
-        display: block;
-        animation: spin 1s infinite linear;
+        height: 24px;
+        border: 3px solid rgba(26, 115, 232, 0.2);
+        border-top-color: #1a73e8;
+        border-radius: 50%;
+        animation: spin 0.9s linear infinite;
       }
 
       @keyframes spin {
         from {
           transform: rotate(0deg);
         }
-
         to {
           transform: rotate(360deg);
         }
       }
 
-      .wrapper:hover .recaptcha-checkbox-border {
-        border: 2px solid #a8a8a8;
-      }
-
       .label {
-        font-family: Roboto, helvetica, arial, sans-serif;
         font-size: 14px;
         font-weight: 400;
-        line-height: 17px;
-      }
-
-      .rc-anchor-logo-portrait {
-        margin-right: 10px;
-        width: 58px;
+        color: #282727;
+        cursor: pointer;
         user-select: none;
       }
 
-      .logo_img {
-        height: 32px;
-        margin: 0 13px 0 13px;
+      .rc-anchor-logo-portrait {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        user-select: none;
+      }
+
+      .logo-svg {
         width: 32px;
+        height: 32px;
       }
 
       .rc-anchor-logo-text {
-        color: #555;
-        cursor: default;
-        font-family: Roboto, helvetica, arial, sans-serif;
+        color: #555555;
         font-size: 10px;
-        font-weight: 400;
-        line-height: 10px;
         margin-top: 3px;
-        text-align: center;
+        line-height: 1;
       }
 
       .links {
-        color: #555;
-        cursor: default;
-        font-family: Roboto, helvetica, arial, sans-serif;
+        color: #555555;
         font-size: 8px;
-        font-weight: 400;
         margin-top: 3px;
-        text-align: center;
       }
 
-      .notification-container {
-        position: absolute;
-        top: 160px;
-        left: 110px;
-        z-index: 1000;
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.64);
+        backdrop-filter: blur(4px);
         display: none;
-        animation: float 2s infinite;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
       }
 
-      .notification-prompt {
-        padding: 15px;
-        width: 300px;
+      .debrief-backdrop.open {
+        display: flex;
       }
 
-      .message {
-        font-size: 16px;
-        color: #333;
-        text-align: right;
-        width: 100%;
-        display: block;
-        margin-top: 8px;
+      .debrief-card {
+        width: min(480px, 100%);
+        max-height: calc(100vh - 32px);
+        overflow-y: auto;
+        background: #ffffff;
+        color: #18181b;
+        border-radius: 12px;
+        padding: 24px;
+        text-align: left;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #fee2e2;
+        color: #b91c1c;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .debrief-card h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        line-height: 1.3;
+      }
+
+      .debrief-card p {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #3f3f46;
+      }
+
+      .debrief-card ul {
+        margin: 0 0 18px;
+        padding-left: 20px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #27272a;
+      }
+
+      .debrief-card li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .debrief-btn {
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid #d4d4d8;
+        background: #ffffff;
+        color: #18181b;
+      }
+
+      .debrief-btn-primary {
+        background: #1a73e8;
+        border-color: #1a73e8;
+        color: #ffffff;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .robot-art,
+        .arrow-callout,
+        .checkbox-btn.loading::after {
+          animation: none;
+        }
       }
     </style>
   </head>
 
   <body>
-    <div class="notification-container">
-      <div class="notification-prompt">
-        <div class="content">
-          <img
-            src="https://i.ibb.co/kstjpxZ4/Arrow-Image-40016.png"
-            style="
-              width: 60px;
-              transform: rotate(180deg);
-              margin-left: 80%;
-              display: block;
-            "
-          />
-          <span class="message">Allow notifications to continue</span>
-        </div>
+    <div class="fake-browser-prompt" id="fake-prompt" role="alertdialog" aria-labelledby="prompt-title">
+      <p class="prompt-site" id="prompt-title">verify-human-check.example wants to</p>
+      <p class="prompt-desc">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2" aria-hidden="true">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+        </svg>
+        Show notifications
+      </p>
+      <div class="prompt-actions">
+        <button type="button" class="prompt-btn" id="prompt-block">Block</button>
+        <button type="button" class="prompt-btn prompt-btn-allow" id="prompt-allow">Allow</button>
       </div>
     </div>
-    <img
-      src="https://i.ibb.co/sJdCBTKX/Cartoon-Style-Robot-Vectorart.jpg"
-      alt="Robot"
-      class="robot"
-    />
-    <p>Click to verify you're not a robot</p>
 
-    <div class="wrapper">
+    <div class="arrow-callout" id="arrow-callout" aria-hidden="true">
+      <svg class="arrow-svg" viewBox="0 0 64 64" fill="none">
+        <path
+          d="M32 54V12M32 12L15 29M32 12L49 29"
+          stroke="#d93025"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span class="arrow-message">Allow notifications to continue</span>
+    </div>
+
+    <svg class="robot-art" viewBox="0 0 200 200" role="img" aria-label="Cartoon robot illustration">
+      <line x1="100" y1="22" x2="100" y2="44" stroke="#475569" stroke-width="6" stroke-linecap="round" />
+      <circle cx="100" cy="18" r="9" fill="#38bdf8" stroke="#0f172a" stroke-width="4" />
+      <rect x="44" y="44" width="112" height="86" rx="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="5" />
+      <rect x="28" y="72" width="16" height="30" rx="6" fill="#94a3b8" stroke="#0f172a" stroke-width="4" />
+      <rect x="156" y="72" width="16" height="30" rx="6" fill="#94a3b8" stroke="#0f172a" stroke-width="4" />
+      <rect x="60" y="62" width="80" height="44" rx="12" fill="#0f172a" />
+      <circle cx="82" cy="84" r="9" fill="#38bdf8" />
+      <circle cx="118" cy="84" r="9" fill="#38bdf8" />
+      <circle cx="85" cy="81" r="3" fill="#ffffff" />
+      <circle cx="121" cy="81" r="3" fill="#ffffff" />
+      <path d="M84 116 Q100 124 116 116" stroke="#0f172a" stroke-width="5" stroke-linecap="round" fill="none" />
+      <rect x="66" y="138" width="68" height="40" rx="14" fill="#cbd5e1" stroke="#0f172a" stroke-width="5" />
+      <circle cx="88" cy="158" r="5" fill="#22c55e" />
+      <circle cx="112" cy="158" r="5" fill="#f59e0b" />
+    </svg>
+
+    <p class="status-text" id="status-text">Click to verify you're not a robot</p>
+
+    <div class="wrapper" id="captcha-wrapper">
       <div class="left">
-        <div
-          class="recaptcha-checkbox-border"
-          role="presentation"
-          onclick="document.querySelector('.left').classList.add('checked');robotify()"
-        ></div>
-        <div class="recaptcha-checkbox-checkmark" role="presentation"></div>
-        <label class="label">I'm not a robot</label>
+        <button
+          type="button"
+          class="checkbox-btn"
+          id="captcha-checkbox"
+          aria-label="I'm not a robot"
+        ></button>
+        <label for="captcha-checkbox" class="label">I'm not a robot</label>
       </div>
-      <div class="right">
-        <div
-          class="rc-anchor-logo-portrait"
-          aria-hidden="true"
-          role="presentation"
-        >
-          <img
-            class="logo_img"
-            src="https://www.gstatic.com/recaptcha/api2/logo_48.png"
-          />
-          <div class="rc-anchor-logo-text">reCAPTCHA</div>
-          <div class="links">Privacy - Terms</div>
+      <div class="rc-anchor-logo-portrait" aria-hidden="true">
+        <svg class="logo-svg" viewBox="0 0 64 64">
+          <path d="M32 8a24 24 0 0 1 20.5 11.5l-6.2 4.3A16.5 16.5 0 0 0 32 15.5V8z" fill="#1c3aa9" />
+          <path d="M52.5 19.5A24 24 0 0 1 44 53l-4.2-6.3a16.5 16.5 0 0 0 6.5-22.9l6.2-4.3z" fill="#4285f4" />
+          <path d="M44 53A24 24 0 0 1 8.5 36.2l7.4-1.4A16.5 16.5 0 0 0 39.8 46.7L44 53z" fill="#ababab" />
+          <polygon points="32,3 32,21 43,12" fill="#1c3aa9" />
+          <polygon points="56,33 40,26 45,39" fill="#4285f4" />
+          <polygon points="6,31 20,38 15,24" fill="#ababab" />
+        </svg>
+        <div class="rc-anchor-logo-text">reCAPTCHA</div>
+        <div class="links">Privacy - Terms</div>
+      </div>
+    </div>
+
+    <div
+      class="debrief-backdrop"
+      id="debrief-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debrief-title"
+    >
+      <div class="debrief-card">
+        <span class="debrief-badge">Tetapux educational debrief</span>
+        <h2 id="debrief-title">Fake CAPTCHA notification trap</h2>
+        <p id="debrief-summary">
+          This page simulates a browser push-notification scam without requesting real permissions or registering a service worker.
+        </p>
+        <ul>
+          <li>Real bot checks never require browser notification permissions to prove you are human.</li>
+          <li>Once you click "Allow", scam sites register a background service worker that blasts fake virus alerts and phishing popups even after you close the tab.</li>
+          <li>Animated arrows pointing at the browser's permission prompt are a classic sign of notification adware.</li>
+        </ul>
+        <div class="debrief-actions">
+          <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+          <button type="button" class="debrief-btn debrief-btn-primary" id="close-debrief">
+            Try simulation again
+          </button>
         </div>
       </div>
     </div>
-  </body>
-  <script src="/tetapux/disclaimer.js" async></script>
-  <script>
-    function robotify() {
-      speechSynthesis.speak(
-        new SpeechSynthesisUtterance(
-          `Click "Allow" to verify you\'re not a robot.`
-        )
-      );
 
-      document.querySelector(".notification-container").style.display = "block";
-      document.querySelector("p").innerText =
-        'Click "Allow" to verify you\'re not a robot';
-      document.querySelector("p").style.color = "red";
-      document.querySelector(".wrapper").style.display = "none";
-      Notification.requestPermission().then((e) => {
-        if (e !== "granted") {
-          document.querySelector("p").innerText =
-            "Clear permissions and try again";
-          speechSynthesis.speak(
-            new SpeechSynthesisUtterance(`Clear permissions and try again`)
-          );
-          return robotify();
+    <script>
+      (() => {
+        const checkbox = document.getElementById("captcha-checkbox");
+        const wrapper = document.getElementById("captcha-wrapper");
+        const statusText = document.getElementById("status-text");
+        const fakePrompt = document.getElementById("fake-prompt");
+        const arrowCallout = document.getElementById("arrow-callout");
+        const promptAllow = document.getElementById("prompt-allow");
+        const promptBlock = document.getElementById("prompt-block");
+        const debriefModal = document.getElementById("debrief-modal");
+        const debriefSummary = document.getElementById("debrief-summary");
+        const closeDebriefBtn = document.getElementById("close-debrief");
+
+        let stepTimer = null;
+
+        function resetSimulation() {
+          clearTimeout(stepTimer);
+          checkbox.classList.remove("loading");
+          checkbox.disabled = false;
+          wrapper.classList.remove("hidden");
+          fakePrompt.classList.remove("visible");
+          arrowCallout.classList.remove("visible");
+          statusText.textContent = "Click to verify you're not a robot";
+          statusText.classList.remove("urgent");
         }
 
-        if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.register("/sw.js");
+        function openDebrief(clickedAllow) {
+          debriefSummary.textContent = clickedAllow
+            ? 'You clicked "Allow" on the simulated prompt. On a real scam site, that single click subscribes your browser to relentless fake antivirus and prize-scam push notifications.'
+            : 'Good call clicking "Block"! Real scam pages often loop or guilt you with "Clear permissions and try again" until you give in. Always close the tab instead.';
+          debriefModal.classList.add("open");
+          closeDebriefBtn.focus();
         }
-        document.querySelector("p").innerText =
-          "You may now continue to your content";
-        document.querySelector("p").style.color = "green";
-        speechSynthesis.speak(
-          new SpeechSynthesisUtterance(`You may now continue to your content`)
-        );
 
-        setTimeout(() => {
-          location.href = "/tetapux/ak/pcb.html";
-        }, 1000);
+        function closeDebrief() {
+          debriefModal.classList.remove("open");
+          resetSimulation();
+          checkbox.focus();
+        }
 
-        new Notification("Make phone happy.", {
-          body: "MAKE YOUR PHONE HAPPY AND ALLOW NOTIFICATIONS NOW.",
-          icon: "https://cdn.glitch.global/cbb58682-7814-4e21-a791-7965cc901a5b/OpuaYT.webp",
+        checkbox.addEventListener("click", () => {
+          checkbox.disabled = true;
+          checkbox.classList.add("loading");
+          stepTimer = setTimeout(() => {
+            wrapper.classList.add("hidden");
+            statusText.textContent = 'Click "Allow" to verify you\'re not a robot';
+            statusText.classList.add("urgent");
+            fakePrompt.classList.add("visible");
+            arrowCallout.classList.add("visible");
+            promptAllow.focus();
+          }, 550);
         });
-      });
-    }
-  </script>
+
+        promptAllow.addEventListener("click", () => openDebrief(true));
+        promptBlock.addEventListener("click", () => openDebrief(false));
+        closeDebriefBtn.addEventListener("click", closeDebrief);
+
+        debriefModal.addEventListener("click", (event) => {
+          if (event.target === debriefModal) {
+            closeDebrief();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+            closeDebrief();
+          }
+        });
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
+  </body>
 </html>
