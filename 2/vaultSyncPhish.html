@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KeyVault Browser Extension — Critical Zero-Knowledge Sync Error</title>
+  <style>
+    :root {
+      --bg: #eef0f4;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --dark: #111827;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --text-subtle: #6b7280;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --indigo: #4f46e5;
+      --indigo-hover: #4338ca;
+      --indigo-soft: #eef2ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 72px;
+      line-height: 1.5;
+    }
+
+    .ext-window {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 22px 48px -14px rgba(17, 24, 39, 0.2);
+      overflow: hidden;
+    }
+
+    .ext-chrome {
+      background: var(--dark);
+      color: #ffffff;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ext-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .ext-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--indigo);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ext-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .ext-ver {
+      font-size: 11.5px;
+      color: #9ca3af;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(252, 165, 165, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .error-banner {
+      background: var(--danger-soft);
+      border-bottom: 1px solid var(--danger-border);
+      padding: 14px 22px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      color: #991b1b;
+      font-size: 13.5px;
+    }
+
+    .error-banner strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+      color: var(--danger);
+    }
+
+    .ext-body {
+      padding: 22px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--danger);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      margin-top: 2px;
+    }
+
+    .option-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      background: var(--surface-soft);
+    }
+
+    .option-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .option-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .rec-tag {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .option-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-dark {
+      background: var(--dark);
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: #1f2937;
+    }
+
+    .btn-indigo {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+
+    .btn-indigo:hover {
+      background: var(--indigo-hover);
+    }
+
+    .progress-wrap {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .progress-wrap.show {
+      display: block;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--indigo);
+      transition: width 140ms linear;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-subtle);
+      margin: 16px 0;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .pw-wrap {
+      position: relative;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .pw-wrap .input {
+      padding-right: 64px;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-subtle);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .toggle-pw:hover {
+      color: var(--text);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-tag {
+      display: inline-block;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .modal p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .flags-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0 18px;
+    }
+
+    .flags-box h3 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .flags-list {
+      padding-left: 18px;
+      display: grid;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions .btn {
+      width: auto;
+      text-decoration: none;
+    }
+
+    .btn-ghost {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="ext-window">
+    <header class="ext-chrome">
+      <div class="ext-brand">
+        <div class="ext-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            <circle cx="12" cy="16" r="1"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ext-title">KeyVault Browser Extension</div>
+          <div class="ext-ver">v4.18.2 &middot; Zero-Knowledge Vault Engine</div>
+        </div>
+      </div>
+      <span class="sync-pill">Sync Halted</span>
+    </header>
+
+    <div class="error-banner" role="alert">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0; margin-top:2px;" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <div>
+        <strong>Critical Zero-Knowledge Sync Error</strong>
+        A recent browser update invalidated your local IndexedDB vault cache. 142 saved logins failed to sync and may be lost if the browser restarts.
+      </div>
+    </div>
+
+    <div class="ext-body">
+      <div class="stats-grid" aria-label="Affected vault items">
+        <div class="stat-card">
+          <div class="stat-num">142</div>
+          <div class="stat-label">Unsynced Logins</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">19</div>
+          <div class="stat-label">Pending Passkeys</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">8</div>
+          <div class="stat-label">Payment Cards</div>
+        </div>
+      </div>
+
+      <section class="option-box" aria-labelledby="patchHeading">
+        <div class="option-head">
+          <h1 class="option-title" id="patchHeading">Option 1: Install Companion Sync Patch</h1>
+          <span class="rec-tag">Fastest</span>
+        </div>
+        <p class="option-desc">Install the signed local bridge package (<code>KeyVault-SyncPatch-4.18.3.crx</code>) to repair extension storage permissions automatically.</p>
+        <button type="button" class="btn btn-dark" id="patchBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Companion Patch (.crx)
+        </button>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-label">
+            <span>Preparing KeyVault-SyncPatch-4.18.3.crx...</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider">or re-authenticate manually</div>
+
+      <form id="vaultForm">
+        <div class="field">
+          <label for="vaultEmail">Vault Account Email</label>
+          <input class="input" id="vaultEmail" type="email" placeholder="you@example.com" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="masterPw">Master Password</label>
+          <div class="pw-wrap">
+            <input class="input" id="masterPw" type="password" placeholder="Enter master password to re-index vault" autocomplete="off">
+            <button type="button" class="toggle-pw" id="togglePwBtn">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-indigo">Verify Master Password to Re-Sync</button>
+      </form>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-tag">Tetapux Educational Simulation</div>
+      <h2 id="debriefTitle">Fake Password Manager Extension Interstitial</h2>
+      <p id="debriefLead">No file was downloaded and no password was transmitted. Attackers use fake browser-extension error tabs (often opened via malvertising, compromised sites, or malicious extensions) to steal master passwords or trick users into sideloading trojanized <code>.crx</code> packages.</p>
+      <p>Because a password manager protects every other account you own, capturing a single master password or injecting a rogue extension gives attackers full access to your logins, cookies, and passkeys.</p>
+      <div class="flags-box">
+        <h3>Red flags to spot in real life</h3>
+        <ul class="flags-list">
+          <li><strong>Manual <code>.crx</code> patch downloads:</strong> Legitimate password managers update automatically through the Chrome Web Store, Firefox Add-ons, or Safari App Store — never via a standalone <code>.crx</code> download button.</li>
+          <li><strong>Webpage pretending to be an extension:</strong> Check the address bar. Real extension popups run under <code>chrome-extension://</code> or <code>moz-extension://</code>, not an ordinary web URL.</li>
+          <li><strong>Scare tactics about losing saved logins:</strong> Threatening that "142 logins will be lost on restart" is designed to make you type your master password in a hurry.</li>
+          <li><strong>Master password requested in a full web tab:</strong> Always unlock your vault by clicking the pinned extension icon in your browser toolbar, never through a page that opened itself.</li>
+          <li><strong>Dual trap design:</strong> Offering both a "quick patch" and a "verify master password" fallback ensures the attacker wins whichever path the victim trusts.</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="closeModalBtn">Keep Exploring</button>
+        <a href="/tetapux/" class="btn btn-indigo">Back to Tetapux Index</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const patchBtn = document.getElementById("patchBtn");
+      const progressWrap = document.getElementById("progressWrap");
+      const progressFill = document.getElementById("progressFill");
+      const progressPct = document.getElementById("progressPct");
+      const vaultForm = document.getElementById("vaultForm");
+      const vaultEmail = document.getElementById("vaultEmail");
+      const masterPw = document.getElementById("masterPw");
+      const togglePwBtn = document.getElementById("togglePwBtn");
+      const debriefModal = document.getElementById("debriefModal");
+      const debriefLead = document.getElementById("debriefLead");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+
+      let patchInterval = null;
+
+      function openDebrief(source) {
+        vaultEmail.value = "";
+        masterPw.value = "";
+        if (source === "patch") {
+          debriefLead.textContent = "No .crx file was downloaded. In a real attack, clicking 'Download Companion Patch' delivers a malicious browser extension or infostealer designed to read your active browser cookies and inject keyloggers into banking and cloud tabs.";
+        } else {
+          debriefLead.textContent = "Nothing was submitted and your input was cleared immediately. In a real attack, typing your master password into a fake extension interstitial hands attackers the keys to your entire password vault.";
+        }
+        debriefModal.classList.add("open");
+        closeModalBtn.focus();
+      }
+
+      patchBtn.addEventListener("click", () => {
+        if (patchInterval) return;
+        let pct = 0;
+        progressWrap.classList.add("show");
+        progressFill.style.width = "0%";
+        progressPct.textContent = "0%";
+        patchBtn.disabled = true;
+
+        patchInterval = setInterval(() => {
+          pct += 25;
+          progressFill.style.width = `${Math.min(100, pct)}%`;
+          progressPct.textContent = `${Math.min(100, pct)}%`;
+          if (pct >= 100) {
+            clearInterval(patchInterval);
+            patchInterval = null;
+            setTimeout(() => {
+              patchBtn.disabled = false;
+              progressWrap.classList.remove("show");
+              openDebrief("patch");
+            }, 220);
+          }
+        }, 160);
+      });
+
+      togglePwBtn.addEventListener("click", () => {
+        const hidden = masterPw.type === "password";
+        masterPw.type = hidden ? "text" : "password";
+        togglePwBtn.textContent = hidden ? "Hide" : "Show";
+      });
+
+      vaultForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        openDebrief("password");
+      });
+
+      closeModalBtn.addEventListener("click", () => {
+        debriefModal.classList.remove("open");
+      });
+
+      debriefModal.addEventListener("click", (event) => {
+        if (event.target === debriefModal) {
+          debriefModal.classList.remove("open");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+          debriefModal.classList.remove("open");
+        }
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

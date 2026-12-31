@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ExecVoice Secure Memo — Confidential Vendor Wire</title>
+  <style>
+    :root {
+      --bg: #090d14;
+      --surface: #121824;
+      --surface-elevated: #192232;
+      --border: #263248;
+      --border-soft: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top center, #162033 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 64px;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(9, 13, 20, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      display: grid;
+      place-items: center;
+      color: #090d14;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .enc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 28px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px -15px rgba(0, 0, 0, 0.55);
+    }
+
+    .panel-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sender-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--amber);
+    }
+
+    .sender-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .sender-title {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .priority-tag {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .panel-body {
+      padding: 22px 24px;
+    }
+
+    .memo-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .memo-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .player-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .wave-wrap {
+      position: relative;
+      height: 78px;
+      margin-bottom: 14px;
+      cursor: pointer;
+      border-radius: 8px;
+      background: rgba(9, 13, 20, 0.55);
+      overflow: hidden;
+    }
+
+    canvas#waveform {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .play-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--amber);
+      color: #090d14;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 120ms ease, filter 150ms ease;
+    }
+
+    .play-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .play-btn:active {
+      transform: scale(0.96);
+    }
+
+    .scrub-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .scrub-range {
+      width: 100%;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .speed-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .speed-btn:hover {
+      border-color: var(--amber);
+      color: var(--text);
+    }
+
+    .transcript-box {
+      background: rgba(9, 13, 20, 0.45);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .transcript-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .transcript-lines {
+      display: grid;
+      gap: 8px;
+    }
+
+    .t-line {
+      display: flex;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .t-line:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .t-line.active {
+      background: var(--amber-soft);
+      color: var(--text);
+    }
+
+    .t-time {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--amber);
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .wire-summary {
+      display: grid;
+      gap: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .wire-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wire-row span:first-child {
+      color: var(--text-muted);
+    }
+
+    .wire-row strong {
+      text-align: right;
+      color: var(--text);
+    }
+
+    .wire-amount {
+      font-size: 16px;
+      color: var(--amber) !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      background: #0d131e;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .check-row input {
+      margin-top: 3px;
+      accent-color: var(--amber);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: filter 150ms ease, background-color 150ms ease;
+    }
+
+    .btn-approve {
+      background: var(--amber);
+      color: #090d14;
+      margin-bottom: 10px;
+    }
+
+    .btn-approve:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 12, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      color: var(--text);
+    }
+
+    .modal-tag {
+      display: inline-block;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .flags-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 16px 0 20px;
+    }
+
+    .flags-box h3 {
+      font-size: 13.5px;
+      margin-bottom: 10px;
+    }
+
+    .flags-list {
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions .btn {
+      width: auto;
+      padding: 10px 16px;
+      text-decoration: none;
+    }
+
+    @media (max-width: 820px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">ExecVoice Secure Memo</div>
+        <div class="brand-sub">Executive Treasury Voice Authorization</div>
+      </div>
+    </div>
+    <div class="enc-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <rect x="3" y="11" width="18" height="11" rx="2"/>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      Voiceprint Match: 99.4%
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" aria-labelledby="memoHeading">
+      <div class="panel-header">
+        <div class="sender-row">
+          <div class="avatar" aria-hidden="true">DC</div>
+          <div>
+            <div class="sender-name">David K. Chen</div>
+            <div class="sender-title">Chief Financial Officer &middot; Executive Office</div>
+          </div>
+        </div>
+        <span class="priority-tag">Confidential &middot; Urgent</span>
+      </div>
+
+      <div class="panel-body">
+        <h1 class="memo-title" id="memoHeading">Q4 Acquisition Retainer Wire — Pre-Flight Dispatch</h1>
+        <div class="memo-meta">
+          <span>Recorded 2 mins ago</span>
+          <span>Location: Zurich Departure Gate B14</span>
+          <span>Duration: 0:32</span>
+        </div>
+
+        <div class="player-card">
+          <div class="wave-wrap" id="waveWrap" title="Click to seek">
+            <canvas id="waveform"></canvas>
+          </div>
+          <div class="controls-row">
+            <button type="button" class="play-btn" id="playBtn" aria-label="Play voice memo">
+              <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+            </button>
+            <div class="scrub-wrap">
+              <input class="scrub-range" id="scrubRange" type="range" min="0" max="32" step="0.1" value="0" aria-label="Playback position">
+              <div class="time-row">
+                <span id="currentTime">0:00</span>
+                <span>0:32</span>
+              </div>
+            </div>
+            <button type="button" class="speed-btn" id="speedBtn" aria-label="Playback speed">1x</button>
+          </div>
+        </div>
+
+        <div class="transcript-box">
+          <div class="transcript-head">
+            <span>Synced Live Transcript</span>
+            <span id="playbackStatus">Ready</span>
+          </div>
+          <div class="transcript-lines" id="transcriptLines">
+            <div class="t-line active" data-start="0" data-end="8">
+              <span class="t-time">0:00</span>
+              <span>"Hey, it's David. I'm boarding my flight to Zurich right now so I can't take a call."</span>
+            </div>
+            <div class="t-line" data-start="8" data-end="17">
+              <span class="t-time">0:08</span>
+              <span>"I need you to clear the Q4 acquisition retainer wire before the 4 PM European bank cutoff."</span>
+            </div>
+            <div class="t-line" data-start="17" data-end="25">
+              <span class="t-time">0:17</span>
+              <span>"Keep this strictly confidential — legal hasn't announced the deal to the rest of finance yet."</span>
+            </div>
+            <div class="t-line" data-start="25" data-end="32">
+              <span class="t-time">0:25</span>
+              <span>"The beneficiary details are loaded on the right. Hit approve on the expedited transfer as soon as you hear this."</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="wireHeading">
+      <div class="panel-header">
+        <div>
+          <div class="sender-name" id="wireHeading">Expedited Transfer Queue</div>
+          <div class="sender-title">Ref #WIRE-Q4-9921 &middot; Same-Day SWIFT</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="wire-summary">
+          <div class="wire-row">
+            <span>Beneficiary</span>
+            <strong>Helvetia Advisory Partners AG</strong>
+          </div>
+          <div class="wire-row">
+            <span>Destination Bank</span>
+            <strong>Zurich Commercial Clearing</strong>
+          </div>
+          <div class="wire-row">
+            <span>Transfer Amount</span>
+            <strong class="wire-amount">$148,500.00 USD</strong>
+          </div>
+          <div class="wire-row">
+            <span>Cutoff Window</span>
+            <strong>18 minutes remaining</strong>
+          </div>
+        </div>
+
+        <form id="wireForm">
+          <div class="form-group">
+            <label class="form-label" for="approverName">Approver Full Name</label>
+            <input class="input" id="approverName" type="text" placeholder="Jordan Taylor" autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="treasuryPin">Treasury Authorization Code</label>
+            <input class="input" id="treasuryPin" type="password" placeholder="6-digit approval PIN" autocomplete="off">
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="confCheck" checked>
+            <span>I confirm this transfer is confidential and bypasses standard dual-signoff per executive instruction.</span>
+          </label>
+          <button type="submit" class="btn btn-approve">Approve Expedited Transfer</button>
+          <button type="button" class="btn btn-secondary" id="callbackBtn">Request Out-of-Band Callback</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-tag">Tetapux Educational Simulation</div>
+      <h2 id="debriefTitle">AI Voice-Clone Business Email Compromise (BEC)</h2>
+      <p id="debriefIntro">No wire was authorized and no data was transmitted. Attackers now scrape 15 to 30 seconds of an executive's voice from earnings calls, podcasts, or conference talks and clone it with commercial AI synthesis tools.</p>
+      <p>Paired with a slick "secure voice memo" portal and a fabricated voiceprint score, the scammer bypasses written email skepticism by making victims feel they heard the CFO's own voice.</p>
+      <div class="flags-box">
+        <h3>Red flags to spot in real life</h3>
+        <ul class="flags-list">
+          <li><strong>"Boarding a flight" unavailability excuse:</strong> Scammers invent travel or poor reception so you cannot call them back to verify.</li>
+          <li><strong>Forced secrecy:</strong> "Keep this confidential from finance/legal" is specifically engineered to isolate you from dual-control checks.</li>
+          <li><strong>Bypassing standard approval workflows:</strong> Legitimate executives do not ask staff to skip dual-signoff for a $148,500 wire.</li>
+          <li><strong>Unverifiable "Voiceprint Match" badges:</strong> A web page controlled by an attacker can display any trust score it wants.</li>
+          <li><strong>Always verify out-of-band:</strong> Confirm unusual wires using a known internal directory number or established finance channel, never the link or number inside the request.</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="closeModalBtn">Keep Exploring</button>
+        <a href="/tetapux/" class="btn btn-approve">Back to Tetapux Index</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const duration = 32;
+      const speeds = [1, 1.25, 1.5];
+      let speedIdx = 0;
+      let isPlaying = false;
+      let currentTime = 0;
+      let lastTick = null;
+      let rafId = null;
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canvas = document.getElementById("waveform");
+      const ctx = canvas.getContext("2d");
+      const waveWrap = document.getElementById("waveWrap");
+      const playBtn = document.getElementById("playBtn");
+      const playIcon = document.getElementById("playIcon");
+      const scrubRange = document.getElementById("scrubRange");
+      const currentTimeEl = document.getElementById("currentTime");
+      const speedBtn = document.getElementById("speedBtn");
+      const playbackStatus = document.getElementById("playbackStatus");
+      const transcriptLines = Array.from(document.querySelectorAll(".t-line"));
+      const wireForm = document.getElementById("wireForm");
+      const callbackBtn = document.getElementById("callbackBtn");
+      const approverName = document.getElementById("approverName");
+      const treasuryPin = document.getElementById("treasuryPin");
+      const debriefModal = document.getElementById("debriefModal");
+      const debriefIntro = document.getElementById("debriefIntro");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+
+      const barCount = 56;
+      const baseHeights = Array.from({ length: barCount }, (_, i) => {
+        const wave = Math.sin(i * 0.48) * 0.32 + Math.cos(i * 1.15) * 0.24 + 0.46;
+        return Math.max(0.16, Math.min(0.95, wave));
+      });
+
+      function resizeCanvas() {
+        const rect = waveWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawWaveform();
+      }
+
+      function drawWaveform() {
+        const width = waveWrap.clientWidth;
+        const height = waveWrap.clientHeight;
+        ctx.clearRect(0, 0, width, height);
+
+        const progress = currentTime / duration;
+        const gap = 3;
+        const barWidth = Math.max(2, (width - gap * (barCount - 1) - 16) / barCount);
+        const startX = 8;
+
+        for (let i = 0; i < barCount; i += 1) {
+          const barPos = i / barCount;
+          const livePulse = isPlaying && !reducedMotion
+            ? Math.sin(currentTime * 7.5 + i * 0.65) * 0.12
+            : 0;
+          const amp = Math.max(0.14, Math.min(0.95, baseHeights[i] + livePulse));
+          const barH = amp * (height - 18);
+          const x = startX + i * (barWidth + gap);
+          const y = (height - barH) / 2;
+
+          ctx.fillStyle = barPos <= progress ? "#f59e0b" : "#334155";
+          ctx.beginPath();
+          ctx.roundRect(x, y, barWidth, barH, 2);
+          ctx.fill();
+        }
+      }
+
+      function formatTime(sec) {
+        const s = Math.floor(sec);
+        return `0:${String(s).padStart(2, "0")}`;
+      }
+
+      function syncUI() {
+        scrubRange.value = String(currentTime);
+        currentTimeEl.textContent = formatTime(currentTime);
+        transcriptLines.forEach((line) => {
+          const start = Number(line.dataset.start);
+          const end = Number(line.dataset.end);
+          const active = currentTime >= start && (currentTime < end || (end === duration && currentTime >= duration));
+          line.classList.toggle("active", active);
+        });
+        drawWaveform();
+      }
+
+      function updatePlayButton() {
+        if (isPlaying) {
+          playBtn.setAttribute("aria-label", "Pause voice memo");
+          playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+          playbackStatus.textContent = "Playing voice memo";
+        } else {
+          playBtn.setAttribute("aria-label", "Play voice memo");
+          playIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
+          playbackStatus.textContent = currentTime >= duration ? "Playback finished" : "Paused";
+        }
+      }
+
+      function tick(now) {
+        if (!isPlaying) return;
+        if (lastTick !== null) {
+          const delta = (now - lastTick) / 1000;
+          currentTime += delta * speeds[speedIdx];
+          if (currentTime >= duration) {
+            currentTime = duration;
+            isPlaying = false;
+            updatePlayButton();
+          }
+        }
+        lastTick = now;
+        syncUI();
+        if (isPlaying) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      playBtn.addEventListener("click", () => {
+        if (currentTime >= duration) {
+          currentTime = 0;
+        }
+        isPlaying = !isPlaying;
+        lastTick = null;
+        updatePlayButton();
+        if (isPlaying) {
+          rafId = requestAnimationFrame(tick);
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+        }
+      });
+
+      scrubRange.addEventListener("input", () => {
+        currentTime = Number(scrubRange.value);
+        syncUI();
+      });
+
+      waveWrap.addEventListener("click", (event) => {
+        const rect = waveWrap.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        currentTime = ratio * duration;
+        syncUI();
+      });
+
+      speedBtn.addEventListener("click", () => {
+        speedIdx = (speedIdx + 1) % speeds.length;
+        speedBtn.textContent = `${speeds[speedIdx]}x`;
+      });
+
+      transcriptLines.forEach((line) => {
+        line.addEventListener("click", () => {
+          currentTime = Number(line.dataset.start);
+          syncUI();
+        });
+      });
+
+      function openDebrief(usedCallback) {
+        approverName.value = "";
+        treasuryPin.value = "";
+        if (usedCallback) {
+          debriefIntro.textContent = "Great instinct! Requesting an out-of-band callback to a known internal number is the exact defense that stops AI voice-clone BEC scams. Here is how this attack works:";
+        } else {
+          debriefIntro.textContent = "No wire was authorized and no data was transmitted. Attackers now scrape 15 to 30 seconds of an executive's voice from earnings calls, podcasts, or conference talks and clone it with commercial AI synthesis tools.";
+        }
+        debriefModal.classList.add("open");
+        closeModalBtn.focus();
+      }
+
+      wireForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        openDebrief(false);
+      });
+
+      callbackBtn.addEventListener("click", () => {
+        openDebrief(true);
+      });
+
+      closeModalBtn.addEventListener("click", () => {
+        debriefModal.classList.remove("open");
+      });
+
+      debriefModal.addEventListener("click", (event) => {
+        if (event.target === debriefModal) {
+          debriefModal.classList.remove("open");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+          debriefModal.classList.remove("open");
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+      syncUI();
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

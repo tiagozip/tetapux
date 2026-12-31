@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Northstar IT Helpdesk — Conference Room &amp; VPN Device Pairing</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 45px -12px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .ticket-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px 96px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 24px 28px 20px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .device-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .device-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #fde68a;
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+
+    .timer-badge.urgent {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    h1 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 24px 28px 28px;
+    }
+
+    .code-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .code-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      margin-bottom: 10px;
+    }
+
+    .code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: inline-block;
+      margin-bottom: 14px;
+      user-select: all;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 9px;
+      padding: 10px 16px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-secondary.copied {
+      background: var(--success-soft);
+      border-color: #a7f3d0;
+      color: var(--success);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 12px 18px;
+      font-size: 15px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .steps {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .device-details {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .detail-item strong {
+      display: block;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .chat-widget {
+      position: fixed;
+      right: 20px;
+      bottom: 52px;
+      width: 320px;
+      max-width: calc(100vw - 32px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      z-index: 40;
+      transition: transform 200ms ease, opacity 200ms ease;
+    }
+
+    .chat-widget.minimized .chat-body,
+    .chat-widget.minimized .chat-input-row {
+      display: none;
+    }
+
+    .chat-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .chat-agent {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .agent-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #2563eb;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .agent-avatar::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #0f172a;
+    }
+
+    .agent-name {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .agent-role {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .chat-toggle {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      cursor: pointer;
+      padding: 4px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+    }
+
+    .chat-toggle:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+    }
+
+    .chat-body {
+      padding: 12px 14px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      animation: fadeUp 220ms ease;
+    }
+
+    .msg.agent {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .typing {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      font-style: italic;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+      padding: 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+
+    .chat-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .chat-send {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chat-send:hover {
+      background: var(--accent-hover);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      padding: 28px;
+      animation: fadeUp 220ms ease;
+    }
+
+    .modal-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .flags-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 16px 0 20px;
+    }
+
+    .flags-box h3 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .flags-list {
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .modal-link {
+      text-decoration: none;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .card-header,
+      .card-body {
+        padding: 20px;
+      }
+
+      .code-value {
+        font-size: 26px;
+        padding: 12px 14px;
+      }
+
+      .device-details {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-widget {
+        right: 12px;
+        left: 12px;
+        width: auto;
+        bottom: 50px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Northstar IT Helpdesk</div>
+        <div class="brand-sub">Identity &amp; Endpoint Pairing Portal</div>
+      </div>
+    </div>
+    <div class="ticket-pill">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>Ticket #INC-40918 &middot; Active Rollout</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="card" aria-labelledby="pairing-heading">
+      <div class="card-header">
+        <div class="device-meta">
+          <span class="device-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+            Conference Room &amp; VPN Bridge
+          </span>
+          <span class="timer-badge" id="timerBadge" aria-live="polite">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Expires in <span id="countdown">04:42</span>
+          </span>
+        </div>
+        <h1 id="pairing-heading">Complete Device Pairing</h1>
+        <p class="subtitle">Enter the one-time pairing code below to link your corporate SSO profile with Boardroom B-4 Display and the updated Split-Tunnel VPN gateway.</p>
+      </div>
+
+      <div class="card-body">
+        <div class="code-panel">
+          <div class="code-label">One-time OAuth device pairing code</div>
+          <div class="code-value" id="pairingCode">K7R2-9W4Q</div>
+          <div class="code-actions">
+            <button type="button" class="btn btn-secondary" id="copyBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span id="copyLabel">Copy Code</span>
+            </button>
+          </div>
+        </div>
+
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <span>Copy your 8-character pairing code above before the session window expires.</span>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <span>Confirm your work email address so IT can bind the conference room certificate.</span>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <span>Select <strong>Verify Pairing</strong> and approve the SSO prompt on your authenticator app.</span>
+          </li>
+        </ol>
+
+        <form id="pairingForm">
+          <div class="form-group">
+            <label class="form-label" for="corpEmail">Corporate Email (UPN)</label>
+            <input class="input" id="corpEmail" type="email" placeholder="alex.rivera@northstar-corp.example" autocomplete="off">
+          </div>
+          <button type="submit" class="btn btn-primary">Verify Pairing</button>
+        </form>
+
+        <div class="device-details">
+          <div class="detail-item">
+            <strong>Target Endpoint</strong>
+            <span>Room B-4 Hub / VPN-GW-03</span>
+          </div>
+          <div class="detail-item">
+            <strong>Requested Scope</strong>
+            <span>Directory.Read, Mail.ReadWrite, VPN.Connect</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="chat-widget" id="chatWidget" aria-label="Simulated IT support chat">
+    <div class="chat-header" id="chatToggleHeader">
+      <div class="chat-agent">
+        <div class="agent-avatar" aria-hidden="true">AM</div>
+        <div>
+          <div class="agent-name">IT Support (Alex M.)</div>
+          <div class="agent-role">Online &middot; Endpoint Rollout Desk</div>
+        </div>
+      </div>
+      <button type="button" class="chat-toggle" id="chatToggleBtn" aria-label="Toggle support chat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </button>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="msg agent">Hi! I just generated your pairing code <strong>K7R2-9W4Q</strong> for the Boardroom B-4 &amp; VPN migration.</div>
+    </div>
+    <form class="chat-input-row" id="chatForm">
+      <input class="chat-input" id="chatInput" type="text" placeholder="Reply to Alex M..." autocomplete="off">
+      <button type="submit" class="chat-send">Send</button>
+    </form>
+  </aside>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-tag">Tetapux Educational Simulation</div>
+      <h2 id="debriefTitle">You just experienced OAuth Device Code Phishing</h2>
+      <p>No credentials or tokens were sent anywhere. In a real attack, an adversary initiates a legitimate OAuth 2.0 Device Authorization request (for example with Microsoft Entra ID, Google Workspace, or GitHub), receives a real 8-character code, and tricks you into entering that code on the real provider's login page.</p>
+      <p>Once you sign in and approve MFA, the attacker's device automatically receives your valid access and refresh tokens. They hijack your active session without ever needing your password or stealing your MFA seed.</p>
+      <div class="flags-box">
+        <h3>Red flags to spot in real life</h3>
+        <ul class="flags-list">
+          <li><strong>Unsolicited pairing codes:</strong> Someone else hands you a device code via chat, email, or a helpdesk ticket. You should only enter a code displayed directly on a device you physically control.</li>
+          <li><strong>Artificial countdown pressure:</strong> Short 5-minute timers paired with live "IT support" nudges are designed to stop you from verifying the request through an official internal channel.</li>
+          <li><strong>Overly broad OAuth scopes:</strong> A conference room display or VPN profile has no reason to request <code>Mail.ReadWrite</code> or full directory access.</li>
+          <li><strong>Unverified support persona:</strong> Attackers impersonate internal IT staff in chat widgets or Teams/Slack messages to build quick social trust.</li>
+          <li><strong>Cross-device sign-in mismatch:</strong> Always check the app name, location, and device type shown on the official SSO confirmation screen before clicking Continue.</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="closeModalBtn">Keep Exploring Page</button>
+        <a href="/tetapux/" class="btn btn-primary modal-link" style="width: auto;">Back to Tetapux Index</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const pairingCodeText = "K7R2-9W4Q";
+      let secondsLeft = 282;
+
+      const countdownEl = document.getElementById("countdown");
+      const timerBadgeEl = document.getElementById("timerBadge");
+      const copyBtn = document.getElementById("copyBtn");
+      const copyLabel = document.getElementById("copyLabel");
+      const pairingForm = document.getElementById("pairingForm");
+      const corpEmail = document.getElementById("corpEmail");
+      const debriefModal = document.getElementById("debriefModal");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const chatWidget = document.getElementById("chatWidget");
+      const chatToggleHeader = document.getElementById("chatToggleHeader");
+      const chatBody = document.getElementById("chatBody");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+
+      function formatTime(total) {
+        const mins = Math.floor(total / 60);
+        const secs = total % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      const timerInterval = setInterval(() => {
+        if (secondsLeft > 0) {
+          secondsLeft -= 1;
+          countdownEl.textContent = formatTime(secondsLeft);
+          if (secondsLeft <= 90) {
+            timerBadgeEl.classList.add("urgent");
+          }
+        } else {
+          secondsLeft = 299;
+          timerBadgeEl.classList.remove("urgent");
+          countdownEl.textContent = formatTime(secondsLeft);
+        }
+      }, 1000);
+
+      function appendChatMessage(role, text) {
+        const div = document.createElement("div");
+        div.className = `msg ${role}`;
+        div.textContent = text;
+        chatBody.appendChild(div);
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }
+
+      setTimeout(() => {
+        const typing = document.createElement("div");
+        typing.className = "typing";
+        typing.textContent = "Alex M. is typing...";
+        chatBody.appendChild(typing);
+        chatBody.scrollTop = chatBody.scrollHeight;
+
+        setTimeout(() => {
+          typing.remove();
+          appendChatMessage(
+            "agent",
+            "Quick heads-up: that code expires in under 5 mins. Go ahead and copy K7R2-9W4Q and click Verify Pairing so your VPN stays active."
+          );
+        }, 1600);
+      }, 2400);
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(pairingCodeText);
+          }
+        } catch (err) {
+          void err;
+        }
+        copyBtn.classList.add("copied");
+        copyLabel.textContent = "Copied K7R2-9W4Q";
+        setTimeout(() => {
+          copyBtn.classList.remove("copied");
+          copyLabel.textContent = "Copy Code";
+        }, 2200);
+      });
+
+      chatToggleHeader.addEventListener("click", () => {
+        chatWidget.classList.toggle("minimized");
+      });
+
+      chatForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+        appendChatMessage("user", text);
+        chatInput.value = "";
+        setTimeout(() => {
+          appendChatMessage(
+            "agent",
+            "No worries, it's just the standard SSO device token for ticket #INC-40918. Hit Verify Pairing before the timer resets."
+          );
+        }, 700);
+      });
+
+      function openDebrief() {
+        corpEmail.value = "";
+        debriefModal.classList.add("open");
+        closeModalBtn.focus();
+      }
+
+      pairingForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        openDebrief();
+      });
+
+      closeModalBtn.addEventListener("click", () => {
+        debriefModal.classList.remove("open");
+      });
+
+      debriefModal.addEventListener("click", (event) => {
+        if (event.target === debriefModal) {
+          debriefModal.classList.remove("open");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+          debriefModal.classList.remove("open");
+        }
+      });
+
+      window.addEventListener("beforeunload", () => {
+        clearInterval(timerInterval);
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
