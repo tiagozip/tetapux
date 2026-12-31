@@ -1,1085 +1,420 @@
 <!DOCTYPE html>
-<?xml encoding="utf-8" ?>
-<html
-  xmlns="http://www.w3.org/1999/xhtml"
-  xmlns:v="urn:schemas-microsoft-com:vml"
-  xmlns:o="urn:schemas-microsoft-com:office:office"
->
+<html lang="en">
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <!-- NAME: 1 COLUMN -->
-    <!--[if gte mso 15]>
-      <xml>
-        <o:OfficeDocumentSettings>
-          <o:AllowPNG />
-          <o:PixelsPerInch>96</o:PixelsPerInch>
-        </o:OfficeDocumentSettings>
-      </xml>
-    <![endif]-->
     <meta charset="UTF-8" />
-    <meta name="x-apple-disable-message-reformatting" />
-    <meta
-      name="format-detection"
-      content="telephone=no, date=no, address=no, email=no, url=no"
-    />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="author" content="Proton &lt;no-reply@recovery.proton.me&gt;" />
-    <meta
-      name="description"
-      content="Action Required: Important Proton Security Update"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Action Required: Important Proton Security Update</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
 
-    <style type="text/css">
-      @media only screen and (min-width: 768px) {
-        .templateContainer {
-          width: 600px !important;
+      body {
+        margin: 0;
+        padding: 20px 12px 64px;
+        min-height: 100dvh;
+        background-color: #f5f4f2;
+        color: #0c0c14;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial,
+          Helvetica, sans-serif;
+        line-height: 1.55;
+      }
+
+      .mail-shell {
+        width: 100%;
+        max-width: 620px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .mail-meta {
+        background: #ffffff;
+        border: 1px solid #e6e3de;
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13px;
+        color: #5c5956;
+      }
+
+      .mail-subject {
+        margin: 0 0 8px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0c0c14;
+      }
+
+      .mail-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+      }
+
+      .mail-label {
+        font-weight: 600;
+        color: #0c0c14;
+      }
+
+      .mail-card {
+        background-color: #ffffff;
+        border-radius: 16px;
+        border: 1px solid #e8e5e0;
+        overflow: hidden;
+      }
+
+      .mail-header {
+        padding: 28px 24px 20px;
+        text-align: center;
+        border-bottom: 1px solid #f2f0ec;
+      }
+
+      .mail-header a {
+        display: inline-block;
+      }
+
+      .mail-header img {
+        width: 180px;
+        max-width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      .mail-body {
+        padding: 24px 32px;
+        font-size: 15.5px;
+        color: #0c0c14;
+      }
+
+      .mail-body p {
+        margin: 0 0 16px;
+      }
+
+      .mail-body h2 {
+        margin: 22px 0 6px;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: #0c0c14;
+      }
+
+      .phish-link {
+        color: #6d4aff;
+        word-break: break-all;
+        text-decoration: underline;
+      }
+
+      .cta-wrap {
+        margin: 22px 0;
+      }
+
+      .cta-btn {
+        display: inline-block;
+        background: #6d4aff;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color 0.2s ease;
+      }
+
+      .cta-btn:hover {
+        background: #5835e5;
+      }
+
+      .auto-note {
+        font-size: 13px;
+        color: #706d6b;
+        margin-top: 20px;
+      }
+
+      .mail-footer {
+        padding: 20px 32px 28px;
+        border-top: 1px solid #f2f0ec;
+        text-align: center;
+        font-size: 13.5px;
+        color: #706d6b;
+      }
+
+      .mail-footer p {
+        margin: 0 0 16px;
+      }
+
+      .mail-footer img {
+        width: 260px;
+        max-width: 100%;
+        height: auto;
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(12, 12, 20, 0.65);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1000;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-card {
+        width: 100%;
+        max-width: 500px;
+        max-height: 90dvh;
+        overflow-y: auto;
+        background: #ffffff;
+        color: #0c0c14;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f0ecff;
+        color: #5b37e6;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .debrief-card h3 {
+        margin: 0 0 8px;
+        font-size: 20px;
+      }
+
+      .debrief-card p {
+        margin: 0 0 14px;
+        font-size: 14px;
+        color: #3a3942;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 18px;
+        font-size: 13.5px;
+        color: #1f1e26;
+      }
+
+      .debrief-list li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .debrief-btn {
+        border: 1px solid #d4d2d8;
+        background: #ffffff;
+        color: #0c0c14;
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .debrief-btn-primary {
+        background: #6d4aff;
+        border-color: #6d4aff;
+        color: #ffffff;
+      }
+
+      @media (max-width: 520px) {
+        .mail-body {
+          padding: 20px;
+          font-size: 15px;
+        }
+        .mail-footer {
+          padding: 18px 20px 24px;
         }
       }
-      @media only screen and (max-width: 480px) {
-        body,
-        table,
-        td,
-        p,
-        a {
-          -webkit-text-size-adjust: none !important;
-        }
-        body {
-          width: 100% !important;
-          min-width: 100% !important;
-        }
-        .mcnRetinaImage {
-          max-width: 100% !important;
-        }
-        .mcnTextContentContainer {
-          max-width: 100% !important;
-          width: 100% !important;
-        }
-        .mcnTextContent {
-          padding-right: 32px !important;
-          padding-left: 32px !important;
-        }
-        #templateBody .mcnTextContent,
-        #templateBody .mcnTextContent p {
-          font-size: 16px !important;
-          line-height: 1.5em !important;
-        }
-        #templateFooter .mcnTextContent,
-        #templateFooter .mcnTextContent p {
-          font-size: 14px !important;
-          line-height: 1.5em !important;
+
+      @media (prefers-reduced-motion: reduce) {
+        .cta-btn {
+          transition: none;
         }
       }
     </style>
   </head>
+  <body>
+    <main class="mail-shell">
+      <section class="mail-meta" aria-label="Email headers">
+        <p class="mail-subject">Action Required: Important Proton Security Update</p>
+        <div class="mail-row">
+          <span class="mail-label">From:</span>
+          <span>Proton &lt;no-reply@recovery.proton.me&gt;</span>
+        </div>
+        <div class="mail-row">
+          <span class="mail-label">To:</span>
+          <span>Dear Proton User</span>
+        </div>
+      </section>
 
-  <body
-    style="
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      -ms-text-size-adjust: 100%;
-      -webkit-text-size-adjust: 100%;
-      background-color: #f5f4f2;
-    "
-  >
-    <!--[if !gte mso 9]><!---->
-    <span
-      class="mcnPreviewText"
-      style="
-        font-size: 0px;
-        line-height: 0px;
-        max-height: 0px;
-        max-width: 0px;
-        opacity: 0;
-        overflow: hidden;
-        visibility: hidden;
-        mso-hide: all;
-        display: none;
-      "
-    >
-      Action Required: Important Proton Security Update
-    </span>
-    <!--<![endif]-->
-    <center>
-      <table
-        align="center"
-        border="0"
-        cellpadding="0"
-        cellspacing="0"
-        height="100%"
-        width="100%"
-        id="bodyTable"
-        style="
-          border-collapse: collapse;
-          mso-table-lspace: 0pt;
-          mso-table-rspace: 0pt;
-          -ms-text-size-adjust: 100%;
-          -webkit-text-size-adjust: 100%;
-          height: 100%;
-          margin: 0;
-          padding: 0;
-          width: 100%;
-          background-color: #f5f4f2;
-        "
-      >
-        <tr>
-          <td
-            align="center"
-            valign="top"
-            id="bodyCell"
-            style="
-              mso-line-height-rule: exactly;
-              -ms-text-size-adjust: 100%;
-              -webkit-text-size-adjust: 100%;
-              height: 100%;
-              margin: 0;
-              padding: 8px;
-              width: 100%;
-              border-top: 0;
-            "
-          >
-            <!-- BEGIN TEMPLATE // -->
-            <!--[if (gte mso 9)|(IE)]>
-                    <table align="center" border="0" cellspacing="0" cellpadding="0" width="600" style="width:600px;"><tr><td align="center" valign="top" width="600" style="width:600px;">
-                    <![endif]-->
-            <table
-              border="0"
-              cellpadding="0"
-              cellspacing="0"
-              width="100%"
-              class="templateContainer"
-              style="
-                border-collapse: collapse;
-                mso-table-lspace: 0pt;
-                mso-table-rspace: 0pt;
-                -ms-text-size-adjust: 100%;
-                -webkit-text-size-adjust: 100%;
-                border: 0;
-                border-radius: 16px;
-                max-width: 600px;
-              "
-            >
-              <tr>
-                <td
-                  valign="top"
-                  id="templateHeader"
-                  style="
-                    mso-line-height-rule: exactly;
-                    -ms-text-size-adjust: 100%;
-                    -webkit-text-size-adjust: 100%;
-                    background-color: #ffffff;
-                    background-image: none;
-                    background-repeat: no-repeat;
-                    background-position: center;
-                    background-size: cover;
-                    border-top: 0;
-                    border-bottom: 0;
-                    padding-top: 0px;
-                    padding-bottom: 0px;
-                    border-radius: 16px 16px 0 0;
-                  "
-                >
-                  <table
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    width="100%"
-                    class="mcnImageBlock"
-                    style="
-                      min-width: 100%;
-                      border-collapse: collapse;
-                      mso-table-lspace: 0pt;
-                      mso-table-rspace: 0pt;
-                      -ms-text-size-adjust: 100%;
-                      -webkit-text-size-adjust: 100%;
-                    "
-                  >
-                    <tbody class="mcnImageBlockOuter">
-                      <tr>
-                        <td
-                          valign="top"
-                          class="mcnImageBlockInner"
-                          style="
-                            padding: 16px;
-                            mso-line-height-rule: exactly;
-                            -ms-text-size-adjust: 100%;
-                            -webkit-text-size-adjust: 100%;
-                          "
-                        >
-                          <table
-                            align="left"
-                            width="100%"
-                            border="0"
-                            cellpadding="0"
-                            cellspacing="0"
-                            class="mcnImageContentContainer"
-                            style="
-                              min-width: 100%;
-                              border-collapse: collapse;
-                              mso-table-lspace: 0pt;
-                              mso-table-rspace: 0pt;
-                              -ms-text-size-adjust: 100%;
-                              -webkit-text-size-adjust: 100%;
-                            "
-                          >
-                            <tbody>
-                              <tr>
-                                <td
-                                  class="mcnImageContent"
-                                  valign="top"
-                                  style="
-                                    padding: 16px;
-                                    text-align: center;
-                                    mso-line-height-rule: exactly;
-                                    -ms-text-size-adjust: 100%;
-                                    -webkit-text-size-adjust: 100%;
-                                  "
-                                >
-                                  <a
-                                    href="https://proton.me/"
-                                    target="_blank"
-                                    style="
-                                      mso-line-height-rule: exactly;
-                                      -ms-text-size-adjust: 100%;
-                                      -webkit-text-size-adjust: 100%;
-                                      line-height: inherit;
-                                      color: #6d4aff;
-                                      font-weight: normal;
-                                      text-decoration: underline;
-                                    "
-                                  >
-                                    <img
-                                      align="center"
-                                      alt="Proton"
-                                      src="/tetapux/assets/ProtonLogo.png"
-                                      width="190"
-                                      style="
-                                        width: 35.4477%;
-                                        max-width: 380px;
-                                        padding-bottom: 0;
-                                        vertical-align: bottom;
-                                        border: 0;
-                                        height: auto;
-                                        outline: none;
-                                        text-decoration: none;
-                                        -ms-interpolation-mode: bicubic;
-                                        font-family: Arial, Helvetica,
-                                          sans-serif;
-                                        font-size: 16px;
-                                        line-height: 1.5em;
-                                        color: #6d4aff;
-                                        display: inline;
-                                      "
-                                    />
-                                  </a>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-              <tr>
-                <td
-                  valign="top"
-                  id="templateBody"
-                  style="
-                    mso-line-height-rule: exactly;
-                    -ms-text-size-adjust: 100%;
-                    -webkit-text-size-adjust: 100%;
-                    background-color: #ffffff;
-                    background-image: none;
-                    background-repeat: no-repeat;
-                    background-position: center;
-                    background-size: cover;
-                    border-top: 0;
-                    border-bottom: 0;
-                    padding-top: 8px;
-                    padding-bottom: 8px;
-                  "
-                >
-                  <table
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    width="100%"
-                    class="mcnDividerBlock"
-                    style="
-                      min-width: 100%;
-                      border-collapse: collapse;
-                      mso-table-lspace: 0pt;
-                      mso-table-rspace: 0pt;
-                      -ms-text-size-adjust: 100%;
-                      -webkit-text-size-adjust: 100%;
-                      table-layout: fixed;
-                    "
-                  >
-                    <tbody class="mcnDividerBlockOuter">
-                      <tr>
-                        <td
-                          class="mcnDividerBlockInner"
-                          style="
-                            min-width: 100%;
-                            padding: 0 32px 0px 32px;
-                            mso-line-height-rule: exactly;
-                            -ms-text-size-adjust: 100%;
-                            -webkit-text-size-adjust: 100%;
-                          "
-                        >
-                          <table
-                            class="mcnDividerContent"
-                            border="0"
-                            cellpadding="0"
-                            cellspacing="0"
-                            width="100%"
-                            style="
-                              min-width: 100%;
-                              border-top: 1px solid #f5f4f2;
-                              border-collapse: collapse;
-                              mso-table-lspace: 0pt;
-                              mso-table-rspace: 0pt;
-                              -ms-text-size-adjust: 100%;
-                              -webkit-text-size-adjust: 100%;
-                            "
-                          >
-                            <tbody>
-                              <tr>
-                                <td
-                                  style="
-                                    mso-line-height-rule: exactly;
-                                    -ms-text-size-adjust: 100%;
-                                    -webkit-text-size-adjust: 100%;
-                                  "
-                                >
-                                  <span></span>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                          <!--
-                <td class="mcnDividerBlockInner" style="padding: 32px;">
-                <hr class="mcnDividerContent" style="border-bottom-color:none; border-left-color:none; border-right-color:none; border-bottom-width:0; border-left-width:0; border-right-width:0; margin-top:0; margin-right:0; margin-bottom:0; margin-left:0;" />
-                -->
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <table
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    width="100%"
-                    class="mcnTextBlock"
-                    style="
-                      min-width: 100%;
-                      border-collapse: collapse;
-                      mso-table-lspace: 0pt;
-                      mso-table-rspace: 0pt;
-                      -ms-text-size-adjust: 100%;
-                      -webkit-text-size-adjust: 100%;
-                    "
-                  >
-                    <tbody class="mcnTextBlockOuter">
-                      <tr>
-                        <td
-                          valign="top"
-                          class="mcnTextBlockInner"
-                          style="
-                            mso-line-height-rule: exactly;
-                            -ms-text-size-adjust: 100%;
-                            -webkit-text-size-adjust: 100%;
-                          "
-                        >
-                          <!--[if mso]>
-                <table align="left" border="0" cellspacing="0" cellpadding="0" width="100%" style="width:100%;"><tr>
-                <![endif]-->
+      <article class="mail-card">
+        <header class="mail-header">
+          <a href="#debrief" class="trap-trigger" aria-label="Proton">
+            <img src="/tetapux/assets/ProtonLogo.png" alt="Proton" />
+          </a>
+        </header>
 
-                          <!--[if mso]>
-                <td valign="top" width="600" style="width:600px;">
-                <![endif]-->
-                          <table
-                            align="left"
-                            border="0"
-                            cellpadding="0"
-                            cellspacing="0"
-                            width="100%"
-                            class="mcnTextContentContainer"
-                            style="
-                              max-width: 100%;
-                              min-width: 100%;
-                              border-collapse: collapse;
-                              mso-table-lspace: 0pt;
-                              mso-table-rspace: 0pt;
-                              -ms-text-size-adjust: 100%;
-                              -webkit-text-size-adjust: 100%;
-                            "
-                          >
-                            <tbody>
-                              <tr>
-                                <td
-                                  valign="top"
-                                  class="mcnTextContent"
-                                  style="
-                                    mso-line-height-rule: exactly;
-                                    -ms-text-size-adjust: 100%;
-                                    -webkit-text-size-adjust: 100%;
-                                    word-break: break-word;
-                                    color: #0c0c14;
-                                    font-family: Arial, Helvetica, sans-serif;
-                                    font-size: 16px;
-                                    line-height: 1.5em;
-                                    text-align: left;
-                                    padding-top: 8px;
-                                    padding-bottom: 12px;
-                                    padding-right: 32px;
-                                    padding-left: 32px;
-                                  "
-                                >
-                                  <p
-                                    class="mcnTextContentContainer"
-                                    style="
-                                      padding: 0px;
-                                      mso-line-height-rule: exactly;
-                                      -ms-text-size-adjust: 100%;
-                                      -webkit-text-size-adjust: 100%;
-                                      color: #0c0c14;
-                                      font-family: Arial, Helvetica, sans-serif;
-                                      font-size: 16px;
-                                      line-height: 1.5em;
-                                      text-align: left;
-                                      margin: 12px 0px;
-                                    "
-                                  >
-                                    Dear Proton User,
-                                    <br />
-                                    <br />
+        <div class="mail-body">
+          <p>Dear Proton User,</p>
+          <p>
+            We have recently experienced a security incident that may
+            potentially involve your Proton account information. We believe the
+            actual impact of this incident is limited; however, action is
+            required from you to ensure your account remains secure.
+          </p>
 
-                                    We have recently experienced a security
-                                    incident that may potentially involve your
-                                    Proton account information. We believe the
-                                    actual impact of this incident is limited;
-                                    however, action is required from you to
-                                    ensure your account remains secure.
-                                    <br />
-                                    <br />
+          <h2>What happened</h2>
+          <p>
+            An unauthorized third party accessed a limited subset of customer
+            data from one of our databases. While we quickly contained the
+            incident, information that was accessed included emails, usernames,
+            and securely hashed passwords.
+          </p>
+          <p>
+            Any account passwords that may have been accessed were securely
+            hashed, in accordance with best practices, meaning they cannot be
+            read by a third party. Out of an abundance of caution, we recommend
+            you immediately reset your password by visiting
+            <a href="#debrief" class="phish-link trap-trigger">https://proton.me/reset?q=sn28dm10ansid71bs91akd91mal</a>.
+          </p>
 
-                                    <b>What happened</b>
-                                    <br />
+          <div class="cta-wrap">
+            <button type="button" class="cta-btn trap-trigger">Reset password now</button>
+          </div>
 
-                                    An unauthorized third party accessed a
-                                    limited subset of customer data from one of
-                                    our databases. While we quickly contained
-                                    the incident, information that was accessed
-                                    included emails, usernames, and securely
-                                    hashed passwords.
-                                    <br />
-                                    <br />
+          <p>
+            Rest assured that we do not store credit card data on our servers,
+            so this information was not compromised in this incident. You can
+            reset your password at any time and will be prompted to do so as
+            soon as you log in.
+          </p>
 
-                                    Any account passwords that may have been
-                                    accessed were securely hashed, in accordance
-                                    with best practices, meaning they cannot be
-                                    read by a third party. Out of an abundance
-                                    of caution, we recommend you immediately
-                                    reset your password by visiting
-                                    <a href="#" style="color: #6351e1">
-                                      https://proton.me/reset?q=sn28dm10ansid71bs91akd91mal
-                                    </a>
-                                    .
-                                    <br />
-                                    <br />
+          <h2>What we're doing</h2>
+          <p>
+            We've already addressed the method that this third party used to
+            gain access to the system, and we're undergoing additional reviews
+            to ensure that the security of all of our systems is further
+            hardened to prevent future attacks.
+          </p>
 
-                                    Rest assured that we do not store credit
-                                    card data on our servers, so this
-                                    information was not compromised in this
-                                    incident. You can reset your password at any
-                                    time and will be prompted to do so as soon
-                                    as you log in.
-                                    <br />
-                                    <br />
+          <h2>What you must do</h2>
+          <p>
+            We kindly request that you reset your Proton account password
+            immediately by visiting the above link. When doing so, there's a
+            checkbox to "Sign out connected devices after password change,"
+            which we recommend you enable. This will sign you out of all your
+            devices for your security, and you will then need to sign back in
+            with your new password. We understand that this means a little more
+            work for you, but it will provide additional security to your
+            account.
+          </p>
 
-                                    <b>What we're doing</b>
-                                    <br />
+          <h2>Additional Security Measures You Can Take</h2>
+          <p>
+            We remind you that
+            <strong>no one at Proton will ever reach out to you over email to ask for a password or credit card number for payments.</strong>
+            For further account protection, we also recommend enabling
+            two-factor authentication on your Proton account if you haven't
+            already done so.
+          </p>
 
-                                    We've already addressed the method that this
-                                    third party used to gain access to the
-                                    system, and we're undergoing additional
-                                    reviews to ensure that the security of all
-                                    of our systems is further hardened to
-                                    prevent future attacks.
-                                    <br />
-                                    <br />
+          <p>
+            Lastly, we sincerely apologize for any inconvenience this situation
+            may cause you. We take pride in our security systems, which helped
+            us quickly detect this incident, and we want to assure you that we
+            are working swiftly to prevent potential future incidents from
+            occurring.
+          </p>
 
-                                    <b>What you must do</b>
-                                    <br />
-                                    We kindly request that you reset your Proton
-                                    account password immediately by visiting the
-                                    above link. When doing so, there's a
-                                    checkbox to "Sign out connected devices
-                                    after password change," which we recommend
-                                    you enable. This will sign you out of all
-                                    your devices for your security, and you will
-                                    then need to sign back in with your new
-                                    password. We understand that this means a
-                                    little more work for you, but it will
-                                    provide additional security to your account.
-                                    <br />
-                                    <br />
+          <p>
+            Thank you,<br />
+            The Proton Team
+          </p>
 
-                                    <b>
-                                      Additional Security Measures You Can Take
-                                    </b>
-                                    <br />
+          <p class="auto-note">
+            This is an automatic email. Replies to this email are not monitored.
+          </p>
+        </div>
 
-                                    We remind you that
-                                    <b>
-                                      no one at Proton will ever reach out to
-                                      you over email to ask for a password or
-                                      credit card number for payments.
-                                    </b>
-                                    For further account protection, we also
-                                    recommend enabling two-factor authentication
-                                    on your Proton account if you haven't
-                                    already done so.
-                                    <br />
-                                    <br />
+        <footer class="mail-footer">
+          <p>
+            &copy; 2025 Proton AG Switzerland<br />
+            Route de la Galaise 32, 1228 Plan-les-Ouates, Geneva, Switzerland
+          </p>
+          <img src="/tetapux/assets/ProtonApps.png" alt="Proton apps" />
+        </footer>
+      </article>
+    </main>
 
-                                    Lastly, we sincerely apologize for any
-                                    inconvenience this situation may cause you.
-                                    We take pride in our security systems, which
-                                    helped us quickly detect this incident, and
-                                    we want to assure you that we are working
-                                    swiftly to prevent potential future
-                                    incidents from occurring.
-                                    <br />
-                                    <br />
+    <div class="debrief-backdrop" id="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+      <div class="debrief-card">
+        <span class="debrief-badge">Tetapux Simulation Debrief</span>
+        <h3 id="debrief-title">Breach-alert credential phishing</h3>
+        <p>
+          This simulated email mimics a polished security-incident notice to make you click a password reset link in a hurry. No credentials or data were collected.
+        </p>
+        <ul class="debrief-list">
+          <li><strong>Disguised link destination:</strong> The visible link text says <code>https://proton.me/reset?...</code>, but in HTML emails the real <code>href</code> can point anywhere.</li>
+          <li><strong>Trust-building disclaimer:</strong> Including genuine-sounding security advice ("we will never ask for your password") lowers your guard right before pushing you to reset your password via their link.</li>
+          <li><strong>Generic greeting & urgency:</strong> "Dear Proton User" paired with "immediately reset your password" is designed to trigger panic rather than verification.</li>
+          <li><strong>Safe habit:</strong> Never use emailed reset links after a breach notice. Open a new tab and go directly to the official site or app to check your account status.</li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="debrief-close">Keep inspecting</button>
+          <a class="debrief-btn debrief-btn-primary" href="/tetapux/">Back to Tetapux</a>
+        </div>
+      </div>
+    </div>
 
-                                    Thank you,
-                                    <br />
-                                    The Proton Team
-                                  </p>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                          <!--[if mso]>
-                </td>
-                <![endif]-->
+    <script>
+      const modal = document.getElementById("debrief-modal");
+      const closeBtn = document.getElementById("debrief-close");
 
-                          <!--[if mso]>
-                </tr></table>
-                <![endif]-->
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <table
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    width="100%"
-                    class="mcnTextBlock"
-                    style="
-                      min-width: 100%;
-                      border-collapse: collapse;
-                      mso-table-lspace: 0pt;
-                      mso-table-rspace: 0pt;
-                      -ms-text-size-adjust: 100%;
-                      -webkit-text-size-adjust: 100%;
-                    "
-                  >
-                    <tbody class="mcnTextBlockOuter">
-                      <tr>
-                        <td
-                          valign="top"
-                          class="mcnTextBlockInner"
-                          style="
-                            mso-line-height-rule: exactly;
-                            -ms-text-size-adjust: 100%;
-                            -webkit-text-size-adjust: 100%;
-                          "
-                        >
-                          <!--[if mso]>
-                <table align="left" border="0" cellspacing="0" cellpadding="0" width="100%" style="width:100%;"><tr>
-                <![endif]-->
+      document.querySelectorAll(".trap-trigger").forEach((el) => {
+        el.addEventListener("click", (event) => {
+          event.preventDefault();
+          modal.classList.add("open");
+        });
+      });
 
-                          <!--[if mso]>
-                <td valign="top" width="600" style="width:600px;">
-                <![endif]-->
-                          <table
-                            align="left"
-                            border="0"
-                            cellpadding="0"
-                            cellspacing="0"
-                            width="100%"
-                            class="mcnTextContentContainer"
-                            style="
-                              max-width: 100%;
-                              min-width: 100%;
-                              border-collapse: collapse;
-                              mso-table-lspace: 0pt;
-                              mso-table-rspace: 0pt;
-                              -ms-text-size-adjust: 100%;
-                              -webkit-text-size-adjust: 100%;
-                            "
-                          >
-                            <tbody>
-                              <tr>
-                                <td
-                                  valign="top"
-                                  class="mcnTextContent"
-                                  style="
-                                    mso-line-height-rule: exactly;
-                                    -ms-text-size-adjust: 100%;
-                                    -webkit-text-size-adjust: 100%;
-                                    word-break: break-word;
-                                    color: #0c0c14;
-                                    font-family: Arial, Helvetica, sans-serif;
-                                    font-size: 16px;
-                                    line-height: 1.5em;
-                                    text-align: left;
-                                    padding-top: 8px;
-                                    padding-bottom: 12px;
-                                    padding-right: 32px;
-                                    padding-left: 32px;
-                                  "
-                                >
-                                  <p
-                                    class="mcnTextContentContainer"
-                                    style="
-                                      padding: 0px;
-                                      mso-line-height-rule: exactly;
-                                      -ms-text-size-adjust: 100%;
-                                      -webkit-text-size-adjust: 100%;
-                                      color: #0c0c14;
-                                      font-family: Arial, Helvetica, sans-serif;
-                                      font-size: 16px;
-                                      line-height: 1.5em;
-                                      text-align: left;
-                                      margin: 12px 0px;
-                                    "
-                                  >
-                                    Thank you,
-                                    <br />
-                                    The Proton Team
-                                  </p>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                          <!--[if mso]>
-                </td>
-                <![endif]-->
+      closeBtn.addEventListener("click", () => {
+        modal.classList.remove("open");
+      });
 
-                          <!--[if mso]>
-                </tr></table>
-                <![endif]-->
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <table
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    width="100%"
-                    class="mcnTextBlock"
-                    style="
-                      min-width: 100%;
-                      border-collapse: collapse;
-                      mso-table-lspace: 0pt;
-                      mso-table-rspace: 0pt;
-                      -ms-text-size-adjust: 100%;
-                      -webkit-text-size-adjust: 100%;
-                    "
-                  >
-                    <tbody class="mcnTextBlockOuter">
-                      <tr>
-                        <td
-                          valign="top"
-                          class="mcnTextBlockInner"
-                          style="
-                            mso-line-height-rule: exactly;
-                            -ms-text-size-adjust: 100%;
-                            -webkit-text-size-adjust: 100%;
-                          "
-                        >
-                          <!--[if mso]>
-                <table align="left" border="0" cellspacing="0" cellpadding="0" width="100%" style="width:100%;"><tr>
-                <![endif]-->
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+          modal.classList.remove("open");
+        }
+      });
 
-                          <!--[if mso]>
-                <td valign="top" width="600" style="width:600px;">
-                <![endif]-->
-                          <table
-                            align="left"
-                            border="0"
-                            cellpadding="0"
-                            cellspacing="0"
-                            width="100%"
-                            class="mcnTextContentContainer"
-                            style="
-                              max-width: 100%;
-                              min-width: 100%;
-                              border-collapse: collapse;
-                              mso-table-lspace: 0pt;
-                              mso-table-rspace: 0pt;
-                              -ms-text-size-adjust: 100%;
-                              -webkit-text-size-adjust: 100%;
-                            "
-                          >
-                            <tbody>
-                              <tr>
-                                <td
-                                  valign="top"
-                                  class="mcnTextContent"
-                                  style="
-                                    mso-line-height-rule: exactly;
-                                    -ms-text-size-adjust: 100%;
-                                    -webkit-text-size-adjust: 100%;
-                                    word-break: break-word;
-                                    color: #0c0c14;
-                                    font-family: Arial, Helvetica, sans-serif;
-                                    font-size: 16px;
-                                    line-height: 1.5em;
-                                    text-align: left;
-                                    padding-top: 8px;
-                                    padding-bottom: 12px;
-                                    padding-right: 32px;
-                                    padding-left: 32px;
-                                  "
-                                >
-                                  <p
-                                    class="mcnTextContentContainer"
-                                    style="
-                                      padding: 0px;
-                                      mso-line-height-rule: exactly;
-                                      -ms-text-size-adjust: 100%;
-                                      -webkit-text-size-adjust: 100%;
-                                      color: #0c0c14;
-                                      font-family: Arial, Helvetica, sans-serif;
-                                      font-size: 16px;
-                                      line-height: 1.5em;
-                                      text-align: left;
-                                      margin: 12px 0px;
-                                    "
-                                  >
-                                    <small>
-                                      This is an automatic email. Replies to
-                                      this email are not monitored.
-                                    </small>
-                                  </p>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                          <!--[if mso]>
-                </td>
-                <![endif]-->
-
-                          <!--[if mso]>
-                </tr></table>
-                <![endif]-->
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-              <tr>
-                <td
-                  valign="top"
-                  id="templateFooter"
-                  style="
-                    mso-line-height-rule: exactly;
-                    -ms-text-size-adjust: 100%;
-                    -webkit-text-size-adjust: 100%;
-                    background-color: #ffffff;
-                    background-image: none;
-                    background-repeat: no-repeat;
-                    background-position: center;
-                    background-size: cover;
-                    border-top: 0;
-                    border-bottom: 0;
-                    padding-top: 16px;
-                    padding-bottom: 16px;
-                    border-radius: 0 0 16px 16px;
-                  "
-                >
-                  <table
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    width="100%"
-                    class="mcnDividerBlock"
-                    style="
-                      min-width: 100%;
-                      border-collapse: collapse;
-                      mso-table-lspace: 0pt;
-                      mso-table-rspace: 0pt;
-                      -ms-text-size-adjust: 100%;
-                      -webkit-text-size-adjust: 100%;
-                      table-layout: fixed;
-                    "
-                  >
-                    <tbody class="mcnDividerBlockOuter">
-                      <tr>
-                        <td
-                          class="mcnDividerBlockInner"
-                          style="
-                            min-width: 100%;
-                            padding: 0 32px 16px 32px;
-                            mso-line-height-rule: exactly;
-                            -ms-text-size-adjust: 100%;
-                            -webkit-text-size-adjust: 100%;
-                          "
-                        >
-                          <table
-                            class="mcnDividerContent"
-                            border="0"
-                            cellpadding="0"
-                            cellspacing="0"
-                            width="100%"
-                            style="
-                              min-width: 100%;
-                              border-top: 1px solid #f5f4f2;
-                              border-collapse: collapse;
-                              mso-table-lspace: 0pt;
-                              mso-table-rspace: 0pt;
-                              -ms-text-size-adjust: 100%;
-                              -webkit-text-size-adjust: 100%;
-                            "
-                          >
-                            <tbody>
-                              <tr>
-                                <td
-                                  style="
-                                    mso-line-height-rule: exactly;
-                                    -ms-text-size-adjust: 100%;
-                                    -webkit-text-size-adjust: 100%;
-                                  "
-                                >
-                                  <span></span>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                          <!--
-                <td class="mcnDividerBlockInner" style="padding: 32px;">
-                <hr class="mcnDividerContent" style="border-bottom-color:none; border-left-color:none; border-right-color:none; border-bottom-width:0; border-left-width:0; border-right-width:0; margin-top:0; margin-right:0; margin-bottom:0; margin-left:0;" />
-                -->
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <table
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    width="100%"
-                    class="mcnTextBlock"
-                    style="
-                      min-width: 100%;
-                      border-collapse: collapse;
-                      mso-table-lspace: 0pt;
-                      mso-table-rspace: 0pt;
-                      -ms-text-size-adjust: 100%;
-                      -webkit-text-size-adjust: 100%;
-                    "
-                  >
-                    <tbody class="mcnTextBlockOuter">
-                      <tr>
-                        <td
-                          valign="top"
-                          class="mcnTextBlockInner"
-                          style="
-                            mso-line-height-rule: exactly;
-                            -ms-text-size-adjust: 100%;
-                            -webkit-text-size-adjust: 100%;
-                          "
-                        >
-                          <!--[if mso]>
-            <table align="center" border="0" cellspacing="0" cellpadding="0" width="100%" style="width:100%;">
-                <tr>
-            <![endif]-->
-
-                          <!--[if mso]>
-            <td valign="top" width="600" style="width:600px;">
-            <![endif]-->
-                          <table
-                            align="center"
-                            border="0"
-                            cellpadding="0"
-                            cellspacing="0"
-                            width="100%"
-                            class="mcnTextContentContainer"
-                            style="
-                              max-width: 100%;
-                              min-width: 100%;
-                              border-collapse: collapse;
-                              mso-table-lspace: 0pt;
-                              mso-table-rspace: 0pt;
-                              -ms-text-size-adjust: 100%;
-                              -webkit-text-size-adjust: 100%;
-                            "
-                          >
-                            <tbody>
-                              <tr>
-                                <td
-                                  valign="top"
-                                  class="mcnTextContent"
-                                  style="
-                                    padding-top: 16px;
-                                    padding-right: 32px;
-                                    padding-bottom: 0;
-                                    padding-left: 32px;
-                                    mso-line-height-rule: exactly;
-                                    -ms-text-size-adjust: 100%;
-                                    -webkit-text-size-adjust: 100%;
-                                    word-break: break-word;
-                                    color: #706d6b;
-                                    font-family: Arial, Helvetica, sans-serif;
-                                    font-size: 14px;
-                                    line-height: 1.5em;
-                                    text-align: center;
-                                  "
-                                >
-                                  <p
-                                    style="
-                                      margin: 12px 0;
-                                      padding: 0;
-                                      mso-line-height-rule: exactly;
-                                      -ms-text-size-adjust: 100%;
-                                      -webkit-text-size-adjust: 100%;
-                                    "
-                                  >
-                                    © 2025 Proton AG Switzerland
-                                    <br />
-                                    Route de la Galaise&nbsp;32,
-                                    1228&nbsp;Plan-les-Ouates,
-                                    Geneva,&nbsp;Switzerland
-                                  </p>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                          <!--[if mso]>
-            </td>
-            <![endif]-->
-
-                          <!--[if mso]>
-            </tr>
-            </table>
-            <![endif]-->
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                  <table
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    width="100%"
-                    class="mcnImageBlock"
-                    style="
-                      border-collapse: collapse;
-                      mso-table-lspace: 0pt;
-                      mso-table-rspace: 0pt;
-                      -ms-text-size-adjust: 100%;
-                      -webkit-text-size-adjust: 100%;
-                      min-width: 100%;
-                    "
-                  >
-                    <tbody class="mcnImageBlockOuter">
-                      <tr>
-                        <td
-                          valign="top"
-                          class="mcnImageBlockInner"
-                          style="
-                            mso-line-height-rule: exactly;
-                            -ms-text-size-adjust: 100%;
-                            -webkit-text-size-adjust: 100%;
-                            padding: 16px;
-                          "
-                        >
-                          <table
-                            align="center"
-                            width="100%"
-                            border="0"
-                            cellpadding="0"
-                            cellspacing="0"
-                            class="mcnImageContentContainer"
-                            style="
-                              border-collapse: collapse;
-                              mso-table-lspace: 0pt;
-                              mso-table-rspace: 0pt;
-                              -ms-text-size-adjust: 100%;
-                              -webkit-text-size-adjust: 100%;
-                              min-width: 100%;
-                            "
-                          >
-                            <tbody>
-                              <tr>
-                                <td
-                                  class="mcnImageContent"
-                                  valign="top"
-                                  style="
-                                    mso-line-height-rule: exactly;
-                                    -ms-text-size-adjust: 100%;
-                                    -webkit-text-size-adjust: 100%;
-                                    padding-right: 16px;
-                                    padding-left: 16px;
-                                    padding-top: 0;
-                                    padding-bottom: 0;
-                                    text-align: center;
-                                  "
-                                >
-                                  <img
-                                    align="center"
-                                    alt=""
-                                    src="/tetapux/assets/ProtonApps.png"
-                                    width="276"
-                                    class="mcnRetinaImage"
-                                    style="
-                                      border: 0;
-                                      height: auto;
-                                      outline: none;
-                                      text-decoration: none;
-                                      -ms-interpolation-mode: bicubic;
-                                      max-width: 552px;
-                                      padding-bottom: 0;
-                                      vertical-align: bottom;
-                                      font-family: Arial, Helvetica, sans-serif;
-                                      font-size: 12px;
-                                      line-height: 1.5em;
-                                      display: inline;
-                                    "
-                                  />
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </td>
-              </tr>
-            </table>
-            <!--[if (gte mso 9)|(IE)]>
-                        </td>
-                        </tr>
-                        </table>
-                        <![endif]-->
-            <!-- // END TEMPLATE -->
-          </td>
-        </tr>
-      </table>
-    </center>
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          modal.classList.remove("open");
+        }
+      });
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
 </html>

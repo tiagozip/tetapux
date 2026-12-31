@@ -3,50 +3,62 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DDoS-Guard Captcha - Ultimate</title>
+    <title>DDoS-Guard Captcha - Verification</title>
     <style>
       :root {
         --brand-blue: #3278e1;
+        --brand-blue-dark: #2560ba;
         --success-green: #27ae60;
         --error-red: #e74c3c;
         --light-gray-border: #d3d3d3;
         --background-gray: #f9f9f9;
-        --text-gray: #828282;
+        --text-dark: #1f242d;
+        --text-gray: #6b7280;
         --robot-body-top: #e9f1f8;
         --robot-body-bottom: #dce6ef;
       }
 
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
       html,
       body {
-        height: 100%;
+        min-height: 100%;
         margin: 0;
         padding: 0;
-        overflow: hidden;
       }
 
       body {
         display: flex;
         justify-content: center;
         align-items: center;
+        min-height: 100dvh;
+        padding: 24px 16px 56px;
         background-color: #ffffff;
+        color: var(--text-dark);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
           Helvetica, Arial, sans-serif;
         -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
+        overflow-x: hidden;
       }
 
       .main-container {
+        width: 100%;
+        max-width: 460px;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 30px;
+        gap: 28px;
       }
 
-      /* ROBOT & FLOATING ANIMATION */
       .robot-illustration {
         position: relative;
-        width: 250px;
+        width: 240px;
         height: 120px;
+        margin-top: 68px;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -58,7 +70,7 @@
           transform: translateY(0);
         }
         50% {
-          transform: translateY(-15px);
+          transform: translateY(-14px);
         }
         100% {
           transform: translateY(0);
@@ -74,7 +86,7 @@
           var(--robot-body-bottom)
         );
         border-radius: 50%;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
         position: relative;
         display: flex;
         justify-content: center;
@@ -93,16 +105,17 @@
         top: 50%;
         transform: translateY(-50%);
       }
+
       .robot-body::before {
         left: -18px;
       }
+
       .robot-body::after {
         right: -18px;
       }
 
       .robot-side-dot-left,
       .robot-side-dot-right {
-        content: "";
         position: absolute;
         width: 8px;
         height: 8px;
@@ -110,13 +123,15 @@
         border-radius: 50%;
         top: 50%;
         transform: translateY(-50%);
-        opacity: 0.5;
+        opacity: 0.55;
       }
+
       .robot-side-dot-left {
-        left: -7px;
+        left: 24px;
       }
+
       .robot-side-dot-right {
-        right: -7px;
+        right: 24px;
       }
 
       .robot-visor {
@@ -128,8 +143,9 @@
         justify-content: space-evenly;
         align-items: center;
         padding: 0 10px;
-        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.12);
       }
+
       .visor-dot {
         width: 8px;
         height: 8px;
@@ -138,23 +154,23 @@
         box-shadow: 0 0 6px 2px rgba(91, 161, 245, 0.5);
       }
 
-      /* SPEECH BUBBLE */
       .speech-bubble {
         position: absolute;
-        background: white;
-        padding: 15px 20px;
+        background: #ffffff;
+        padding: 14px 18px;
         border-radius: 10px;
-        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-        width: 220px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        width: min(240px, 84vw);
         text-align: center;
-        top: -90px;
+        top: -84px;
         left: 50%;
-        transform: translateX(-50%) scale(0.8);
+        transform: translateX(-50%) scale(0.86);
         opacity: 0;
         visibility: hidden;
-        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
-          opacity 0.3s ease;
-        z-index: 100;
+        transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+          opacity 0.25s ease;
+        z-index: 20;
       }
 
       .speech-bubble.visible {
@@ -166,95 +182,124 @@
       .speech-bubble::after {
         content: "";
         position: absolute;
-        bottom: -10px;
+        bottom: -9px;
         left: 50%;
         transform: translateX(-50%);
         width: 0;
         height: 0;
-        border-left: 10px solid transparent;
-        border-right: 10px solid transparent;
-        border-top: 10px solid white;
+        border-left: 9px solid transparent;
+        border-right: 9px solid transparent;
+        border-top: 9px solid #ffffff;
       }
 
       .speech-bubble p {
         margin: 0;
-        color: #444;
-        font-size: 14px;
+        color: #374151;
+        font-size: 13.5px;
         line-height: 1.4;
       }
 
-      /* CAPTCHA BOX & ANIMATIONS */
       .captcha-box {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 12px;
         background-color: var(--background-gray);
         border: 1px solid var(--light-gray-border);
-        border-radius: 4px;
-        padding: 12px;
-        width: 300px;
+        border-radius: 6px;
+        padding: 14px 16px;
+        width: min(320px, 100%);
         user-select: none;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
       }
-      .checkbox-container {
+
+      .checkbox-trigger {
         display: flex;
         align-items: center;
-        cursor: pointer;
         gap: 12px;
+        background: transparent;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
       }
-      #not-a-robot-checkbox {
-        display: none;
+
+      .checkbox-trigger:focus-visible {
+        outline: 2px solid var(--brand-blue);
+        outline-offset: 4px;
+        border-radius: 4px;
       }
+
+      .checkbox-trigger:disabled {
+        cursor: default;
+      }
+
       .checkmark-box {
         width: 28px;
         height: 28px;
         border: 2px solid var(--light-gray-border);
-        background-color: #fff;
-        border-radius: 2px;
+        background-color: #ffffff;
+        border-radius: 3px;
         display: flex;
         justify-content: center;
         align-items: center;
-        transition: all 0.3s ease;
+        flex-shrink: 0;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
       }
+
+      .checkbox-trigger:hover:not(:disabled) .checkmark-box {
+        border-color: var(--brand-blue);
+      }
+
       .captcha-text {
         font-size: 15px;
-        color: #222;
+        color: #222222;
       }
+
       .ddos-guard-logo {
         text-align: center;
+        flex-shrink: 0;
       }
+
       .ddos-guard-logo svg {
         fill: var(--brand-blue);
       }
+
       .logo-text {
         font-size: 9px;
-        font-weight: bold;
+        font-weight: 700;
         color: var(--text-gray);
-        letter-spacing: 0.5px;
-        margin-top: 3px;
-      }
-      .description-text {
-        font-size: 13px;
-        color: var(--text-gray);
-        text-align: center;
-        max-width: 450px;
-        line-height: 1.5;
+        letter-spacing: 0.4px;
+        margin-top: 2px;
       }
 
-      /* CHECKBOX STATES */
+      .description-text {
+        margin: 0;
+        font-size: 13.5px;
+        color: var(--text-gray);
+        text-align: center;
+        max-width: 420px;
+        line-height: 1.55;
+      }
+
       .checkmark-box.thinking .dot {
         background-color: var(--brand-blue);
         width: 5px;
         height: 5px;
         border-radius: 50%;
         margin: 0 1px;
-        animation: thinking-dots 1.4s infinite;
+        animation: thinking-dots 1.2s infinite;
       }
+
       .checkmark-box.thinking .dot:nth-child(2) {
         animation-delay: 0.2s;
       }
+
       .checkmark-box.thinking .dot:nth-child(3) {
         animation-delay: 0.4s;
       }
+
       @keyframes thinking-dots {
         0%,
         80%,
@@ -270,6 +315,7 @@
         border-color: var(--success-green);
         background-color: var(--success-green);
       }
+
       .checkmark-box.error {
         border-color: var(--error-red);
         background-color: var(--error-red);
@@ -278,23 +324,217 @@
       .checkmark-path {
         stroke-dasharray: 24;
         stroke-dashoffset: 24;
-        animation: draw-path 0.4s 0.2s ease-out forwards;
+        animation: draw-path 0.35s 0.1s ease-out forwards;
       }
+
       .cross-path {
         stroke-dasharray: 22;
         stroke-dashoffset: 22;
-        animation: draw-path 0.4s 0.2s ease-out forwards;
+        animation: draw-path 0.35s 0.1s ease-out forwards;
       }
+
       @keyframes draw-path {
         to {
           stroke-dashoffset: 0;
         }
       }
+
+      .sim-prompt {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        width: min(330px, calc(100vw - 32px));
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+        padding: 16px;
+        z-index: 900;
+        opacity: 0;
+        transform: translateY(-10px);
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      .sim-prompt.open {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .sim-prompt-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #111827;
+        margin: 0 0 6px;
+      }
+
+      .sim-prompt-sub {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #4b5563;
+        margin: 0 0 14px;
+      }
+
+      .sim-prompt-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+
+      .sim-btn {
+        border-radius: 6px;
+        padding: 7px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #374151;
+      }
+
+      .sim-btn:hover {
+        background: #f3f4f6;
+      }
+
+      .sim-btn-primary {
+        background: var(--brand-blue);
+        border-color: var(--brand-blue);
+        color: #ffffff;
+      }
+
+      .sim-btn-primary:hover {
+        background: var(--brand-blue-dark);
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.62);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1000;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-card {
+        width: 100%;
+        max-width: 480px;
+        max-height: 90dvh;
+        overflow-y: auto;
+        background: #ffffff;
+        color: #111827;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .debrief-card h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        line-height: 1.3;
+      }
+
+      .debrief-card p {
+        margin: 0 0 14px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #374151;
+      }
+
+      .debrief-list {
+        margin: 0 0 18px;
+        padding-left: 18px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #1f2937;
+      }
+
+      .debrief-list li {
+        margin-bottom: 8px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .debrief-btn {
+        border: 1px solid #d1d5db;
+        background: #ffffff;
+        color: #111827;
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .debrief-btn-primary {
+        background: #111827;
+        border-color: #111827;
+        color: #ffffff;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .robot-illustration,
+        .checkmark-box.thinking .dot,
+        .checkmark-path,
+        .cross-path {
+          animation: none;
+        }
+        .checkmark-path,
+        .cross-path {
+          stroke-dashoffset: 0;
+        }
+        .speech-bubble,
+        .sim-prompt,
+        .checkmark-box {
+          transition: none;
+        }
+      }
     </style>
   </head>
   <body>
-    <div class="main-container">
-      <div class="robot-illustration">
+    <div class="sim-prompt" id="sim-prompt" role="dialog" aria-labelledby="sim-prompt-title" aria-modal="false">
+      <p class="sim-prompt-title" id="sim-prompt-title">verify-ddos-guard.example wants to</p>
+      <p class="sim-prompt-sub">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        Show notifications (simulated prompt)
+      </p>
+      <div class="sim-prompt-actions">
+        <button type="button" class="sim-btn" id="sim-block">Block</button>
+        <button type="button" class="sim-btn sim-btn-primary" id="sim-allow">Allow</button>
+      </div>
+    </div>
+
+    <main class="main-container">
+      <div class="robot-illustration" aria-hidden="true">
         <div class="speech-bubble" id="speech-bubble">
           <p>Please confirm you're human by tapping "Allow".</p>
         </div>
@@ -310,26 +550,18 @@
       </div>
 
       <div class="captcha-box">
-        <label class="checkbox-container">
-          <input type="checkbox" id="not-a-robot-checkbox" disabled />
-          <div class="checkmark-box"></div>
+        <button type="button" class="checkbox-trigger" id="captcha-trigger" aria-label="I'm not a robot">
+          <span class="checkmark-box" id="checkmark-box"></span>
           <span class="captcha-text">I'm not a robot</span>
-        </label>
+        </button>
         <div class="ddos-guard-logo">
-          <svg
-            width="24"
-            height="28"
-            viewBox="0 0 24 28"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M12 0L2 4V14C2 22.28 8.21 28.91 12 30C15.79 28.91 22 22.28 22 14V4L12 0Z"
-            />
-            <path d="M12.5 18H10.5V11H12.5V18Z" fill="white" />
-            <path d="M16.5 18H14.5V8H16.5V18Z" fill="white" />
-            <path d="M8.5 18H6.5V14H8.5V18Z" fill="white" />
+          <svg width="24" height="28" viewBox="0 0 24 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M12 0L2 4V14C2 22.28 8.21 28.91 12 30C15.79 28.91 22 22.28 22 14V4L12 0Z"></path>
+            <path d="M12.5 18H10.5V11H12.5V18Z" fill="#ffffff"></path>
+            <path d="M16.5 18H14.5V8H16.5V18Z" fill="#ffffff"></path>
+            <path d="M8.5 18H6.5V14H8.5V18Z" fill="#ffffff"></path>
           </svg>
-          <div class="logo-text">DDOS-GUARD</div>
+          <div class="logo-text">DDoS-Guard</div>
         </div>
       </div>
 
@@ -337,69 +569,102 @@
         We have registered suspicious traffic coming from your network. Using
         this page, we will be able to determine that you are not the robot.
       </p>
+    </main>
+
+    <div class="debrief-backdrop" id="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+      <div class="debrief-card">
+        <span class="debrief-badge">Tetapux Simulation Debrief</span>
+        <h2 id="debrief-title">Fake CAPTCHA notification trap</h2>
+        <p id="debrief-summary">
+          No real browser notification permission was requested. On a real scam site, clicking "Allow" subscribes your browser to relentless fake virus alerts and phishing push notifications.
+        </p>
+        <ul class="debrief-list">
+          <li><strong>No real CAPTCHA asks for notifications:</strong> Legitimate bot checks never require browser notification permissions to prove you are human.</li>
+          <li><strong>Borrowed security branding:</strong> Scammers clone DDoS-Guard, Cloudflare, or reCAPTCHA widgets so the browser prompt looks like a routine security step.</li>
+          <li><strong>Subtle copy slips:</strong> Awkward phrasing like "determine that you are not the robot" is a classic sign of a hastily cloned template.</li>
+          <li><strong>Safe habit:</strong> Always click Block or close the tab if a "human verification" page asks for notifications, clipboard access, or downloads.</li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-btn" id="debrief-retry">Try again</button>
+          <a class="debrief-btn debrief-btn-primary" href="/tetapux/">Back to Tetapux</a>
+        </div>
+      </div>
     </div>
 
     <script>
-      const checkboxContainer = document.querySelector(".checkbox-container");
-      const checkmarkBox = document.querySelector(".checkmark-box");
+      const trigger = document.getElementById("captcha-trigger");
+      const checkmarkBox = document.getElementById("checkmark-box");
       const speechBubble = document.getElementById("speech-bubble");
+      const simPrompt = document.getElementById("sim-prompt");
+      const simAllow = document.getElementById("sim-allow");
+      const simBlock = document.getElementById("sim-block");
+      const debriefModal = document.getElementById("debrief-modal");
+      const debriefSummary = document.getElementById("debrief-summary");
+      const debriefRetry = document.getElementById("debrief-retry");
 
       let isProcessing = false;
 
       const checkmarkSVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path class="checkmark-path" d="M20 6L9 17L4 12" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       const crossSVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path class="cross-path" d="M18 6L6 18" stroke="white" stroke-width="3" stroke-linecap="round"/><path class="cross-path" d="M6 6L18 18" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>`;
-      const thinkingHTML = `<div class="dot"></div><div class="dot"></div><div class="dot"></div>`;
+      const thinkingHTML = `<span class="dot"></span><span class="dot"></span><span class="dot"></span>`;
 
       function resetCaptcha() {
         isProcessing = false;
-        checkboxContainer.style.pointerEvents = "auto";
-        checkboxContainer.style.cursor = "pointer";
+        trigger.disabled = false;
         checkmarkBox.classList.remove("success", "error", "thinking");
         checkmarkBox.innerHTML = "";
         speechBubble.classList.remove("visible");
+        simPrompt.classList.remove("open");
+        debriefModal.classList.remove("open");
       }
 
-      function handleSuccess() {
+      function finishAttempt(allowed) {
+        speechBubble.classList.remove("visible");
+        simPrompt.classList.remove("open");
         checkmarkBox.classList.remove("thinking");
-        checkmarkBox.classList.add("success");
-        checkmarkBox.innerHTML = checkmarkSVG;
-        checkboxContainer.style.cursor = "default";
+        if (allowed) {
+          checkmarkBox.classList.add("success");
+          checkmarkBox.innerHTML = checkmarkSVG;
+          debriefSummary.textContent =
+            'You clicked "Allow" on the simulated prompt. On a real scam page, that single click subscribes your browser to spam push notifications disguised as system or antivirus alerts.';
+        } else {
+          checkmarkBox.classList.add("error");
+          checkmarkBox.innerHTML = crossSVG;
+          debriefSummary.textContent =
+            'Good call clicking "Block". Real scam pages often show a fake failure state or loop endlessly to pressure you into clicking Allow.';
+        }
+        setTimeout(() => {
+          debriefModal.classList.add("open");
+        }, 650);
       }
 
-      function handleFailure() {
-        checkmarkBox.classList.remove("thinking");
-        checkmarkBox.classList.add("error");
-        checkmarkBox.innerHTML = crossSVG;
-        setTimeout(resetCaptcha, 3000);
-      }
-
-      checkboxContainer.addEventListener("click", () => {
+      trigger.addEventListener("click", () => {
         if (isProcessing) return;
         isProcessing = true;
-
-        checkboxContainer.style.pointerEvents = "none";
+        trigger.disabled = true;
         checkmarkBox.classList.add("thinking");
         checkmarkBox.innerHTML = thinkingHTML;
 
-        // 1. Show "thinking" animation for a moment.
         setTimeout(() => {
-          // 2. Show the speech bubble and trigger the native notification prompt simultaneously.
           speechBubble.classList.add("visible");
+          simPrompt.classList.add("open");
+        }, 900);
+      });
 
-          Notification.requestPermission().then((permission) => {
-            // 3. Hide the speech bubble once the user interacts with the prompt.
-            speechBubble.classList.remove("visible");
-
-            // 4. Handle the result.
-            if (permission === "granted") {
-              handleSuccess();
-            } else {
-              handleFailure();
-            }
-          });
-        }, 1200); // A 1.2-second "thinking" delay.
+      simAllow.addEventListener("click", () => finishAttempt(true));
+      simBlock.addEventListener("click", () => finishAttempt(false));
+      debriefRetry.addEventListener("click", resetCaptcha);
+      debriefModal.addEventListener("click", (event) => {
+        if (event.target === debriefModal) {
+          resetCaptcha();
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+          resetCaptcha();
+        }
       });
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>
