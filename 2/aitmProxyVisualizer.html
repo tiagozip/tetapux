@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northstar SSO — Sign in</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --border: #dbe2ec;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --xray-bg: #0b1120;
+      --xray-panel: #111827;
+      --xray-border: #233044;
+      --xray-ink: #e2e8f0;
+      --xray-muted: #94a3b8;
+      --radius: 14px;
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .browser-bar {
+      background: #e9eef5;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.r { background: #ef4444; }
+    .dot.y { background: #f59e0b; }
+    .dot.g { background: #22c55e; }
+
+    .url-pill {
+      flex: 1;
+      min-width: 220px;
+      max-width: 560px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .url-pill .lock {
+      color: var(--ok);
+      flex-shrink: 0;
+      display: inline-flex;
+    }
+
+    .url-pill .scheme { color: var(--ink-muted); }
+    .url-pill .host { font-weight: 600; color: var(--ink); }
+    .url-pill .path { color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .xray-toggle-btn {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .xray-toggle-btn:hover { background: #1e293b; }
+    .xray-toggle-btn:active { transform: scale(0.98); }
+    .xray-toggle-btn[aria-pressed="true"] {
+      background: var(--danger);
+      border-color: #b91c1c;
+    }
+
+    .workspace {
+      flex: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      display: grid;
+      grid-template-columns: minmax(0, 440px);
+      justify-content: center;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .workspace.xray-open {
+      grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+    }
+
+    @media (max-width: 920px) {
+      .workspace.xray-open {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .sso-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px 28px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 22px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: #1d4ed8;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 22px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-muted);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: #eef2f7;
+      color: var(--ink);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .otp-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .otp-grid input {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      padding: 12px 0;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .card-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+    }
+
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .link-btn:hover { text-decoration: underline; }
+
+    .hidden { display: none !important; }
+
+    .xray-panel {
+      background: var(--xray-bg);
+      color: var(--xray-ink);
+      border: 1px solid var(--xray-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .xray-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .xray-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-switch button {
+      border: 0;
+      background: transparent;
+      color: var(--xray-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .mode-switch button.active {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .diagram-box {
+      background: var(--xray-panel);
+      border: 1px solid var(--xray-border);
+      border-radius: 12px;
+      padding: 18px 14px;
+      margin-bottom: 16px;
+    }
+
+    .nodes-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .nodes-row {
+        grid-template-columns: 1fr;
+      }
+      .arrow-col {
+        transform: rotate(90deg);
+        margin: 4px auto;
+      }
+    }
+
+    .node-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .node-card.proxy {
+      border-color: #991b1b;
+      background: rgba(127, 29, 29, 0.22);
+    }
+
+    .node-card.active {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25);
+    }
+
+    .node-card.proxy.active {
+      border-color: #f87171;
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.28);
+    }
+
+    .node-card.blocked {
+      border-color: #4ade80;
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.28);
+    }
+
+    .node-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .node-host {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--xray-muted);
+      margin-top: 3px;
+      word-break: break-all;
+    }
+
+    .arrow-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--xray-muted);
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
+
+    .arrow-col.hot { color: #f87171; }
+    .arrow-col.safe { color: #4ade80; }
+
+    .log-stream {
+      background: #070b14;
+      border: 1px solid var(--xray-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      color: var(--xray-muted);
+    }
+
+    .log-line.done { color: #e2e8f0; }
+    .log-line.alert { color: #fca5a5; }
+    .log-line.ok { color: #86efac; }
+
+    .tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tag.relay { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .tag.cookie { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .tag.fido { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .tag.wait { background: #1e293b; color: #94a3b8; }
+
+    .fido-callout {
+      background: rgba(21, 128, 61, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      color: #dcfce7;
+    }
+
+    .fido-callout strong { color: #ffffff; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .modal-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .flag-list {
+      margin: 0 0 20px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+    }
+
+    .flag-list li strong { color: var(--ink); }
+
+    .defense-box {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 13px;
+      color: #14532d;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions button {
+      width: auto;
+      margin: 0;
+      padding: 10px 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="browser-bar">
+    <div class="traffic-lights" aria-hidden="true">
+      <span class="dot r"></span>
+      <span class="dot y"></span>
+      <span class="dot g"></span>
+    </div>
+    <div class="url-pill" aria-label="Simulated browser address bar">
+      <span class="lock" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </span>
+      <span class="scheme">https://</span><span class="host">company-sso-auth.example</span><span class="path">/oauth2/authorize?client=northstar</span>
+    </div>
+    <button type="button" class="xray-toggle-btn" id="xrayToggle" aria-pressed="false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      <span id="xrayBtnLabel">X-Ray: Show AiTM Proxy</span>
+    </button>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <section class="sso-card" aria-label="Simulated corporate SSO login">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Northstar Identity</div>
+          <div class="brand-sub">Single Sign-On Portal</div>
+        </div>
+      </div>
+
+      <form id="step1Form">
+        <div class="step-badge">Step 1 of 2 · Corporate credentials</div>
+        <h1>Sign in to Northstar Workspace</h1>
+        <p class="subtitle">Continue to Q4 Benefits &amp; Payroll Portal</p>
+
+        <div class="field">
+          <label for="emailInput">Work email</label>
+          <input id="emailInput" type="email" autocomplete="off" placeholder="alex.rivera@northstar-corp.example" required>
+        </div>
+
+        <div class="field">
+          <label for="passInput">Password</label>
+          <input id="passInput" type="password" autocomplete="off" placeholder="Enter demo password" required>
+        </div>
+
+        <button type="submit" class="btn-primary">Continue</button>
+        <button type="button" class="btn-ghost" id="fillStep1">Fill harmless demo credentials</button>
+      </form>
+
+      <form id="step2Form" class="hidden">
+        <div class="step-badge">Step 2 of 2 · Authenticator code</div>
+        <div class="user-chip" id="signedUserChip">alex.rivera@northstar-corp.example</div>
+        <h1>Verify your identity</h1>
+        <p class="subtitle">Enter the 6-digit code from your authenticator app.</p>
+
+        <div class="otp-grid" id="otpGrid" role="group" aria-label="6-digit verification code">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" required>
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" required>
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" required>
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" required>
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" required>
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" required>
+        </div>
+
+        <button type="submit" class="btn-primary">Verify and sign in</button>
+        <button type="button" class="btn-ghost" id="fillOtp">Fill demo 6-digit code (482917)</button>
+      </form>
+
+      <div class="card-footer">
+        <span>Protected by TLS 1.3</span>
+        <button type="button" class="link-btn" id="openDebriefDirect">Inspect attack debrief</button>
+      </div>
+    </section>
+
+    <aside class="xray-panel hidden" id="xrayPanel" aria-label="Adversary-in-the-Middle reverse proxy visualizer">
+      <div class="xray-header">
+        <div class="xray-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"></path>
+            <path d="M12 8v4"></path>
+            <path d="M12 16h.01"></path>
+          </svg>
+          <span>AiTM Reverse-Proxy X-Ray</span>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="Authentication method comparison">
+          <button type="button" id="modeOtpBtn" class="active" role="tab" aria-selected="true">Password + 6-digit OTP</button>
+          <button type="button" id="modeFidoBtn" role="tab" aria-selected="false">FIDO2 / Passkey</button>
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <div class="nodes-row">
+          <div class="node-card" id="nodeVictim">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="14" rx="2"></rect>
+              <path d="M8 20h8"></path>
+              <path d="M12 18v2"></path>
+            </svg>
+            <div class="node-title">Your Browser</div>
+            <div class="node-host">Visits lookalike link</div>
+          </div>
+
+          <div class="arrow-col" id="arrow1">
+            <span id="arrow1Label">HTTPS</span>
+            <svg width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 7h22"></path>
+              <path d="M19 2l5 5-5 5"></path>
+            </svg>
+          </div>
+
+          <div class="node-card proxy" id="nodeProxy">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="6" rx="1"></rect>
+              <rect x="3" y="14" width="18" height="6" rx="1"></rect>
+              <path d="M7 7h.01"></path>
+              <path d="M7 17h.01"></path>
+            </svg>
+            <div class="node-title">Attacker Proxy</div>
+            <div class="node-host">company-sso-auth.example</div>
+          </div>
+
+          <div class="arrow-col" id="arrow2">
+            <span id="arrow2Label">Relays</span>
+            <svg width="28" height="14" viewBox="0 0 28 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 7h22"></path>
+              <path d="M19 2l5 5-5 5"></path>
+            </svg>
+          </div>
+
+          <div class="node-card" id="nodeIdp">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#86efac" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2 4 5v6c0 5.5 3.8 10.7 8 12 4.2-1.3 8-6.5 8-12V5l-8-3Z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+            <div class="node-title">Real Identity Provider</div>
+            <div class="node-host">login.northstar-corp.example</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="log-stream" id="logStream" aria-live="polite"></div>
+
+      <div class="fido-callout" id="fidoCallout">
+        <strong>Why FIDO2 / Passkeys defeat AiTM:</strong> When you sign in with a passkey or hardware security key, your browser cryptographically binds the assertion to the exact domain in the address bar. Because the proxy sits on <code>company-sso-auth.example</code> instead of <code>login.northstar-corp.example</code>, your browser refuses to release a valid signature for the real IdP, so the proxy gets nothing usable.
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop hidden" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-kicker">Tetapux Educational Debrief · AiTM Phishing</div>
+      <h2 id="debriefTitle">Your session cookie was intercepted in real time</h2>
+      <p>No credentials left your browser. In a real Adversary-in-the-Middle (AiTM) phishing attack, the attacker runs a live reverse proxy (such as Evilginx) between you and your company's real sign-in page. It forwards your password and 6-digit MFA code immediately, then steals the authenticated session cookie returned by the real server.</p>
+
+      <ul class="flag-list">
+        <li><strong>Lookalike domain with a valid HTTPS lock:</strong> <code>company-sso-auth.example</code> has a green padlock because anyone can obtain a free TLS certificate for a domain they registered.</li>
+        <li><strong>6-digit OTPs do not stop live relay:</strong> Because the attacker forwards your TOTP or SMS code within milliseconds, the real identity provider accepts it and issues a valid session.</li>
+        <li><strong>Session cookies bypass MFA later:</strong> Once the attacker copies the <code>ESTSAUTH_SESSION</code> cookie into their own browser, they are signed in as you without needing your password or phone again.</li>
+        <li><strong>Password manager silence is a clue:</strong> A real password manager will not auto-fill credentials saved for <code>login.northstar-corp.example</code> on <code>company-sso-auth.example</code>.</li>
+        <li><strong>FIDO2 / Passkeys break the relay:</strong> Origin-bound WebAuthn credentials refuse to sign challenges for a lookalike domain, stopping AiTM attacks even if you click the link.</li>
+      </ul>
+
+      <div class="defense-box">
+        <strong>Best defense:</strong> Use phishing-resistant MFA (Passkeys or FIDO2 security keys) and verify the exact domain name before typing credentials.
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="replayBtn">Reset simulation</button>
+        <button type="button" class="btn-primary" id="closeDebriefBtn">Close debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const workspace = document.getElementById("workspace");
+    const xrayToggle = document.getElementById("xrayToggle");
+    const xrayBtnLabel = document.getElementById("xrayBtnLabel");
+    const xrayPanel = document.getElementById("xrayPanel");
+    const step1Form = document.getElementById("step1Form");
+    const step2Form = document.getElementById("step2Form");
+    const emailInput = document.getElementById("emailInput");
+    const passInput = document.getElementById("passInput");
+    const signedUserChip = document.getElementById("signedUserChip");
+    const otpInputs = Array.from(document.querySelectorAll("#otpGrid input"));
+    const fillStep1 = document.getElementById("fillStep1");
+    const fillOtp = document.getElementById("fillOtp");
+    const openDebriefDirect = document.getElementById("openDebriefDirect");
+    const debriefModal = document.getElementById("debriefModal");
+    const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const modeOtpBtn = document.getElementById("modeOtpBtn");
+    const modeFidoBtn = document.getElementById("modeFidoBtn");
+    const logStream = document.getElementById("logStream");
+    const nodeVictim = document.getElementById("nodeVictim");
+    const nodeProxy = document.getElementById("nodeProxy");
+    const nodeIdp = document.getElementById("nodeIdp");
+    const arrow1 = document.getElementById("arrow1");
+    const arrow2 = document.getElementById("arrow2");
+    const arrow1Label = document.getElementById("arrow1Label");
+    const arrow2Label = document.getElementById("arrow2Label");
+
+    let stage = 0;
+    let authMode = "otp";
+
+    function renderXray() {
+      nodeVictim.classList.remove("active", "blocked");
+      nodeProxy.classList.remove("active", "blocked");
+      nodeIdp.classList.remove("active", "blocked");
+      arrow1.classList.remove("hot", "safe");
+      arrow2.classList.remove("hot", "safe");
+
+      if (authMode === "fido") {
+        nodeVictim.classList.add("blocked");
+        nodeProxy.classList.remove("active");
+        nodeIdp.classList.add("blocked");
+        arrow1.classList.add("safe");
+        arrow2.classList.add("safe");
+        arrow1Label.textContent = "Origin check";
+        arrow2Label.textContent = "Blocked";
+        logStream.innerHTML = `
+          <div class="log-line done"><span class="tag fido">FIDO2</span> Browser checks RP ID: expected login.northstar-corp.example</div>
+          <div class="log-line ok"><span class="tag fido">BLOCKED</span> Current host is company-sso-auth.example — no matching passkey released</div>
+          <div class="log-line ok"><span class="tag fido">SAFE</span> Attacker proxy receives zero valid assertion and zero session cookie</div>
+        `;
+        return;
+      }
+
+      arrow1Label.textContent = stage >= 1 ? "Captured" : "HTTPS";
+      arrow2Label.textContent = stage >= 1 ? "Relayed" : "Proxies";
+
+      if (stage === 0) {
+        nodeProxy.classList.add("active");
+        logStream.innerHTML = `
+          <div class="log-line"><span class="tag wait">IDLE</span> Waiting for victim to submit credentials on company-sso-auth.example</div>
+          <div class="log-line"><span class="tag wait">PROXY</span> Proxy transparently fetches real login HTML from login.northstar-corp.example</div>
+        `;
+      } else if (stage === 1) {
+        nodeVictim.classList.add("active");
+        nodeProxy.classList.add("active");
+        nodeIdp.classList.add("active");
+        arrow1.classList.add("hot");
+        arrow2.classList.add("hot");
+        logStream.innerHTML = `
+          <div class="log-line alert"><span class="tag relay">HOP 1</span> Email &amp; password captured by proxy and forwarded live to real IdP</div>
+          <div class="log-line done"><span class="tag wait">HOP 2</span> Real IdP challenges for 6-digit MFA; proxy renders that prompt to victim</div>
+        `;
+      } else {
+        nodeVictim.classList.add("active");
+        nodeProxy.classList.add("active");
+        nodeIdp.classList.add("active");
+        arrow1.classList.add("hot");
+        arrow2.classList.add("hot");
+        logStream.innerHTML = `
+          <div class="log-line alert"><span class="tag relay">HOP 1</span> Email &amp; password relayed to login.northstar-corp.example</div>
+          <div class="log-line alert"><span class="tag relay">HOP 2</span> 6-digit OTP relayed within 120ms before expiration</div>
+          <div class="log-line alert"><span class="tag cookie">STOLEN</span> Set-Cookie: ESTSAUTH_SESSION=demo_tok_9f8a... cloned by attacker proxy</div>
+        `;
+      }
+    }
+
+    xrayToggle.addEventListener("click", () => {
+      const open = xrayPanel.classList.toggle("hidden") === false;
+      workspace.classList.toggle("xray-open", open);
+      xrayToggle.setAttribute("aria-pressed", String(open));
+      xrayBtnLabel.textContent = open ? "X-Ray: Hide AiTM Proxy" : "X-Ray: Show AiTM Proxy";
+      renderXray();
+    });
+
+    modeOtpBtn.addEventListener("click", () => {
+      authMode = "otp";
+      modeOtpBtn.classList.add("active");
+      modeOtpBtn.setAttribute("aria-selected", "true");
+      modeFidoBtn.classList.remove("active");
+      modeFidoBtn.setAttribute("aria-selected", "false");
+      renderXray();
+    });
+
+    modeFidoBtn.addEventListener("click", () => {
+      authMode = "fido";
+      modeFidoBtn.classList.add("active");
+      modeFidoBtn.setAttribute("aria-selected", "true");
+      modeOtpBtn.classList.remove("active");
+      modeOtpBtn.setAttribute("aria-selected", "false");
+      renderXray();
+    });
+
+    fillStep1.addEventListener("click", () => {
+      emailInput.value = "alex.rivera@northstar-corp.example";
+      passInput.value = "DemoOnly-NotReal-2026!";
+    });
+
+    fillOtp.addEventListener("click", () => {
+      const code = "482917";
+      otpInputs.forEach((input, idx) => {
+        input.value = code[idx];
+      });
+    });
+
+    otpInputs.forEach((input, idx) => {
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/\D/g, "").slice(0, 1);
+        if (input.value && idx < otpInputs.length - 1) {
+          otpInputs[idx + 1].focus();
+        }
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Backspace" && !input.value && idx > 0) {
+          otpInputs[idx - 1].focus();
+        }
+      });
+    });
+
+    step1Form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      signedUserChip.textContent = emailInput.value.trim() || "alex.rivera@northstar-corp.example";
+      passInput.value = "";
+      step1Form.classList.add("hidden");
+      step2Form.classList.remove("hidden");
+      stage = 1;
+      renderXray();
+      otpInputs[0].focus();
+    });
+
+    function openDebrief() {
+      debriefModal.classList.remove("hidden");
+      closeDebriefBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.add("hidden");
+    }
+
+    function resetSimulation() {
+      stage = 0;
+      emailInput.value = "";
+      passInput.value = "";
+      otpInputs.forEach((input) => { input.value = ""; });
+      step2Form.classList.add("hidden");
+      step1Form.classList.remove("hidden");
+      renderXray();
+      closeDebrief();
+    }
+
+    step2Form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      otpInputs.forEach((input) => { input.value = ""; });
+      stage = 2;
+      if (xrayPanel.classList.contains("hidden")) {
+        xrayPanel.classList.remove("hidden");
+        workspace.classList.add("xray-open");
+        xrayToggle.setAttribute("aria-pressed", "true");
+        xrayBtnLabel.textContent = "X-Ray: Hide AiTM Proxy";
+      }
+      renderXray();
+      openDebrief();
+    });
+
+    openDebriefDirect.addEventListener("click", openDebrief);
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+    replayBtn.addEventListener("click", resetSimulation);
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !debriefModal.classList.contains("hidden")) {
+        closeDebrief();
+      }
+    });
+
+    renderXray();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

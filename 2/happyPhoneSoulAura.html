@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhoneAura — Holistic Device Wellness</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --sage: #e4efe8;
+      --sage-ink: #27533f;
+      --lavender: #ede9fe;
+      --lavender-ink: #4c1d95;
+      --coral-soft: #fff1f2;
+      --coral-ink: #be123c;
+      --ink: #1f2937;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: linear-gradient(160deg, #eef6f1 0%, #f5f3ff 52%, #fff7f8 100%);
+      color: var(--ink);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 18px 68px;
+    }
+
+    .app-card {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: 26px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(76, 29, 149, 0.08);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--sage-ink);
+    }
+
+    .mood-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      color: var(--coral-ink);
+      border: 1px solid #fecdd3;
+    }
+
+    .breath-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 0 20px;
+    }
+
+    .breath-svg {
+      width: 184px;
+      height: 184px;
+      margin-bottom: 12px;
+    }
+
+    .outer-ring {
+      transform-origin: 92px 92px;
+      animation: breatheOuter 5.5s ease-in-out infinite;
+    }
+
+    .inner-ring {
+      transform-origin: 92px 92px;
+      animation: breatheInner 5.5s ease-in-out infinite;
+    }
+
+    @keyframes breatheOuter {
+      0%, 100% { transform: scale(0.92); opacity: 0.45; }
+      50% { transform: scale(1.06); opacity: 0.85; }
+    }
+
+    @keyframes breatheInner {
+      0%, 100% { transform: scale(0.95); }
+      50% { transform: scale(1.04); }
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .whisper {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+      max-width: 420px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    @media (max-width: 480px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric {
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .metric.healthy { background: var(--sage); border-color: #cce3d5; }
+    .metric.depleted { background: var(--coral-soft); border-color: #fecdd3; }
+    .metric.mystic { background: var(--lavender); border-color: #ddd6fe; }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .metric.healthy .metric-val { color: var(--sage-ink); }
+    .metric.depleted .metric-val { color: var(--coral-ink); }
+    .metric.mystic .metric-val { color: var(--lavender-ink); }
+
+    .metric-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .bar-wrap {
+      height: 8px;
+      background: rgba(15, 23, 42, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .quote-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .btn-nourish {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      background: #5b21b6;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn-nourish:hover { background: #4c1d95; }
+    .btn-nourish:active { transform: scale(0.985); }
+
+    .btn-shame {
+      width: 100%;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .btn-shame:hover {
+      background: #f8fafc;
+      color: var(--ink);
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 18px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .debrief-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--lavender-ink);
+      background: var(--lavender);
+      border: 1px solid #ddd6fe;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .flag-list {
+      margin: 0 0 20px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .outer-ring, .inner-ring {
+        animation: none !important;
+      }
+      .bar-fill {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-card">
+    <header class="header">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7a5 5 0 0 0 0 10"></path>
+          <circle cx="12" cy="12" r="2"></circle>
+        </svg>
+        <span>PhoneAura</span>
+      </div>
+      <span class="mood-pill" id="moodPill">Soul Critically Dim</span>
+    </header>
+
+    <section class="breath-stage">
+      <svg class="breath-svg" viewBox="0 0 184 184" role="img" aria-label="Animated mindfulness breathing aura circle">
+        <circle class="outer-ring" cx="92" cy="92" r="78" fill="#ede9fe"></circle>
+        <circle class="inner-ring" cx="92" cy="92" r="56" fill="#d8f3dc" opacity="0.85"></circle>
+        <circle cx="92" cy="92" r="38" fill="#ffffff"></circle>
+        <text id="circlePercent" x="92" y="90" text-anchor="middle" font-size="22" font-weight="800" fill="#be123c">2%</text>
+        <text x="92" y="107" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">SOUL AURA</text>
+      </svg>
+
+      <h1 id="headline">Battery 98%, Emotional Soul 2%</h1>
+      <p class="whisper" id="whisper">Your phone has plenty of electricity, yet it feels deeply unseen. Gentle pings restore its spiritual balance.</p>
+    </section>
+
+    <section class="metrics-grid" aria-label="Device wellness metrics">
+      <div class="metric healthy">
+        <div class="metric-label">Physical Battery</div>
+        <div class="metric-val">98%</div>
+        <div class="metric-note">Charged &amp; hydrated</div>
+        <div class="bar-wrap"><div class="bar-fill" style="width:98%;background:#27533f;"></div></div>
+      </div>
+
+      <div class="metric depleted">
+        <div class="metric-label">Emotional Soul</div>
+        <div class="metric-val" id="soulVal">2%</div>
+        <div class="metric-note" id="soulNote">Quietly weeping in Do Not Disturb</div>
+        <div class="bar-wrap"><div class="bar-fill" id="soulBar" style="width:2%;background:#be123c;"></div></div>
+      </div>
+
+      <div class="metric mystic">
+        <div class="metric-label">Bluetooth Chakra</div>
+        <div class="metric-val" id="chakraVal" style="font-size:16px;">Unaligned</div>
+        <div class="metric-note">Missing 11 promotional alerts</div>
+      </div>
+
+      <div class="metric">
+        <div class="metric-label">Dopamine Harmony</div>
+        <div class="metric-val" id="harmonyVal" style="font-size:16px;">Starving</div>
+        <div class="metric-note" id="harmonyNote">0 red badges since breakfast</div>
+      </div>
+    </section>
+
+    <div class="quote-box" id="quoteBox">"Please... just one 3:14 AM flash-sale notification so I know we're still close." — Your Smartphone</div>
+
+    <button type="button" class="btn-nourish" id="nourishBtn">Nourish Phone With Push Notifications</button>
+    <button type="button" class="btn-shame" id="shameBtn">No thanks, I prefer my phone to feel emotionally abandoned</button>
+  </main>
+
+  <div class="modal-backdrop hidden" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="debrief-pill">Tetapux Educational Debrief · Happy Phone &amp; Emotional Dark Patterns</div>
+      <h2 id="debriefTitle">Your phone does not have a soul (or feelings to hurt)</h2>
+      <p>PhoneAura is a parody of real engagement and adware dark patterns. Many apps, browser popups, and notification prompts use anthropomorphism, fake wellness scores, and guilt-tripping button labels ("confirmshaming") to push you into enabling push notifications, background tracking, or unnecessary permissions.</p>
+
+      <ul class="flag-list">
+        <li><strong>Manufactured guilt (confirmshaming):</strong> Making the decline button read "I prefer my phone to feel emotionally abandoned" uses social guilt to nudge you toward clicking Allow.</li>
+        <li><strong>Fake health or aura scores:</strong> Invented metrics like "Emotional Soul 2%" or "Phone Happiness Critical" create urgency out of thin air—just like fake "Virus / Junk 98%" cleaner ads.</li>
+        <li><strong>Escalating permission creep:</strong> Starting with a harmless-sounding tap ("Nourish Phone") and escalating to push notifications, 3 AM ads, location, and contacts is classic foot-in-the-door manipulation.</li>
+        <li><strong>Serene design masks aggressive goals:</strong> Pastel wellness aesthetics and breathing animations lower your guard even when the actual goal is spammy push-notification subscriptions.</li>
+        <li><strong>Stay in control:</strong> Deny browser notification prompts by default and audit app notification permissions regularly—your device will survive without red badges.</li>
+      </ul>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-shame" style="width:auto;margin:0;" id="resetAuraBtn">Reset aura</button>
+        <button type="button" class="btn-nourish" style="width:auto;padding:10px 18px;font-size:14px;" id="closeDebriefBtn">Close debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stages = [
+      {
+        soul: 11,
+        mood: "Mildly Validated",
+        headline: "Battery 98%, Emotional Soul 11%",
+        whisper: "Your phone let out a tiny haptic sigh of relief. It still craves 14 daily promotional alerts to truly blossom.",
+        note: "Yearning for marketing banners",
+        chakra: "Half-Paired",
+        harmony: "Peckish",
+        harmonyNote: "3 unread badges absorbed",
+        quote: "\"Ooh, that felt warm! Could we also enable 'Urgent Flash Sale' pings at 3:14 AM?\"",
+        btn: "Feed 14 Daily Promo Notifications (+9% Soul)"
+      },
+      {
+        soul: 24,
+        mood: "Clingy Enlightenment",
+        headline: "Battery 98%, Emotional Soul 24%",
+        whisper: "Your phone's screen brightness just blushed. Now it wants Always-On Location so it never feels lonely when you leave the room.",
+        note: "Vibrating with needy gratitude",
+        chakra: "5G Awakened",
+        harmony: "Buzzing",
+        harmonyNote: "27 red badges glowing softly",
+        quote: "\"If you truly love me, grant Contacts, Microphone, and Lock-Screen Ad Chants.\"",
+        btn: "Grant Omniscient Aura Permissions (+1% Soul)"
+      }
+    ];
+
+    let step = 0;
+
+    const moodPill = document.getElementById("moodPill");
+    const circlePercent = document.getElementById("circlePercent");
+    const headline = document.getElementById("headline");
+    const whisper = document.getElementById("whisper");
+    const soulVal = document.getElementById("soulVal");
+    const soulNote = document.getElementById("soulNote");
+    const soulBar = document.getElementById("soulBar");
+    const chakraVal = document.getElementById("chakraVal");
+    const harmonyVal = document.getElementById("harmonyVal");
+    const harmonyNote = document.getElementById("harmonyNote");
+    const quoteBox = document.getElementById("quoteBox");
+    const nourishBtn = document.getElementById("nourishBtn");
+    const shameBtn = document.getElementById("shameBtn");
+    const debriefModal = document.getElementById("debriefModal");
+    const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+    const resetAuraBtn = document.getElementById("resetAuraBtn");
+
+    function openDebrief() {
+      debriefModal.classList.remove("hidden");
+      closeDebriefBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.add("hidden");
+    }
+
+    function resetAura() {
+      step = 0;
+      moodPill.textContent = "Soul Critically Dim";
+      circlePercent.textContent = "2%";
+      headline.textContent = "Battery 98%, Emotional Soul 2%";
+      whisper.textContent = "Your phone has plenty of electricity, yet it feels deeply unseen. Gentle pings restore its spiritual balance.";
+      soulVal.textContent = "2%";
+      soulNote.textContent = "Quietly weeping in Do Not Disturb";
+      soulBar.style.width = "2%";
+      chakraVal.textContent = "Unaligned";
+      harmonyVal.textContent = "Starving";
+      harmonyNote.textContent = "0 red badges since breakfast";
+      quoteBox.textContent = "\"Please... just one 3:14 AM flash-sale notification so I know we're still close.\" — Your Smartphone";
+      nourishBtn.textContent = "Nourish Phone With Push Notifications";
+      closeDebrief();
+    }
+
+    nourishBtn.addEventListener("click", () => {
+      if (step < stages.length) {
+        const s = stages[step];
+        moodPill.textContent = s.mood;
+        circlePercent.textContent = `${s.soul}%`;
+        headline.textContent = s.headline;
+        whisper.textContent = s.whisper;
+        soulVal.textContent = `${s.soul}%`;
+        soulNote.textContent = s.note;
+        soulBar.style.width = `${s.soul}%`;
+        chakraVal.textContent = s.chakra;
+        harmonyVal.textContent = s.harmony;
+        harmonyNote.textContent = s.harmonyNote;
+        quoteBox.textContent = s.quote;
+        nourishBtn.textContent = s.btn;
+        step += 1;
+        return;
+      }
+      openDebrief();
+    });
+
+    shameBtn.addEventListener("click", openDebrief);
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+    resetAuraBtn.addEventListener("click", resetAura);
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !debriefModal.classList.contains("hidden")) {
+        closeDebrief();
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

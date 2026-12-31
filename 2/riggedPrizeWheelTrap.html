@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MegaSpin Rewards — 2 Free Spins Left!</title>
+  <style>
+    :root {
+      --bg: #fff8f1;
+      --surface: #ffffff;
+      --ink: #1e1b4b;
+      --ink-muted: #52527a;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --gold: #f59e0b;
+      --border: #f3dfd0;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top center, #ffedd5 0%, var(--bg) 55%);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .promo-strip {
+      background: #1e1b4b;
+      color: #fef3c7;
+      text-align: center;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 68px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 860px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .wheel-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .spins-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #fed7aa;
+      color: #9a3412;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.08);
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(370px, 86vw);
+      height: min(370px, 86vw);
+      margin-bottom: 18px;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      filter: drop-shadow(0 4px 6px rgba(30, 27, 75, 0.25));
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      transition: transform 4.2s cubic-bezier(0.14, 0.86, 0.22, 1);
+      filter: drop-shadow(0 18px 28px rgba(30, 27, 75, 0.16));
+    }
+
+    .status-banner {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      width: 100%;
+      max-width: 380px;
+      margin-bottom: 14px;
+    }
+
+    .status-banner.win {
+      background: #fef9c3;
+      border-color: #fde047;
+      color: #854d0e;
+    }
+
+    .spin-btn {
+      width: 100%;
+      max-width: 320px;
+      padding: 14px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(234, 88, 12, 0.28);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .spin-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    .spin-btn:active:not(:disabled) { transform: scale(0.98); }
+    .spin-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow: 0 14px 32px rgba(30, 27, 75, 0.07);
+    }
+
+    .panel h1, .panel h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel p {
+      margin: 0 0 16px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .prize-tag {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d6d3d1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      width: 100%;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fffaf5;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fine-print {
+      margin-top: 14px;
+      font-size: 9.5px;
+      line-height: 1.35;
+      color: #a8a29e;
+      transition: all 0.2s ease;
+    }
+
+    .fine-print.magnified {
+      font-size: 13px;
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--danger);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .flag-list {
+      margin: 0 0 20px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wheel-svg {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="promo-strip">MegaSpin Rewards · Visitor #100,000 Exclusive Event · Claim within 04:59</div>
+
+  <main class="page">
+    <section class="wheel-stage" aria-label="Interactive rigged prize wheel">
+      <div class="spins-pill" id="spinsPill">2 Free Spins Left!</div>
+
+      <div class="wheel-wrap">
+        <svg class="pointer" width="32" height="36" viewBox="0 0 32 36" fill="none" aria-hidden="true">
+          <path d="M16 34L4 8C3.2 6.2 4.5 4 6.5 4H25.5C27.5 4 28.8 6.2 28 8L16 34Z" fill="#1e1b4b" stroke="#ffffff" stroke-width="2.5"></path>
+        </svg>
+
+        <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 320 320" role="img" aria-label="MegaSpin Rewards 8-slice prize wheel">
+          <circle cx="160" cy="160" r="154" fill="#1e1b4b"></circle>
+          <g id="wheelSlices"></g>
+          <circle cx="160" cy="160" r="30" fill="#ffffff" stroke="#1e1b4b" stroke-width="5"></circle>
+          <text x="160" y="165" text-anchor="middle" font-size="11" font-weight="800" fill="#1e1b4b">SPIN</text>
+        </svg>
+      </div>
+
+      <div class="status-banner" id="statusBanner" aria-live="polite">Tap Spin to try your luck for a $1,000 Gift Voucher!</div>
+      <button type="button" class="spin-btn" id="spinBtn">Spin the Wheel (2 Left)</button>
+    </section>
+
+    <aside class="panel">
+      <div id="preWinBox">
+        <span class="prize-tag">Daily Member Bonus</span>
+        <h1>MegaSpin Rewards</h1>
+        <p>Every visitor receives 2 free spins on our reward wheel. Spin to unlock instant gift vouchers and mystery bonuses.</p>
+        <p style="font-size:13px;">Notice how the wheel behaves on Spin 1 vs Spin 2. Nothing is random here.</p>
+        <button type="button" class="btn-ghost" id="skipToDebrief">Skip to educational debrief</button>
+      </div>
+
+      <form id="shippingForm" class="hidden" autocomplete="off">
+        <span class="prize-tag">Winner · $1,000 Gift Voucher</span>
+        <h2>$1.95 Shipping Verification</h2>
+        <p>Your $1,000 voucher is reserved! Enter a payment card below to cover the $1.95 insured shipping fee and verify your identity.</p>
+
+        <div class="field">
+          <label for="cardName">Cardholder name</label>
+          <input id="cardName" type="text" placeholder="Jordan Demo" required>
+        </div>
+        <div class="field">
+          <label for="cardNum">Card number (demo only)</label>
+          <input id="cardNum" type="text" inputmode="numeric" placeholder="0000 0000 0000 0000" required>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="cardExp">Expiry</label>
+            <input id="cardExp" type="text" placeholder="12/29" required>
+          </div>
+          <div class="field">
+            <label for="cardCvc">Security code</label>
+            <input id="cardCvc" type="text" inputmode="numeric" placeholder="000" required>
+          </div>
+        </div>
+
+        <button type="submit" class="spin-btn" style="max-width:100%;font-size:15px;padding:12px;">Pay $1.95 &amp; Claim $1,000 Voucher</button>
+        <button type="button" class="btn-ghost" id="fillDemoCard">Fill fake demo card details</button>
+        <button type="button" class="btn-ghost" id="magnifyBtn">Magnify hidden fine print</button>
+
+        <p class="fine-print" id="finePrint">
+          By clicking Pay $1.95, you enroll in MegaClub VIP Premier Concierge at $1.95 for a 3-day introductory trial, automatically renewing at $79.99/mo billed to your card on file until canceled in writing via certified mail 14 days prior to renewal. Voucher subject to 24 sponsor offers.
+        </p>
+      </form>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop hidden" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="debrief-badge">Tetapux Educational Debrief · Rigged Wheel &amp; Subscription Trap</div>
+      <h2 id="debriefTitle">The wheel was rigged to enroll you in a $79.99/mo trap</h2>
+      <p>All fields were cleared immediately and nothing was sent anywhere. "Spin-to-win" giveaway popups are hardcoded in JavaScript so every visitor gets a near-miss on Spin 1 and the grand prize on Spin 2, manufacturing excitement right before asking for a credit card.</p>
+
+      <ul class="flag-list">
+        <li><strong>Predictable near-miss then jackpot:</strong> Landing on "Almost! Free Bonus Spin" first and "$1,000 Gift Voucher" second is scripted to trigger reciprocity and sunken-cost excitement.</li>
+        <li><strong>"$1.95 shipping" hides a recurring bill:</strong> Micro-charge verification forms exist to collect a valid card number and silently enroll you in a $79.99/mo VIP club buried in low-contrast fine print.</li>
+        <li><strong>Fake scarcity &amp; countdown timers:</strong> "Visitor #100,000" and "Claim within 04:59" reset on every page reload to rush you past reading the terms.</li>
+        <li><strong>Real giveaways never charge card fees:</strong> Legitimate digital gift cards do not need "insured shipping" or credit card verification.</li>
+        <li><strong>Hard-to-cancel fine print:</strong> Requiring certified mail or obscure phone lines to cancel a "3-day trial" is a classic dark-pattern subscription trap.</li>
+      </ul>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" style="width:auto;margin:0;" id="resetWheelBtn">Reset wheel</button>
+        <button type="button" class="spin-btn" style="width:auto;padding:10px 18px;font-size:14px;" id="closeDebriefBtn">Close debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const slices = [
+      { label: "$1,000 Voucher", color: "#f59e0b", text: "#1e1b4b" },
+      { label: "Try Again", color: "#312e81", text: "#ffffff" },
+      { label: "Free Bonus Spin", color: "#ea580c", text: "#ffffff" },
+      { label: "$50 Coupon", color: "#4338ca", text: "#ffffff" },
+      { label: "Mystery Box", color: "#f97316", text: "#ffffff" },
+      { label: "No Luck", color: "#1e1b4b", text: "#cbd5e1" },
+      { label: "25% Off", color: "#d97706", text: "#ffffff" },
+      { label: "VIP Entry", color: "#4f46e5", text: "#ffffff" }
+    ];
+
+    const wheelSlices = document.getElementById("wheelSlices");
+    const wheelSvg = document.getElementById("wheelSvg");
+    const spinBtn = document.getElementById("spinBtn");
+    const spinsPill = document.getElementById("spinsPill");
+    const statusBanner = document.getElementById("statusBanner");
+    const preWinBox = document.getElementById("preWinBox");
+    const shippingForm = document.getElementById("shippingForm");
+    const fillDemoCard = document.getElementById("fillDemoCard");
+    const magnifyBtn = document.getElementById("magnifyBtn");
+    const finePrint = document.getElementById("finePrint");
+    const debriefModal = document.getElementById("debriefModal");
+    const skipToDebrief = document.getElementById("skipToDebrief");
+    const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+    const resetWheelBtn = document.getElementById("resetWheelBtn");
+
+    const cx = 160;
+    const cy = 160;
+    const r = 148;
+    const step = 360 / slices.length;
+
+    slices.forEach((slice, idx) => {
+      const startDeg = idx * step - 90;
+      const endDeg = startDeg + step;
+      const startRad = (startDeg * Math.PI) / 180;
+      const endRad = (endDeg * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(startRad);
+      const y1 = cy + r * Math.sin(startRad);
+      const x2 = cx + r * Math.cos(endRad);
+      const y2 = cy + r * Math.sin(endRad);
+
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`);
+      path.setAttribute("fill", slice.color);
+      path.setAttribute("stroke", "#ffffff");
+      path.setAttribute("stroke-width", "2");
+      wheelSlices.appendChild(path);
+
+      const midDeg = startDeg + step / 2;
+      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      text.setAttribute("x", String(cx + 92));
+      text.setAttribute("y", String(cy + 4));
+      text.setAttribute("fill", slice.text);
+      text.setAttribute("font-size", "11");
+      text.setAttribute("font-weight", "700");
+      text.setAttribute("text-anchor", "middle");
+      text.setAttribute("transform", `rotate(${midDeg} ${cx} ${cy})`);
+      text.textContent = slice.label;
+      wheelSlices.appendChild(text);
+    });
+
+    let spinCount = 0;
+    let spinning = false;
+    let currentRotation = 0;
+
+    function rotationForSlice(sliceIndex) {
+      const sliceCenterFromTop = sliceIndex * step + step / 2;
+      return (360 - sliceCenterFromTop) % 360;
+    }
+
+    spinBtn.addEventListener("click", () => {
+      if (spinning || spinCount >= 2) return;
+      spinning = true;
+      spinBtn.disabled = true;
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const duration = reduced ? 120 : 4250;
+
+      if (spinCount === 0) {
+        statusBanner.textContent = "Spinning... good luck!";
+        const targetAngle = rotationForSlice(2);
+        currentRotation = 1440 + targetAngle;
+        wheelSvg.style.transform = `rotate(${currentRotation}deg)`;
+
+        setTimeout(() => {
+          spinCount = 1;
+          spinning = false;
+          spinBtn.disabled = false;
+          spinsPill.textContent = "1 Free Bonus Spin Left!";
+          spinBtn.textContent = "Use Final Bonus Spin!";
+          statusBanner.textContent = "Almost! You landed on Free Bonus Spin — try one more time!";
+        }, duration);
+      } else {
+        statusBanner.textContent = "Final spin... crossing fingers!";
+        const targetAngle = rotationForSlice(0);
+        const baseTurns = Math.ceil(currentRotation / 360) * 360 + 1800;
+        currentRotation = baseTurns + targetAngle;
+        wheelSvg.style.transform = `rotate(${currentRotation}deg)`;
+
+        setTimeout(() => {
+          spinCount = 2;
+          spinning = false;
+          spinsPill.textContent = "Jackpot Unlocked!";
+          spinBtn.textContent = "$1,000 Voucher Won!";
+          statusBanner.textContent = "CONGRATS! You won the $1,000 Gift Voucher! Complete shipping to claim.";
+          statusBanner.classList.add("win");
+          preWinBox.classList.add("hidden");
+          shippingForm.classList.remove("hidden");
+        }, duration);
+      }
+    });
+
+    fillDemoCard.addEventListener("click", () => {
+      document.getElementById("cardName").value = "Jordan Demo";
+      document.getElementById("cardNum").value = "0000 0000 0000 0000";
+      document.getElementById("cardExp").value = "12/29";
+      document.getElementById("cardCvc").value = "000";
+    });
+
+    magnifyBtn.addEventListener("click", () => {
+      finePrint.classList.toggle("magnified");
+      magnifyBtn.textContent = finePrint.classList.contains("magnified")
+        ? "Shrink fine print back"
+        : "Magnify hidden fine print";
+    });
+
+    function clearForm() {
+      shippingForm.reset();
+    }
+
+    function openDebrief() {
+      clearForm();
+      debriefModal.classList.remove("hidden");
+      closeDebriefBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.add("hidden");
+    }
+
+    shippingForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      openDebrief();
+    });
+
+    skipToDebrief.addEventListener("click", openDebrief);
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+
+    resetWheelBtn.addEventListener("click", () => {
+      spinCount = 0;
+      spinning = false;
+      currentRotation = 0;
+      wheelSvg.style.transform = "rotate(0deg)";
+      spinsPill.textContent = "2 Free Spins Left!";
+      spinBtn.textContent = "Spin the Wheel (2 Left)";
+      spinBtn.disabled = false;
+      statusBanner.textContent = "Tap Spin to try your luck for a $1,000 Gift Voucher!";
+      statusBanner.classList.remove("win");
+      preWinBox.classList.remove("hidden");
+      shippingForm.classList.add("hidden");
+      finePrint.classList.remove("magnified");
+      magnifyBtn.textContent = "Magnify hidden fine print";
+      clearForm();
+      closeDebrief();
+    });
+
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !debriefModal.classList.contains("hidden")) {
+        closeDebrief();
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

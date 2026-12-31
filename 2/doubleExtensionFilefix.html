@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TalentCloud — Offer Packet Shared Folder</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --border: #dfe5ef;
+      --brand: #2563eb;
+      --brand-hover: #1d4ed8;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --ok-border: #bbf7d0;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--brand);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    .share-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ok);
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .folder-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .breadcrumb {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .win-toggle-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .win-toggle-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .win-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: #eff6ff;
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .win-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .win-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #cbd5e1;
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .switch-btn[aria-pressed="true"] {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .switch-track {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.15s ease;
+    }
+
+    .switch-btn[aria-pressed="true"] .switch-track {
+      background: var(--danger);
+    }
+
+    .switch-btn[aria-pressed="true"] .switch-thumb {
+      transform: translateX(16px);
+    }
+
+    .file-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .file-table-head,
+    .file-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.8fr) 150px 100px 128px;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 18px;
+    }
+
+    .file-table-head {
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .file-row {
+      border-bottom: 1px solid #eef2f7;
+      transition: background 0.14s ease;
+    }
+
+    .file-row:last-child { border-bottom: 0; }
+    .file-row:hover { background: #f8fafc; }
+
+    .file-row.revealed-danger {
+      background: rgba(254, 242, 242, 0.65);
+    }
+
+    @media (max-width: 720px) {
+      .file-table-head { display: none; }
+      .file-row {
+        grid-template-columns: 1fr auto;
+        row-gap: 6px;
+      }
+      .col-type, .col-size {
+        font-size: 12px;
+        color: var(--ink-muted);
+      }
+    }
+
+    .file-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .file-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .file-icon.pdf { background: #fee2e2; color: #b91c1c; }
+    .file-icon.xlsx { background: #dcfce7; color: #15803d; }
+    .file-icon.docx { background: #dbeafe; color: #1d4ed8; }
+
+    .filename {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .ext-danger {
+      display: inline-block;
+      background: var(--danger);
+      color: #ffffff;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: 2px;
+      font-weight: 700;
+    }
+
+    .type-pill {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .type-pill.danger {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .btn-open {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn-open:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--brand);
+    }
+
+    .btn-primary {
+      border: 0;
+      background: var(--brand);
+      color: #ffffff;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--brand-hover); }
+
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .badge.warn {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+    }
+
+    .badge.danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .steps-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .steps-box ol {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      padding: 1px 6px;
+      color: var(--ink);
+    }
+
+    .cmd-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      word-break: break-all;
+      margin-bottom: 16px;
+    }
+
+    .copy-feedback {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ok);
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+
+    .flag-list {
+      margin: 0 0 20px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <span>TalentCloud Drive</span>
+    </div>
+    <span class="share-pill">Shared by Recruiting · Expires in 24h</span>
+  </header>
+
+  <main class="container">
+    <div class="folder-head">
+      <div>
+        <div class="breadcrumb">Shared with me / Offer Packets / 2026</div>
+        <h1>TalentCloud Offer Folder</h1>
+      </div>
+      <button type="button" class="btn-primary" id="openOfferPrimary">Open Offer</button>
+    </div>
+
+    <section class="win-toggle-bar" aria-label="Windows file extension visibility simulator">
+      <div class="win-toggle-info">
+        <div class="win-badge" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="8" height="8" rx="1"></rect>
+            <rect x="13" y="3" width="8" height="8" rx="1"></rect>
+            <rect x="3" y="13" width="8" height="8" rx="1"></rect>
+            <rect x="13" y="13" width="8" height="8" rx="1"></rect>
+          </svg>
+        </div>
+        <div>
+          <div class="win-title">Windows Explorer Setting: Known File Extensions</div>
+          <div class="win-sub" id="toggleStatusText">Currently hidden (Windows default) — dangerous trailing extensions are concealed.</div>
+        </div>
+      </div>
+
+      <button type="button" class="switch-btn" id="extToggleBtn" aria-pressed="false">
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span id="extToggleLabel">Show Known File Extensions</span>
+      </button>
+    </section>
+
+    <section class="file-card" aria-label="Shared offer files">
+      <div class="file-table-head">
+        <span>Name</span>
+        <span>Type</span>
+        <span>Size</span>
+        <span>Action</span>
+      </div>
+      <div id="fileList"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="filefixModal" role="dialog" aria-modal="true" aria-labelledby="filefixTitle">
+    <div class="modal">
+      <div class="badge warn">Simulated FileFix Lure · Offer_Letter_2026.pdf.lnk</div>
+      <h2 id="filefixTitle">Open Encrypted Offer Folder</h2>
+      <p>Your browser cannot preview this protected HR file directly. To open <strong id="selectedFileName">Offer_Letter_2026.pdf</strong> in File Explorer, follow the quick steps below:</p>
+
+      <div class="steps-box">
+        <ol>
+          <li>Click <strong>Copy Folder Path</strong> below.</li>
+          <li>Open Windows File Explorer and press <span class="kbd">Ctrl</span> + <span class="kbd">L</span> to focus the address bar.</li>
+          <li>Press <span class="kbd">Ctrl</span> + <span class="kbd">V</span> and hit <span class="kbd">Enter</span> to mount the offer packet.</li>
+        </ol>
+      </div>
+
+      <div class="cmd-box" id="harmlessCmd">echo "Tetapux FileFix demo: never paste website strings into File Explorer"</div>
+      <div class="copy-feedback" id="copyFeedback" aria-live="polite"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-open" id="copyPathBtn">Copy Harmless Demo String</button>
+        <button type="button" class="btn-primary" id="toDebriefBtn">See why this is a FileFix trap</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="badge danger">Tetapux Educational Debrief · Double Extensions &amp; FileFix</div>
+      <h2 id="debriefTitle">Hidden extensions and File Explorer paste tricks run code</h2>
+      <p>Attackers combine two Windows behaviors to disguise malware as routine HR documents. First, Windows hides known file extensions by default, turning <code>Offer_Letter_2026.pdf.lnk</code> into <code>Offer_Letter_2026.pdf</code>. Second, <strong>FileFix</strong> lures trick you into pasting a disguised command into the File Explorer address bar (<span class="kbd">Ctrl</span>+<span class="kbd">L</span>), which executes commands just like the Run dialog.</p>
+
+      <ul class="flag-list">
+        <li><strong>Double extensions hide executables:</strong> When known extensions are hidden, <code>Bonus_Chart.xlsx.exe</code> displays as <code>Bonus_Chart.xlsx</code> with a spoofed spreadsheet icon.</li>
+        <li><strong>File Explorer's address bar can execute commands:</strong> Pasting a PowerShell or <code>mshta</code> command into File Explorer runs it with your user privileges, bypassing browser download warnings.</li>
+        <li><strong>Legitimate PDFs never need Ctrl+L / Ctrl+V:</strong> Real cloud drives preview or download PDFs directly without asking you to paste paths into Windows Explorer.</li>
+        <li><strong>Shortcut (.lnk) and .hta files are executable:</strong> A <code>.lnk</code> shortcut can invoke PowerShell silently in the background while opening a decoy PDF.</li>
+        <li><strong>Quick hardening step:</strong> In Windows File Explorer, open <em>View &gt; Show &gt; File name extensions</em> so double extensions are always visible.</li>
+      </ul>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="closeDebriefBtn">Close debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const files = [
+      {
+        base: "Offer_Letter_2026.pdf",
+        realExt: ".lnk",
+        iconClass: "pdf",
+        iconLabel: "PDF",
+        hiddenType: "PDF Document",
+        realType: "Windows Shortcut (.lnk)",
+        size: "4 KB",
+        malicious: true
+      },
+      {
+        base: "Bonus_Chart.xlsx",
+        realExt: ".exe",
+        iconClass: "xlsx",
+        iconLabel: "XLS",
+        hiddenType: "Excel Worksheet",
+        realType: "Application (.exe)",
+        size: "1.8 MB",
+        malicious: true
+      },
+      {
+        base: "Benefits_Summary_2026.pdf",
+        realExt: "",
+        iconClass: "pdf",
+        iconLabel: "PDF",
+        hiddenType: "PDF Document",
+        realType: "PDF Document (.pdf)",
+        size: "412 KB",
+        malicious: false
+      },
+      {
+        base: "Signing_Guide.docx",
+        realExt: ".hta",
+        iconClass: "docx",
+        iconLabel: "DOC",
+        hiddenType: "Word Document",
+        realType: "HTML Application (.hta)",
+        size: "19 KB",
+        malicious: true
+      }
+    ];
+
+    const fileList = document.getElementById("fileList");
+    const extToggleBtn = document.getElementById("extToggleBtn");
+    const extToggleLabel = document.getElementById("extToggleLabel");
+    const toggleStatusText = document.getElementById("toggleStatusText");
+    const openOfferPrimary = document.getElementById("openOfferPrimary");
+    const filefixModal = document.getElementById("filefixModal");
+    const debriefModal = document.getElementById("debriefModal");
+    const selectedFileName = document.getElementById("selectedFileName");
+    const harmlessCmd = document.getElementById("harmlessCmd");
+    const copyPathBtn = document.getElementById("copyPathBtn");
+    const copyFeedback = document.getElementById("copyFeedback");
+    const toDebriefBtn = document.getElementById("toDebriefBtn");
+    const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+
+    let showExtensions = false;
+
+    function renderFiles() {
+      fileList.innerHTML = "";
+      files.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = `file-row${showExtensions && item.malicious ? " revealed-danger" : ""}`;
+
+        const extHtml = showExtensions && item.realExt
+          ? `<span class="ext-danger">${item.realExt}</span>`
+          : "";
+
+        const typeText = showExtensions ? item.realType : item.hiddenType;
+        const typeClass = showExtensions && item.malicious ? "type-pill danger" : "type-pill";
+
+        row.innerHTML = `
+          <div class="file-name-cell">
+            <div class="file-icon ${item.iconClass}" aria-hidden="true">${item.iconLabel}</div>
+            <div class="filename">${item.base}${extHtml}</div>
+          </div>
+          <div class="col-type"><span class="${typeClass}">${typeText}</span></div>
+          <div class="col-size">${item.size}</div>
+          <div><button type="button" class="btn-open">${item.malicious ? "Open Offer" : "Preview"}</button></div>
+        `;
+
+        row.querySelector("button").addEventListener("click", () => {
+          if (item.malicious) {
+            openFilefixModal(item.base + item.realExt);
+          } else {
+            openDebriefModal();
+          }
+        });
+
+        fileList.appendChild(row);
+      });
+    }
+
+    function openFilefixModal(filename) {
+      selectedFileName.textContent = showExtensions ? filename : filename.replace(/\.(lnk|exe|hta)$/, "");
+      copyFeedback.textContent = "";
+      filefixModal.classList.remove("hidden");
+      copyPathBtn.focus();
+    }
+
+    function openDebriefModal() {
+      filefixModal.classList.add("hidden");
+      debriefModal.classList.remove("hidden");
+      closeDebriefBtn.focus();
+    }
+
+    function closeAllModals() {
+      filefixModal.classList.add("hidden");
+      debriefModal.classList.add("hidden");
+    }
+
+    extToggleBtn.addEventListener("click", () => {
+      showExtensions = !showExtensions;
+      extToggleBtn.setAttribute("aria-pressed", String(showExtensions));
+      extToggleLabel.textContent = showExtensions ? "Hide Known File Extensions" : "Show Known File Extensions";
+      toggleStatusText.textContent = showExtensions
+        ? "Extensions visible — double extensions (.pdf.lnk, .xlsx.exe, .docx.hta) are now exposed."
+        : "Currently hidden (Windows default) — dangerous trailing extensions are concealed.";
+      renderFiles();
+    });
+
+    openOfferPrimary.addEventListener("click", () => {
+      openFilefixModal("Offer_Letter_2026.pdf.lnk");
+    });
+
+    copyPathBtn.addEventListener("click", async () => {
+      const text = harmlessCmd.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyFeedback.textContent = "Copied harmless Tetapux demo string to clipboard (safe — no real payload).";
+      } catch {
+        copyFeedback.textContent = "Clipboard access unavailable in this browser context. Demo string shown above.";
+      }
+    });
+
+    toDebriefBtn.addEventListener("click", openDebriefModal);
+    closeDebriefBtn.addEventListener("click", closeAllModals);
+
+    [filefixModal, debriefModal].forEach((backdrop) => {
+      backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) closeAllModals();
+      });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeAllModals();
+    });
+
+    renderFiles();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

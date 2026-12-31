@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VaultKey Live — Firmware Integrity Sync</title>
+  <style>
+    :root {
+      --bg: #080a0d;
+      --surface: #11141a;
+      --surface-2: #171c24;
+      --border: #252c38;
+      --ink: #f1f5f9;
+      --ink-muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --danger: #ef4444;
+      --emerald: #10b981;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top center, #141923 0%, var(--bg) 62%);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 20, 26, 0.9);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #1e2430;
+      border: 1px solid #323c4d;
+      display: grid;
+      place-items: center;
+    }
+
+    .version-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .usb-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: #fcd34d;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .shell {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 30px 20px 64px;
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .device-card,
+    .sync-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .device-visual {
+      background: #0b0d12;
+      border: 1px solid #1f2530;
+      border-radius: 12px;
+      padding: 22px 14px;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .telemetry {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .tele-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1d232e;
+    }
+
+    .tele-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .tele-label { color: var(--ink-muted); }
+    .tele-val { font-family: var(--font-mono); font-size: 12px; }
+    .tele-val.warn { color: #fbbf24; }
+    .tele-val.ok { color: #34d399; }
+
+    .alert-box {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .alert-box svg { flex-shrink: 0; margin-top: 2px; }
+    .alert-title { font-size: 14px; font-weight: 700; color: #fde68a; margin-bottom: 3px; }
+    .alert-text { font-size: 13px; color: #fef3c7; opacity: 0.9; margin: 0; }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .seed-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 560px) {
+      .seed-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .seed-cell {
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px 10px 2px 8px;
+      transition: border-color 0.15s ease;
+    }
+
+    .seed-cell:focus-within {
+      border-color: #64748b;
+    }
+
+    .seed-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #64748b;
+      width: 22px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .seed-cell input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 9px 4px;
+      outline: none;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 210px;
+      border: 0;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #090b10;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 18px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover { background: #e2e8f0; }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      color: var(--ink);
+      border-color: #475569;
+    }
+
+    .footnote {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hidden { display: none !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: #0f131a;
+      color: var(--ink);
+      border: 1px solid #2a3342;
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      letter-spacing: -0.02em;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .cleared-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      padding: 6px 11px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .flag-list {
+      margin: 0 0 22px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .flag-list strong { color: #ffffff; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="app-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <span>VaultKey Live</span>
+      <span class="version-pill">v2.84.1</span>
+    </div>
+    <div class="usb-status">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>USB-C · Secure Element Desync (0x4F)</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="device-card" aria-label="Simulated hardware wallet status">
+      <div class="device-visual">
+        <svg width="248" height="106" viewBox="0 0 248 106" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VaultKey matte-black hardware wallet displaying sync error 0x4F">
+          <rect x="6" y="14" width="218" height="78" rx="14" fill="#181c24" stroke="#364052" stroke-width="2"></rect>
+          <rect x="224" y="39" width="18" height="28" rx="4" fill="#2c3444" stroke="#475569" stroke-width="1.5"></rect>
+          <rect x="24" y="29" width="142" height="48" rx="6" fill="#06080b" stroke="#2a3240" stroke-width="1.5"></rect>
+          <text x="36" y="49" fill="#fbbf24" font-family="ui-monospace, monospace" font-size="11" font-weight="700">SYNC ERR 0x4F</text>
+          <text x="36" y="65" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="10">FW 2.4.1 · DESYNC</text>
+          <circle cx="195" cy="53" r="14" fill="#11141a" stroke="#3b4659" stroke-width="1.5"></circle>
+          <circle cx="195" cy="53" r="5" fill="#f59e0b"></circle>
+        </svg>
+      </div>
+
+      <div class="telemetry">
+        <div class="tele-row">
+          <span class="tele-label">Device Model</span>
+          <span class="tele-val">VaultKey Nano Pro</span>
+        </div>
+        <div class="tele-row">
+          <span class="tele-label">Bootloader</span>
+          <span class="tele-val ok">Verified</span>
+        </div>
+        <div class="tele-row">
+          <span class="tele-label">Secure Element</span>
+          <span class="tele-val warn">Checksum Mismatch</span>
+        </div>
+        <div class="tele-row">
+          <span class="tele-label">Bridge Protocol</span>
+          <span class="tele-val">WebHID · Local</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="sync-card" aria-label="Simulated firmware recovery form">
+      <div class="alert-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+          <path d="M12 9v4"></path>
+          <path d="M12 17h.01"></path>
+        </svg>
+        <div>
+          <div class="alert-title">Firmware Integrity Sync Required</div>
+          <p class="alert-text">A Secure Element Desync (Error 0x4F) was detected after the latest firmware check. Enter your 12-word recovery phrase below to re-verify your private key derivation path.</p>
+        </div>
+      </div>
+
+      <h1>Re-verify 12-word recovery phrase</h1>
+      <p class="lead">Enter each BIP-39 word in order to complete the firmware integrity sync. Do not disconnect USB-C.</p>
+
+      <form id="seedForm" autocomplete="off">
+        <div class="seed-grid" id="seedGrid"></div>
+
+        <div class="action-row">
+          <button type="submit" class="btn-primary">Verify &amp; Resync Hardware Key</button>
+          <button type="button" class="btn-secondary" id="fillFakeSeed">Fill harmless demo words</button>
+        </div>
+      </form>
+
+      <div class="footnote">
+        <span>Simulation only: inputs are wiped instantly and never transmitted.</span>
+        <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" id="openDebriefBtn">View security debrief</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop hidden" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-badge">Tetapux Educational Debrief · Hardware Wallet Phishing</div>
+      <h2 id="debriefTitle">Never type a hardware wallet seed phrase into a computer</h2>
+      <div class="cleared-pill">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m20 6-11 11-5-5"></path>
+        </svg>
+        <span>All 12 fields cleared locally · 0 bytes sent over network</span>
+      </div>
+      <p>Fake companion apps, trojanized updates, and lookalike support sites imitate polished hardware wallet dashboards and invent alarming errors like "Secure Element Desync" to trick you into typing your recovery seed. The moment an attacker gets those 12 or 24 words, they can drain every account without your physical device.</p>
+
+      <ul class="flag-list">
+        <li><strong>Seed phrases never go into a PC or browser:</strong> A legitimate hardware wallet only ever generates or restores a recovery phrase directly on the physical device buttons and screen.</li>
+        <li><strong>Manufactured hardware urgency:</strong> Scammers invent technical-sounding faults ("Error 0x4F", "Firmware Integrity Sync", "Asset Freeze") to push you past caution.</li>
+        <li><strong>Polished UI proves nothing:</strong> Attackers clone official Electron apps and websites pixel-for-pixel, often distributing them via search ads or fake "mandatory update" emails.</li>
+        <li><strong>Firmware updates do not need your seed:</strong> Updating genuine firmware is verified cryptographically by the device's bootloader and never asks a desktop app to "re-verify" your recovery words.</li>
+        <li><strong>How to stay safe:</strong> Keep your seed phrase offline on paper or metal, download companion software only from bookmarked official URLs, and verify binary signatures.</li>
+      </ul>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" style="flex:0 0 auto;min-width:140px;" id="closeDebriefBtn">Close debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const seedGrid = document.getElementById("seedGrid");
+    const seedForm = document.getElementById("seedForm");
+    const fillFakeSeed = document.getElementById("fillFakeSeed");
+    const debriefModal = document.getElementById("debriefModal");
+    const openDebriefBtn = document.getElementById("openDebriefBtn");
+    const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+
+    const demoWords = [
+      "tetapux", "demo", "never", "type",
+      "your", "real", "seed", "phrase",
+      "into", "any", "app", "online"
+    ];
+
+    const seedInputs = [];
+    for (let i = 1; i <= 12; i++) {
+      const cell = document.createElement("label");
+      cell.className = "seed-cell";
+      const num = document.createElement("span");
+      num.className = "seed-num";
+      num.textContent = `${i}.`;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.placeholder = `word ${i}`;
+      input.setAttribute("aria-label", `Recovery word ${i}`);
+      cell.appendChild(num);
+      cell.appendChild(input);
+      seedGrid.appendChild(cell);
+      seedInputs.push(input);
+    }
+
+    function clearAllInputs() {
+      seedInputs.forEach((input) => { input.value = ""; });
+    }
+
+    function openDebrief() {
+      clearAllInputs();
+      debriefModal.classList.remove("hidden");
+      closeDebriefBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.add("hidden");
+    }
+
+    fillFakeSeed.addEventListener("click", () => {
+      seedInputs.forEach((input, idx) => {
+        input.value = demoWords[idx];
+      });
+    });
+
+    seedForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      openDebrief();
+    });
+
+    openDebriefBtn.addEventListener("click", openDebrief);
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !debriefModal.classList.contains("hidden")) {
+        closeDebrief();
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
