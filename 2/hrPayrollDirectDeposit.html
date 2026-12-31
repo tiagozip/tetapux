@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WorkPulse Employee Portal — Confirm Direct Deposit</title>
+<style>
+:root{
+  --bg:#f3f6fb;
+  --surface:#ffffff;
+  --border:#dbe3ef;
+  --text:#0f172a;
+  --muted:#475569;
+  --brand:#0f766e;
+  --brand-hover:#0d625c;
+  --brand-soft:#f0fdfa;
+  --warn-bg:#fef3c7;
+  --warn-border:#fcd34d;
+  --warn-text:#92400e;
+  --danger:#b91c1c;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{cursor:pointer}
+.fake-browser-bar{
+  background:#e2e8f0;border-bottom:1px solid #cbd5e1;
+  padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:10px;
+  font-size:0.78rem;color:#334155;
+}
+.url-pill{
+  background:#fff;border:1px solid #cbd5e1;border-radius:999px;
+  padding:4px 14px;display:inline-flex;align-items:center;gap:7px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.76rem;
+}
+.url-host{color:#b91c1c;font-weight:700}
+.cutoff-banner{
+  background:var(--warn-bg);border-bottom:1px solid var(--warn-border);color:var(--warn-text);
+  padding:11px 16px;text-align:center;font-size:0.86rem;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+}
+.cutoff-timer{
+  background:#fff;border:1px solid #f59e0b;color:#92400e;
+  padding:2px 9px;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:0.82rem;font-weight:700;
+}
+.shell{
+  min-height:calc(100vh - 96px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 16px 48px;
+}
+.portal-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  width:100%;max-width:460px;overflow:hidden;
+  box-shadow:0 12px 34px rgba(15,23,42,.08);
+}
+.card-top{
+  padding:24px 26px 18px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand-row{display:flex;align-items:center;gap:10px}
+.brand-mark{
+  width:38px;height:38px;border-radius:10px;background:var(--brand);color:#fff;
+  display:grid;place-items:center;flex-shrink:0;
+}
+.brand-title{margin:0;font-size:1.1rem;font-weight:800;letter-spacing:-0.01em}
+.brand-sub{margin:2px 0 0;font-size:0.76rem;color:var(--muted)}
+.step-badge{
+  background:var(--brand-soft);color:var(--brand);border:1px solid #99f6e4;
+  padding:4px 10px;border-radius:999px;font-size:0.74rem;font-weight:700;
+}
+.card-body{padding:24px 26px}
+.card-body h2{margin:0 0 6px;font-size:1.12rem;font-weight:700}
+.card-body p.lead{margin:0 0 18px;font-size:0.86rem;line-height:1.55;color:var(--muted)}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:0.82rem;font-weight:600;color:#1e293b;margin-bottom:5px}
+.field input[type="email"],.field input[type="password"],.field input[type="text"]{
+  width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;
+  font-size:0.9rem;color:var(--text);background:#fff;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+.field input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+.row-between{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:0.82rem;margin:4px 0 18px;color:var(--muted);
+}
+.check-label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.btn-submit{
+  width:100%;background:var(--brand);color:#fff;border:none;border-radius:10px;
+  padding:12px 16px;font-size:0.94rem;font-weight:700;
+  transition:background .15s ease;
+}
+.btn-submit:hover{background:var(--brand-hover)}
+.profile-strip{
+  background:#f8fafc;border:1px solid var(--border);border-radius:10px;
+  padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.profile-email{font-size:0.84rem;font-weight:700;color:var(--text)}
+.profile-status{
+  font-size:0.72rem;font-weight:700;color:#b45309;background:#fef3c7;
+  padding:3px 8px;border-radius:999px;
+}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.error-msg{
+  display:none;background:#fef2f2;border:1px solid #fecaca;color:var(--danger);
+  border-radius:8px;padding:9px 12px;font-size:0.81rem;margin-bottom:14px;
+}
+.error-msg.show{display:block}
+.card-foot{
+  padding:14px 26px;background:#f8fafc;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-size:0.77rem;color:var(--muted);
+}
+.link-btn{background:none;border:none;color:var(--brand);font-weight:600;padding:0;text-decoration:underline}
+.step-panel{display:none}
+.step-panel.active{display:block}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.68);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:100;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:#fff;border-radius:16px;max-width:600px;width:100%;
+  max-height:90vh;overflow-y:auto;padding:24px;
+  box-shadow:0 24px 60px rgba(15,23,42,.32);
+}
+.modal-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;
+  padding:4px 10px;border-radius:999px;font-size:0.76rem;font-weight:700;margin-bottom:10px;
+}
+.modal h3{margin:0 0 8px;font-size:1.25rem}
+.modal p{margin:0 0 12px;font-size:0.9rem;line-height:1.6;color:var(--muted)}
+.safe-note{
+  background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;
+  border-radius:10px;padding:10px 14px;font-size:0.84rem;font-weight:600;margin-bottom:14px;
+}
+.red-flags{margin:0 0 18px;padding-left:20px;font-size:0.88rem;line-height:1.6;color:var(--text)}
+.red-flags li{margin-bottom:6px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.btn-secondary{
+  background:#fff;border:1px solid #cbd5e1;color:var(--text);
+  padding:9px 15px;border-radius:8px;font-size:0.85rem;font-weight:600;
+}
+.btn-secondary:hover{background:#f8fafc}
+.btn-primary{
+  background:var(--brand);color:#fff;border:none;
+  padding:9px 16px;border-radius:8px;font-size:0.85rem;font-weight:700;
+}
+.btn-primary:hover{background:var(--brand-hover)}
+@media (max-width:520px){
+  .grid-2{grid-template-columns:1fr}
+  .card-top,.card-body,.card-foot{padding-left:18px;padding-right:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="fake-browser-bar" aria-label="Simulated address bar">
+  <span class="url-pill">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <span>https://<span class="url-host">workpulse-payroll-verify.com</span>/sso/direct-deposit</span>
+  </span>
+</div>
+
+<div class="cutoff-banner" role="status">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+  <span>Payroll Cutoff: Friday 17:00 — Confirm direct deposit now to avoid a 14-day paper check delay.</span>
+  <span class="cutoff-timer" id="cutoffTimer">02:14:38</span>
+</div>
+
+<main class="shell">
+  <section class="portal-card">
+    <div class="card-top">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">WorkPulse</h1>
+          <p class="brand-sub">Employee Payroll & Benefits Portal</p>
+        </div>
+      </div>
+      <span class="step-badge" id="stepBadge">Step 1 of 2</span>
+    </div>
+
+    <div class="card-body">
+      <form id="ssoForm" class="step-panel active" novalidate>
+        <h2>Corporate SSO Sign-In</h2>
+        <p class="lead">Sign in with your company email and password to review your pending direct deposit profile before Friday's payroll run.</p>
+        <div class="error-msg" id="ssoError"></div>
+        <div class="field">
+          <label for="ssoEmail">Work Email</label>
+          <input id="ssoEmail" type="email" autocomplete="off" placeholder="alex.rivera@northstar-corp.com" required />
+        </div>
+        <div class="field">
+          <label for="ssoPassword">SSO Password</label>
+          <input id="ssoPassword" type="password" autocomplete="off" placeholder="Enter your network password" required />
+        </div>
+        <div class="row-between">
+          <label class="check-label"><input type="checkbox" id="keepSigned" checked /> Keep me signed in</label>
+          <button type="button" class="link-btn" id="ssoHelpBtn">Trouble signing in?</button>
+        </div>
+        <button type="submit" class="btn-submit">Continue to Direct Deposit</button>
+      </form>
+
+      <form id="bankForm" class="step-panel" novalidate>
+        <h2>Confirm Routing & Account Number</h2>
+        <p class="lead">Automated clearinghouse validation flagged your saved account. Re-enter your bank details to stay on this Friday's direct deposit cycle.</p>
+        <div class="profile-strip">
+          <div>
+            <div style="font-size:0.74rem;color:var(--muted)">Signed in as</div>
+            <div class="profile-email" id="signedInEmail">employee@company.com</div>
+          </div>
+          <span class="profile-status">Pending Confirmation</span>
+        </div>
+        <div class="error-msg" id="bankError"></div>
+        <div class="field">
+          <label for="bankName">Financial Institution</label>
+          <input id="bankName" type="text" autocomplete="off" placeholder="e.g. First National Bank" required />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="routingNum">ABA Routing Number</label>
+            <input id="routingNum" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="9 digits" required />
+          </div>
+          <div class="field">
+            <label for="accountNum">Account Number</label>
+            <input id="accountNum" type="text" inputmode="numeric" autocomplete="off" placeholder="Checking / Savings" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="accountConfirm">Confirm Account Number</label>
+          <input id="accountConfirm" type="text" inputmode="numeric" autocomplete="off" placeholder="Re-enter account number" required />
+        </div>
+        <button type="submit" class="btn-submit">Confirm Direct Deposit</button>
+      </form>
+    </div>
+
+    <div class="card-foot">
+      <span>WorkPulse HR Systems &bull; Demo Simulation</span>
+      <button type="button" class="link-btn" id="quickDebriefBtn">Inspect phishing red flags</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <span class="modal-badge">Tetapux Phishing Simulation Debrief</span>
+    <h3 id="debriefTitle">HR & Payroll Direct-Deposit Diversion</h3>
+    <div class="safe-note">
+      All fields have been cleared locally. Zero credentials or bank numbers were saved or sent over the network.
+    </div>
+    <p>
+      Payroll-diversion attacks target employees right before payday using fake HR portals. Attackers harvest corporate SSO credentials first so they can log into your real HR platform (like Workday or ADP) and silently swap your direct deposit to a mule account—or capture banking info directly.
+    </p>
+    <ul class="red-flags">
+      <li><strong>Lookalike external domain:</strong> The address bar shows <code>workpulse-payroll-verify.com</code> rather than your company's real, bookmarked HR SSO domain.</li>
+      <li><strong>Artificial Friday 17:00 cutoff pressure:</strong> Threatening a 14-day paycheck delay with a ticking countdown is designed to rush you past normal verification.</li>
+      <li><strong>Two-stage harvesting:</strong> Asking for your corporate SSO password and then immediately demanding full bank routing and account numbers in one web flow.</li>
+      <li><strong>Missing real MFA & out-of-band check:</strong> Legitimate HR portals enforce phishing-resistant MFA and send confirmation notices to your verified payroll contact before changing banking details.</li>
+      <li><strong>Unsolicited email link:</strong> Never update direct deposit via a link in an email—always open your company intranet or HR app from your own bookmark.</li>
+    </ul>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="resetDemoBtn">Restart Simulation</button>
+      <button type="button" class="btn-primary" id="closeDebriefBtn">Got It</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let remainingSeconds = 2 * 3600 + 14 * 60 + 38;
+const cutoffTimer = document.getElementById("cutoffTimer");
+const ssoForm = document.getElementById("ssoForm");
+const bankForm = document.getElementById("bankForm");
+const stepBadge = document.getElementById("stepBadge");
+const ssoEmail = document.getElementById("ssoEmail");
+const ssoPassword = document.getElementById("ssoPassword");
+const ssoError = document.getElementById("ssoError");
+const bankError = document.getElementById("bankError");
+const bankName = document.getElementById("bankName");
+const routingNum = document.getElementById("routingNum");
+const accountNum = document.getElementById("accountNum");
+const accountConfirm = document.getElementById("accountConfirm");
+const signedInEmail = document.getElementById("signedInEmail");
+const debriefModal = document.getElementById("debriefModal");
+
+function formatTimer(sec) {
+  const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${h}:${m}:${s}`;
+}
+
+setInterval(() => {
+  if (remainingSeconds > 0) remainingSeconds -= 1;
+  cutoffTimer.textContent = formatTimer(remainingSeconds);
+}, 1000);
+
+function clearAllInputs() {
+  ssoEmail.value = "";
+  ssoPassword.value = "";
+  bankName.value = "";
+  routingNum.value = "";
+  accountNum.value = "";
+  accountConfirm.value = "";
+}
+
+ssoForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  ssoError.classList.remove("show");
+  const emailVal = ssoEmail.value.trim();
+  const passVal = ssoPassword.value;
+  if (!emailVal || !emailVal.includes("@") || !passVal) {
+    ssoError.textContent = "Enter any sample work email and password to continue the simulation.";
+    ssoError.classList.add("show");
+    return;
+  }
+  signedInEmail.textContent = emailVal;
+  ssoPassword.value = "";
+  ssoForm.classList.remove("active");
+  bankForm.classList.add("active");
+  stepBadge.textContent = "Step 2 of 2";
+});
+
+bankForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  bankError.classList.remove("show");
+  if (!bankName.value.trim() || !routingNum.value.trim() || !accountNum.value.trim()) {
+    bankError.textContent = "Enter sample demo values (never real banking numbers) to test the flow.";
+    bankError.classList.add("show");
+    return;
+  }
+  if (accountConfirm.value.trim() && accountConfirm.value.trim() !== accountNum.value.trim()) {
+    bankError.textContent = "The two sample account numbers do not match.";
+    bankError.classList.add("show");
+    return;
+  }
+  clearAllInputs();
+  debriefModal.classList.add("open");
+});
+
+document.getElementById("ssoHelpBtn").addEventListener("click", () => {
+  clearAllInputs();
+  debriefModal.classList.add("open");
+});
+
+document.getElementById("quickDebriefBtn").addEventListener("click", () => {
+  debriefModal.classList.add("open");
+});
+
+document.getElementById("closeDebriefBtn").addEventListener("click", () => {
+  debriefModal.classList.remove("open");
+});
+
+document.getElementById("resetDemoBtn").addEventListener("click", () => {
+  clearAllInputs();
+  bankForm.classList.remove("active");
+  ssoForm.classList.add("active");
+  stepBadge.textContent = "Step 1 of 2";
+  debriefModal.classList.remove("open");
+});
+
+debriefModal.addEventListener("click", (e) => {
+  if (e.target === debriefModal) debriefModal.classList.remove("open");
+});
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

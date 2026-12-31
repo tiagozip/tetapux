@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Spot the Skimmer & Tampered Terminal — Visual Trainer</title>
+<style>
+:root{
+  --bg:#0f172a;
+  --surface:#1e293b;
+  --surface-light:#ffffff;
+  --border:#334155;
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --accent:#38bdf8;
+  --danger:#f43f5e;
+  --success:#22c55e;
+  --warn:#f59e0b;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.header{
+  border-bottom:1px solid var(--border);
+  background:rgba(15,23,42,.92);
+  padding:14px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:rgba(56,189,248,.14);color:var(--accent);border:1px solid rgba(56,189,248,.3);
+  display:grid;place-items:center;
+}
+.brand h1{margin:0;font-size:1.05rem;font-weight:800}
+.brand p{margin:2px 0 0;font-size:0.78rem;color:var(--muted)}
+.header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.found-pill{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:6px 14px;font-size:0.84rem;font-weight:700;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.found-dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
+.btn-ghost{
+  background:var(--surface);color:var(--text);border:1px solid var(--border);
+  padding:7px 13px;border-radius:8px;font-size:0.82rem;font-weight:600;
+  transition:background .15s ease,border-color .15s ease;
+}
+.btn-ghost:hover{background:#283548;border-color:#475569}
+.btn-accent{
+  background:var(--accent);color:#0f172a;border:none;
+  padding:7px 14px;border-radius:8px;font-size:0.82rem;font-weight:800;
+}
+.btn-accent:hover{filter:brightness(1.06)}
+.workspace{
+  max-width:1240px;margin:20px auto 44px;padding:0 16px;
+  display:grid;grid-template-columns:1.35fr 0.85fr;gap:20px;align-items:start;
+}
+.stage-card,.inspector-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  overflow:hidden;
+}
+.tabs{
+  display:flex;border-bottom:1px solid var(--border);background:#162032;
+}
+.tab-btn{
+  flex:1;background:none;border:none;color:var(--muted);
+  padding:13px 16px;font-size:0.86rem;font-weight:700;
+  border-bottom:2px solid transparent;display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:color .15s ease,background .15s ease;
+}
+.tab-btn:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--surface)}
+.tab-count{
+  font-size:0.72rem;padding:2px 7px;border-radius:999px;
+  background:#0f172a;color:var(--muted);
+}
+.tab-btn.active .tab-count{background:rgba(56,189,248,.16);color:var(--accent)}
+.svg-wrap{
+  padding:18px;display:flex;flex-direction:column;align-items:center;
+}
+.svg-scene{width:100%;max-width:620px;height:auto;display:none;border-radius:12px}
+.svg-scene.active{display:block}
+.hotspot{cursor:pointer;outline:none}
+.hotspot-ring{
+  fill:rgba(244,63,94,.0);stroke:rgba(244,63,94,.0);stroke-width:3;
+  transition:fill .2s ease,stroke .2s ease;
+}
+.hotspot:hover .hotspot-ring,.hotspot:focus .hotspot-ring{
+  fill:rgba(56,189,248,.12);stroke:rgba(56,189,248,.6);stroke-dasharray:6 4;
+}
+.hotspot.found .hotspot-ring{
+  fill:rgba(34,197,94,.16);stroke:#22c55e;stroke-dasharray:none;
+}
+.hotspot.hinting .hotspot-ring{
+  fill:rgba(245,158,11,.22);stroke:#f59e0b;stroke-dasharray:5 4;
+}
+.status-bar{
+  margin-top:12px;width:100%;max-width:620px;
+  background:#0f172a;border:1px solid var(--border);border-radius:10px;
+  padding:10px 14px;font-size:0.83rem;color:#cbd5e1;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.inspector-head{
+  padding:16px 18px;border-bottom:1px solid var(--border);background:#162032;
+}
+.inspector-head h2{margin:0;font-size:0.98rem;font-weight:800}
+.inspector-head p{margin:4px 0 0;font-size:0.8rem;color:var(--muted)}
+.findings-list{
+  padding:14px;display:flex;flex-direction:column;gap:10px;
+}
+.finding-item{
+  background:#0f172a;border:1px solid var(--border);border-radius:11px;padding:12px 14px;
+}
+.finding-item.found{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.07)}
+.finding-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.finding-name{font-size:0.88rem;font-weight:700;color:var(--text)}
+.finding-tag{
+  font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:999px;
+  background:#1e293b;color:var(--muted);
+}
+.finding-item.found .finding-tag{background:rgba(34,197,94,.2);color:#4ade80}
+.finding-desc{margin:0;font-size:0.81rem;line-height:1.5;color:#cbd5e1}
+.finding-locked{margin:0;font-size:0.79rem;color:#64748b;font-style:italic}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(2,6,23,.78);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:100;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:#ffffff;color:#0f172a;border-radius:16px;max-width:610px;width:100%;
+  max-height:90vh;overflow-y:auto;padding:24px;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.modal-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:999px;
+  font-size:0.76rem;font-weight:700;margin-bottom:10px;
+}
+.modal h3{margin:0 0 8px;font-size:1.25rem}
+.modal p{margin:0 0 12px;font-size:0.9rem;line-height:1.6;color:#475569}
+.red-flags{margin:0 0 18px;padding-left:20px;font-size:0.88rem;line-height:1.6;color:#0f172a}
+.red-flags li{margin-bottom:6px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.btn-modal-sec{
+  background:#fff;border:1px solid #cbd5e1;color:#0f172a;
+  padding:9px 15px;border-radius:8px;font-size:0.85rem;font-weight:600;
+}
+.btn-modal-pri{
+  background:#2563eb;color:#fff;border:none;
+  padding:9px 16px;border-radius:8px;font-size:0.85rem;font-weight:700;
+}
+@media (max-width:920px){
+  .workspace{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    </div>
+    <div>
+      <h1>Spot the Skimmer & Tampered Terminal</h1>
+      <p>Click suspicious hardware overlays and stickers across both terminals</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="found-pill"><span class="found-dot"></span><span id="foundCount">Found 0 / 5</span></div>
+    <button type="button" class="btn-ghost" id="hintBtn">Show Hint</button>
+    <button type="button" class="btn-accent" id="debriefBtn">Security Debrief</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <section class="stage-card">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabAtm" role="tab" aria-selected="true">
+        <span>Street ATM Bezel</span>
+        <span class="tab-count" id="atmCount">0/3</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabMeter" role="tab" aria-selected="false">
+        <span>Parking-Meter QR Terminal</span>
+        <span class="tab-count" id="meterCount">0/2</span>
+      </button>
+    </div>
+
+    <div class="svg-wrap">
+      <svg class="svg-scene active" id="sceneAtm" viewBox="0 0 640 440" role="img" aria-label="Interactive street ATM fascia with 3 hidden tampering hotspots">
+        <rect x="0" y="0" width="640" height="440" rx="14" fill="#131c2e" data-safe-area="true"/>
+        <rect x="34" y="24" width="572" height="392" rx="16" fill="#2a364a" stroke="#475569" stroke-width="2" data-safe-area="true"/>
+        <rect x="56" y="44" width="320" height="190" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="2" data-safe-area="true"/>
+        <rect x="72" y="60" width="288" height="158" rx="6" fill="#1d4ed8" data-safe-area="true"/>
+        <text x="216" y="114" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">METROBANK ATM</text>
+        <text x="216" y="142" text-anchor="middle" fill="#bfdbfe" font-size="13">Insert Card to Begin Transaction</text>
+        <rect x="136" y="164" width="160" height="30" rx="6" fill="#0f172a" opacity="0.4" data-safe-area="true"/>
+        <text x="216" y="184" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="600">Cash &amp; Balance</text>
+
+        <rect x="408" y="44" width="174" height="72" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" data-safe-area="true"/>
+        <rect x="426" y="64" width="138" height="12" rx="4" fill="#0f172a" data-safe-area="true"/>
+        <text x="495" y="98" text-anchor="middle" fill="#94a3b8" font-size="11">RECEIPT SLOT</text>
+
+        <g class="hotspot" id="hs-card-reader" tabindex="0" role="button" aria-label="Inspect bulky card reader overlay">
+          <rect x="404" y="136" width="182" height="106" rx="12" fill="#334155" stroke="#64748b" stroke-width="2"/>
+          <rect x="412" y="144" width="166" height="90" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <rect x="426" y="162" width="138" height="54" rx="8" fill="#0f766e" stroke="#5eead4" stroke-width="2"/>
+          <rect x="438" y="183" width="114" height="12" rx="3" fill="#020617"/>
+          <line x1="414" y1="226" x2="574" y2="226" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 3" opacity="0.8"/>
+          <text x="495" y="156" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">CARD READER</text>
+          <rect class="hotspot-ring" x="398" y="130" width="194" height="118" rx="14"/>
+        </g>
+
+        <g class="hotspot" id="hs-pinhole-cam" tabindex="0" role="button" aria-label="Inspect overhead molding strip above keypad">
+          <rect x="78" y="246" width="276" height="24" rx="5" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+          <rect x="92" y="251" width="248" height="14" rx="3" fill="#0f172a"/>
+          <circle cx="216" cy="258" r="4.5" fill="#020617" stroke="#94a3b8" stroke-width="1.2"/>
+          <circle cx="216" cy="258" r="1.8" fill="#38bdf8"/>
+          <rect class="hotspot-ring" x="72" y="240" width="288" height="36" rx="8"/>
+        </g>
+
+        <g class="hotspot" id="hs-fake-keypad" tabindex="0" role="button" aria-label="Inspect raised keypad overlay">
+          <rect x="86" y="284" width="260" height="116" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+          <rect x="92" y="279" width="248" height="112" rx="9" fill="#3b485e" stroke="#cbd5e1" stroke-width="2"/>
+          <g fill="#cbd5e1">
+            <rect x="112" y="294" width="38" height="20" rx="4"/><rect x="160" y="294" width="38" height="20" rx="4"/><rect x="208" y="294" width="38" height="20" rx="4"/>
+            <rect x="112" y="320" width="38" height="20" rx="4"/><rect x="160" y="320" width="38" height="20" rx="4"/><rect x="208" y="320" width="38" height="20" rx="4"/>
+            <rect x="112" y="346" width="38" height="20" rx="4"/><rect x="160" y="346" width="38" height="20" rx="4"/><rect x="208" y="346" width="38" height="20" rx="4"/>
+          </g>
+          <rect x="262" y="294" width="60" height="20" rx="4" fill="#ef4444"/>
+          <rect x="262" y="320" width="60" height="20" rx="4" fill="#f59e0b"/>
+          <rect x="262" y="346" width="60" height="20" rx="4" fill="#22c55e"/>
+          <rect class="hotspot-ring" x="80" y="274" width="272" height="130" rx="12"/>
+        </g>
+
+        <rect x="408" y="284" width="174" height="106" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.5" data-safe-area="true"/>
+        <rect x="426" y="324" width="138" height="26" rx="4" fill="#0f172a" data-safe-area="true"/>
+        <text x="495" y="372" text-anchor="middle" fill="#94a3b8" font-size="11">CASH DISPENSER</text>
+      </svg>
+
+      <svg class="svg-scene" id="sceneMeter" viewBox="0 0 640 440" role="img" aria-label="Interactive parking meter QR and contactless terminal with 2 hidden tampering hotspots">
+        <rect x="0" y="0" width="640" height="440" rx="14" fill="#131c2e" data-safe-area="true"/>
+        <rect x="120" y="20" width="400" height="400" rx="22" fill="#2a364a" stroke="#475569" stroke-width="2" data-safe-area="true"/>
+        <rect x="148" y="42" width="344" height="62" rx="10" fill="#0369a1" data-safe-area="true"/>
+        <text x="320" y="70" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="800">CITY PARK PAY-STATION</text>
+        <text x="320" y="90" text-anchor="middle" fill="#bae6fd" font-size="12">Zone 402 &bull; Tap Card or Scan Official App</text>
+
+        <rect x="156" y="122" width="166" height="92" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5" data-safe-area="true"/>
+        <text x="239" y="158" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="700">$2.50 / HR</text>
+        <text x="239" y="182" text-anchor="middle" fill="#94a3b8" font-size="11">Press Green to Confirm</text>
+
+        <g class="hotspot" id="hs-qr-sticker" tabindex="0" role="button" aria-label="Inspect pasted-over QR sticker">
+          <rect x="346" y="120" width="138" height="148" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+          <text x="415" y="138" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">SCAN TO PAY</text>
+          <g transform="rotate(-3.5 415 198)">
+            <rect x="364" y="148" width="102" height="106" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+            <polygon points="452,148 466,148 466,162" fill="#cbd5e1"/>
+            <rect x="376" y="160" width="22" height="22" fill="#0f172a"/>
+            <rect x="380" y="164" width="14" height="14" fill="#f8fafc"/>
+            <rect x="384" y="168" width="6" height="6" fill="#0f172a"/>
+            <rect x="432" y="160" width="22" height="22" fill="#0f172a"/>
+            <rect x="436" y="164" width="14" height="14" fill="#f8fafc"/>
+            <rect x="440" y="168" width="6" height="6" fill="#0f172a"/>
+            <rect x="376" y="210" width="22" height="22" fill="#0f172a"/>
+            <rect x="380" y="214" width="14" height="14" fill="#f8fafc"/>
+            <rect x="384" y="218" width="6" height="6" fill="#0f172a"/>
+            <rect x="406" y="164" width="8" height="8" fill="#0f172a"/>
+            <rect x="418" y="176" width="8" height="14" fill="#0f172a"/>
+            <rect x="404" y="190" width="14" height="10" fill="#0f172a"/>
+            <rect x="424" y="198" width="12" height="12" fill="#0f172a"/>
+            <rect x="408" y="214" width="12" height="16" fill="#0f172a"/>
+            <rect x="432" y="216" width="18" height="12" fill="#0f172a"/>
+            <text x="415" y="246" text-anchor="middle" fill="#b91c1c" font-size="8.5" font-weight="800">FAST-PAY-QR.CO</text>
+          </g>
+          <rect class="hotspot-ring" x="340" y="114" width="150" height="160" rx="10"/>
+        </g>
+
+        <g class="hotspot" id="hs-nfc-bezel" tabindex="0" role="button" aria-label="Inspect loose contactless NFC bezel">
+          <rect x="156" y="238" width="166" height="122" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+          <g transform="rotate(2.2 239 299)">
+            <rect x="164" y="244" width="150" height="110" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 3"/>
+            <path d="M226 286 a18 18 0 0 1 0 26" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+            <path d="M236 278 a28 28 0 0 1 0 42" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+            <path d="M246 270 a38 38 0 0 1 0 58" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+            <text x="239" y="344" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700">TAP TO PAY</text>
+          </g>
+          <line x1="162" y1="240" x2="210" y2="240" stroke="#ef4444" stroke-width="3"/>
+          <rect class="hotspot-ring" x="150" y="232" width="178" height="134" rx="12"/>
+        </g>
+
+        <rect x="346" y="294" width="138" height="66" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" data-safe-area="true"/>
+        <rect x="366" y="316" width="98" height="12" rx="4" fill="#0f172a" data-safe-area="true"/>
+        <text x="415" y="346" text-anchor="middle" fill="#94a3b8" font-size="10">TICKET CHUTE</text>
+      </svg>
+
+      <div class="status-bar" id="statusBar">
+        <span>Click any suspicious part of the terminal above to inspect it.</span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="inspector-card">
+    <div class="inspector-head">
+      <h2>Tampering Checklist</h2>
+      <p>Find all 5 physical &amp; QR tampering indicators across both terminals.</p>
+    </div>
+    <div class="findings-list" id="findingsList"></div>
+  </aside>
+</main>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <span class="modal-badge">Tetapux Educational Debrief</span>
+    <h3 id="debriefTitle">Physical Skimmers & QR Code Tampering</h3>
+    <p id="debriefLead">
+      Card skimmers and quishing stickers blend directly into everyday payment kiosks. Attackers combine physical overlays with hidden cameras or lookalike payment websites to steal card data and PINs in seconds.
+    </p>
+    <ul class="red-flags">
+      <li><strong>Bulky or loose card bezels:</strong> Gently wiggle the card slot before inserting your card. Mismatched colors, glue seams, or protruding plastic indicate a skimming overlay.</li>
+      <li><strong>Hidden pinhole cameras:</strong> Check molding strips, fake brochure holders, or mirror trims angled down toward the PIN pad—and always shield your PIN with your free hand.</li>
+      <li><strong>Raised keypad overlays:</strong> A fake PIN pad sits slightly proud of the metal frame and feels spongy or misaligned with the surround.</li>
+      <li><strong>Pasted-over QR stickers (Quishing):</strong> Crooked stickers placed over printed metal signs redirect parking or transit payers to phishing checkout pages. Use the official app directly instead.</li>
+      <li><strong>Misaligned contactless bezels & broken seals:</strong> Loose NFC faceplates or torn tamper-evident tape mean someone has pried open the terminal housing.</li>
+    </ul>
+    <div class="modal-actions">
+      <button type="button" class="btn-modal-sec" id="resetBtn">Reset Trainer</button>
+      <button type="button" class="btn-modal-pri" id="closeDebriefBtn">Back to Terminals</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const hotspots = [
+  {
+    id: "hs-card-reader",
+    scene: "atm",
+    name: "Bulky Card Reader Overlay",
+    short: "ATM Card Slot",
+    desc: "A molded plastic skimmer shell glued over the real card slot reads your magnetic stripe as you insert your card. Notice the protruding frame and faint adhesive seam along the bottom edge."
+  },
+  {
+    id: "hs-pinhole-cam",
+    scene: "atm",
+    name: "Pinhole Camera Bar",
+    short: "ATM Overhead Molding",
+    desc: "A tiny camera lens hidden inside a faux trim strip directly above the keypad records your PIN entry. Covering the keypad with your other hand defeats overhead pinhole cameras."
+  },
+  {
+    id: "hs-fake-keypad",
+    scene: "atm",
+    name: "Fake Keypad Layer",
+    short: "ATM PIN Pad",
+    desc: "A raised counterfeit keypad shell snapped over the recessed metal keys logs every PIN press directly without needing a camera. Watch for thick edges sitting above the flush fascia."
+  },
+  {
+    id: "hs-qr-sticker",
+    scene: "meter",
+    name: "Pasted-Over QR Sticker",
+    short: "Parking Meter QR",
+    desc: "A crooked adhesive QR sticker (quishing) slapped over the official sign sends drivers to a fake payment domain (fast-pay-qr.co). Always check for peeling edges and verify the URL—or open the official parking app manually."
+  },
+  {
+    id: "hs-nfc-bezel",
+    scene: "meter",
+    name: "Loose Contactless Bezel",
+    short: "Meter NFC Reader",
+    desc: "A misaligned tap-to-pay faceplate with a broken red tamper seal signals physical interference or an unauthorized shim/overlay. Walk away and report the terminal if the housing looks pried or loose."
+  }
+];
+
+const foundIds = new Set();
+let activeScene = "atm";
+
+const tabAtm = document.getElementById("tabAtm");
+const tabMeter = document.getElementById("tabMeter");
+const sceneAtm = document.getElementById("sceneAtm");
+const sceneMeter = document.getElementById("sceneMeter");
+const statusBar = document.getElementById("statusBar");
+const findingsList = document.getElementById("findingsList");
+const foundCount = document.getElementById("foundCount");
+const atmCount = document.getElementById("atmCount");
+const meterCount = document.getElementById("meterCount");
+const debriefModal = document.getElementById("debriefModal");
+const debriefLead = document.getElementById("debriefLead");
+
+function switchScene(scene) {
+  activeScene = scene;
+  const isAtm = scene === "atm";
+  tabAtm.classList.toggle("active", isAtm);
+  tabMeter.classList.toggle("active", !isAtm);
+  tabAtm.setAttribute("aria-selected", String(isAtm));
+  tabMeter.setAttribute("aria-selected", String(!isAtm));
+  sceneAtm.classList.toggle("active", isAtm);
+  sceneMeter.classList.toggle("active", !isAtm);
+}
+
+function renderFindings() {
+  findingsList.innerHTML = "";
+  let atmFound = 0;
+  let meterFound = 0;
+  hotspots.forEach((h) => {
+    const isFound = foundIds.has(h.id);
+    if (isFound && h.scene === "atm") atmFound += 1;
+    if (isFound && h.scene === "meter") meterFound += 1;
+    const el = document.getElementById(h.id);
+    if (el) el.classList.toggle("found", isFound);
+
+    const card = document.createElement("div");
+    card.className = "finding-item" + (isFound ? " found" : "");
+    card.innerHTML =
+      '<div class="finding-top">' +
+      '<span class="finding-name">' + (isFound ? h.name : "Hidden Tampering Point") + '</span>' +
+      '<span class="finding-tag">' + (isFound ? "Spotted" : h.short) + '</span>' +
+      '</div>' +
+      (isFound
+        ? '<p class="finding-desc">' + h.desc + '</p>'
+        : '<p class="finding-locked">Inspect the ' + (h.scene === "atm" ? "Street ATM Bezel" : "Parking-Meter QR Terminal") + ' to uncover this risk.</p>');
+    findingsList.appendChild(card);
+  });
+
+  foundCount.textContent = `Found ${foundIds.size} / ${hotspots.length}`;
+  atmCount.textContent = `${atmFound}/3`;
+  meterCount.textContent = `${meterFound}/2`;
+}
+
+function handleHotspotClick(hs) {
+  const el = document.getElementById(hs.id);
+  if (el) el.classList.remove("hinting");
+  const isNew = !foundIds.has(hs.id);
+  foundIds.add(hs.id);
+  statusBar.textContent = `${isNew ? "Spotted: " : ""}${hs.name} — ${hs.desc}`;
+  renderFindings();
+  if (foundIds.size === hotspots.length && isNew) {
+    debriefLead.textContent = "All 5 tampering points spotted! Here is your quick-reference physical and QR payment security checklist.";
+    setTimeout(() => debriefModal.classList.add("open"), 450);
+  }
+}
+
+hotspots.forEach((hs) => {
+  const el = document.getElementById(hs.id);
+  if (!el) return;
+  el.addEventListener("click", (e) => {
+    e.stopPropagation();
+    handleHotspotClick(hs);
+  });
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleHotspotClick(hs);
+    }
+  });
+});
+
+document.querySelectorAll("[data-safe-area]").forEach((el) => {
+  el.addEventListener("click", () => {
+    statusBar.textContent = "That part looks normal. Keep checking bezels, edges, molding strips, and stickers.";
+  });
+});
+
+tabAtm.addEventListener("click", () => switchScene("atm"));
+tabMeter.addEventListener("click", () => switchScene("meter"));
+
+document.getElementById("hintBtn").addEventListener("click", () => {
+  const remaining = hotspots.find((h) => !foundIds.has(h.id));
+  if (!remaining) {
+    statusBar.textContent = "You already found all 5 tampering points!";
+    return;
+  }
+  switchScene(remaining.scene);
+  const el = document.getElementById(remaining.id);
+  if (el) {
+    el.classList.add("hinting");
+    setTimeout(() => el.classList.remove("hinting"), 2200);
+  }
+  statusBar.textContent = `Hint: Inspect the ${remaining.short} on this terminal.`;
+});
+
+document.getElementById("debriefBtn").addEventListener("click", () => {
+  debriefModal.classList.add("open");
+});
+
+document.getElementById("closeDebriefBtn").addEventListener("click", () => {
+  debriefModal.classList.remove("open");
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => {
+  foundIds.clear();
+  debriefModal.classList.remove("open");
+  statusBar.textContent = "Trainer reset. Click any suspicious part of the terminal above to inspect it.";
+  switchScene("atm");
+  renderFindings();
+});
+
+debriefModal.addEventListener("click", (e) => {
+  if (e.target === debriefModal) debriefModal.classList.remove("open");
+});
+
+renderFindings();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

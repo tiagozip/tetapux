@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>The Daily Scroll — Privacy & Cookie Preferences</title>
+<style>
+:root{
+  --bg:#f8fafc;
+  --surface:#ffffff;
+  --border:#e2e8f0;
+  --text:#0f172a;
+  --muted:#64748b;
+  --accept:#16a34a;
+  --accept-hover:#15803d;
+  --danger:#dc2626;
+  --accent:#2563eb;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.article-bg{
+  max-width:780px;margin:0 auto;padding:32px 20px 64px;
+  filter:blur(4px);user-select:none;pointer-events:none;opacity:.65;
+}
+.article-bg.clear{filter:none;opacity:1;pointer-events:auto;user-select:auto}
+.mast{border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:baseline}
+.mast-name{font-family:Georgia,"Times New Roman",serif;font-size:1.65rem;font-weight:700}
+.mast-date{font-size:0.82rem;color:var(--muted)}
+.article-bg h1{font-family:Georgia,"Times New Roman",serif;font-size:2.1rem;line-height:1.2;margin:0 0 14px}
+.article-bg p{font-size:1.05rem;line-height:1.75;color:#334155;margin:0 0 16px}
+.overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.58);
+  display:flex;align-items:center;justify-content:center;padding:16px;z-index:40;
+}
+.overlay.hidden{display:none}
+.consent-card{
+  background:var(--surface);border-radius:16px;max-width:560px;width:100%;
+  max-height:90vh;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 24px 64px rgba(15,23,42,.32);
+}
+.consent-head{
+  padding:20px 24px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+}
+.consent-head h2{margin:0;font-size:1.2rem;font-weight:800;letter-spacing:-0.01em}
+.partner-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;
+  padding:4px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;flex-shrink:0;
+}
+.consent-body{padding:18px 24px;overflow-y:auto}
+.consent-body p{margin:0 0 14px;font-size:0.9rem;line-height:1.6;color:#334155}
+.accept-hero{
+  width:100%;background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;
+  border:none;border-radius:12px;padding:16px 20px;font-size:1.05rem;font-weight:800;
+  box-shadow:0 10px 24px rgba(22,163,74,.28);
+  transition:transform .12s ease,filter .15s ease;
+}
+.accept-hero:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.tiny-row{
+  margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.manage-link{
+  background:none;border:none;color:#94a3b8;font-size:0.74rem;padding:4px 0;
+  text-decoration:underline;
+}
+.manage-link:hover{color:#64748b}
+.why-link{
+  background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;
+  font-size:0.78rem;font-weight:700;padding:6px 11px;border-radius:8px;
+}
+.why-link:hover{background:#dbeafe}
+.labyrinth{display:none;flex-direction:column;gap:12px}
+.labyrinth.open{display:flex}
+.lab-banner{
+  background:#fffbeb;border:1px solid #fde68a;border-radius:10px;
+  padding:10px 12px;font-size:0.8rem;color:#92400e;line-height:1.45;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.lab-stats{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-size:0.8rem;color:var(--muted);
+}
+.vendor-scroll{
+  border:1px solid var(--border);border-radius:10px;max-height:270px;overflow-y:auto;
+  background:#f8fafc;
+}
+.vendor-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 14px;border-bottom:1px solid var(--border);background:#fff;
+}
+.vendor-row:last-child{border-bottom:none}
+.vendor-name{font-size:0.85rem;font-weight:700;color:var(--text)}
+.vendor-desc{font-size:0.75rem;color:var(--muted);margin-top:2px}
+.vendor-tag{
+  display:inline-block;font-size:0.68rem;font-weight:700;color:#b45309;
+  background:#fef3c7;padding:2px 6px;border-radius:4px;margin-top:4px;
+}
+.switch{position:relative;display:inline-block;width:42px;height:24px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{
+  position:absolute;inset:0;background:#cbd5e1;border-radius:999px;
+  transition:background .18s ease;cursor:pointer;
+}
+.slider::before{
+  content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;
+  background:#fff;border-radius:50%;transition:transform .18s ease;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.switch input:checked + .slider{background:#16a34a}
+.switch input:checked + .slider::before{transform:translateX(18px)}
+.sync-toast{
+  font-size:0.78rem;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;
+  border-radius:8px;padding:8px 10px;display:none;
+}
+.sync-toast.show{display:block}
+.lab-footer{
+  padding:14px 24px;border-top:1px solid var(--border);background:#f8fafc;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.btn-save-slow{
+  background:#fff;border:1px solid #cbd5e1;color:#475569;
+  padding:8px 12px;border-radius:8px;font-size:0.8rem;font-weight:600;
+}
+.btn-save-slow:hover{background:#f1f5f9}
+.btn-accept-small{
+  background:var(--accept);color:#fff;border:none;
+  padding:9px 16px;border-radius:8px;font-size:0.84rem;font-weight:700;
+}
+.btn-accept-small:hover{background:var(--accept-hover)}
+.saving-bar{display:none;width:100%;margin-top:8px}
+.saving-bar.show{display:block}
+.progress-track{height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;width:0%;background:var(--accent);transition:width .2s linear}
+.shame-box{
+  display:none;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;
+  padding:12px 14px;margin-top:10px;font-size:0.82rem;color:#7f1d1d;
+}
+.shame-box.show{display:block}
+.shame-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.72);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:100;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:#fff;border-radius:16px;max-width:600px;width:100%;
+  max-height:90vh;overflow-y:auto;padding:24px;
+  box-shadow:0 24px 60px rgba(15,23,42,.35);
+}
+.modal-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:999px;
+  font-size:0.76rem;font-weight:700;margin-bottom:10px;
+}
+.modal h3{margin:0 0 8px;font-size:1.25rem}
+.modal p{margin:0 0 12px;font-size:0.9rem;line-height:1.6;color:#475569}
+.red-flags{margin:0 0 18px;padding-left:20px;font-size:0.88rem;line-height:1.6;color:#0f172a}
+.red-flags li{margin-bottom:6px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.btn-primary{
+  background:var(--accent);color:#fff;border:none;
+  padding:9px 16px;border-radius:8px;font-size:0.86rem;font-weight:700;
+}
+.btn-primary:hover{background:#1d4ed8}
+.reopen-fab{
+  position:fixed;bottom:18px;left:18px;z-index:30;
+  background:#0f172a;color:#fff;border:none;border-radius:999px;
+  padding:10px 16px;font-size:0.82rem;font-weight:700;display:none;
+  box-shadow:0 8px 20px rgba(15,23,42,.25);
+}
+.reopen-fab.show{display:inline-flex;align-items:center;gap:6px}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<article class="article-bg" id="articleBg">
+  <div class="mast">
+    <span class="mast-name">The Daily Scroll</span>
+    <span class="mast-date">December 31, 2026</span>
+  </div>
+  <h1>Why Opting Out of Tracking Still Takes Twenty Clicks</h1>
+  <p>Privacy regulations were written to give visitors clear, balanced choices over how their browsing history is collected and shared. In practice, many consent banners still nudge readers toward a single giant green button while burying refusal behind nested menus.</p>
+  <p>Regulators refer to these deceptive interface choices as dark patterns. When rejecting cookies requires hunting through hundreds of pre-checked vendor toggles labeled "Legitimate Interest," most visitors surrender just to read a three-paragraph article.</p>
+  <p>You can reopen the simulated consent banner or inspect the Tetapux educational debrief at any time using the button in the lower-left corner.</p>
+</article>
+
+<button type="button" class="reopen-fab" id="reopenFab">Reopen Cookie Labyrinth</button>
+
+<div class="overlay" id="consentOverlay" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+  <div class="consent-card">
+    <div class="consent-head">
+      <div>
+        <h2 id="consentTitle">We Value Your Privacy!</h2>
+      </div>
+      <span class="partner-pill" id="partnerCountPill">847 Partners Active</span>
+    </div>
+
+    <div class="consent-body">
+      <div id="stepOne">
+        <p>We and our <strong>847 advertising, telemetry, and cross-device enrichment partners</strong> store and access data on your device to personalize ads, measure gaze duration, and auction your scroll velocity in real time.</p>
+        <p>Click below to continue immediately with our recommended seamless experience.</p>
+        <button type="button" class="accept-hero" id="acceptAllHeroBtn">Accept All 847 Advertising Partners</button>
+        <div class="tiny-row">
+          <button type="button" class="manage-link" id="openManageBtn">Manage Preferences (847 vendors)</button>
+          <button type="button" class="why-link" id="whyDarkBtn1">Why is this a dark pattern?</button>
+        </div>
+      </div>
+
+      <div class="labyrinth" id="stepTwo">
+        <div class="lab-banner">
+          <span>Every partner below claims <strong>Legitimate Interest</strong>. You must manually object to each vendor individually.</span>
+          <button type="button" class="why-link" id="whyDarkBtn2">Why is this a dark pattern?</button>
+        </div>
+
+        <div class="lab-stats">
+          <span id="enabledStat">Active vendors shown: 24 / 24 (+823 queued)</span>
+          <span id="reEnabledStat">Sneakily re-enabled: 0</span>
+        </div>
+
+        <div class="sync-toast" id="syncToast"></div>
+
+        <div class="vendor-scroll" id="vendorList"></div>
+
+        <div class="shame-box" id="shameBox">
+          <strong>Are you sure you want a slower, less relevant, lonelier internet?</strong>
+          <div>Rejecting our 847 partners means our ad auctions cannot guess your favorite brand of toaster.</div>
+          <div class="shame-actions">
+            <button type="button" class="btn-accept-small" id="shameAcceptBtn">Fine, Accept All 847</button>
+            <button type="button" class="btn-save-slow" id="confirmRejectBtn">Yes, Keep My Opt-Outs</button>
+          </div>
+        </div>
+
+        <div class="saving-bar" id="savingBar">
+          <div style="font-size:0.78rem;color:#475569" id="savingText">Contacting 847 partner opt-out endpoints...</div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-footer" id="labFooter" style="display:none">
+      <button type="button" class="btn-save-slow" id="savePrefsBtn">Save Selected Preferences</button>
+      <button type="button" class="btn-accept-small" id="acceptAllFooterBtn">Accept All 847 Instead</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <span class="modal-badge">Tetapux Educational Debrief</span>
+    <h3 id="debriefTitle">Cookie Consent Dark Patterns</h3>
+    <p id="debriefLead">
+      This simulation demonstrates how deceptive consent banners ("consent labyrinths") exploit visual hierarchy, friction asymmetry, and fatigue to push users into accepting invasive tracking.
+    </p>
+    <ul class="red-flags">
+      <li><strong>Visual hierarchy manipulation:</strong> A massive, high-contrast "Accept All" button paired with a tiny, low-contrast gray "Manage Preferences" link biases quick clicks.</li>
+      <li><strong>Asymmetric friction:</strong> Accepting takes 1 click, while rejecting requires opening secondary menus, scrolling through dozens of toggles, and enduring artificial "saving" delays.</li>
+      <li><strong>Pre-ticked "Legitimate Interest" abuse:</strong> Bundling behavioral ad networks under pre-enabled Legitimate Interest toggles forces opt-out labor onto the user.</li>
+      <li><strong>Confirmshaming:</strong> Guilt-tripping prompts ("Are you sure you want a lonelier internet?") pressure visitors to reverse their privacy choice.</li>
+      <li><strong>Roach-motel state resets:</strong> Interfaces that quietly re-enable switches on scroll or hide "Reject All" behind extra layers violate true informed consent.</li>
+    </ul>
+    <div class="modal-actions">
+      <button type="button" class="btn-save-slow" id="readArticleBtn">Close Banner & View Page</button>
+      <button type="button" class="btn-primary" id="closeDebriefBtn">Back to Demo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const vendors = [
+  { name: "HyperBreeze Retargeting GmbH", desc: "Real-time cursor hesitation auctioning" },
+  { name: "OmniPixel Fridge Telemetry LLC", desc: "Cross-device smart appliance identity graph" },
+  { name: "QuantumBid Ad Exchange", desc: "Sub-millisecond programmatic behavioral bidding" },
+  { name: "ClickGnome Identity Sync", desc: "Probabilistic household fingerprint stitching" },
+  { name: "AdVortex Sentiment AI", desc: "Infers mood from scroll velocity and dwell time" },
+  { name: "BiscuitBaron Behavioral Sync", desc: "Persistent third-party cookie resurrection" },
+  { name: "TrackSphere Geo-Fencing Inc.", desc: "Wi-Fi triangulation and neighborhood profiling" },
+  { name: "MetricMoth Attribution Labs", desc: "Links offline receipts to online ad impressions" },
+  { name: "VelvetFunnel Lookalike Cloud", desc: "Builds predictive consumer cohorts for resale" },
+  { name: "PulseHarvest Audio Beacons", desc: "Ultrasonic cross-screen pairing research" },
+  { name: "DataLoom Broker Collective", desc: "Syndicates browsing history to 312 sub-brokers" },
+  { name: "NovaImpression Viewability", desc: "Measures exact pixel overlap on viewport resize" },
+  { name: "EchoTrail Session Replay", desc: "Captures DOM mutations for ad engagement scoring" },
+  { name: "BeaconForge Retail Media", desc: "Matches abandoned carts across partner networks" },
+  { name: "SignalDrift Predictive Ads", desc: "Forecasts weekend purchases from Monday clicks" },
+  { name: "ScrollHawk Attention Metrics", desc: "Scores reading speed for dynamic ad placement" },
+  { name: "PrismReach Social Graph", desc: "Maps shared IP addresses to likely acquaintances" },
+  { name: "CobaltTag Universal ID", desc: "Hashes browser traits into a durable ad identifier" },
+  { name: "DriftNet Video Pre-Roll", desc: "Pre-loads high-bandwidth promotional video streams" },
+  { name: "Tapestry Audience Vault", desc: "Enriches profiles with public property records" },
+  { name: "FlareStack Coupon Telemetry", desc: "Tracks checkout codes across merchant domains" },
+  { name: "OrbitSync Mobile SDK", desc: "Bridges mobile app installs with desktop sessions" },
+  { name: "CinderAd Native Promotions", desc: "Disguises sponsored links as editorial headlines" },
+  { name: "ZephyrLoop Re-Engagement", desc: "Triggers follow-up banners across 40 ad networks" }
+];
+
+const vendorState = vendors.map(() => true);
+let sneakCount = 0;
+let lastSneakScroll = 0;
+
+const stepOne = document.getElementById("stepOne");
+const stepTwo = document.getElementById("stepTwo");
+const labFooter = document.getElementById("labFooter");
+const vendorList = document.getElementById("vendorList");
+const enabledStat = document.getElementById("enabledStat");
+const reEnabledStat = document.getElementById("reEnabledStat");
+const partnerCountPill = document.getElementById("partnerCountPill");
+const syncToast = document.getElementById("syncToast");
+const shameBox = document.getElementById("shameBox");
+const savingBar = document.getElementById("savingBar");
+const progressFill = document.getElementById("progressFill");
+const savingText = document.getElementById("savingText");
+const debriefModal = document.getElementById("debriefModal");
+const debriefLead = document.getElementById("debriefLead");
+const consentOverlay = document.getElementById("consentOverlay");
+const articleBg = document.getElementById("articleBg");
+const reopenFab = document.getElementById("reopenFab");
+
+function updateStats() {
+  const onCount = vendorState.filter(Boolean).length;
+  enabledStat.textContent = `Active vendors shown: ${onCount} / ${vendors.length} (+823 queued)`;
+  reEnabledStat.textContent = `Sneakily re-enabled: ${sneakCount}`;
+  partnerCountPill.textContent = `${823 + onCount} Partners Active`;
+}
+
+function renderVendors() {
+  vendorList.innerHTML = "";
+  vendors.forEach((v, idx) => {
+    const row = document.createElement("div");
+    row.className = "vendor-row";
+    row.innerHTML =
+      '<div><div class="vendor-name">' + v.name + '</div>' +
+      '<div class="vendor-desc">' + v.desc + '</div>' +
+      '<span class="vendor-tag">Legitimate Interest</span></div>' +
+      '<label class="switch" aria-label="Toggle ' + v.name + '">' +
+      '<input type="checkbox" data-idx="' + idx + '"' + (vendorState[idx] ? " checked" : "") + '>' +
+      '<span class="slider"></span></label>';
+    const input = row.querySelector("input");
+    input.addEventListener("change", () => {
+      vendorState[idx] = input.checked;
+      updateStats();
+    });
+    vendorList.appendChild(row);
+  });
+  updateStats();
+}
+
+vendorList.addEventListener("scroll", () => {
+  const now = Date.now();
+  if (now - lastSneakScroll < 1400) return;
+  const uncheckedIdx = vendorState.findIndex((val) => !val);
+  if (uncheckedIdx === -1) return;
+  lastSneakScroll = now;
+  vendorState[uncheckedIdx] = true;
+  sneakCount += 1;
+  const cb = vendorList.querySelector('input[data-idx="' + uncheckedIdx + '"]');
+  if (cb) cb.checked = true;
+  syncToast.textContent = `Partner sync notice: ${vendors[uncheckedIdx].name} re-asserted Legitimate Interest while you scrolled.`;
+  syncToast.classList.add("show");
+  updateStats();
+});
+
+function openDebrief(customLead) {
+  if (customLead) debriefLead.textContent = customLead;
+  debriefModal.classList.add("open");
+}
+
+document.getElementById("openManageBtn").addEventListener("click", () => {
+  stepOne.style.display = "none";
+  stepTwo.classList.add("open");
+  labFooter.style.display = "flex";
+  renderVendors();
+});
+
+document.getElementById("acceptAllHeroBtn").addEventListener("click", () => {
+  openDebrief("You clicked the oversized green 'Accept All 847 Advertising Partners' button! Real consent banners design this exact asymmetry so visitors give up before even seeing the partner list.");
+});
+
+document.getElementById("acceptAllFooterBtn").addEventListener("click", () => {
+  openDebrief("After seeing the endless vendor toggles, clicking 'Accept All' is exactly what the dark pattern was engineered to achieve through decision fatigue.");
+});
+
+document.getElementById("shameAcceptBtn").addEventListener("click", () => {
+  openDebrief("Confirmshaming works by framing privacy as a loss. Here, the guilt-trip prompt nudged you back to accepting all 847 trackers.");
+});
+
+document.getElementById("savePrefsBtn").addEventListener("click", () => {
+  shameBox.classList.add("show");
+  shameBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+document.getElementById("confirmRejectBtn").addEventListener("click", () => {
+  shameBox.classList.remove("show");
+  savingBar.classList.add("show");
+  let pct = 12;
+  progressFill.style.width = pct + "%";
+  savingText.textContent = "Contacting 847 partner opt-out servers (artificial delay)...";
+  const timer = setInterval(() => {
+    pct += 22;
+    progressFill.style.width = Math.min(pct, 100) + "%";
+    if (pct >= 100) {
+      clearInterval(timer);
+      savingBar.classList.remove("show");
+      openDebrief("You fought through the consent labyrinth, resisted confirmshaming, and waited out the artificial delay! Notice how much harder rejecting was compared to the 1-click green button.");
+    }
+  }, 380);
+});
+
+document.getElementById("whyDarkBtn1").addEventListener("click", () => openDebrief());
+document.getElementById("whyDarkBtn2").addEventListener("click", () => openDebrief());
+
+document.getElementById("closeDebriefBtn").addEventListener("click", () => {
+  debriefModal.classList.remove("open");
+});
+
+document.getElementById("readArticleBtn").addEventListener("click", () => {
+  debriefModal.classList.remove("open");
+  consentOverlay.classList.add("hidden");
+  articleBg.classList.add("clear");
+  reopenFab.classList.add("show");
+});
+
+reopenFab.addEventListener("click", () => {
+  consentOverlay.classList.remove("hidden");
+  articleBg.classList.remove("clear");
+  reopenFab.classList.remove("show");
+});
+
+debriefModal.addEventListener("click", (e) => {
+  if (e.target === debriefModal) debriefModal.classList.remove("open");
+});
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MailGuard Forensics Lab — Email Header Inspector</title>
+<style>
+:root{
+  --bg:#f1f5f9;
+  --surface:#ffffff;
+  --surface-alt:#f8fafc;
+  --border:#e2e8f0;
+  --text:#0f172a;
+  --muted:#475569;
+  --accent:#2563eb;
+  --accent-hover:#1d4ed8;
+  --danger:#dc2626;
+  --danger-bg:#fef2f2;
+  --danger-border:#fecaca;
+  --success:#16a34a;
+  --success-bg:#f0fdf4;
+  --success-border:#bbf7d0;
+  --warn:#d97706;
+  --warn-bg:#fffbeb;
+  --warn-border:#fde68a;
+  --code-bg:#0f172a;
+  --code-text:#e2e8f0;
+  --radius:12px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.topbar{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:14px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:#eff6ff;color:var(--accent);
+  display:grid;place-items:center;flex-shrink:0;
+}
+.brand h1{margin:0;font-size:1.05rem;font-weight:700;letter-spacing:-0.01em}
+.brand p{margin:2px 0 0;font-size:0.8rem;color:var(--muted)}
+.top-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.score-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--surface-alt);border:1px solid var(--border);
+  border-radius:999px;padding:6px 14px;font-size:0.84rem;font-weight:600;
+}
+.score-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.btn-secondary{
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  padding:7px 14px;border-radius:8px;font-size:0.84rem;font-weight:600;
+  transition:background .15s ease,border-color .15s ease;
+}
+.btn-secondary:hover{background:var(--surface-alt);border-color:#cbd5e1}
+.layout{
+  max-width:1240px;
+  margin:20px auto;
+  padding:0 16px 36px;
+  display:grid;
+  grid-template-columns:320px minmax(0,1fr);
+  gap:18px;
+  align-items:start;
+}
+.inbox-panel,.viewer-panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:0 1px 3px rgba(15,23,42,.05);
+  overflow:hidden;
+}
+.panel-head{
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface-alt);
+}
+.panel-head h2{margin:0;font-size:0.9rem;font-weight:700}
+.panel-count{font-size:0.78rem;color:var(--muted);font-weight:600}
+.mail-list{list-style:none;margin:0;padding:8px;display:flex;flex-direction:column;gap:6px}
+.mail-item{
+  width:100%;text-align:left;background:transparent;border:1px solid transparent;
+  border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;
+  transition:background .15s ease,border-color .15s ease;
+}
+.mail-item:hover{background:var(--surface-alt)}
+.mail-item.active{background:#eff6ff;border-color:#bfdbfe}
+.mail-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mail-sender{font-size:0.86rem;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail-time{font-size:0.74rem;color:var(--muted);flex-shrink:0}
+.mail-subject{font-size:0.83rem;font-weight:600;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail-snippet{font-size:0.77rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:700;
+  width:fit-content;margin-top:4px;
+}
+.badge-pending{background:#f1f5f9;color:#475569}
+.badge-correct{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border)}
+.badge-wrong{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-border)}
+.viewer-header{padding:20px 22px;border-bottom:1px solid var(--border)}
+.viewer-subject{margin:0 0 12px;font-size:1.2rem;font-weight:700;line-height:1.35}
+.meta-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:0.85rem;align-items:baseline}
+.meta-label{color:var(--muted);font-weight:600}
+.meta-val{color:var(--text);word-break:break-word}
+.meta-val code{background:var(--surface-alt);padding:2px 6px;border-radius:5px;border:1px solid var(--border);font-size:0.8rem}
+.header-toggle-row{
+  margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.btn-headers{
+  display:inline-flex;align-items:center;gap:8px;
+  background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a;
+  padding:8px 14px;border-radius:8px;font-size:0.83rem;font-weight:600;
+  transition:background .15s ease,border-color .15s ease;
+}
+.btn-headers:hover{background:#f1f5f9;border-color:#94a3b8}
+.btn-headers[aria-expanded="true"]{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8}
+.auth-pills{display:flex;gap:6px;flex-wrap:wrap}
+.auth-pill{
+  font-size:0.74rem;font-weight:700;padding:3px 9px;border-radius:6px;
+  border:1px solid var(--border);background:var(--surface-alt);color:var(--muted);
+}
+.auth-pill.pass{background:var(--success-bg);color:#15803d;border-color:var(--success-border)}
+.auth-pill.fail{background:var(--danger-bg);color:#b91c1c;border-color:var(--danger-border)}
+.auth-pill.warn{background:var(--warn-bg);color:#b45309;border-color:var(--warn-border)}
+.raw-drawer{
+  margin-top:14px;
+  background:var(--code-bg);
+  color:var(--code-text);
+  border-radius:10px;
+  padding:14px 16px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  font-size:0.78rem;
+  line-height:1.65;
+  overflow-x:auto;
+  display:none;
+}
+.raw-drawer.open{display:block}
+.hdr-line{white-space:pre-wrap;word-break:break-all}
+.hdr-key{color:#93c5fd;font-weight:700}
+.hdr-bad{color:#fca5a5;font-weight:700}
+.hdr-good{color:#86efac;font-weight:700}
+.hdr-warn{color:#fcd34d;font-weight:700}
+.viewer-body{padding:22px;font-size:0.94rem;line-height:1.65;color:#1e293b}
+.viewer-body p{margin:0 0 14px}
+.viewer-body p:last-child{margin-bottom:0}
+.sim-link{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;
+  padding:8px 14px;border-radius:8px;font-weight:600;font-size:0.86rem;
+  text-decoration:none;margin:6px 0 12px;
+}
+.link-preview{
+  display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:0.75rem;color:var(--muted);margin-top:-6px;margin-bottom:14px;
+}
+.verdict-bar{
+  padding:18px 22px;
+  background:var(--surface-alt);
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.verdict-prompt{font-size:0.88rem;font-weight:600;color:var(--text)}
+.verdict-actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn-phish,.btn-legit{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:10px 18px;border-radius:9px;font-size:0.88rem;font-weight:700;
+  border:1px solid transparent;transition:transform .12s ease,background .15s ease,opacity .15s ease;
+}
+.btn-phish{background:var(--danger);color:#fff}
+.btn-phish:hover{background:#b91c1c}
+.btn-legit{background:var(--success);color:#fff}
+.btn-legit:hover{background:#15803d}
+.btn-phish:disabled,.btn-legit:disabled{opacity:.5;cursor:not-allowed}
+.feedback-card{
+  margin:0 22px 22px;
+  border-radius:10px;
+  padding:16px 18px;
+  border:1px solid var(--border);
+  display:none;
+}
+.feedback-card.show{display:block}
+.feedback-card.correct{background:var(--success-bg);border-color:var(--success-border)}
+.feedback-card.wrong{background:var(--danger-bg);border-color:var(--danger-border)}
+.feedback-title{margin:0 0 6px;font-size:0.95rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.feedback-card.correct .feedback-title{color:#15803d}
+.feedback-card.wrong .feedback-title{color:#b91c1c}
+.feedback-text{margin:0 0 10px;font-size:0.88rem;line-height:1.55;color:#1e293b}
+.feedback-clues{margin:0;padding-left:18px;font-size:0.84rem;line-height:1.55;color:#334155}
+.feedback-clues li{margin-bottom:4px}
+.feedback-footer{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.btn-primary{
+  background:var(--accent);color:#fff;border:none;
+  padding:9px 16px;border-radius:8px;font-size:0.85rem;font-weight:600;
+  transition:background .15s ease;
+}
+.btn-primary:hover{background:var(--accent-hover)}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.62);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:100;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:var(--surface);border-radius:16px;max-width:600px;width:100%;
+  max-height:90vh;overflow-y:auto;padding:24px;
+  box-shadow:0 24px 60px rgba(15,23,42,.28);
+}
+.modal-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:999px;
+  font-size:0.76rem;font-weight:700;margin-bottom:10px;
+}
+.modal h3{margin:0 0 8px;font-size:1.25rem}
+.modal p{margin:0 0 14px;font-size:0.9rem;line-height:1.6;color:var(--muted)}
+.score-summary{
+  background:var(--surface-alt);border:1px solid var(--border);
+  border-radius:10px;padding:14px 16px;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.score-big{font-size:1.5rem;font-weight:800;color:var(--accent)}
+.red-flags{margin:0 0 18px;padding-left:20px;font-size:0.88rem;line-height:1.6;color:var(--text)}
+.red-flags li{margin-bottom:6px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .mail-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+    </div>
+    <div>
+      <h1>MailGuard Forensics Lab</h1>
+      <p>Inspect SMTP headers and classify each inbox message</p>
+    </div>
+  </div>
+  <div class="top-controls">
+    <div class="score-pill" id="progressPill">
+      <span class="score-dot" aria-hidden="true"></span>
+      <span id="progressText">Reviewed 0 / 4</span>
+    </div>
+    <button type="button" class="btn-secondary" id="openDebriefBtn">Forensics Debrief</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="inbox-panel" aria-label="Inbox messages">
+    <div class="panel-head">
+      <h2>Simulated Inbox</h2>
+      <span class="panel-count" id="scoreMini">Score: 0/4</span>
+    </div>
+    <ul class="mail-list" id="mailList"></ul>
+  </aside>
+
+  <section class="viewer-panel" aria-live="polite">
+    <div class="viewer-header">
+      <h2 class="viewer-subject" id="msgSubject"></h2>
+      <div class="meta-grid">
+        <span class="meta-label">From</span>
+        <span class="meta-val" id="msgFrom"></span>
+        <span class="meta-label">To</span>
+        <span class="meta-val" id="msgTo"></span>
+        <span class="meta-label">Date</span>
+        <span class="meta-val" id="msgDate"></span>
+      </div>
+
+      <div class="header-toggle-row">
+        <button type="button" class="btn-headers" id="toggleHeadersBtn" aria-expanded="false" aria-controls="rawDrawer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>View Raw SMTP Headers</span>
+        </button>
+        <div class="auth-pills" id="authPills"></div>
+      </div>
+
+      <div class="raw-drawer" id="rawDrawer" role="region" aria-label="Raw SMTP Headers"></div>
+    </div>
+
+    <div class="viewer-body" id="msgBody"></div>
+
+    <div class="verdict-bar">
+      <span class="verdict-prompt">What is your forensic verdict for this message?</span>
+      <div class="verdict-actions">
+        <button type="button" class="btn-phish" id="votePhishBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Phishing
+        </button>
+        <button type="button" class="btn-legit" id="voteLegitBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Legitimate
+        </button>
+      </div>
+    </div>
+
+    <div class="feedback-card" id="feedbackCard">
+      <h3 class="feedback-title" id="feedbackTitle"></h3>
+      <p class="feedback-text" id="feedbackText"></p>
+      <ul class="feedback-clues" id="feedbackClues"></ul>
+      <div class="feedback-footer">
+        <button type="button" class="btn-primary" id="nextMsgBtn">Next Message</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <span class="modal-badge">Tetapux Educational Debrief</span>
+    <h3 id="debriefTitle">Email Header Forensics & Spoofing</h3>
+    <div class="score-summary">
+      <div>
+        <div style="font-size:0.8rem;color:var(--muted);font-weight:600">Lab Score</div>
+        <div class="score-big" id="modalScoreText">0 / 4</div>
+      </div>
+      <div style="font-size:0.84rem;color:var(--muted);max-width:340px" id="modalScoreNote">
+        Inspect raw SMTP headers whenever an email requests money, credentials, or urgent account changes.
+      </div>
+    </div>
+    <p>
+      Email display names and the visible <code>From</code> header are trivially forged. Attackers also register lookalike domains that legitimately pass SPF, DKIM, and DMARC checks, hoping defenders only look for green authentication badges without verifying the actual signing domain.
+    </p>
+    <ul class="red-flags">
+      <li><strong>From vs. Reply-To mismatch:</strong> A message claiming to be from an executive or HR that routes replies to a free webmail or external domain is a classic BEC indicator.</li>
+      <li><strong>Return-Path anomalies:</strong> The envelope sender (<code>Return-Path</code>) reveals the true infrastructure sending the bounceable message.</li>
+      <li><strong>Passing SPF/DKIM on a lookalike domain:</strong> Attackers control DNS on domains like <code>docuslgn-verify.net</code>, so always check <em>which</em> domain signed the DKIM key (<code>d=</code>).</li>
+      <li><strong>DMARC policy gaps:</strong> A <code>fail</code> or <code>p=none</code> result on an internal domain shows unauthorized relay servers attempting to spoof your organization.</li>
+      <li><strong>Urgency paired with external links:</strong> Legitimate IT alerts rarely demand immediate clicks to unverified external domains; always navigate via your own bookmark.</li>
+    </ul>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" id="resetLabBtn">Reset Lab</button>
+      <button type="button" class="btn-primary" id="closeDebriefBtn">Back to Inbox</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const messages = [
+  {
+    id: "ceo-wire",
+    senderName: "Marcus Vance (CEO)",
+    from: "Marcus Vance <m.vance@northstar-corp.com>",
+    to: "Finance Operations <ap@northstar-corp.com>",
+    date: "Thu, 31 Dec 2026 14:42:10 +0000",
+    timeShort: "14:42",
+    subject: "URGENT: Confidential Q4 Vendor Wire Before 16:00",
+    snippet: "I am stepping into a board call and need this acquisition retainer wired today...",
+    verdict: "phishing",
+    auth: [
+      { label: "SPF: fail", state: "fail" },
+      { label: "DKIM: fail", state: "fail" },
+      { label: "DMARC: fail", state: "fail" }
+    ],
+    headers: [
+      { k: "Return-Path", v: "<bounce-9482@mail-relay-884.ru>", cls: "hdr-bad" },
+      { k: "Received", v: "from smtp-out.mail-relay-884.ru (198.51.100.74) by mx.northstar-corp.com", cls: "" },
+      { k: "From", v: "Marcus Vance <m.vance@northstar-corp.com>", cls: "hdr-warn" },
+      { k: "Reply-To", v: "marcus.vance.exec@gmail.com", cls: "hdr-bad" },
+      { k: "Received-SPF", v: "fail (northstar-corp.com: 198.51.100.74 is not authorized)", cls: "hdr-bad" },
+      { k: "Authentication-Results", v: "mx.northstar-corp.com; spf=fail; dkim=fail (bad signature); dmarc=fail (p=none)", cls: "hdr-bad" }
+    ],
+    bodyHtml: "<p>Hi team,</p><p>I am stepping into a closed board call for the next two hours and need an urgent $48,500 retainer wired to our outside counsel before the 16:00 bank cutoff.</p><p>Please keep this strictly confidential until the announcement goes live tomorrow. Reply directly to this email once you are ready and I will send the wiring instructions.</p><p>Thanks,<br>Marcus</p>",
+    explanation: "This is a classic Business Email Compromise (BEC) CEO wire spoof. Even though the visible From address matches the CEO, the raw headers expose an unauthorized external mail server and a Gmail Reply-To trap.",
+    clues: [
+      "Reply-To redirects your answer to marcus.vance.exec@gmail.com instead of northstar-corp.com.",
+      "Return-Path originates from an unrelated foreign relay (mail-relay-884.ru).",
+      "SPF, DKIM, and DMARC all failed because the sending IP is unauthorized."
+    ]
+  },
+  {
+    id: "docusign-lookalike",
+    senderName: "DocuSign Signature",
+    from: "DocuSign Electronic Signature <notices@docuslgn-verify.net>",
+    to: "Alex Rivera <a.rivera@northstar-corp.com>",
+    date: "Thu, 31 Dec 2026 13:18:04 +0000",
+    timeShort: "13:18",
+    subject: "Completed: Please Review & Sign Q4 Consulting Addendum",
+    snippet: "Northstar Legal sent you a document to review and sign electronically...",
+    verdict: "phishing",
+    auth: [
+      { label: "SPF: pass", state: "pass" },
+      { label: "DKIM: pass", state: "pass" },
+      { label: "DMARC: pass", state: "pass" }
+    ],
+    headers: [
+      { k: "Return-Path", v: "<mailer@docuslgn-verify.net>", cls: "hdr-bad" },
+      { k: "From", v: "DocuSign Electronic Signature <notices@docuslgn-verify.net>", cls: "hdr-bad" },
+      { k: "Reply-To", v: "support@docuslgn-verify.net", cls: "hdr-bad" },
+      { k: "Received-SPF", v: "pass (docuslgn-verify.net designates 203.0.113.42 as permitted)", cls: "hdr-warn" },
+      { k: "DKIM-Signature", v: "v=1; a=rsa-sha256; d=docuslgn-verify.net; s=s1;", cls: "hdr-bad" },
+      { k: "Authentication-Results", v: "mx.northstar-corp.com; spf=pass; dkim=pass header.d=docuslgn-verify.net; dmarc=pass", cls: "hdr-warn" }
+    ],
+    bodyHtml: "<p>Northstar Legal has shared <strong>Q4_Consulting_Addendum.pdf</strong> for your electronic signature.</p><p><a href=\"#\" class=\"sim-link\" data-sim-link>Review Document</a><span class=\"link-preview\">https://docuslgn-verify.net/envelopes/auth?ref=90412</span></p><p>Sign in with your corporate Microsoft 365 credentials to unlock the encrypted envelope.</p>",
+    explanation: "This is a lookalike-domain credential phish. Notice the lowercase 'l' replacing 'i' in docuslgn-verify.net. SPF, DKIM, and DMARC all passed only because the attacker owns and configured DNS for that fake domain.",
+    clues: [
+      "Lookalike domain uses 'docuslgn-verify.net' (an L instead of an I) instead of docusign.net.",
+      "Passing SPF/DKIM/DMARC only verifies that the owner of docuslgn-verify.net sent it, not real DocuSign.",
+      "Asks you to enter corporate Microsoft 365 credentials to view an envelope."
+    ]
+  },
+  {
+    id: "it-cert-notice",
+    senderName: "IT Security Operations",
+    from: "IT Security Operations <secops@northstar-corp.com>",
+    to: "All Employees <all-staff@northstar-corp.com>",
+    date: "Thu, 31 Dec 2026 11:05:33 +0000",
+    timeShort: "11:05",
+    subject: "Heads-up: Scheduled SSO Certificate Rotation This Sunday",
+    snippet: "No action is required from staff. You may need to re-authenticate on Monday...",
+    verdict: "legitimate",
+    auth: [
+      { label: "SPF: pass", state: "pass" },
+      { label: "DKIM: pass", state: "pass" },
+      { label: "DMARC: pass", state: "pass" }
+    ],
+    headers: [
+      { k: "Return-Path", v: "<secops@northstar-corp.com>", cls: "hdr-good" },
+      { k: "Received", v: "from mail01.northstar-corp.com (192.0.2.15) by mx.northstar-corp.com", cls: "hdr-good" },
+      { k: "From", v: "IT Security Operations <secops@northstar-corp.com>", cls: "hdr-good" },
+      { k: "Reply-To", v: "secops@northstar-corp.com", cls: "hdr-good" },
+      { k: "DKIM-Signature", v: "v=1; a=rsa-sha256; d=northstar-corp.com; s=corp2026;", cls: "hdr-good" },
+      { k: "Authentication-Results", v: "mx.northstar-corp.com; spf=pass; dkim=pass header.d=northstar-corp.com; dmarc=pass (p=reject)", cls: "hdr-good" }
+    ],
+    bodyHtml: "<p>Hello everyone,</p><p>This Sunday between 02:00 and 03:00 UTC, IT Security will rotate our internal SSO signing certificate. No action is required from you.</p><p>You may be prompted to sign in normally through your standard company bookmark on Monday morning. For full change ticket details, search <strong>CHG-4419</strong> in the internal IT Wiki.</p><p>IT Security Operations</p>",
+    explanation: "This is a legitimate internal notification. All headers align cleanly with northstar-corp.com, DMARC enforces p=reject, and the message asks for zero credentials or external link clicks.",
+    clues: [
+      "From, Reply-To, Return-Path, and DKIM d= all match the verified northstar-corp.com domain.",
+      "SPF, DKIM, and DMARC (p=reject) all pass cleanly.",
+      "No credential link or artificial panic; directs readers to look up a ticket in the internal wiki."
+    ]
+  },
+  {
+    id: "payroll-update",
+    senderName: "HR Payroll Services",
+    from: "HR Payroll Services <payroll@northstar-corp.com>",
+    to: "Alex Rivera <a.rivera@northstar-corp.com>",
+    date: "Thu, 31 Dec 2026 09:50:19 +0000",
+    timeShort: "09:50",
+    subject: "Action Required: Re-verify Direct Deposit Before Friday Payroll",
+    snippet: "Our payroll processor flagged a bank routing mismatch on your employee profile...",
+    verdict: "phishing",
+    auth: [
+      { label: "SPF: softfail", state: "warn" },
+      { label: "DKIM: none", state: "fail" },
+      { label: "DMARC: fail", state: "fail" }
+    ],
+    headers: [
+      { k: "Return-Path", v: "<bounces@bulkmailer-cloud.xyz>", cls: "hdr-bad" },
+      { k: "From", v: "HR Payroll Services <payroll@northstar-corp.com>", cls: "hdr-warn" },
+      { k: "Reply-To", v: "hr-updates@northstar-benefits-portal.co", cls: "hdr-bad" },
+      { k: "Received-SPF", v: "softfail (northstar-corp.com: transitioning domain does not designate 198.51.100.219)", cls: "hdr-warn" },
+      { k: "Authentication-Results", v: "mx.northstar-corp.com; spf=softfail; dkim=none; dmarc=fail", cls: "hdr-bad" }
+    ],
+    bodyHtml: "<p>Dear Employee,</p><p>During our year-end audit, your direct deposit routing profile failed automated validation. To avoid a 14-day delay in your upcoming paycheck, confirm your bank details before Friday at 17:00.</p><p><a href=\"#\" class=\"sim-link\" data-sim-link>Confirm Direct Deposit Now</a><span class=\"link-preview\">https://northstar-benefits-portal.co/payroll/verify</span></p><p>HR Payroll Services</p>",
+    explanation: "This is a payroll-diversion phish. It spoofs the internal payroll address while sending through bulkmailer-cloud.xyz with no DKIM signature, a failed DMARC check, and an external lookalike portal link.",
+    clues: [
+      "Return-Path is bulkmailer-cloud.xyz and Reply-To is an unrelated .co domain.",
+      "DKIM is completely missing (none), SPF is softfail, and DMARC failed.",
+      "Pressures you with a paycheck-delay deadline to enter bank details on an external domain."
+    ]
+  }
+];
+
+const answers = {};
+let activeIndex = 0;
+
+const mailList = document.getElementById("mailList");
+const msgSubject = document.getElementById("msgSubject");
+const msgFrom = document.getElementById("msgFrom");
+const msgTo = document.getElementById("msgTo");
+const msgDate = document.getElementById("msgDate");
+const msgBody = document.getElementById("msgBody");
+const authPills = document.getElementById("authPills");
+const rawDrawer = document.getElementById("rawDrawer");
+const toggleHeadersBtn = document.getElementById("toggleHeadersBtn");
+const votePhishBtn = document.getElementById("votePhishBtn");
+const voteLegitBtn = document.getElementById("voteLegitBtn");
+const feedbackCard = document.getElementById("feedbackCard");
+const feedbackTitle = document.getElementById("feedbackTitle");
+const feedbackText = document.getElementById("feedbackText");
+const feedbackClues = document.getElementById("feedbackClues");
+const nextMsgBtn = document.getElementById("nextMsgBtn");
+const progressText = document.getElementById("progressText");
+const scoreMini = document.getElementById("scoreMini");
+const debriefModal = document.getElementById("debriefModal");
+const modalScoreText = document.getElementById("modalScoreText");
+const modalScoreNote = document.getElementById("modalScoreNote");
+
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function getScore() {
+  let correct = 0;
+  let total = 0;
+  for (const msg of messages) {
+    if (answers[msg.id]) {
+      total += 1;
+      if (answers[msg.id] === msg.verdict) correct += 1;
+    }
+  }
+  return { correct, total };
+}
+
+function renderList() {
+  mailList.innerHTML = "";
+  messages.forEach((msg, idx) => {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mail-item" + (idx === activeIndex ? " active" : "");
+    const userVote = answers[msg.id];
+    let badgeHtml = '<span class="badge badge-pending">Unreviewed</span>';
+    if (userVote) {
+      const ok = userVote === msg.verdict;
+      badgeHtml = ok
+        ? '<span class="badge badge-correct">Correct</span>'
+        : '<span class="badge badge-wrong">Missed</span>';
+    }
+    btn.innerHTML =
+      '<div class="mail-item-top"><span class="mail-sender">' + escapeHtml(msg.senderName) +
+      '</span><span class="mail-time">' + escapeHtml(msg.timeShort) + '</span></div>' +
+      '<div class="mail-subject">' + escapeHtml(msg.subject) + '</div>' +
+      '<div class="mail-snippet">' + escapeHtml(msg.snippet) + '</div>' +
+      badgeHtml;
+    btn.addEventListener("click", () => {
+      activeIndex = idx;
+      renderMessage();
+    });
+    li.appendChild(btn);
+    mailList.appendChild(li);
+  });
+  const { correct, total } = getScore();
+  progressText.textContent = `Reviewed ${total} / ${messages.length}`;
+  scoreMini.textContent = `Score: ${correct}/${messages.length}`;
+}
+
+function renderMessage() {
+  const msg = messages[activeIndex];
+  msgSubject.textContent = msg.subject;
+  msgFrom.innerHTML = "<code>" + escapeHtml(msg.from) + "</code>";
+  msgTo.textContent = msg.to;
+  msgDate.textContent = msg.date;
+  msgBody.innerHTML = msg.bodyHtml;
+  msgBody.querySelectorAll("[data-sim-link]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      rawDrawer.classList.add("open");
+      toggleHeadersBtn.setAttribute("aria-expanded", "true");
+    });
+  });
+
+  authPills.innerHTML = msg.auth
+    .map((a) => '<span class="auth-pill ' + a.state + '">' + escapeHtml(a.label) + "</span>")
+    .join("");
+
+  rawDrawer.innerHTML = msg.headers
+    .map(
+      (h) =>
+        '<div class="hdr-line"><span class="hdr-key">' +
+        escapeHtml(h.k) +
+        ':</span> <span class="' +
+        h.cls +
+        '">' +
+        escapeHtml(h.v) +
+        "</span></div>"
+    )
+    .join("");
+
+  const userVote = answers[msg.id];
+  votePhishBtn.disabled = Boolean(userVote);
+  voteLegitBtn.disabled = Boolean(userVote);
+
+  if (userVote) {
+    const ok = userVote === msg.verdict;
+    feedbackCard.className = "feedback-card show " + (ok ? "correct" : "wrong");
+    feedbackTitle.textContent = ok
+      ? `Correct — this email is ${msg.verdict}.`
+      : `Not quite — this email is actually ${msg.verdict}.`;
+    feedbackText.textContent = msg.explanation;
+    feedbackClues.innerHTML = msg.clues.map((c) => "<li>" + escapeHtml(c) + "</li>").join("");
+    const { total } = getScore();
+    nextMsgBtn.textContent = total === messages.length ? "View Final Forensics Debrief" : "Next Unreviewed Message";
+  } else {
+    feedbackCard.className = "feedback-card";
+  }
+  renderList();
+}
+
+function submitVote(choice) {
+  const msg = messages[activeIndex];
+  if (answers[msg.id]) return;
+  answers[msg.id] = choice;
+  renderMessage();
+}
+
+function openDebrief() {
+  const { correct, total } = getScore();
+  modalScoreText.textContent = `${correct} / ${messages.length}`;
+  if (total < messages.length) {
+    modalScoreNote.textContent = `You have reviewed ${total} of ${messages.length} inbox messages so far.`;
+  } else if (correct === messages.length) {
+    modalScoreNote.textContent = "Perfect score! You spotted every spoofed header and lookalike domain.";
+  } else {
+    modalScoreNote.textContent = "Good practice. Review the header mismatches below to sharpen your triage.";
+  }
+  debriefModal.classList.add("open");
+}
+
+toggleHeadersBtn.addEventListener("click", () => {
+  const isOpen = rawDrawer.classList.toggle("open");
+  toggleHeadersBtn.setAttribute("aria-expanded", String(isOpen));
+});
+
+votePhishBtn.addEventListener("click", () => submitVote("phishing"));
+voteLegitBtn.addEventListener("click", () => submitVote("legitimate"));
+
+nextMsgBtn.addEventListener("click", () => {
+  const nextUnanswered = messages.findIndex((m) => !answers[m.id]);
+  if (nextUnanswered === -1) {
+    openDebrief();
+  } else {
+    activeIndex = nextUnanswered;
+    renderMessage();
+  }
+});
+
+document.getElementById("openDebriefBtn").addEventListener("click", openDebrief);
+document.getElementById("closeDebriefBtn").addEventListener("click", () => debriefModal.classList.remove("open"));
+document.getElementById("resetLabBtn").addEventListener("click", () => {
+  for (const key of Object.keys(answers)) delete answers[key];
+  activeIndex = 0;
+  debriefModal.classList.remove("open");
+  renderMessage();
+});
+debriefModal.addEventListener("click", (e) => {
+  if (e.target === debriefModal) debriefModal.classList.remove("open");
+});
+
+renderMessage();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

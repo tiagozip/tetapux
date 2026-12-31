@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SecureHR Vault — Q4_Bonus_2026.zip</title>
+<style>
+:root{
+  --bg:#f1f5f9;
+  --surface:#ffffff;
+  --surface-alt:#f8fafc;
+  --border:#dbe3ef;
+  --text:#0f172a;
+  --muted:#475569;
+  --accent:#2563eb;
+  --accent-hover:#1d4ed8;
+  --warn-bg:#fff7ed;
+  --warn-border:#fed7aa;
+  --warn-text:#9a3412;
+  --danger:#dc2626;
+  --success:#16a34a;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.nav{
+  background:var(--surface);border-bottom:1px solid var(--border);
+  padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{
+  width:34px;height:34px;border-radius:9px;background:#1e3a8a;color:#fff;
+  display:grid;place-items:center;
+}
+.nav-title{font-size:1rem;font-weight:800;letter-spacing:-0.01em}
+.nav-tag{
+  background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;
+  font-size:0.74rem;font-weight:700;padding:3px 10px;border-radius:999px;
+}
+.container{
+  max-width:940px;margin:26px auto 48px;padding:0 16px;
+  display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:start;
+}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  box-shadow:0 6px 22px rgba(15,23,42,.05);overflow:hidden;
+}
+.file-stage{
+  padding:26px 24px;text-align:center;
+  background:linear-gradient(180deg,#f8fafc,#ffffff);
+  border-bottom:1px solid var(--border);
+}
+.zip-badge{
+  width:72px;height:72px;border-radius:18px;margin:0 auto 14px;
+  background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;
+  display:grid;place-items:center;position:relative;
+}
+.lock-dot{
+  position:absolute;right:-6px;bottom:-6px;width:28px;height:28px;border-radius:50%;
+  background:#ea580c;color:#fff;display:grid;place-items:center;
+  border:3px solid #fff;
+}
+.file-name{margin:0 0 4px;font-size:1.18rem;font-weight:800;word-break:break-word}
+.file-meta{margin:0;font-size:0.82rem;color:var(--muted)}
+.smartscreen-alert{
+  margin:18px 22px 22px;background:var(--warn-bg);border:1px solid var(--warn-border);
+  border-radius:11px;padding:14px 16px;text-align:left;
+}
+.alert-head{
+  display:flex;align-items:center;gap:8px;color:var(--warn-text);
+  font-size:0.9rem;font-weight:800;margin-bottom:6px;
+}
+.alert-body{margin:0;font-size:0.83rem;line-height:1.55;color:#7c2d12}
+.file-contents{
+  padding:0 22px 22px;
+}
+.contents-title{font-size:0.78rem;font-weight:700;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:0.04em}
+.inner-file{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface-alt);
+  font-size:0.83rem;margin-bottom:8px;
+}
+.inner-file:last-child{margin-bottom:0}
+.inner-status{font-size:0.73rem;font-weight:700;color:#b45309}
+.guide-card{padding:22px}
+.guide-card h2{margin:0 0 6px;font-size:1.08rem;font-weight:800}
+.guide-sub{margin:0 0 16px;font-size:0.85rem;line-height:1.5;color:var(--muted)}
+.steps{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:12px}
+.step{
+  display:flex;gap:12px;align-items:flex-start;
+  background:var(--surface-alt);border:1px solid var(--border);
+  border-radius:10px;padding:12px;
+}
+.step-num{
+  width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-size:0.8rem;font-weight:800;flex-shrink:0;
+}
+.step-text{font-size:0.84rem;line-height:1.5;color:#1e293b}
+kbd{
+  display:inline-block;padding:1px 6px;border-radius:5px;
+  background:#fff;border:1px solid #cbd5e1;box-shadow:0 1px 0 #cbd5e1;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.78rem;font-weight:700;
+}
+.cmd-box{
+  background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.77rem;
+  line-height:1.55;word-break:break-all;margin-bottom:12px;
+  border:1px solid #1e293b;
+}
+.cmd-label{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:0.74rem;color:#94a3b8;margin-bottom:6px;
+}
+.action-stack{display:flex;flex-direction:column;gap:10px}
+.btn-copy,.btn-verify{
+  width:100%;border-radius:10px;padding:12px 16px;font-size:0.9rem;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .15s ease,border-color .15s ease;
+}
+.btn-copy{background:var(--accent);color:#fff;border:none}
+.btn-copy:hover{background:var(--accent-hover)}
+.btn-copy.copied{background:var(--success)}
+.btn-verify{background:#fff;color:var(--text);border:1px solid #cbd5e1}
+.btn-verify:hover{background:var(--surface-alt);border-color:#94a3b8}
+.copy-hint{
+  font-size:0.78rem;color:var(--muted);text-align:center;min-height:1.2em;
+}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,.7);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:100;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:#fff;border-radius:16px;max-width:610px;width:100%;
+  max-height:90vh;overflow-y:auto;padding:24px;
+  box-shadow:0 24px 60px rgba(15,23,42,.34);
+}
+.modal-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;
+  padding:4px 10px;border-radius:999px;font-size:0.76rem;font-weight:700;margin-bottom:10px;
+}
+.modal h3{margin:0 0 8px;font-size:1.25rem}
+.modal p{margin:0 0 12px;font-size:0.9rem;line-height:1.6;color:var(--muted)}
+.safe-pill{
+  background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;
+  border-radius:10px;padding:10px 14px;font-size:0.83rem;font-weight:600;margin-bottom:14px;
+}
+.red-flags{margin:0 0 18px;padding-left:20px;font-size:0.88rem;line-height:1.6;color:var(--text)}
+.red-flags li{margin-bottom:6px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px}
+.btn-primary{
+  background:var(--accent);color:#fff;border:none;
+  padding:9px 16px;border-radius:8px;font-size:0.86rem;font-weight:700;
+}
+.btn-primary:hover{background:var(--accent-hover)}
+@media (max-width:800px){
+  .container{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </div>
+    <span class="nav-title">SecureHR Vault</span>
+  </div>
+  <span class="nav-tag">Shared Compensation Attachment</span>
+</header>
+
+<main class="container">
+  <section class="card">
+    <div class="file-stage">
+      <div class="zip-badge" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        <span class="lock-dot">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </span>
+      </div>
+      <h1 class="file-name">Q4_Bonus_2026.zip</h1>
+      <p class="file-meta">2.4 MB &bull; Shared by HR Compensation &bull; Archive Header Blocked</p>
+    </div>
+
+    <div class="smartscreen-alert" role="alert">
+      <div class="alert-head">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Archive Header Blocked by Windows SmartScreen</span>
+      </div>
+      <p class="alert-body">
+        Windows Defender SmartScreen quarantined the archive header on <strong>Q4_Bonus_2026.zip</strong>. Follow the quick File Explorer unblock steps on the right to register the trusted document token and view your bonus schedule.
+      </p>
+    </div>
+
+    <div class="file-contents">
+      <div class="contents-title">Archive Preview (Locked)</div>
+      <div class="inner-file">
+        <span>Q4_Executive_Bonus_Schedule_2026.xlsx</span>
+        <span class="inner-status">Blocked</span>
+      </div>
+      <div class="inner-file">
+        <span>Payout_Dates_Summary.pdf</span>
+        <span class="inner-status">Blocked</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card guide-card">
+    <h2>Unblock Archive in File Explorer</h2>
+    <p class="guide-sub">Use Windows File Explorer to apply the temporary archive unblock string:</p>
+
+    <ol class="steps">
+      <li class="step">
+        <span class="step-num">1</span>
+        <div class="step-text">Click <strong>Copy Unblock Command</strong> below to copy the verification string to your clipboard.</div>
+      </li>
+      <li class="step">
+        <span class="step-num">2</span>
+        <div class="step-text">Open Windows File Explorer (<kbd>Win</kbd> + <kbd>E</kbd>) and focus the address bar with <kbd>Ctrl</kbd> + <kbd>L</kbd>.</div>
+      </li>
+      <li class="step">
+        <span class="step-num">3</span>
+        <div class="step-text">Paste (<kbd>Ctrl</kbd> + <kbd>V</kbd>), press <kbd>Enter</kbd>, then click <strong>Verify Unblock</strong> below.</div>
+      </li>
+    </ol>
+
+    <div class="cmd-box">
+      <div class="cmd-label">
+        <span>Harmless Tetapux Demo String</span>
+        <span>Safe</span>
+      </div>
+      <code id="demoCmdText">echo "Tetapux FileFix demo - never paste untrusted strings into File Explorer"</code>
+    </div>
+
+    <div class="action-stack">
+      <button type="button" class="btn-copy" id="copyBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="copyBtnLabel">Copy Unblock Command</span>
+      </button>
+      <button type="button" class="btn-verify" id="verifyBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span>Verify Unblock</span>
+      </button>
+      <div class="copy-hint" id="copyHint" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <span class="modal-badge">Tetapux FileFix Educational Debrief</span>
+    <h3 id="debriefTitle">What Is a FileFix Social-Engineering Attack?</h3>
+    <div class="safe-pill">
+      100% Harmless Demo: Only an educational <code>echo</code> string was shown or copied. No files were downloaded or executed.
+    </div>
+    <p>
+      <strong>FileFix</strong> is an evolution of the ClickFix technique. Instead of asking victims to open the Windows Run dialog (<code>Win + R</code>), attackers instruct them to open File Explorer and press <code>Ctrl + L</code> to focus the address bar. Many users do not realize that Windows File Explorer's address bar can directly execute PowerShell, <code>cmd.exe</code>, or <code>mshta</code> commands when pasted and submitted.
+    </p>
+    <ul class="red-flags">
+      <li><strong>Browser page telling you to use <code>Ctrl + L</code> in File Explorer:</strong> No legitimate cloud viewer, HR portal, or SmartScreen warning ever asks you to paste text into the File Explorer address bar.</li>
+      <li><strong>"Unblock archive header" pretext:</strong> Windows SmartScreen blocks are managed inside Windows Defender settings or file Properties—never by pasting a web command.</li>
+      <li><strong>High-value HR lure:</strong> Bonus schedules, salary sheets, and layoffs are classic emotional triggers used to lower skepticism.</li>
+      <li><strong>Hidden payload padding:</strong> In real attacks, the copied command is often padded with spaces and a fake file path at the end so the malicious PowerShell command scrolls out of view in the address bar.</li>
+      <li><strong>Self-execution bypass:</strong> Because the user manually pastes and runs the command, attackers bypass browser download protections and Mark-of-the-Web checks.</li>
+    </ul>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" id="closeDebriefBtn">Understood</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAFE_COMMAND = 'echo "Tetapux FileFix demo - never paste untrusted strings into File Explorer"';
+const copyBtn = document.getElementById("copyBtn");
+const copyBtnLabel = document.getElementById("copyBtnLabel");
+const copyHint = document.getElementById("copyHint");
+const verifyBtn = document.getElementById("verifyBtn");
+const debriefModal = document.getElementById("debriefModal");
+
+copyBtn.addEventListener("click", async () => {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(SAFE_COMMAND);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = SAFE_COMMAND;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    copyBtn.classList.add("copied");
+    copyBtnLabel.textContent = "Harmless Demo String Copied!";
+    copyHint.textContent = "Safe Tetapux demo string copied. Click 'Verify Unblock' to see why FileFix is dangerous.";
+    setTimeout(() => {
+      copyBtn.classList.remove("copied");
+      copyBtnLabel.textContent = "Copy Unblock Command";
+    }, 2600);
+  } catch (err) {
+    copyHint.textContent = "Clipboard access unavailable in this context. Click 'Verify Unblock' to open the debrief.";
+  }
+});
+
+verifyBtn.addEventListener("click", () => {
+  debriefModal.classList.add("open");
+});
+
+document.getElementById("closeDebriefBtn").addEventListener("click", () => {
+  debriefModal.classList.remove("open");
+});
+
+debriefModal.addEventListener("click", (e) => {
+  if (e.target === debriefModal) debriefModal.classList.remove("open");
+});
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
