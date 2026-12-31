@@ -113,8 +113,9 @@
       body.canvas-mode .toolbar {
         position: fixed;
         top: 12px;
-        left: 12px;
-        right: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(860px, calc(100% - 24px));
         margin-bottom: 0;
         padding: 8px;
         border-radius: 14px;
@@ -459,18 +460,19 @@
 
       .c-cluster-title {
         position: absolute;
-        top: 12px;
-        left: 16px;
-        font-size: 20px;
-        font-weight: 600;
+        top: 14px;
+        left: 18px;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.4px;
         color: var(--color-text);
         display: flex;
         align-items: baseline;
-        gap: 8px;
+        gap: 10px;
       }
 
       .c-cluster-count {
-        font-size: 13px;
+        font-size: 16px;
         font-weight: 500;
         color: var(--color-text-secondary);
         font-variant-numeric: tabular-nums;
@@ -813,8 +815,8 @@
     </div>
 
     <div class="pages-source" id="pagesGrid">
-<h2>Fake CAPTCHAS (Clickfix)</h2>
-      <a href="/tetapux/heta/gemini-refake.html"> Fake Turnstile (windows, macOS and linux) </a>
+<h2>Fake CAPTCHAs (ClickFix)</h2>
+      <a href="/tetapux/heta/gemini-refake.html">Fake Turnstile (Windows, macOS & Linux)</a>
       <a href="/tetapux/pages/winr-captcha.html">Fake reCAPTCHA (run dialog)</a>
       <a href="/tetapux/heta/heta-challenge.html"> Fake Turnstile 2 (run dialog) </a>
       <a href="/tetapux/red/premium-colors/bst.html"> Fake Cookie modal / BSOD (run dialog) </a>
@@ -828,7 +830,7 @@
       <a href="/tetapux/2/allowCookie.html">Cookie consent notification bait</a>
       <a href="/tetapux/2/allowRobot.html">Cloudflare check notification bait</a>
       <a href="/tetapux/2/allowDownload.html">Download notification bait</a>
-      <a href="/tetapux/2/allowPush.html">Age verification notification bait</a>
+      <a href="/tetapux/2/allowPush.html">Push permission notification bait</a>
       <a href="/tetapux/2/allowStream.html">Live sports stream notification bait</a>
       <a href="/tetapux/0/lowVerify.html">DDOS-Guard CAPTCHA</a>
       <a href="/tetapux/0/lk/Vercelity.html">Vercel Security Checkpoint</a>
@@ -951,7 +953,7 @@
       <a href="/tetapux/pages/infected.html">Your device has been infected</a>
       <a href="/tetapux/pages/popups.html">Fake virus popups</a>
       <a href="/tetapux/pages/fake-virus.html">Windows Defender virus</a>
-      <a href="/tetapux/ak/pcb.html">Your device has been infected</a>
+      <a href="/tetapux/ak/pcb.html">Device infected warning</a>
       <a href="/tetapux/red/updateOfficial.html">Fake update error</a>
       <a href="/tetapux/red/premium-colors/fupd.html">Fake update error 2</a>
       <a href="/tetapux/thousands/thusand/reactor-meltdown.html"> Reactor Meltdown (cool) </a>
@@ -1015,7 +1017,7 @@
       <h2>Ads</h2>
       <a href="/tetapux/pages/adattack.html"> Brand ads with tagline (flashing lights) </a>
       <a href="/tetapux/thousands/thusand/adpc.html">Adpocalypse by Gemini</a>
-      <a href="/tetapux/0/lk/tetapuxadsspam.html">alot of tetapux ads</a>
+      <a href="/tetapux/0/lk/tetapuxadsspam.html">A lot of Tetapux ads</a>
       <a href="/tetapux/ak/superall.html">Notifications prompt "Allow"</a>
       <a href="/tetapux/red/premium-colors/GXInstall.html">Install Opera GX</a>
       <a href="/tetapux/nnm-ae/SuperRobix.html">Free robux generator</a>
@@ -1029,12 +1031,12 @@
 
       <h2>Promoting malware</h2>
       <a href="/tetapux/pages/apkmod.html">Google Wallet APK mod</a>
-      <a href="/tetapux/pages/filenow.html">Dowload File Now Free</a>
-      <a href="/tetapux/pages/robhack.html">Roblox Executer Mod APK</a>
+      <a href="/tetapux/pages/filenow.html">Download File Now Free</a>
+      <a href="/tetapux/pages/robhack.html">Roblox Executor Mod APK</a>
       <a href="/tetapux/pages/freeram.html">Download Free RAM</a>
       <a href="/tetapux/pages/update-chrome.html">Update Chrome</a>
       <a href="/tetapux/pages/update-chrome2.html">Update Chrome 2</a>
-      <a href="/tetapux/pages/updchrome.html">Update chrome 3</a>
+      <a href="/tetapux/pages/updchrome.html">Update Chrome 3</a>
       <a href="/tetapux/0/lk/masterAdblock.html">Master Adblock</a>
       <a href="/tetapux/red/premium-colors/ptfile.html">File ready</a>
       <a href="/tetapux/2/chromeExtMalware.html">Malicious Chrome extension (YouTube AdBlocker)</a>
@@ -1121,7 +1123,7 @@
       <a href="/tetapux/red/premium-colors/vpn-subscripti.html">UltraV VPN</a>
       <a href="/tetapux/red/premium-colors/search/search.html">HetaSearch</a>
       <a href="/tetapux/red/premium-colors/adblock.html">Adblock Download</a>
-      <a href="/tetapux/0/lk/claimvpn.html">Free vpn</a>
+      <a href="/tetapux/0/lk/claimvpn.html">Free VPN</a>
       <a href="/tetapux/2/darkmarket.html">HydraMarket (darknet market)</a>
       <a href="/tetapux/2/passwordChecker.html">Password strength checker (harvester)</a>
       <a href="/tetapux/2/aiImageGen.html">NeuraGen AI image generator</a>
@@ -1437,64 +1439,63 @@
           const cardW = 184;
           const cardH = 144;
           const cardGap = 12;
-          const padX = 16;
-          const padTop = 48;
-          const padBottom = 16;
-          const clusterGap = 40;
-          const rowMaxWidth = 5800;
+          const padX = 18;
+          const padTop = 58;
+          const padBottom = 18;
+          const clusterGap = 36;
+          const colsPerCluster = 6;
+          const clusterW = padX * 2 + colsPerCluster * cardW + (colsPerCluster - 1) * cardGap;
+          const numMasonryCols = 3;
+          const colHeights = Array(numMasonryCols).fill(0);
 
           canvasClusters = [];
           canvasCards = [];
 
-          let curX = 0;
-          let curY = 0;
-          let rowH = 0;
-          let maxX = 0;
+          const sorted = [...sections].sort((a, b) => b.items.length - a.items.length);
 
-          for (const sec of sections) {
-            const cols = Math.min(sec.items.length, sec.items.length > 36 ? 9 : sec.items.length > 18 ? 7 : 5);
-            const rows = Math.ceil(sec.items.length / cols);
-            const w = padX * 2 + cols * cardW + (cols - 1) * cardGap;
-            const h = padTop + rows * cardH + (rows - 1) * cardGap + padBottom;
-
-            if (curX > 0 && curX + w > rowMaxWidth) {
-              curX = 0;
-              curY += rowH + clusterGap;
-              rowH = 0;
+          for (const sec of sorted) {
+            let bestCol = 0;
+            for (let c = 1; c < numMasonryCols; c++) {
+              if (colHeights[c] < colHeights[bestCol]) bestCol = c;
             }
 
-            const cluster = {
+            const rows = Math.ceil(sec.items.length / colsPerCluster);
+            const h = padTop + rows * cardH + (rows - 1) * cardGap + padBottom;
+            const x = bestCol * (clusterW + clusterGap);
+            const y = colHeights[bestCol];
+
+            canvasClusters.push({
               key: `cl:${sec.id}`,
               id: sec.id,
               name: sec.name,
               count: sec.items.length,
-              x: curX,
-              y: curY,
-              w,
+              x,
+              y,
+              w: clusterW,
               h,
-            };
-            canvasClusters.push(cluster);
+            });
 
             sec.items.forEach((item, i) => {
-              const col = i % cols;
-              const row = Math.floor(i / cols);
+              const col = i % colsPerCluster;
+              const row = Math.floor(i / colsPerCluster);
               canvasCards.push({
                 key: `cc:${item.id}`,
                 item,
                 clusterId: sec.id,
-                x: curX + padX + col * (cardW + cardGap),
-                y: curY + padTop + row * (cardH + cardGap),
+                x: x + padX + col * (cardW + cardGap),
+                y: y + padTop + row * (cardH + cardGap),
                 w: cardW,
                 h: cardH,
               });
             });
 
-            curX += w + clusterGap;
-            rowH = Math.max(rowH, h);
-            maxX = Math.max(maxX, curX - clusterGap);
+            colHeights[bestCol] = y + h + clusterGap;
           }
 
-          canvasBounds = { width: maxX, height: curY + rowH };
+          canvasBounds = {
+            width: numMasonryCols * clusterW + (numMasonryCols - 1) * clusterGap,
+            height: Math.max(...colHeights) - clusterGap,
+          };
         }
 
         function updateCanvasTransform() {
@@ -1606,7 +1607,6 @@
               img.className = "thumb-img";
               img.src = c.item.thumb;
               img.alt = "";
-              img.loading = "lazy";
               img.decoding = "async";
               img.width = 480;
               img.height = 300;
