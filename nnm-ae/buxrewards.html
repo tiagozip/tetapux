@@ -1,605 +1,1036 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Robux Rewards Center | Official Sync</title>
-            <script async src="https://www.googletagmanager.com/gtag/js?id=G-TWH89KMQ5V"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-TWH89KMQ5V');
-    </script>
-    <!-- SEO & Accessibility -->
-    <meta name="description" content="Claim your promotional Robux reward code through the official partner synchronization portal.">
-    
-    <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Libraries -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
-
-    <style>
-        :root {
-            --rbx-blue: #00A2FF;
-            --rbx-blue-hover: #32B5FF;
-            --bg-light: #F2F4F5;
-            --card-bg: #FFFFFF;
-            --text-dark: #191B1D;
-        }
-
-        body {
-            background: var(--bg-light);
-            font-family: 'Hanken Grotesk', sans-serif;
-            color: var(--text-dark);
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-        }
-
-        .mono { font-family: 'JetBrains+Mono', monospace; }
-
-        /* Style A: Official Portal Elements */
-        .portal-card {
-            background: var(--card-bg);
-            border: 1px solid #B8B8B8;
-            border-radius: 24px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-        }
-
-        .reward-highlight {
-            background: #F2F4F5;
-            border: 2px solid var(--rbx-blue);
-            border-radius: 20px;
-        }
-
-        .rbx-btn-primary {
-            background: var(--rbx-blue);
-            color: white;
-            transition: all 0.2s;
-            box-shadow: 0 4px 10px rgba(0, 162, 255, 0.2);
-            text-transform: uppercase;
-            font-weight: 800;
-            letter-spacing: 0.02em;
-        }
-        .rbx-btn-primary:hover {
-            transform: translateY(-1px);
-            background: var(--rbx-blue-hover);
-            box-shadow: 0 6px 15px rgba(0, 162, 255, 0.3);
-        }
-
-        .pulse-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--rbx-blue);
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--rbx-blue);
-            animation: pulse 1.5s infinite;
-        }
-        @keyframes pulse {
-            0% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.5); opacity: 0.5; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        /* Chat Implementation */
-        .chat-sidebar { 
-            position: fixed;
-            bottom: 0;
-            right: 20px;
-            width: 350px;
-            height: 500px;
-            z-index: 100;
-            transform: translateY(110%);
-            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            background: #FFFFFF;
-            border: 1px solid #E3E5E7;
-            border-bottom: none;
-            border-radius: 20px 20px 0 0;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
-        }
-
-        .chat-active .chat-sidebar { transform: translateY(0); }
-
-        .chat-msg-support {
-            background: var(--rbx-blue);
-            color: white;
-            border-radius: 14px 14px 14px 0;
-            padding: 12px 16px;
-            font-size: 12px;
-            line-height: 1.5;
-            word-wrap: break-word;
-        }
-        
-        .chat-msg-user {
-            background: #F2F4F5;
-            color: var(--text-dark);
-            border-radius: 14px 14px 0 14px;
-            align-self: flex-end;
-            padding: 12px 16px;
-            font-size: 12px;
-            font-weight: 600;
-            border: 1px solid #E3E5E7;
-        }
-
-        .quick-reply-btn {
-            border: 1px solid #E3E5E7;
-            background: #FFFFFF;
-            color: var(--text-dark);
-            font-size: 11px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-weight: 700;
-            text-align: left;
-            transition: all 0.2s;
-        }
-        .quick-reply-btn:hover { border-color: var(--rbx-blue); color: var(--rbx-blue); }
-
-        /* Exit Intent Modal */
-        #exit-intent-modal {
-            background: rgba(25, 27, 29, 0.8);
-            backdrop-filter: blur(8px);
-        }
-
-        /* Utilities */
-        .break-words { word-wrap: break-word; overflow-wrap: break-word; }
-        #chat-messages::-webkit-scrollbar, #offerContainer::-webkit-scrollbar { width: 4px; }
-        #chat-messages::-webkit-scrollbar-thumb, #offerContainer::-webkit-scrollbar-thumb { background: #B8B8B8; border-radius: 10px; }
-
-        @media (max-width: 768px) {
-            .chat-sidebar { 
-                width: 100% !important;
-                right: 0 !important;
-                height: 80vh !important;
-            }
-            .main-title { font-size: 1.75rem !important; }
-            .offer-card { padding: 14px !important; }
-            .offer-title { font-size: 13px !important; line-height: 1.3; }
-            .offer-instructions { font-size: 10px !important; line-height: 1.4; }
-        }
-
-        /* Spinner for Button state */
-        .spinner-mini {
-            width: 12px;
-            height: 12px;
-            border: 2px solid rgba(0,0,0,0.1);
-            border-top: 2px solid black;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Claim your promotional Robux reward code through the official partner synchronization portal.">
+<title>Robux Rewards Center | Official Sync</title>
+<style>
+  :root {
+    --rbx-blue: #00A2FF;
+    --rbx-blue-hover: #32B5FF;
+    --bg-light: #F2F4F5;
+    --card-bg: #FFFFFF;
+    --text-dark: #191B1D;
+    --text-muted: #666666;
+    --border-mid: #B8B8B8;
+    --border-soft: #E3E5E7;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-light);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+  .hidden { display: none !important; }
+  .stats-bar {
+    background: #fff;
+    border-bottom: 1px solid var(--border-mid);
+    padding: 8px 16px;
+  }
+  .stats-inner, .nav-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .stats-inner {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  .online-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .green-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    animation: pulse 1.5s infinite;
+  }
+  .stock-num { color: var(--rbx-blue); font-weight: 900; }
+  .top-nav {
+    background: #fff;
+    border-bottom: 1px solid var(--border-mid);
+    padding: 14px 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+    background: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-mark span {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    background: #fff;
+    transform: rotate(12deg);
+  }
+  .brand-name {
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+  .brand-name span { color: var(--rbx-blue); }
+  .sync-pill {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border: 1px solid var(--border-mid);
+    border-radius: 999px;
+  }
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px 88px;
+    width: 100%;
+    max-width: 580px;
+    margin: 0 auto;
+  }
+  .portal-card {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1px solid var(--border-mid);
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+    padding: 36px 32px;
+  }
+  .promo-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 162, 255, 0.1);
+    color: var(--rbx-blue);
+    border: 1px solid rgba(0, 162, 255, 0.25);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 18px;
+  }
+  .step-head { text-align: center; margin-bottom: 26px; }
+  .main-title {
+    margin: 0 0 8px;
+    font-size: 2rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .step-sub {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+  .reward-highlight {
+    background: var(--bg-light);
+    border: 2px solid var(--rbx-blue);
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 26px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .coin-circle {
+    background: #fff;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  }
+  .reward-highlight h3 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+  .reward-highlight p {
+    margin: 4px 0 0;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-style: italic;
+    color: var(--rbx-blue);
+  }
+  .field-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .input-wrap { position: relative; }
+  .input-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    pointer-events: none;
+  }
+  .text-input {
+    width: 100%;
+    background: var(--bg-light);
+    border: 1.5px solid var(--border-mid);
+    border-radius: 10px;
+    padding: 14px 14px 14px 44px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .text-input:focus { border-color: var(--rbx-blue); background: #fff; }
+  .field-error {
+    color: #dc2626;
+    font-size: 0.82rem;
+    font-weight: 700;
+    min-height: 20px;
+    margin-top: 6px;
+  }
+  .rbx-btn-primary {
+    width: 100%;
+    background: var(--rbx-blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 162, 255, 0.25);
+    transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    margin-top: 8px;
+  }
+  .rbx-btn-primary:hover {
+    background: var(--rbx-blue-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 162, 255, 0.35);
+  }
+  .fine-print {
+    text-align: center;
+    font-size: 10px;
+    color: #888;
+    margin: 26px 0 0;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+  }
+  .sync-banner {
+    background: rgba(0, 162, 255, 0.08);
+    border-left: 4px solid var(--rbx-blue);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+  .sync-banner-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-style: italic;
+    color: var(--rbx-blue);
+  }
+  .sync-banner-body {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--rbx-blue);
+    box-shadow: 0 0 8px var(--rbx-blue);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.45); opacity: 0.5; }
+  }
+  .sync-status {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  .offer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .offer-card {
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .offer-card.recommended { border-color: rgba(0, 162, 255, 0.45); }
+  .offer-card:hover {
+    border-color: var(--rbx-blue);
+    box-shadow: 0 4px 12px rgba(0, 162, 255, 0.12);
+  }
+  .offer-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(0, 162, 255, 0.1);
+    color: var(--rbx-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .offer-info { flex: 1; min-width: 0; }
+  .offer-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .offer-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text-dark);
+    text-transform: uppercase;
+  }
+  .fast-tag {
+    font-size: 9px;
+    font-weight: 900;
+    text-transform: uppercase;
+    background: var(--rbx-blue);
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .offer-desc {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-style: italic;
+    line-height: 1.35;
+  }
+  .claim-pill {
+    background: var(--rbx-blue);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .claim-pill.linking { background: #191B1D; }
+  .spinner-mini {
+    width: 11px;
+    height: 11px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .timer-section {
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-soft);
+    text-align: center;
+  }
+  .timer-label {
+    margin: 0 0 10px;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+  }
+  .timer-label strong { color: var(--text-dark); }
+  .timer-clock { color: #dc2626; font-weight: 900; }
+  .timer-track {
+    width: 100%;
+    height: 6px;
+    background: var(--bg-light);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    background: var(--rbx-blue);
+    transition: width 1s linear;
+  }
+  .chat-sidebar {
+    position: fixed;
+    bottom: 0;
+    right: 20px;
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    height: 460px;
+    max-height: 78vh;
+    z-index: 120;
+    transform: translateY(115%);
+    transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    border-bottom: none;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.14);
+  }
+  .chat-active .chat-sidebar { transform: translateY(0); }
+  .chat-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chat-head-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .chat-close {
+    background: none;
+    border: none;
+    color: var(--rbx-blue);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .chat-messages {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--bg-light);
+  }
+  .chat-msg-support {
+    background: var(--rbx-blue);
+    color: #fff;
+    border-radius: 14px 14px 14px 2px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .chat-msg-user {
+    background: #fff;
+    color: var(--text-dark);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px 14px 2px 14px;
+    align-self: flex-end;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .chat-replies {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #fff;
+  }
+  .quick-reply-btn {
+    border: 1px solid var(--border-soft);
+    background: #fff;
+    color: var(--text-dark);
+    font-size: 11.5px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .quick-reply-btn:hover { border-color: var(--rbx-blue); color: var(--rbx-blue); }
+  .chat-fab-wrap {
+    position: fixed;
+    bottom: 52px;
+    right: 20px;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .chat-tooltip {
+    background: #fff;
+    border: 1px solid var(--border-soft);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--rbx-blue);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .chat-tooltip.show { opacity: 1; }
+  .chat-fab {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--rbx-blue);
+    color: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 8px 24px rgba(0, 162, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .live-toast {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 80;
+    background: #fff;
+    border: 1px solid var(--border-mid);
+    border-left: 4px solid #22c55e;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 280px;
+    transform: translateY(120px);
+    opacity: 0;
+    transition: transform 0.45s ease, opacity 0.45s ease;
+    pointer-events: none;
+  }
+  .live-toast.show { transform: translateY(0); opacity: 1; }
+  .toast-check {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #f0fdf4;
+    color: #16a34a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .toast-name { margin: 0; font-size: 12px; font-weight: 800; font-style: italic; }
+  .toast-sub { margin: 2px 0 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #888; }
+  .overlay-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(25, 27, 29, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .exit-card {
+    width: 100%;
+    max-width: 380px;
+    background: #fff;
+    border: 1px solid var(--border-mid);
+    border-radius: 24px;
+    padding: 30px 26px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .exit-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(0, 162, 255, 0.12);
+    color: var(--rbx-blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .debrief-card {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 22px;
+    padding: 28px 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+    text-align: left;
+  }
+  .debrief-badge {
+    display: inline-block;
+    background: rgba(0, 162, 255, 0.12);
+    color: #0369a1;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .debrief-card h2 { margin: 0 0 8px; font-size: 1.35rem; }
+  .debrief-card p { margin: 0 0 14px; font-size: 0.93rem; line-height: 1.55; color: #4b5563; }
+  .debrief-list {
+    margin: 0 0 20px;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .debrief-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .debrief-btn {
+    flex: 1;
+    min-width: 140px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+  }
+  .debrief-btn-primary { background: var(--rbx-blue); color: #fff; }
+  .debrief-btn-secondary { background: #f3f4f6; color: var(--text-dark); }
+  footer {
+    text-align: center;
+    color: #888;
+    font-size: 10px;
+    padding: 0 16px 36px;
+    text-transform: uppercase;
+    letter-spacing: 0.24em;
+    font-weight: 700;
+  }
+  @media (max-width: 640px) {
+    .portal-card { padding: 26px 20px; }
+    .main-title { font-size: 1.65rem; }
+    .sync-pill, .live-toast { display: none; }
+    .offer-card { flex-wrap: wrap; }
+    .claim-pill { width: 100%; justify-content: center; }
+    .chat-sidebar { right: 0; width: 100%; max-width: 100%; border-radius: 18px 18px 0 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .green-dot, .pulse-dot, .spinner-mini { animation: none !important; }
+    .chat-sidebar, .live-toast, .timer-bar, .rbx-btn-primary, .offer-card { transition: none !important; }
+  }
+</style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body>
+<div class="stats-bar">
+  <div class="stats-inner">
+    <span class="online-pill"><span class="green-dot"></span><span id="online-count">1,842</span> Users Online</span>
+    <span>Available Stock: <span id="reward-stock" class="stock-num">125,000</span> Robux</span>
+  </div>
+</div>
 
-    <!-- Top Live Stats Bar -->
-    <div class="bg-white border-b border-[#B8B8B8] py-2 relative z-50">
-        <div class="max-w-6xl mx-auto px-6 flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-[#666]">
-            <div class="flex items-center gap-3">
-                <span class="flex items-center gap-2"><div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div> <span id="online-count">1,842</span> Users Online</span>
-            </div>
-            <div class="flex items-center gap-2">
-                Available Stock: <span id="reward-stock" class="text-[#00A2FF] font-black">125,000</span> Robux
-            </div>
-        </div>
+<nav class="top-nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span></div>
+      <span class="brand-name">ROBLOX<span>REWARDS</span></span>
+    </div>
+    <span class="sync-pill">Official Payout Sync</span>
+  </div>
+</nav>
+
+<main>
+  <section id="step-portal" class="portal-card">
+    <div class="step-head">
+      <div class="promo-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        Limited Promotional Grant
+      </div>
+      <h1 class="main-title">Claim 1,000 Robux</h1>
+      <p class="step-sub">Connect your Roblox account to finalize the promotional grant.</p>
     </div>
 
-    <!-- Nav -->
-    <nav class="bg-white border-b border-[#B8B8B8] p-4 relative z-50">
-        <div class="max-w-6xl mx-auto flex justify-between items-center">
-            <div class="flex items-center gap-2.5">
-                <div class="bg-black p-1.5 rounded-sm shadow-sm flex items-center justify-center">
-                   <div class="w-5 h-5 bg-white rounded-sm"></div>
-                </div>
-                <span class="text-xl font-black tracking-tighter uppercase text-[#191B1D]">ROBLOX<span class="text-[#00A2FF]">REWARDS</span></span>
-            </div>
-            <div class="hidden md:flex items-center gap-4">
-                <span class="text-[10px] font-black uppercase text-[#666] tracking-widest px-3 py-1 border border-[#B8B8B8] rounded-full">Official Payout Sync</span>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Main Container -->
-    <main class="flex-grow flex flex-col items-center justify-center p-4 relative z-10 w-full max-w-xl mx-auto mt-4 mb-24">
-        
-        <!-- STEP 1: USER ENTRY -->
-        <div id="step-portal" class="w-full portal-card p-8 md:p-12 relative">
-            <div class="text-center mb-10">
-                <div class="inline-flex items-center gap-2 bg-[#00A2FF15] text-[#00A2FF] px-4 py-1.5 rounded-full text-[10px] font-black uppercase mb-6 tracking-widest border border-[#00A2FF30]">
-                    <i data-lucide="info" class="w-3.5 h-3.5"></i> Limited Promotional Grant
-                </div>
-                <h1 class="main-title text-3xl md:text-4xl font-black text-[#191B1D] uppercase tracking-tighter mb-3 leading-tight italic">Claim 1,000 Robux</h1>
-                <p class="text-[#666] text-sm font-medium">Connect your Roblox account to finalize the promotional grant.</p>
-            </div>
-
-            <!-- Featured Reward Card -->
-            <div class="reward-highlight p-6 mb-8 text-center flex flex-col items-center gap-3">
-                <div class="bg-white p-4 rounded-full shadow-sm">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Robux_2019_Logo_gold.svg/960px-Robux_2019_Logo_gold.svg.png" class="w-10 h-10 object-contain">
-                </div>
-                <div>
-                    <h3 class="text-2xl font-black text-[#191B1D] uppercase leading-none">1,000 Robux</h3>
-                    <p class="text-[10px] text-[#00A2FF] font-bold uppercase tracking-widest mt-2 italic">Standard Instant Release Bundle</p>
-                </div>
-            </div>
-
-            <div class="space-y-6">
-                <div class="space-y-3">
-                    <label class="text-[10px] font-black uppercase tracking-[0.2em] text-[#666] px-1">Roblox Username</label>
-                    <div class="relative group">
-                        <i data-lucide="user" class="absolute left-4 top-4 w-5 h-5 text-[#B8B8B8] group-focus-within:text-[#00A2FF] transition-colors"></i>
-                        <input type="text" id="username" placeholder="Enter Username" class="w-full bg-[#F2F4F5] border border-[#B8B8B8] rounded-lg p-4 pl-12 text-[#191B1D] font-bold outline-none focus:border-[#00A2FF] transition-all text-lg tracking-tight" aria-label="Username">
-                    </div>
-                </div>
-
-                <button onclick="startSync()" class="rbx-btn-primary w-full py-5 rounded-lg text-lg italic mt-4">Continue to Verification</button>
-            </div>
-            
-            <p class="text-center text-[9px] text-[#999] mt-10 font-bold uppercase tracking-[0.3em]">Not affiliated with Roblox Corporation. Promotional use only.</p>
-        </div>
-
-        <!-- STEP 2: CLAIM DASHBOARD (Offer Wall) -->
-        <div id="step-claim" class="hidden w-full portal-card p-8 md:p-12 relative">
-            <div class="bg-[#00A2FF10] border-l-4 border-[#00A2FF] p-5 mb-10 rounded-lg text-left flex items-start gap-4">
-                <i data-lucide="shield-check" class="w-6 h-6 text-[#00A2FF] flex-shrink-0"></i>
-                <div>
-                    <p class="font-black text-xs text-[#00A2FF] uppercase tracking-tight italic">Synchronization Required</p>
-                    <p class="text-[11px] text-[#666] font-medium leading-relaxed mt-1 tracking-tight">To release your <span class="text-[#191B1D] font-black">1,000 Robux Grant</span>, please complete <span class="text-[#191B1D] font-black underline">one task</span> below. This verifies your account and prevents bot abuse.</p>
-                </div>
-            </div>
-
-            <div class="text-center mb-8">
-                <h2 class="text-2xl font-black text-[#191B1D] uppercase tracking-tighter mb-2 italic">Final Verification</h2>
-                <div class="flex items-center justify-center gap-2">
-                    <div class="pulse-dot"></div>
-                    <span id="sync-status" class="text-[11px] font-black text-[#666] uppercase tracking-widest">Awaiting Verification Signal...</span>
-                </div>
-            </div>
-
-            <!-- OFFER WALL -->
-            <div id="offerContainer" class="space-y-4 text-left max-h-[450px] overflow-y-auto pr-1">
-                <div class="flex justify-center py-20"><div class="w-8 h-8 border-3 border-[#E3E5E7] border-t-[#00A2FF] rounded-full animate-spin"></div></div>
-            </div>
-
-            <div class="mt-10 pt-8 border-t border-[#E3E5E7] text-center">
-                 <p class="text-[9px] text-[#666] font-bold uppercase tracking-[0.2em] italic mb-3">Sync Session for <span id="final-user" class="text-[#191B1D] italic font-black">PLAYER</span> expires in: <span id="timer" class="text-red-500 font-black">10:00</span></p>
-                 <div class="w-full bg-[#F2F4F5] h-1.5 rounded-full overflow-hidden">
-                     <div id="timer-bar" class="bg-[#00A2FF] h-full w-full transition-all duration-1000"></div>
-                 </div>
-            </div>
-        </div>
-
-        <!-- STEP 3: SUCCESS -->
-        <div id="step-success" class="hidden w-full portal-card p-12 text-center shadow-lg">
-            <div class="w-24 h-24 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8 border border-green-200">
-                <i data-lucide="check" class="w-12 h-12"></i>
-            </div>
-            <h3 class="text-3xl font-black text-[#191B1D] uppercase mb-4 tracking-tighter italic">Sync Successful!</h3>
-            <p class="text-sm text-[#666] font-medium leading-relaxed max-w-xs mx-auto">Verification accepted. Your 1,000 Robux are being synchronized with your Roblox account. Expected arrival: 10-30 mins.</p>
-            <button onclick="resetPortal()" class="mt-10 text-[10px] font-bold uppercase tracking-widest text-[#00A2FF] hover:text-[#191B1D] transition underline underline-offset-4">Return to Portal</button>
-        </div>
-    </main>
-
-    <!-- EXIT INTENT MODAL -->
-    <div id="exit-intent-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <div class="w-full max-w-sm bg-white border border-[#B8B8B8] rounded-3xl p-8 text-center shadow-2xl">
-            <div class="bg-[#00A2FF10] w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                <i data-lucide="sparkles" class="w-8 h-8 text-[#00A2FF]"></i>
-            </div>
-            <h3 class="text-2xl font-black text-[#191B1D] italic uppercase tracking-tighter mb-2">Wait! Don't Leave.</h3>
-            <p class="text-[#666] text-sm mb-8 leading-relaxed">Your 1,000 Robux grant is reserved for <span class="text-[#191B1D] font-bold">10:00</span> only. Complete 1 quick task to claim it now!</p>
-            <button onclick="closeExitModal()" class="rbx-btn-primary w-full py-4 rounded-lg text-sm italic">Return to Claim</button>
-        </div>
+    <div class="reward-highlight">
+      <div class="coin-circle" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 32 32"><polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#eab308" stroke="#a16207" stroke-width="2"/><rect x="12" y="12" width="8" height="8" rx="1.5" fill="#fff"/></svg>
+      </div>
+      <div>
+        <h3>1,000 Robux</h3>
+        <p>Standard Instant Release Bundle</p>
+      </div>
     </div>
 
-    <!-- CHAT SIDEBAR -->
-    <div id="chat-container">
-        <div class="chat-sidebar">
-            <div class="p-5 bg-white border-b border-[#E3E5E7] flex justify-between items-center rounded-t-2xl">
-                <div class="flex items-center gap-3">
-                    <div class="w-2.5 h-2.5 bg-green-500 rounded-full shadow-[0_0_10px_#22c55e] animate-pulse"></div>
-                    <span class="text-[11px] font-black uppercase text-[#191B1D] tracking-widest">Support Agent</span>
-                </div>
-                <button onclick="toggleChat()" class="md:hidden text-[#00A2FF] text-[10px] font-black uppercase italic underline decoration-2">Close Help</button>
-            </div>
-            
-            <div id="chat-messages" class="flex-1 p-6 overflow-y-auto space-y-5 flex flex-col bg-[#F2F4F5]">
-                <div class="chat-msg-support">
-                    Hello! I'm here to help you get your Robux instantly. Simply complete one task on the list to authorize your sync!
-                </div>
-            </div>
+    <form id="portal-form" novalidate>
+      <label for="username" class="field-label">Roblox Username</label>
+      <div class="input-wrap">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <input type="text" id="username" class="text-input" placeholder="Enter Username" autocomplete="off">
+      </div>
+      <div id="user-error" class="field-error" aria-live="polite"></div>
+      <button type="submit" class="rbx-btn-primary">Continue to Verification</button>
+    </form>
 
-            <div class="p-6 border-t border-[#E3E5E7] bg-white">
-                <p class="text-[10px] font-black text-[#999] uppercase mb-4 tracking-widest italic">Help Options:</p>
-                <div class="space-y-2.5">
-                    <button onclick="sendReply('Check my status.')" class="quick-reply-btn w-full shadow-sm">Is my sync verified yet?</button>
-                    <button onclick="sendReply('How to claim?')" class="quick-reply-btn w-full">How do I finish the verification?</button>
-                    <button onclick="sendReply('Safe?')" class="quick-reply-btn w-full">Is this safe for my account?</button>
-                </div>
-            </div>
+    <p class="fine-print">Not affiliated with Roblox Corporation. Promotional use only.</p>
+  </section>
+
+  <section id="step-claim" class="portal-card hidden">
+    <div class="sync-banner">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00A2FF" stroke-width="2.2" aria-hidden="true" style="flex-shrink:0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+      <div>
+        <p class="sync-banner-title">Synchronization Required</p>
+        <p class="sync-banner-body">To release your <strong>1,000 Robux Grant</strong>, please complete <strong>one task</strong> below. This verifies your account and prevents bot abuse.</p>
+      </div>
+    </div>
+
+    <div class="step-head" style="margin-bottom: 14px;">
+      <h2 class="main-title" style="font-size: 1.55rem;">Final Verification</h2>
+    </div>
+    <div class="status-row">
+      <span class="pulse-dot"></span>
+      <span id="sync-status" class="sync-status">Awaiting Verification Signal...</span>
+    </div>
+
+    <div id="offerContainer" class="offer-list"></div>
+
+    <div class="timer-section">
+      <p class="timer-label">Sync session for <strong id="final-user">PLAYER</strong> expires in: <span id="timer" class="timer-clock">10:00</span></p>
+      <div class="timer-track"><div id="timer-bar" class="timer-bar"></div></div>
+    </div>
+  </section>
+</main>
+
+<footer>&copy; 2026 ROBLOX REWARDS SYNC</footer>
+
+<div class="chat-sidebar" role="region" aria-label="Support chat">
+  <div class="chat-head">
+    <div class="chat-head-title"><span class="green-dot"></span>Support Agent</div>
+    <button type="button" id="chat-close" class="chat-close">Close</button>
+  </div>
+  <div id="chat-messages" class="chat-messages">
+    <div class="chat-msg-support">Hello! I'm here to help you get your Robux instantly. Simply complete one task on the list to authorize your sync!</div>
+  </div>
+  <div class="chat-replies">
+    <button type="button" class="quick-reply-btn" data-reply="status">Is my sync verified yet?</button>
+    <button type="button" class="quick-reply-btn" data-reply="claim">How do I finish the verification?</button>
+    <button type="button" class="quick-reply-btn" data-reply="safe">Is this safe for my account?</button>
+  </div>
+</div>
+
+<div class="chat-fab-wrap">
+  <div id="chat-tooltip" class="chat-tooltip">Need help syncing?</div>
+  <button type="button" id="chat-fab" class="chat-fab" aria-label="Toggle support chat">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+  </button>
+</div>
+
+<div id="notification" class="live-toast" aria-live="polite">
+  <div class="toast-check" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <div>
+    <p class="toast-name" id="notif-text">Player just synced 1,000 Robux</p>
+    <p class="toast-sub">Successful Sync</p>
+  </div>
+</div>
+
+<div id="exit-intent-modal" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+  <div class="exit-card">
+    <div class="exit-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </div>
+    <h3 id="exit-title" class="main-title" style="font-size:1.4rem; margin-bottom:8px;">Wait! Don't Leave.</h3>
+    <p class="step-sub" style="margin-bottom:20px;">Your 1,000 Robux grant is reserved for <strong>10:00</strong> only. Complete 1 quick task to claim it now!</p>
+    <button type="button" id="close-exit" class="rbx-btn-primary" style="font-size:0.9rem; padding:13px 16px;">Return to Claim</button>
+  </div>
+</div>
+
+<div id="debrief-modal" class="overlay-modal hidden" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+  <div class="debrief-card">
+    <span class="debrief-badge">Tetapux Security Debrief</span>
+    <h2 id="debrief-title">That "Verification" list is a CPA offer-wall scam</h2>
+    <p>No external offers were opened and nothing was sent. Sites like this earn affiliate payouts when visitors install adware, hand over phone numbers, or sign up for paid trials — and never pay out Robux.</p>
+    <ul class="debrief-list">
+      <li><strong>Contradictory branding:</strong> The header claims "Official Payout Sync" while the footer admits "Not affiliated with Roblox Corporation."</li>
+      <li><strong>Fake scarcity &amp; social proof:</strong> The "Users Online" counter, shrinking stock number, and "Player just synced" popups are generated locally by random JavaScript timers.</li>
+      <li><strong>Scripted "Support Agent" chat:</strong> The floating chat widget only gives pre-written replies designed to nudge you back into clicking an offer.</li>
+      <li><strong>Exit-intent &amp; countdown pressure:</strong> A 10-minute timer and "Wait! Don't Leave" modal try to stop you from thinking critically before clicking.</li>
+    </ul>
+    <div class="debrief-actions">
+      <button type="button" id="debrief-reset" class="debrief-btn debrief-btn-primary">Reset simulation</button>
+      <a href="/tetapux/" class="debrief-btn debrief-btn-secondary">Back to Tetapux</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const offers = [
+    { id: "1", anchor: "Install & Open 'TurboShield VPN Trial'", conversion: "Install app and keep open for 30 seconds to authorize sync.", fast: true },
+    { id: "2", anchor: "$500 Gift Card Rewards Quiz", conversion: "Enter your email and phone number to confirm eligibility.", fast: true },
+    { id: "3", anchor: "Play 'Merge Castle Tycoon' to Level 5", conversion: "New users only. Verification triggers after reaching Level 5.", fast: false },
+    { id: "4", anchor: "3-Minute Consumer Shopping Survey", conversion: "Complete all demographic questions with valid details.", fast: false }
+  ];
+
+  let stock = 125000;
+  let online = 1842;
+  let lastClickedOffer = null;
+  let timerId = null;
+  let exitModalShown = false;
+
+  const stepPortal = document.getElementById("step-portal");
+  const stepClaim = document.getElementById("step-claim");
+  const offerContainer = document.getElementById("offerContainer");
+  const debriefModal = document.getElementById("debrief-modal");
+  const exitModal = document.getElementById("exit-intent-modal");
+  const chatMessages = document.getElementById("chat-messages");
+  const chatTooltip = document.getElementById("chat-tooltip");
+
+  setInterval(() => {
+    online = Math.max(1200, online + Math.floor(Math.random() * 9) - 4);
+    document.getElementById("online-count").textContent = online.toLocaleString();
+    if (Math.random() > 0.85 && stock > 1000) {
+      stock -= 400;
+      document.getElementById("reward-stock").textContent = stock.toLocaleString();
+    }
+  }, 8000);
+
+  document.getElementById("portal-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("username");
+    const err = document.getElementById("user-error");
+    const val = input.value.trim();
+    if (val.length < 3) {
+      err.textContent = "Please enter a valid Roblox Username (3+ characters).";
+      return;
+    }
+    err.textContent = "";
+    document.getElementById("final-user").textContent = val;
+    stepPortal.classList.add("hidden");
+    stepClaim.classList.remove("hidden");
+    renderOffers();
+    startTimer();
+    setTimeout(() => {
+      if (!document.body.classList.contains("chat-active")) {
+        chatTooltip.classList.add("show");
+      }
+    }, 3500);
+  });
+
+  function renderOffers() {
+    offerContainer.innerHTML = "";
+    offers.forEach((offer) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `offer-card${offer.fast ? " recommended" : ""}`;
+      btn.innerHTML = `
+        <div class="offer-icon" aria-hidden="true">
+          ${offer.fast
+            ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'
+            : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>'}
         </div>
-    </div>
-
-    <!-- FOOTER -->
-    <footer class="text-center text-[#999] text-[10px] pb-12 uppercase tracking-[0.3em] font-bold opacity-60 mt-auto">
-        &copy; 2026 ROBLOX REWARDS SYNC
-    </footer>
-
-    <!-- MOBILE FAB -->
-    <div id="chat-fab-container" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
-        <div id="chat-tooltip" class="chat-tooltip mb-4 py-2.5 px-5 rounded-xl font-black text-[10px] whitespace-nowrap opacity-0 transition-opacity duration-700 uppercase tracking-tighter text-[#00A2FF]">Need help syncing? 👋</div>
-        <button onclick="toggleChat()" class="w-16 h-16 bg-[#00A2FF] rounded-full shadow-2xl flex items-center justify-center border-2 border-white active:scale-95 transition-all">
-            <i data-lucide="help-circle" class="w-8 h-8 text-white"></i>
-        </button>
-    </div>
-
-    <!-- Live Claims Notification -->
-    <div class="fixed bottom-6 left-6 z-40 hidden md:block">
-        <div id="notification" class="bg-white border border-[#B8B8B8] p-4 rounded-xl shadow-lg border-l-4 border-green-500 flex items-center gap-4 transform translate-y-32 transition-all duration-700 opacity-0 w-80">
-            <div class="bg-green-50 p-2.5 rounded-full text-green-500">
-                <i data-lucide="check" class="w-5 h-5"></i>
-            </div>
-            <div>
-                <p class="text-[11px] font-black text-[#191B1D] italic" id="notif-text">Player just synced 1,000 Robux</p>
-                <p class="text-[9px] text-[#999] font-bold uppercase tracking-widest mt-0.5">Successful Sync</p>
-            </div>
+        <div class="offer-info">
+          <div class="offer-title-row">
+            <span class="offer-title">${offer.anchor}</span>
+            ${offer.fast ? '<span class="fast-tag">Fast Sync</span>' : ""}
+          </div>
+          <span class="offer-desc">${offer.conversion}</span>
         </div>
-    </div>
-
-    <script>
-        lucide.createIcons();
-        
-        let username = "";
-        let leadsFound = 0;
-        let lastClickedOfferObj = null;
-        let currentOffers = [];
-        const USER_ID = "21105";
-        const API_KEY = "829e94fb73f6aaa4d32ae99c3dbf0a58";
-
-        // Global check leads interval
-        let leadCheckInterval = null;
-
-        // Realistic Stock Management
-        let stock = 125000;
-        let online = 1842;
-        setInterval(() => {
-            online += Math.floor(Math.random() * 9) - 4; 
-            const onlineCount = document.getElementById('online-count');
-            if(onlineCount) onlineCount.innerText = online.toLocaleString();
-            
-            if(Math.random() > 0.9 && stock > 400) {
-                stock -= 400;
-                const stockCount = document.getElementById('reward-stock');
-                if(stockCount) stockCount.innerText = stock.toLocaleString();
-            }
-        }, 8000);
-
-        function startSync() {
-            username = document.getElementById('username').value.trim();
-            if(username.length < 3) return alert("Please enter a valid Roblox Username.");
-            
-            $("#step-portal").fadeOut(300, function() {
-                $("#step-claim").removeClass('hidden').hide().fadeIn(300);
-                document.getElementById('final-user').innerText = username;
-                loadOffers();
-                initPersistentTimer();
-                
-                if(!leadCheckInterval) {
-                    leadCheckInterval = setInterval(checkLeads, 15000);
-                }
-            });
-        }
-
-        function loadOffers() {
-            const feedUrl = `https://example.com/public/offers/feed.php?user_id=${USER_ID}&api_key=${API_KEY}&s1=roblox_rewards_optimized&callback=?`;
-            
-            $.getJSON(feedUrl, function(offers) {
-                currentOffers = offers.splice(0, 6);
-                let html = '';
-                
-                if(currentOffers.length > 0) {
-                    $.each(currentOffers, function(key, offer) {
-                        const isRecommended = key < 2;
-                        html += `
-                            <div class="animate-in slide-in-from-bottom duration-300" style="animation-delay: ${key*100}ms">
-                                <a href="${offer.url}" target="_blank" onclick="handleOfferClick(this, '${offer.id}')" class="group block bg-white border ${isRecommended ? 'border-[#00A2FF60]' : 'border-[#E3E5E7]'} hover:border-[#00A2FF] p-4 rounded-xl flex items-center gap-4 transition-all shadow-sm">
-                                    <div class="bg-[#00A2FF10] p-3 rounded-lg text-[#00A2FF] group-hover:bg-[#00A2FF] group-hover:text-white transition-all flex-shrink-0">
-                                        <i data-lucide="${isRecommended ? 'zap' : 'shield-check'}" class="w-5 h-5"></i>
-                                    </div>
-                                    <div class="flex-1 min-w-0 text-left">
-                                        <div class="flex items-center gap-2 mb-1">
-                                            <span class="block text-[13px] font-bold text-[#191B1D] uppercase tracking-tight offer-title leading-tight">${offer.anchor}</span>
-                                            ${isRecommended ? '<span class="text-[7px] bg-[#00A2FF] text-white px-1.5 py-0.5 rounded font-black uppercase tracking-tighter">Fast Sync</span>' : ''}
-                                        </div>
-                                        <span class="block text-[11px] text-[#999] font-medium italic offer-instructions leading-snug">${offer.conversion}</span>
-                                    </div>
-                                    <div class="claim-btn-wrapper bg-[#00A2FF] text-white px-5 py-2 rounded-md text-[10px] font-black uppercase tracking-widest flex-shrink-0 group-hover:bg-black transition-colors flex items-center gap-2">
-                                        <span>Claim</span>
-                                    </div>
-                                </a>
-                            </div>`;
-                    });
-                } else {
-                    html = `
-                        <div class="text-center py-10 space-y-3">
-                            <p class="text-[#00A2FF] text-xs font-bold uppercase tracking-widest">No sync tasks found.</p>
-                            <p class="text-[#999] text-[10px] uppercase font-medium">Tasks refresh every 10-15 minutes. Try checking back soon or use a different device.</p>
-                        </div>`;
-                }
-                $("#offerContainer").html(html);
-                lucide.createIcons();
-
-                setTimeout(() => { 
-                    const tooltip = document.getElementById('chat-tooltip');
-                    if(tooltip) tooltip.style.opacity = '1'; 
-                }, 4000);
-            });
-        }
-
-        function handleOfferClick(el, offerId) {
-            trackClick(offerId);
-            const btnWrapper = el.querySelector('.claim-btn-wrapper');
-            if (btnWrapper) {
-                btnWrapper.innerHTML = `<div class="spinner-mini"></div> <span>Linking...</span>`;
-                btnWrapper.classList.remove('bg-[#00A2FF]');
-                btnWrapper.classList.add('bg-black', 'opacity-80');
-            }
-            const status = document.getElementById('sync-status');
-            if (status) {
-                status.innerText = "Awaiting verification signal...";
-                status.classList.add('text-[#00A2FF]');
-            }
-        }
-
-        function initPersistentTimer() {
-            let startTime = localStorage.getItem('rbx_sync_start');
-            const totalDuration = 600; 
-
-            if (!startTime) {
-                startTime = Date.now();
-                localStorage.setItem('rbx_sync_start', startTime);
-            }
-
-            const timerEl = document.getElementById('timer');
-            const bar = document.getElementById('timer-bar');
-            
-            function updateTimer() {
-                const elapsed = Math.floor((Date.now() - startTime) / 1000);
-                const timeLeft = Math.max(0, totalDuration - elapsed);
-
-                const mins = Math.floor(timeLeft / 60);
-                const secs = timeLeft % 60;
-                
-                if (timerEl) timerEl.innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-                if (bar) bar.style.width = `${(timeLeft / totalDuration) * 100}%`;
-
-                if (timeLeft < 120) {
-                    if (timerEl) timerEl.classList.add('animate-pulse', 'text-red-400');
-                }
-
-                if (timeLeft <= 0) {
-                    if (timerEl) {
-                        timerEl.innerText = "EXPIRED";
-                        const syncStatus = document.getElementById('sync-status');
-                        if(syncStatus) syncStatus.innerHTML = `<span class="text-red-500">Session Expired. Please <a href="javascript:location.reload()" class="underline">Refresh Sync</a>.</span>`;
-                    }
-                    return;
-                }
-                requestAnimationFrame(updateTimer);
-            }
-            updateTimer();
-        }
-
-        function trackClick(offerId) {
-            lastClickedOfferObj = currentOffers.find(o => o.id == offerId);
-        }
-
-        function sendReply(msg) {
-            const chat = document.getElementById('chat-messages');
-            const u = document.createElement('div');
-            u.className = "chat-msg-user";
-            u.textContent = msg;
-            chat.appendChild(u);
-            chat.scrollTop = chat.scrollHeight;
-
-            setTimeout(() => {
-                const s = document.createElement('div');
-                s.className = "chat-msg-support";
-                
-                if (msg.includes('status')) {
-                    s.innerHTML = "🔍 Checking synchronization servers... No verification signal detected.";
-                    chat.appendChild(s);
-                    setTimeout(() => {
-                        const s2 = document.createElement('div');
-                        s2.className = "chat-msg-support";
-                        if (leadsFound > 0) {
-                            s2.innerHTML = "✅ <b>STATUS: VERIFIED!</b> Your sync token has been accepted!";
-                        } else if (lastClickedOfferObj) {
-                            s2.innerHTML = `❌ <b>STATUS: PENDING</b><br><br>I see you are working on <b>"${lastClickedOfferObj.anchor}"</b>.<br><br>Requirement: ${lastClickedOfferObj.conversion}.<br><br>Please follow the steps exactly. Once finished, keep the browser open for 60s to let the sync complete. No VPN!`;
-                        } else {
-                            s2.innerHTML = "❌ <b>STATUS: NOT STARTED</b><br><br>You haven't clicked a sync task! Choose a task on the list to authorize your 1,000 Robux grant.";
-                        }
-                        chat.appendChild(s2);
-                        chat.scrollTop = chat.scrollHeight;
-                    }, 2000);
-                } else if (msg.includes('claim') || msg.includes('How')) {
-                    s.innerHTML = "It's simple: Pick a task, follow the instructions exactly, and stay active for 60s. The synchronization will happen automatically once finished! <b>Mobile app</b> tasks verify fastest.";
-                } else if (msg.includes('Safe')) {
-                    s.innerHTML = "Yes! This is a promotional grant. We don't ask for passwords. The Robux is sent via a secure group payout method once the task is verified.";
-                } else {
-                    s.innerHTML = "💡 <b>Expert Tip:</b> If a task isn't syncing, try a different one from the list! Some tasks verify faster than others depending on your device.";
-                }
-                chat.appendChild(s);
-                chat.scrollTop = chat.scrollHeight;
-            }, 1200);
-        }
-
-        function checkLeads() {
-            $.getJSON(`https://example.com/public/external/check2.php?user_id=${USER_ID}&api_key=${API_KEY}&testing=0&callback=?`,
-                function (leads) {
-                    if (leads && leads.length > 0) {
-                        leadsFound = leads.length;
-                        clearInterval(leadCheckInterval);
-                        document.body.classList.remove('chat-active');
-                        $("#step-claim").fadeOut(300, function() {
-                            $("#step-success").removeClass('hidden').hide().fadeIn(300);
-                        });
-                        document.getElementById('chat-fab-container').classList.add('hidden');
-                        localStorage.removeItem('rbx_sync_start');
-                    }
-                });
-        }
-
-        function toggleChat() {
-            document.body.classList.toggle('chat-active');
-            const tooltip = document.getElementById('chat-tooltip');
-            if(document.body.classList.contains('chat-active') && tooltip) {
-                tooltip.style.opacity = '0';
-            }
-        }
-
-        function showNotification() {
-            const names = ['Builderman_X', 'RobuxMaster', 'LlamaFan', 'VictoryGuy', 'BloxStar', 'RobloxKing', 'Default_99', 'BloxHero'];
-            const notif = document.getElementById('notification');
-            if (notif) {
-                document.getElementById('notif-text').innerText = `${names[Math.floor(Math.random() * names.length)]} just synced 1,000 Robux`;
-                notif.classList.remove('translate-y-32', 'opacity-0');
-                setTimeout(() => notif.classList.add('translate-y-32', 'opacity-0'), 4000);
-            }
-        }
-
-        let exitModalShown = false;
-        document.addEventListener('mouseleave', (e) => {
-            if (e.clientY < 0 && !exitModalShown && document.getElementById('step-portal').classList.contains('hidden')) {
-                showExitModal();
-            }
-        });
-
-        function showExitModal() {
-            document.getElementById('exit-intent-modal').classList.remove('hidden');
-            exitModalShown = true;
-        }
-        function closeExitModal() {
-            document.getElementById('exit-intent-modal').classList.add('hidden');
-        }
-
-        function resetPortal() {
-            localStorage.removeItem('rbx_sync_start');
-            location.reload();
-        }
-
+        <span class="claim-pill"><span>Claim</span></span>
+      `;
+      btn.addEventListener("click", () => {
+        lastClickedOffer = offer;
+        const pill = btn.querySelector(".claim-pill");
+        pill.classList.add("linking");
+        pill.innerHTML = '<span class="spinner-mini"></span><span>Linking...</span>';
+        const status = document.getElementById("sync-status");
+        status.textContent = "Awaiting verification signal...";
+        status.style.color = "#00A2FF";
         setTimeout(() => {
-            showNotification();
-            setInterval(showNotification, 8000);
-        }, 2000);
-    </script>
+          debriefModal.classList.remove("hidden");
+        }, 650);
+      });
+      offerContainer.appendChild(btn);
+    });
+  }
+
+  function startTimer() {
+    if (timerId) clearInterval(timerId);
+    let remaining = 600;
+    const timerEl = document.getElementById("timer");
+    const barEl = document.getElementById("timer-bar");
+    function render() {
+      const m = Math.floor(remaining / 60);
+      const s = String(remaining % 60).padStart(2, "0");
+      timerEl.textContent = `${m}:${s}`;
+      barEl.style.width = `${(remaining / 600) * 100}%`;
+    }
+    render();
+    timerId = setInterval(() => {
+      if (remaining > 0) {
+        remaining--;
+        render();
+      } else {
+        timerEl.textContent = "EXPIRED";
+        clearInterval(timerId);
+      }
+    }, 1000);
+  }
+
+  function toggleChat() {
+    document.body.classList.toggle("chat-active");
+    if (document.body.classList.contains("chat-active")) {
+      chatTooltip.classList.remove("show");
+    }
+  }
+
+  document.getElementById("chat-fab").addEventListener("click", toggleChat);
+  document.getElementById("chat-close").addEventListener("click", toggleChat);
+
+  document.querySelectorAll(".quick-reply-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const userBubble = document.createElement("div");
+      userBubble.className = "chat-msg-user";
+      userBubble.textContent = btn.textContent;
+      chatMessages.appendChild(userBubble);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+
+      const kind = btn.dataset.reply;
+      setTimeout(() => {
+        const reply = document.createElement("div");
+        reply.className = "chat-msg-support";
+        if (kind === "status") {
+          reply.textContent = lastClickedOffer
+            ? `STATUS: PENDING. We see you started "${lastClickedOffer.anchor}". Keep the offer open for 60s with no VPN to finish.`
+            : "STATUS: NOT STARTED. Pick one task from the list to authorize your 1,000 Robux grant.";
+        } else if (kind === "claim") {
+          reply.textContent = "Pick any task on the list, follow the steps, and stay active for 60 seconds. Mobile app tasks verify fastest.";
+        } else {
+          reply.textContent = "Yes! We never ask for passwords. Robux are sent via our promotional group payout once one task is verified.";
+        }
+        chatMessages.appendChild(reply);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }, 600);
+    });
+  });
+
+  const names = ["Builderman_X", "RobuxMaster", "LlamaFan", "VictoryGuy", "BloxStar", "RobloxKing", "Default_99", "BloxHero"];
+  const toast = document.getElementById("notification");
+  function showToast() {
+    document.getElementById("notif-text").textContent = `${names[Math.floor(Math.random() * names.length)]} just synced 1,000 Robux`;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 3800);
+  }
+  setTimeout(() => {
+    showToast();
+    setInterval(showToast, 8500);
+  }, 2200);
+
+  document.addEventListener("mouseleave", (e) => {
+    if (e.clientY < 0 && !exitModalShown && stepPortal.classList.contains("hidden") && debriefModal.classList.contains("hidden")) {
+      exitModalShown = true;
+      exitModal.classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("close-exit").addEventListener("click", () => {
+    exitModal.classList.add("hidden");
+  });
+
+  document.getElementById("debrief-reset").addEventListener("click", () => {
+    debriefModal.classList.add("hidden");
+    stepClaim.classList.add("hidden");
+    stepPortal.classList.remove("hidden");
+    document.getElementById("username").value = "";
+    lastClickedOffer = null;
+    exitModalShown = false;
+    if (timerId) clearInterval(timerId);
+  });
+
+  debriefModal.addEventListener("click", (e) => {
+    if (e.target === debriefModal) debriefModal.classList.add("hidden");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      debriefModal.classList.add("hidden");
+      exitModal.classList.add("hidden");
+    }
+  });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
 </body>
 </html>

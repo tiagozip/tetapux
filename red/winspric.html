@@ -1,436 +1,564 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prize Alert!!!</title>
-    <style>
-        :root {
-            --primary-orange: #f9862b;
-            --primary-orange-dark: #e0701a;
-            --success-green: #28a745;
-            --success-green-dark: #218838;
-            --gold-glow: #ffd700;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-            background: #2c5364;
-            min-height: 100vh;
-            overflow: hidden;
-        }
-
-        .page-background {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 20px;
-            padding: 20px;
-            background: linear-gradient(to bottom right, #1f4037, #99f2c8);
-            transform: scale(1.1);
-            filter: blur(3px);
-            z-index: 0;
-        }
-        
-        .bg-chest-wrapper {
-            animation: float 6s ease-in-out infinite;
-        }
-
-        .bg-chest {
-            width: 100%;
-            opacity: 0.6;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
-        }
-
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.65);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        .modal {
-            background: white;
-            border-radius: 12px;
-            max-width: 580px;
-            width: 95%;
-            max-height: 95vh;
-            overflow: hidden; /* Hide overflowing confetti */
-            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
-            z-index: 1001;
-            animation: fadeInScaleUp 0.5s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
-            position: relative; /* For confetti container */
-        }
-        
-        #confetti-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-        }
-
-        @keyframes fadeInScaleUp {
-            from {
-                opacity: 0;
-                transform: scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .modal-content {
-            padding: 30px 40px;
-            text-align: center;
-            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
-        }
-        
-        .modal-content.is-hidden {
-            display: none;
-        }
-
-        .prize-icon img {
-            height: 120px;
-            margin-bottom: 20px;
-        }
-
-        .title {
-            font-size: 24px;
-            color: #333;
-            font-weight: 700;
-            margin-bottom: 15px;
-        }
-
-        .date-time {
-            color: #777;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-
-        .description {
-            color: #555;
-            font-size: 16px;
-            line-height: 1.6;
-            margin-bottom: 20px;
-        }
-        
-        .attempts {
-            color: #666;
-            font-size: 15px;
-            margin-top: 25px;
-            margin-bottom: 25px;
-        }
-
-        .continue-btn, .submit-btn {
-            color: white;
-            border: none;
-            padding: 15px 50px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .continue-btn {
-             background: linear-gradient(135deg, #ff9a44, var(--primary-orange));
-             box-shadow: 0 4px 15px rgba(249, 134, 43, 0.4);
-        }
-
-        .continue-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 20px rgba(249, 134, 43, 0.6);
-        }
-        
-        .box-selection-container {
-            display: flex; 
-            justify-content: center; 
-            gap: 30px; 
-            margin: 40px 0;
-        }
-
-        .box-option {
-            cursor: pointer; 
-            text-align: center; 
-            transition: transform 0.2s ease-in-out;
-            position: relative;
-        }
-        
-        .box-option.no-hover:hover {
-            animation: none;
-            transform: scale(1);
-        }
-        
-        .box-option img {
-            width: 100px;
-        }
-
-        .box-option:hover {
-            animation: shake 0.5s;
-        }
-        
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-          20%, 40%, 60%, 80% { transform: translateX(5px); }
-        }
-
-        .box-option.winner {
-            animation: winnerPulse 1.5s infinite;
-        }
-
-        @keyframes winnerPulse {
-            0% { transform: scale(1.1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
-            70% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(255, 215, 0, 0); }
-            100% { transform: scale(1.1); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
-        }
-
-        .box-option-label {
-            font-weight: bold; 
-            margin-top: 10px;
-            color: #555;
-        }
-        
-        #win-message-container {
-            height: 48px; /* Reserve space to prevent layout shift */
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .win-message {
-            font-weight: bold; 
-            font-size: 16px;
-            padding: 10px;
-            border-radius: 5px;
-            animation: fadeInScaleUp 0.3s;
-        }
-
-        /* SURVEY & SUCCESS STYLES from previous version, slightly polished */
-        .survey-form { text-align: left; margin-top: 30px; }
-        .survey-title { text-align: center; font-size: 22px; color: #333; font-weight: bold; margin-bottom: 25px; }
-        .question { margin-bottom: 25px; }
-        .question label { display: block; font-weight: 600; color: #444; margin-bottom: 10px; font-size: 15px; }
-        .question input[type="text"], .question input[type="email"], .question select { width: 100%; padding: 12px 15px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; transition: border-color 0.3s, box-shadow 0.3s; }
-        .question input:focus, .question select:focus { outline: none; border-color: var(--primary-orange); box-shadow: 0 0 0 3px rgba(249, 134, 43, 0.2); }
-        .radio-group { display: flex; flex-direction: column; gap: 12px; }
-        .radio-option { display: flex; align-items: center; padding: 12px; border: 1px solid #ccc; border-radius: 8px; cursor: pointer; transition: all 0.3s; }
-        .radio-option:hover { border-color: var(--primary-orange); background: #fff8f2; }
-        .radio-option input[type="radio"] { margin-right: 12px; width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary-orange); }
-        .submit-btn { background: linear-gradient(135deg, #34d058, var(--success-green)); box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4); width: 100%; margin-top: 20px; }
-        .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(40, 167, 69, 0.6); }
-        .success-screen { text-align: center; padding: 60px 30px; }
-        .success-icon { font-size: 80px; margin-bottom: 20px; color: var(--success-green); }
-        .success-title { font-size: 32px; font-weight: bold; color: #333; margin-bottom: 15px; }
-        .success-message { font-size: 18px; color: #666; }
-        .step-indicator { text-align: center; color: #999; font-size: 14px; margin-bottom: 20px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prize Alert!!!</title>
+<style>
+  :root {
+    --primary-orange: #f9862b;
+    --primary-orange-dark: #e0701a;
+    --success-green: #28a745;
+    --success-green-dark: #218838;
+  }
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    background: #1f4037;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .page-background {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 20px;
+    padding: 20px;
+    background: linear-gradient(to bottom right, #1f4037, #99f2c8);
+    transform: scale(1.06);
+    filter: blur(3px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .bg-chest-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.55;
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-16px); }
+  }
+  .modal-overlay {
+    position: relative;
+    min-height: 100vh;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px 56px;
+    z-index: 10;
+  }
+  .modal {
+    background: #ffffff;
+    border-radius: 14px;
+    max-width: 580px;
+    width: 100%;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    animation: fadeInScaleUp 0.45s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+    position: relative;
+    overflow: hidden;
+  }
+  #confetti-container {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+  }
+  @keyframes fadeInScaleUp {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-content {
+    padding: 30px 36px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .is-hidden { display: none !important; }
+  .prize-icon {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .title {
+    font-size: 1.45rem;
+    color: #222;
+    font-weight: 800;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .date-time {
+    color: #777;
+    font-size: 0.88rem;
+    margin-bottom: 20px;
+  }
+  .description {
+    color: #555;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .attempts {
+    color: #444;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 20px 0 24px;
+  }
+  .continue-btn, .submit-btn {
+    color: #fff;
+    border: none;
+    padding: 14px 40px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .continue-btn {
+    background: linear-gradient(135deg, #ff9a44, var(--primary-orange));
+    box-shadow: 0 4px 15px rgba(249, 134, 43, 0.4);
+  }
+  .continue-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(249, 134, 43, 0.55);
+  }
+  .box-selection-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 28px 0 22px;
+  }
+  .box-option {
+    cursor: pointer;
+    background: #fff8f2;
+    border: 2px solid #fed7aa;
+    border-radius: 14px;
+    padding: 16px 10px;
+    text-align: center;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .box-option:hover:not(:disabled) {
+    border-color: var(--primary-orange);
+    animation: shake 0.45s;
+  }
+  .box-option:disabled {
+    cursor: default;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-4px); }
+    40%, 80% { transform: translateX(4px); }
+  }
+  .box-option.winner {
+    border-color: var(--success-green);
+    background: #f0fdf4;
+    animation: winnerPulse 1.4s infinite;
+  }
+  @keyframes winnerPulse {
+    0% { transform: scale(1.04); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+    70% { transform: scale(1.04); box-shadow: 0 0 0 16px rgba(255, 215, 0, 0); }
+    100% { transform: scale(1.04); box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+  }
+  .box-option-label {
+    font-weight: 800;
+    margin-top: 8px;
+    color: #444;
+    font-size: 0.92rem;
+  }
+  #win-message-container {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .win-message {
+    font-weight: 700;
+    font-size: 0.96rem;
+    padding: 8px 14px;
+    border-radius: 8px;
+  }
+  .step-indicator {
+    text-align: center;
+    color: #888;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .survey-title {
+    text-align: center;
+    font-size: 1.35rem;
+    color: #222;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .survey-sub {
+    text-align: center;
+    color: #666;
+    font-size: 0.92rem;
+    margin-bottom: 22px;
+  }
+  .survey-form { text-align: left; }
+  .question { margin-bottom: 18px; }
+  .question label.q-label {
+    display: block;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+  }
+  .question input[type="email"],
+  .question select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #fff;
+  }
+  .question input:focus,
+  .question select:focus {
+    outline: none;
+    border-color: var(--primary-orange);
+    box-shadow: 0 0 0 3px rgba(249, 134, 43, 0.2);
+  }
+  .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .radio-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.92rem;
+  }
+  .radio-option:hover {
+    border-color: var(--primary-orange);
+    background: #fff8f2;
+  }
+  .radio-option input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--primary-orange);
+  }
+  .submit-btn {
+    background: linear-gradient(135deg, #34d058, var(--success-green));
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+    width: 100%;
+    margin-top: 8px;
+  }
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.55);
+  }
+  .debrief-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .debrief-card {
+    background: #ffffff;
+    color: #18181b;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 18px;
+    padding: 26px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    text-align: left;
+  }
+  .debrief-badge {
+    display: inline-block;
+    background: #ffedd5;
+    color: #9a3412;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .debrief-card h2 { margin: 0 0 8px; font-size: 1.32rem; }
+  .debrief-card p { margin: 0 0 14px; font-size: 0.93rem; line-height: 1.55; color: #4b5563; }
+  .debrief-list {
+    margin: 0 0 20px;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .debrief-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .debrief-btn {
+    flex: 1;
+    min-width: 140px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+  }
+  .debrief-btn-primary { background: var(--primary-orange); color: #fff; }
+  .debrief-btn-secondary { background: #f3f4f6; color: #18181b; }
+  @media (max-width: 520px) {
+    .modal-content { padding: 24px 18px; }
+    .title { font-size: 1.25rem; }
+    .box-selection-container { gap: 10px; }
+    .box-option { padding: 12px 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg-chest-wrapper, .modal, .box-option, .box-option.winner { animation: none !important; }
+    .continue-btn, .submit-btn, .box-option { transition: none !important; }
+  }
+</style>
 </head>
 <body>
-    <div class="page-background" id="pageBackground"></div>
+<div class="page-background" id="pageBackground" aria-hidden="true"></div>
 
-    <div class="modal-overlay">
-        <div class="modal">
-            <div id="confetti-container"></div>
-            
-            <div class="modal-content" id="initialScreen">
-                <!-- Content from previous version -->
-                <div class="prize-icon"><img src="https://cdn.dlcompare.com/bundles/dlcomparemain/img/chest.png.webp" alt="Treasure Chest"></div>
-                <h1 class="title">CONGRATULATIONS, YOU ARE THE VISITOR NO. 1.000.000!</h1>
-                <div class="date-time">Monday, 12 July 2021 at 15:18:22</div>
-                <p class="description">Like every Monday we randomly give 100 users fantastic prizes. The prize of today is: 10.000 Tokens! Only 100 lucky users who live in Philippines will be the winners!</p>
-                <p class="description">To see if you are one of the lucky ones you will have to select the correct box.</p>
-                <div class="attempts">You have three attempts. Good luck!</div>
-                <button class="continue-btn" onclick="switchScreen('initialScreen', 'boxSelectionScreen')">Continue</button>
-            </div>
+<main class="modal-overlay">
+  <div class="modal">
+    <div id="confetti-container" aria-hidden="true"></div>
 
-            <div class="modal-content is-hidden" id="boxSelectionScreen">
-                <div class="step-indicator">Step 1 of 2</div>
-                <h2 class="survey-title">🎁 Select the Correct Box to Win! 🎁</h2>
-                <div class="box-selection-container">
-                    <div class="box-option" onclick="selectBox(this)">
-                        <img src="https://cdn.dlcompare.com/bundles/dlcomparemain/img/chest.png.webp" alt="Treasure Chest 1">
-                        <div class="box-option-label">Box 1</div>
-                    </div>
-                    <div class="box-option" onclick="selectBox(this)">
-                        <img src="https://cdn.dlcompare.com/bundles/dlcomparemain/img/chest.png.webp" alt="Treasure Chest 2">
-                        <div class="box-option-label">Box 2</div>
-                    </div>
-                    <div class="box-option" onclick="selectBox(this)">
-                        <img src="https://cdn.dlcompare.com/bundles/dlcomparemain/img/chest.png.webp" alt="Treasure Chest 3">
-                        <div class="box-option-label">Box 3</div>
-                    </div>
-                </div>
-                <div id="win-message-container"></div>
-            </div>
+    <section class="modal-content" id="initialScreen">
+      <div class="prize-icon" id="heroChest"></div>
+      <h1 class="title">CONGRATULATIONS, YOU ARE THE VISITOR NO. 1.000.000!</h1>
+      <div class="date-time">Monday, 12 July 2021 at 15:18:22</div>
+      <p class="description">Like every Monday we randomly give 100 users fantastic prizes. The prize of today is: 10.000 Tokens! Only 100 lucky users who live in Philippines will be the winners!</p>
+      <p class="description">To see if you are one of the lucky ones you will have to select the correct box.</p>
+      <div class="attempts">You have three attempts. Good luck!</div>
+      <button type="button" class="continue-btn" id="startBtn">Continue</button>
+    </section>
 
-            <div class="modal-content is-hidden" id="surveyScreen">
-                 <!-- Content from previous version -->
-                <div class="step-indicator">Step 2 of 2</div>
-                <h2 class="survey-title">📋 Complete Survey to Claim Prize</h2>
-                <p style="text-align: center; color: #666; margin-bottom: 30px;">Answer these quick questions to verify your eligibility.</p>
-                <form class="survey-form" id="surveyForm">
-                    <div class="question"><label>1. What is your age?</label><select required><option value="">Select age range</option><option>Under 18</option><option>18-25</option><option>26-35</option><option>36-45</option><option>46-55</option><option>56+</option></select></div>
-                    <div class="question"><label>2. What is your gender?</label><div class="radio-group"><label class="radio-option"><input type="radio" name="gender" value="male" required>Male</label><label class="radio-option"><input type="radio" name="gender" value="female">Female</label><label class="radio-option"><input type="radio" name="gender" value="other">Other</label></div></div>
-                    <div class="question"><label>3. Email address (for prize notification)</label><input type="email" placeholder="your.email@example.com" required></div>
-                    <div class="question"><label>4. How often do you shop online?</label><select required><option value="">Select frequency</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Rarely</option><option>Never</option></select></div>
-                    <div class="question"><label>5. Would you recommend this to friends?</label><div class="radio-group"><label class="radio-option"><input type="radio" name="recommend" value="yes" required>Yes, definitely!</label><label class="radio-option"><input type="radio" name="recommend" value="maybe">Maybe</label><label class="radio-option"><input type="radio" name="recommend" value="no">No</label></div></div>
-                    <button type="submit" class="submit-btn">Submit & Claim Prize!</button>
-                </form>
-            </div>
+    <section class="modal-content is-hidden" id="boxSelectionScreen">
+      <div class="step-indicator">Step 1 of 2</div>
+      <h2 class="survey-title">Select the Correct Box to Win!</h2>
+      <div class="box-selection-container" id="boxGrid">
+        <button type="button" class="box-option" data-box="1"><span class="chest-slot"></span><div class="box-option-label">Box 1</div></button>
+        <button type="button" class="box-option" data-box="2"><span class="chest-slot"></span><div class="box-option-label">Box 2</div></button>
+        <button type="button" class="box-option" data-box="3"><span class="chest-slot"></span><div class="box-option-label">Box 3</div></button>
+      </div>
+      <div id="win-message-container" aria-live="polite"></div>
+    </section>
 
-            <div class="modal-content is-hidden" id="successScreen">
-                 <!-- Content from previous version -->
-                <div class="success-screen"><div class="success-icon">✓</div><div class="success-title">SUCCESS!</div><p class="success-message">Your entry has been submitted!<br>You will be contacted via email if you are a winner.</p></div>
-            </div>
+    <section class="modal-content is-hidden" id="surveyScreen">
+      <div class="step-indicator">Step 2 of 2</div>
+      <h2 class="survey-title">Complete Survey to Claim Prize</h2>
+      <p class="survey-sub">Answer these quick questions to verify your eligibility.</p>
+      <form class="survey-form" id="surveyForm">
+        <div class="question">
+          <label class="q-label" for="q-age">1. What is your age?</label>
+          <select id="q-age" required>
+            <option value="">Select age range</option>
+            <option>Under 18</option>
+            <option>18-25</option>
+            <option>26-35</option>
+            <option>36-45</option>
+            <option>46-55</option>
+            <option>56+</option>
+          </select>
         </div>
+        <div class="question">
+          <span class="q-label">2. What is your gender?</span>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="gender" value="male" required>Male</label>
+            <label class="radio-option"><input type="radio" name="gender" value="female">Female</label>
+            <label class="radio-option"><input type="radio" name="gender" value="other">Other</label>
+          </div>
+        </div>
+        <div class="question">
+          <label class="q-label" for="q-email">3. Email address (for prize notification)</label>
+          <input id="q-email" type="email" placeholder="your.email@example.com" required autocomplete="off">
+        </div>
+        <div class="question">
+          <label class="q-label" for="q-shop">4. How often do you shop online?</label>
+          <select id="q-shop" required>
+            <option value="">Select frequency</option>
+            <option>Daily</option>
+            <option>Weekly</option>
+            <option>Monthly</option>
+            <option>Rarely</option>
+            <option>Never</option>
+          </select>
+        </div>
+        <div class="question">
+          <span class="q-label">5. Would you recommend this to friends?</span>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="recommend" value="yes" required>Yes, definitely!</label>
+            <label class="radio-option"><input type="radio" name="recommend" value="maybe">Maybe</label>
+            <label class="radio-option"><input type="radio" name="recommend" value="no">No</label>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Submit &amp; Claim Prize!</button>
+      </form>
+    </section>
+  </div>
+</main>
+
+<div id="debrief-modal" class="debrief-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+  <div class="debrief-card">
+    <span class="debrief-badge">Tetapux Security Debrief</span>
+    <h2 id="debrief-title">That prize chest was a data-harvesting survey scam</h2>
+    <p>Nothing you entered was sent or saved. Your form has already been cleared. Here are the classic red flags packed into this template:</p>
+    <ul class="debrief-list">
+      <li><strong>"Visitor No. 1.000.000" &amp; stale date:</strong> Static scam templates often forget to update hardcoded dates ("Monday, 12 July 2021") and claim every visitor is the millionth.</li>
+      <li><strong>Fake geo-exclusivity:</strong> Saying "Only 100 lucky users who live in Philippines" makes a mass-targeted ad feel personal and scarce.</li>
+      <li><strong>Rigged 3-box game:</strong> Whichever chest you click is guaranteed to win after a 1.5-second suspense delay and confetti burst.</li>
+      <li><strong>Data harvesting disguised as verification:</strong> Asking for age, gender, shopping habits, and email is how lead-generation scammers build spam and phishing lists — often followed by a "small shipping fee" credit card page.</li>
+    </ul>
+    <div class="debrief-actions">
+      <button type="button" id="debrief-reset" class="debrief-btn debrief-btn-primary">Try simulation again</button>
+      <a href="/tetapux/" class="debrief-btn debrief-btn-secondary">Back to Tetapux</a>
     </div>
+  </div>
+</div>
 
-    <script>
-        // --- Animated Background ---
-        const bgContainer = document.getElementById('pageBackground');
-        for (let i = 0; i < 40; i++) {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'bg-chest-wrapper';
-            // Randomize animation delay and duration for a more natural look
-            wrapper.style.animationDelay = `${Math.random() * 6}s`;
-            wrapper.style.animationDuration = `${5 + Math.random() * 4}s`;
+<script>
+(() => {
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const chestSvg = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 80 68" fill="none" aria-hidden="true"><rect x="8" y="24" width="64" height="36" rx="6" fill="#8b4513" stroke="#4a2508" stroke-width="3"/><path d="M8 26C8 14 20 8 40 8C60 8 72 14 72 26H8Z" fill="#a0522d" stroke="#4a2508" stroke-width="3"/><rect x="8" y="24" width="64" height="8" fill="#eab308"/><rect x="20" y="10" width="6" height="50" fill="#eab308"/><rect x="54" y="10" width="6" height="50" fill="#eab308"/><rect x="33" y="22" width="14" height="16" rx="3" fill="#facc15" stroke="#854d0e" stroke-width="2.5"/><circle cx="40" cy="30" r="2.5" fill="#4a2508"/></svg>`;
 
-            const chestImg = document.createElement('img');
-            chestImg.src = 'https://cdn.dlcompare.com/bundles/dlcomparemain/img/chest.png.webp';
-            chestImg.className = 'bg-chest';
-            
-            wrapper.appendChild(chestImg);
-            bgContainer.appendChild(wrapper);
-        }
+  document.getElementById("heroChest").innerHTML = chestSvg(104);
+  document.querySelectorAll(".chest-slot").forEach((slot) => {
+    slot.innerHTML = chestSvg(72);
+  });
 
-        // --- Screen Switching Logic ---
-        function switchScreen(fromId, toId) {
-            const fromScreen = document.getElementById(fromId);
-            const toScreen = document.getElementById(toId);
-            
-            if (fromScreen) fromScreen.classList.add('is-hidden');
-            if (toScreen) toScreen.classList.remove('is-hidden');
-        }
+  const bgContainer = document.getElementById("pageBackground");
+  for (let i = 0; i < 28; i++) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "bg-chest-wrapper";
+    wrapper.style.animationDelay = `${(i % 7) * 0.8}s`;
+    wrapper.style.animationDuration = `${5 + (i % 4)}s`;
+    wrapper.innerHTML = chestSvg(78);
+    bgContainer.appendChild(wrapper);
+  }
 
-        // --- Box Selection Game ---
-        function selectBox(clickedBox) {
-            const allBoxes = document.querySelectorAll('.box-option');
-            const messageContainer = document.getElementById('win-message-container');
+  const initialScreen = document.getElementById("initialScreen");
+  const boxScreen = document.getElementById("boxSelectionScreen");
+  const surveyScreen = document.getElementById("surveyScreen");
+  const debriefModal = document.getElementById("debrief-modal");
+  const msgContainer = document.getElementById("win-message-container");
+  const surveyForm = document.getElementById("surveyForm");
+  let stepTimers = [];
 
-            // 1. Disable all boxes to prevent multiple clicks
-            allBoxes.forEach(box => {
-                box.onclick = null; // Remove click listener
-                box.classList.add('no-hover'); // Disable hover animation
-            });
-            
-            // 2. Show "Checking" message
-            messageContainer.innerHTML = `<div class="win-message" style="color: #555;">Checking your choice...</div>`;
+  function switchScreen(target) {
+    [initialScreen, boxScreen, surveyScreen].forEach((s) => s.classList.add("is-hidden"));
+    target.classList.remove("is-hidden");
+  }
 
-            // 3. Simulate a delay for checking the prize
-            setTimeout(() => {
-                // 4. Reveal the win
-                messageContainer.innerHTML = `<div class="win-message" style="color: var(--success-green); background: #e9f7ef;">Congratulations! You found the prize!</div>`;
-                clickedBox.classList.add('winner');
-                
-                // Play a sound effect here if you have one
-                // Example: new Audio('win-sound.mp3').play();
+  document.getElementById("startBtn").addEventListener("click", () => {
+    switchScreen(boxScreen);
+  });
 
-                // 5. Trigger confetti
-                triggerConfetti(clickedBox);
+  function triggerConfetti(element) {
+    if (prefersReduced) return;
+    const container = document.getElementById("confetti-container");
+    const rect = element.getBoundingClientRect();
+    const modalRect = container.parentElement.getBoundingClientRect();
+    const originX = rect.left + rect.width / 2 - modalRect.left;
+    const originY = rect.top + rect.height / 2 - modalRect.top;
+    const colors = ["#f44336", "#e91e63", "#9c27b0", "#2196f3", "#4caf50", "#ffeb3b", "#ff9800"];
 
-                // 6. Automatically move to the next step after a celebration delay
-                setTimeout(() => {
-                    switchScreen('boxSelectionScreen', 'surveyScreen');
-                }, 2500); // Wait 2.5 seconds to let the user enjoy the win
+    for (let i = 0; i < 65; i++) {
+      const particle = document.createElement("div");
+      const size = Math.floor(Math.random() * 8 + 5);
+      particle.style.width = `${size}px`;
+      particle.style.height = `${size}px`;
+      particle.style.background = colors[i % colors.length];
+      particle.style.position = "absolute";
+      particle.style.left = `${originX}px`;
+      particle.style.top = `${originY}px`;
+      particle.style.borderRadius = "50%";
+      container.appendChild(particle);
 
-            }, 1500); // 1.5 second "checking" delay
-        }
-        
-        // --- Confetti Effect ---
-        function triggerConfetti(element) {
-            const container = document.getElementById('confetti-container');
-            const rect = element.getBoundingClientRect(); // Get position of the clicked box
-            const modalRect = container.parentElement.getBoundingClientRect();
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = Math.random() * 140 + 90;
+      const vx = Math.cos(angle) * velocity;
+      const vy = Math.sin(angle) * velocity;
+      let life = 0;
 
-            // Calculate origin point relative to the modal
-            const originX = (rect.left + rect.width / 2) - modalRect.left;
-            const originY = (rect.top + rect.height / 2) - modalRect.top;
+      const animate = () => {
+        particle.style.left = `${originX + (vx * life) / 60}px`;
+        particle.style.top = `${originY - (vy * life) / 60 + (0.4 * life * life) / 30}px`;
+        particle.style.opacity = String(1 - life / 100);
+        life++;
+        if (life < 100) requestAnimationFrame(animate);
+        else particle.remove();
+      };
+      requestAnimationFrame(animate);
+    }
+  }
 
-            for (let i = 0; i < 80; i++) {
-                createConfettiParticle(container, originX, originY);
-            }
-        }
+  document.querySelectorAll(".box-option").forEach((box) => {
+    box.addEventListener("click", () => {
+      document.querySelectorAll(".box-option").forEach((b) => { b.disabled = true; });
+      msgContainer.innerHTML = '<div class="win-message" style="color:#555;">Checking your choice...</div>';
 
-        function createConfettiParticle(container, x, y) {
-            const particle = document.createElement('div');
-            container.appendChild(particle);
+      stepTimers.push(setTimeout(() => {
+        msgContainer.innerHTML = '<div class="win-message" style="color:#28a745;background:#e9f7ef;">Congratulations! You found the prize!</div>';
+        box.classList.add("winner");
+        triggerConfetti(box);
+        stepTimers.push(setTimeout(() => {
+          switchScreen(surveyScreen);
+        }, 2000));
+      }, 1200));
+    });
+  });
 
-            const size = Math.floor(Math.random() * 10 + 5);
-            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800'];
-            
-            particle.style.width = `${size}px`;
-            particle.style.height = `${size}px`;
-            particle.style.background = colors[Math.floor(Math.random() * colors.length)];
-            particle.style.position = 'absolute';
-            particle.style.left = `${x}px`;
-            particle.style.top = `${y}px`;
-            particle.style.borderRadius = '50%';
-            
-            const angle = Math.random() * 360;
-            const velocity = Math.random() * 150 + 100;
-            const gravity = 0.8;
+  surveyForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    surveyForm.reset();
+    debriefModal.classList.remove("is-hidden");
+  });
 
-            let vx = Math.cos(angle * Math.PI / 180) * velocity;
-            let vy = Math.sin(angle * Math.PI / 180) * velocity;
-            let life = 0;
+  document.getElementById("debrief-reset").addEventListener("click", () => {
+    stepTimers.forEach((id) => clearTimeout(id));
+    stepTimers = [];
+    debriefModal.classList.add("is-hidden");
+    msgContainer.innerHTML = "";
+    document.querySelectorAll(".box-option").forEach((b) => {
+      b.disabled = false;
+      b.classList.remove("winner");
+    });
+    surveyForm.reset();
+    switchScreen(initialScreen);
+  });
 
-            const animate = () => {
-                particle.style.left = `${x + vx * life / 60}px`;
-                particle.style.top = `${y - vy * life / 60 + 0.5 * gravity * life * life / 30}px`;
-                particle.style.opacity = 1 - (life / 120);
-                life++;
-                if (life < 120) {
-                    requestAnimationFrame(animate);
-                } else {
-                    particle.remove();
-                }
-            };
-            animate();
-        }
+  debriefModal.addEventListener("click", (e) => {
+    if (e.target === debriefModal) debriefModal.classList.add("is-hidden");
+  });
 
-
-        // --- Form Submission ---
-        document.getElementById('surveyForm').addEventListener('submit', (e) => {
-            e.preventDefault();
-            switchScreen('surveyScreen', 'successScreen');
-        });
-    </script>
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !debriefModal.classList.contains("is-hidden")) {
+      debriefModal.classList.add("is-hidden");
+    }
+  });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
 </body>
 </html>
