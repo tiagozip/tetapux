@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarketPulse Special Report — Automated AI Arbitrage</title>
+  <style>
+    :root {
+      --bg: #faf9f5;
+      --paper: #ffffff;
+      --ink: #16181d;
+      --muted: #5c6370;
+      --border: #e5e2d9;
+      --crimson: #b91c1c;
+      --navy: #0f2544;
+      --green: #15803d;
+      --green-soft: #ecfdf5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      padding-bottom: 90px;
+    }
+
+    .masthead {
+      background: var(--paper);
+      border-bottom: 2px solid var(--navy);
+      padding: 14px 20px;
+    }
+
+    .masthead-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .pub-logo {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .pub-tag {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--crimson);
+      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .pub-nav {
+      display: flex;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .layout {
+      max-width: 1040px;
+      margin: 28px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .article-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 30px;
+    }
+
+    .report-kicker {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--crimson);
+      margin-bottom: 10px;
+    }
+
+    .article-card h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(26px, 3.4vw, 36px);
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      color: var(--ink);
+    }
+
+    .byline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .author-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .article-card p {
+      font-size: 15.5px;
+      margin-bottom: 16px;
+      color: #262a33;
+    }
+
+    .calc-box {
+      background: #f4f7fb;
+      border: 1px solid #d7e2f0;
+      border-radius: 13px;
+      padding: 20px;
+      margin: 22px 0;
+    }
+
+    .calc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .calc-head h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .tf-pills {
+      display: inline-flex;
+      background: #e2e8f0;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tf-btn {
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .tf-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .slider-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--green);
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+
+    .calc-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat-tile {
+      background: #ffffff;
+      border: 1px solid #dce5f0;
+      border-radius: 10px;
+      padding: 13px 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comments-sec {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .comments-sec h3 {
+      font-size: 16px;
+      margin-bottom: 14px;
+    }
+
+    .comment {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0eee7;
+    }
+
+    .comment:last-child {
+      border-bottom: none;
+    }
+
+    .c-av {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .c-meta {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .c-meta span {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: 6px;
+    }
+
+    .c-text {
+      font-size: 13.5px;
+      color: #374151;
+    }
+
+    .signup-card {
+      position: sticky;
+      top: 20px;
+      background: var(--paper);
+      border: 2px solid var(--navy);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(15, 37, 68, 0.1);
+    }
+
+    .signup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #bbf7d0;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .signup-card h2 {
+      font-size: 20px;
+      line-height: 1.25;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+
+    .signup-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .deposit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      background: var(--green);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 13px 16px;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: filter 150ms ease;
+    }
+
+    .deposit-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .fine-print {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .payout-toast {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 40;
+      background: #ffffff;
+      border: 1px solid #d1d5db;
+      border-left: 4px solid var(--green);
+      border-radius: 11px;
+      padding: 11px 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      max-width: 310px;
+      transition: opacity 260ms ease, transform 260ms ease;
+    }
+
+    .payout-toast.hidden {
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+    }
+
+    .toast-body {
+      font-size: 12.5px;
+      line-height: 1.35;
+    }
+
+    .toast-body strong {
+      color: var(--green);
+    }
+
+    .toast-time {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 24, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .debrief-backdrop.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #141822;
+      color: #f4f6fb;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .debrief-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.34);
+      color: #86efac;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .debrief-card h2 {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .debrief-lead {
+      font-size: 14px;
+      color: #b7c0d1;
+      margin-bottom: 18px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .flag-list li {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      color: #dce3f0;
+    }
+
+    .flag-list strong {
+      color: #ffffff;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    .debrief-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .signup-card {
+        position: static;
+      }
+
+      .calc-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="pub-logo">
+        <span>MarketPulse</span>
+        <span class="pub-tag">Special Report</span>
+      </div>
+      <nav class="pub-nav" aria-label="Sections">
+        <span>Markets</span>
+        <span>Fintech</span>
+        <span>AI Trading</span>
+        <span>Europe</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="layout">
+    <article class="article-card">
+      <span class="report-kicker">Investigative Finance Feature</span>
+      <h1>How Everyday Savers Are Using an Automated AI Arbitrage Engine to Capture 14% Daily Spreads</h1>
+      <div class="byline">
+        <div class="author-dot" aria-hidden="true">DR</div>
+        <span>By <strong>Daniela Richter</strong> · Senior Markets Correspondent · Updated 18 minutes ago · 4 min read</span>
+      </div>
+
+      <p>For years, sub-millisecond crypto and forex price discrepancies were reserved for quantitative hedge funds in Zurich and London. Now, a newly opened European retail gateway called <strong>ArbitraAI</strong> claims to let ordinary households run the same automated spread capture starting with a $250 deposit.</p>
+      <p>During our 14-day newsroom test, the algorithm executed 312 micro-trades across major exchanges with a reported 94.8% win rate, automatically sweeping profits back to a standard bank card.</p>
+
+      <section class="calc-box" aria-labelledby="calcTitle">
+        <div class="calc-head">
+          <h2 id="calcTitle">Monthly Return Calculator</h2>
+          <div class="tf-pills" id="tfPills">
+            <button type="button" class="tf-btn active" data-mult="3.8">1 Month</button>
+            <button type="button" class="tf-btn" data-mult="12.4">3 Months</button>
+            <button type="button" class="tf-btn" data-mult="31.5">6 Months</button>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <span>Starting Deposit</span>
+          <span class="slider-val" id="depositLabel">€500</span>
+        </div>
+        <input type="range" id="depositSlider" min="250" max="10000" step="50" value="500" aria-label="Starting deposit amount">
+
+        <div class="calc-stats">
+          <div class="stat-tile">
+            <div class="stat-label">Projected Account Balance</div>
+            <div class="stat-num" id="projectedBalance">€1,900</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">Estimated Weekly Payout</div>
+            <div class="stat-num" id="weeklyPayout">€350</div>
+          </div>
+        </div>
+      </section>
+
+      <p>Because liquidity pools are capped per region, the onboarding desk is only accepting a small batch of new $250 starter accounts today before closing registration until next quarter.</p>
+
+      <section class="comments-sec" aria-label="Reader comments">
+        <h3>Reader Comments (4)</h3>
+        <div class="comment">
+          <div class="c-av">MS</div>
+          <div>
+            <div class="c-meta">Maria Silva <span>14 minutes ago</span></div>
+            <div class="c-text">I was super skeptical at first, started with the $250 minimum last Tuesday and withdrew €1,420 to my account this morning. The account manager walked me through setup in 5 minutes.</div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="c-av">TL</div>
+          <div>
+            <div class="c-meta">Tomasz Lewandowski <span>39 minutes ago</span></div>
+            <div class="c-text">Does anyone know if spots are still open in Europe? Just registered and got a callback immediately.</div>
+          </div>
+        </div>
+        <div class="comment">
+          <div class="c-av">CR</div>
+          <div>
+            <div class="c-meta">Claire Renaud <span>1 hour ago</span></div>
+            <div class="c-text">Second month running it on autopilot. Paid off my car loan already!</div>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <aside class="signup-card">
+      <div class="signup-badge">Verified Partner Allocation · 9 Spots Left</div>
+      <h2>Reserve Your $250 Starter Deposit Account</h2>
+      <p class="signup-sub">Enter your details to lock in zero-commission access and receive a call from your onboarding specialist.</p>
+
+      <form id="signupForm" autocomplete="off">
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" type="text" placeholder="Alex Morgan" required>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" placeholder="alex@example.com" required>
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" type="tel" placeholder="+351 910 000 000" required>
+        </div>
+        <button type="submit" class="deposit-btn">Claim $250 Starter Deposit Spot</button>
+      </form>
+      <p class="fine-print">Instant activation · Withdraw profits anytime · 24/7 AI monitoring</p>
+    </aside>
+  </main>
+
+  <div class="payout-toast" id="payoutToast" role="status" aria-live="polite">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    <div class="toast-body">
+      <span id="toastText">Maria S. from Lisbon withdrew <strong>€1,420</strong></span>
+      <span class="toast-time" id="toastTime">Just now · Verified payout</span>
+    </div>
+  </div>
+
+  <div class="debrief-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-card">
+      <div class="debrief-pill">Tetapux Educational Debrief · Affiliate Marketing Scams</div>
+      <h2 id="debriefTitle">Fake Financial Advertorial &amp; $250 Boiler-Room Funnel</h2>
+      <p class="debrief-lead">Nothing was submitted or stored. This page simulates a classic affiliate-marketing investment scam funnel used to collect victim phone numbers and route them to fraudulent offshore "trading" call centers.</p>
+      <ul class="flag-list">
+        <li><strong>Disguised as an editorial news article:</strong> Scammers clone financial news layouts and fake "Special Report" bylines to borrow journalistic credibility for an ad.</li>
+        <li><strong>Impossible guaranteed returns:</strong> Any calculator promising 300%+ monthly profits or a "94.8% AI win rate" with zero risk is mathematically fraudulent.</li>
+        <li><strong>The "$250 Starter Deposit" hook:</strong> The initial $250 fee is just the entry point. Once they have your phone number, high-pressure boiler-room agents show fake profit dashboards and push victims to wire thousands more.</li>
+        <li><strong>Scripted social proof:</strong> Live withdrawal toasts ("Maria S. from Lisbon withdrew €1,420") and glowing reader comments are hardcoded in HTML and JavaScript, not real users.</li>
+        <li><strong>Verify brokers independently:</strong> Always check a firm's registration with your national financial regulator before sharing your phone number or depositing money.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="btn-ghost" id="closeDebriefBtn">Inspect Page Again</button>
+        <a class="debrief-link" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const depositSlider = document.getElementById("depositSlider");
+      const depositLabel = document.getElementById("depositLabel");
+      const projectedBalance = document.getElementById("projectedBalance");
+      const weeklyPayout = document.getElementById("weeklyPayout");
+      const tfBtns = document.querySelectorAll(".tf-btn");
+      const signupForm = document.getElementById("signupForm");
+      const debriefBackdrop = document.getElementById("debriefBackdrop");
+      const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+      const payoutToast = document.getElementById("payoutToast");
+      const toastText = document.getElementById("toastText");
+      const toastTime = document.getElementById("toastTime");
+
+      let currentMult = 3.8;
+      let currentWeeks = 4;
+
+      const payouts = [
+        { name: "Maria S. from Lisbon", amount: "€1,420", time: "Just now · Verified payout" },
+        { name: "Henrik K. from Oslo", amount: "€2,180", time: "2 minutes ago · Verified payout" },
+        { name: "Sofia M. from Milan", amount: "€960", time: "4 minutes ago · Verified payout" },
+        { name: "Lucas D. from Lyon", amount: "€1,850", time: "6 minutes ago · Verified payout" }
+      ];
+
+      function formatEuro(val) {
+        return "€" + Math.round(val).toLocaleString("en-US");
+      }
+
+      function updateCalc() {
+        const deposit = Number(depositSlider.value);
+        const total = deposit * currentMult;
+        const profit = total - deposit;
+        depositLabel.textContent = formatEuro(deposit);
+        projectedBalance.textContent = formatEuro(total);
+        weeklyPayout.textContent = formatEuro(profit / currentWeeks);
+      }
+
+      depositSlider.addEventListener("input", updateCalc);
+
+      tfBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tfBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentMult = Number(btn.dataset.mult) || 3.8;
+          currentWeeks = currentMult > 20 ? 24 : currentMult > 10 ? 12 : 4;
+          updateCalc();
+        });
+      });
+
+      let toastIdx = 0;
+      setInterval(() => {
+        payoutToast.classList.add("hidden");
+        setTimeout(() => {
+          toastIdx = (toastIdx + 1) % payouts.length;
+          const item = payouts[toastIdx];
+          toastText.innerHTML = `${item.name} withdrew <strong>${item.amount}</strong>`;
+          toastTime.textContent = item.time;
+          payoutToast.classList.remove("hidden");
+        }, 320);
+      }, 5200);
+
+      signupForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        signupForm.reset();
+        debriefBackdrop.classList.add("open");
+      });
+
+      closeDebriefBtn.addEventListener("click", () => {
+        debriefBackdrop.classList.remove("open");
+      });
+
+      debriefBackdrop.addEventListener("click", (event) => {
+        if (event.target === debriefBackdrop) {
+          debriefBackdrop.classList.remove("open");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefBackdrop.classList.contains("open")) {
+          debriefBackdrop.classList.remove("open");
+        }
+      });
+
+      updateCalc();
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

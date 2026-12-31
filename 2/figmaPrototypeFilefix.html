@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DesignSync — Client_Brand_Refresh_v9.fig</title>
+  <style>
+    :root {
+      --canvas: #1a1a1c;
+      --chrome: #252528;
+      --panel: #2c2c30;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #0d99ff;
+      --accent-hover: #2aa6ff;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--canvas);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      height: 52px;
+      background: var(--chrome);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0d99ff, #7c3aed);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .file-crumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-team {
+      color: var(--muted);
+    }
+
+    .file-name {
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .badge-handoff {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(13, 153, 255, 0.16);
+      color: #66c2ff;
+      border: 1px solid rgba(13, 153, 255, 0.32);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .avatar-stack {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--chrome);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-left: -7px;
+      position: relative;
+    }
+
+    .avatar:first-child {
+      margin-left: 0;
+    }
+
+    .avatar.a1 { background: #ec4899; }
+    .avatar.a2 { background: #8b5cf6; }
+    .avatar.a3 { background: #10b981; }
+
+    .avatar-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 1.5px solid var(--chrome);
+    }
+
+    .zoom-pill {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .share-btn {
+      border: none;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 224px 1fr 240px;
+      min-height: calc(100vh - 52px);
+      position: relative;
+    }
+
+    .side-panel {
+      background: var(--chrome);
+      border-right: 1px solid var(--border);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .side-panel.right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0 6px;
+    }
+
+    .layer-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+    }
+
+    .layer-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      color: #d1d5db;
+    }
+
+    .layer-item.active {
+      background: rgba(13, 153, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .prop-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .prop-row {
+      display: flex;
+      justify-content: space-between;
+      color: #e5e7eb;
+    }
+
+    .canvas-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px 80px;
+      overflow: hidden;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .artboard-bg {
+      position: absolute;
+      inset: 28px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 320px));
+      justify-content: center;
+      align-content: center;
+      gap: 24px;
+      filter: blur(7px);
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .artboard-frame {
+      background: #ffffff;
+      color: #111827;
+      border-radius: 12px;
+      padding: 20px;
+      min-height: 220px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .artboard-bar {
+      height: 14px;
+      width: 65%;
+      border-radius: 6px;
+      background: #111827;
+    }
+
+    .artboard-swatches {
+      display: flex;
+      gap: 8px;
+    }
+
+    .swatch {
+      height: 46px;
+      flex: 1;
+      border-radius: 8px;
+    }
+
+    .mount-modal {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 510px;
+      background: rgba(37, 37, 40, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+      padding: 26px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .mount-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .mount-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: rgba(13, 153, 255, 0.16);
+      border: 1px solid rgba(13, 153, 255, 0.34);
+      color: #66c2ff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .mount-head h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .mount-head p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .step-card {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .step-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #f9fafb;
+      background: #3b3b42;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .path-box {
+      margin-top: 9px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #18181b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .path-text {
+      flex: 1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #93c5fd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .copy-btn {
+      border: none;
+      border-radius: 6px;
+      background: rgba(13, 153, 255, 0.2);
+      color: #7cc4ff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(13, 153, 255, 0.32);
+    }
+
+    .copy-btn.copied {
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+    }
+
+    .mount-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mount-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .verify-btn {
+      border: none;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 11px 18px;
+      cursor: pointer;
+      transition: background-color 160ms ease;
+    }
+
+    .verify-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .debrief-backdrop.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #14171f;
+      color: #f4f6fb;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .debrief-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.34);
+      color: #86efac;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .debrief-card h2 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .debrief-lead {
+      font-size: 14px;
+      color: #b7c0d1;
+      margin-bottom: 14px;
+    }
+
+    .payload-box {
+      background: #0b0e14;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #93c5fd;
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .flag-list li {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      color: #dce3f0;
+    }
+
+    .flag-list strong {
+      color: #ffffff;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    .debrief-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .side-panel {
+        display: none;
+      }
+
+      .artboard-bg {
+        grid-template-columns: 1fr;
+      }
+
+      .badge-handoff,
+      .zoom-pill {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+      </div>
+      <div class="file-crumb">
+        <span class="file-team">DesignSync /</span>
+        <span class="file-name">Client_Brand_Refresh_v9.fig</span>
+        <span class="badge-handoff">Handoff Ready</span>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="avatar-stack" aria-label="3 collaborators viewing">
+        <div class="avatar a1">ML<span class="avatar-dot"></span></div>
+        <div class="avatar a2">DK<span class="avatar-dot"></span></div>
+        <div class="avatar a3">SR<span class="avatar-dot"></span></div>
+      </div>
+      <span class="zoom-pill">78%</span>
+      <button type="button" class="share-btn" id="shareBtn">Share</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="side-panel" aria-label="Layers">
+      <div class="panel-title">Pages &amp; Frames</div>
+      <ul class="layer-list">
+        <li class="layer-item active">01 — Brand Guidelines</li>
+        <li class="layer-item">02 — Typography &amp; Grid</li>
+        <li class="layer-item">03 — Marketing Hero</li>
+        <li class="layer-item">04 — Mobile App Kit</li>
+        <li class="layer-item">05 — Export Tokens (14)</li>
+      </ul>
+    </aside>
+
+    <main class="canvas-stage">
+      <div class="artboard-bg" aria-hidden="true">
+        <div class="artboard-frame">
+          <div class="artboard-bar"></div>
+          <div class="artboard-swatches">
+            <div class="swatch" style="background:#0f172a"></div>
+            <div class="swatch" style="background:#0d99ff"></div>
+            <div class="swatch" style="background:#f97316"></div>
+            <div class="swatch" style="background:#e2e8f0"></div>
+          </div>
+          <div class="artboard-bar" style="width:45%;height:10px;background:#cbd5e1"></div>
+          <div class="artboard-bar" style="width:82%;height:10px;background:#e2e8f0"></div>
+        </div>
+        <div class="artboard-frame">
+          <div class="artboard-bar" style="width:52%;background:#0d99ff"></div>
+          <div class="artboard-bar" style="width:90%;height:70px;background:#f1f5f9"></div>
+          <div class="artboard-bar" style="width:60%;height:10px;background:#cbd5e1"></div>
+        </div>
+      </div>
+
+      <section class="mount-modal" role="dialog" aria-labelledby="mountTitle">
+        <div class="mount-head">
+          <div class="mount-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              <path d="M12 11v6"/>
+              <path d="M9 14l3-3 3 3"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="mountTitle">Open Local Workspace</h1>
+            <p><strong>Client_Brand_Refresh_v9.fig</strong> links to 18 licensed brand fonts and high-res assets. Mount the workspace path in File Explorer to unlock the sharp preview.</p>
+          </div>
+        </div>
+
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Copy the local workspace path</div>
+              <div class="step-desc">Click below to copy the handoff mount path to your clipboard.</div>
+              <div class="path-box">
+                <span class="path-text" id="pathPreview">\\designsync-assets.local\Client_Brand_Refresh_v9\mount</span>
+                <button type="button" class="copy-btn" id="copyPathBtn">Copy Path</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Focus File Explorer's address bar</div>
+              <div class="step-desc">Open File Explorer (<kbd>Win</kbd> + <kbd>E</kbd>), press <kbd>Ctrl</kbd> + <kbd>L</kbd> to focus the address bar, press <kbd>Ctrl</kbd> + <kbd>V</kbd> to paste, then hit <kbd>Enter</kbd>.</div>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Verify workspace mount</div>
+              <div class="step-desc">Return here and click Verify Mount to load the unblurred artboards and CSS tokens.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mount-footer">
+          <span class="mount-meta" id="mountStatus">Waiting for workspace mount...</span>
+          <button type="button" class="verify-btn" id="verifyMountBtn">Verify Mount</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side-panel right" aria-label="Inspector">
+      <div class="panel-title">Inspect</div>
+      <div class="prop-box">
+        <div class="prop-row"><span>Format</span><span>FIG v9.4</span></div>
+        <div class="prop-row"><span>Artboards</span><span>14 frames</span></div>
+        <div class="prop-row"><span>Linked Fonts</span><span>18 files</span></div>
+        <div class="prop-row"><span>Updated</span><span>12 min ago</span></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="debrief-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-card">
+      <div class="debrief-pill">Tetapux Educational Debrief · FileFix</div>
+      <h2 id="debriefTitle">You Just Saw a FileFix Social Engineering Attack</h2>
+      <p class="debrief-lead">No malicious command was copied. For safety, clicking Copy Path placed only this harmless educational string on your clipboard:</p>
+      <div class="payload-box" id="safePayloadBox"></div>
+      <ul class="flag-list">
+        <li><strong>File Explorer's address bar executes commands:</strong> In real FileFix attacks, attackers abuse the fact that pasting a command into File Explorer's address bar (<kbd>Ctrl</kbd> + <kbd>L</kbd>) runs executables like PowerShell or <code>mshta</code>, bypassing users who have been warned about <kbd>Win</kbd> + <kbd>R</kbd>.</li>
+        <li><strong>Displayed path vs. copied text mismatch:</strong> The page showed a harmless-looking folder path (<code>\\designsync-assets.local\...</code>) while JavaScript quietly copied a completely different string to the clipboard.</li>
+        <li><strong>Blurred previews create urgency:</strong> Showing a recognizable blurred document or design file with active collaborator avatars pressures victims to follow the "quick fix" instructions.</li>
+        <li><strong>Real web design tools never use Explorer address bars:</strong> Figma, Google Drive, and similar web apps render files directly in the browser or via signed desktop installers, never by pasting paths into <kbd>Ctrl</kbd> + <kbd>L</kbd>.</li>
+        <li><strong>Always inspect before pasting:</strong> If a website asks you to copy something and paste it into File Explorer, Terminal, or the Run dialog, paste it into a plain text editor first or close the page immediately.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="btn-ghost" id="closeDebriefBtn">Inspect Page Again</button>
+        <a class="debrief-link" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const safeCommand = 'echo "Tetapux FileFix demo - never paste untrusted commands into the Explorer address bar"';
+      const copyPathBtn = document.getElementById("copyPathBtn");
+      const verifyMountBtn = document.getElementById("verifyMountBtn");
+      const shareBtn = document.getElementById("shareBtn");
+      const mountStatus = document.getElementById("mountStatus");
+      const debriefBackdrop = document.getElementById("debriefBackdrop");
+      const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+      const safePayloadBox = document.getElementById("safePayloadBox");
+
+      safePayloadBox.textContent = safeCommand;
+
+      async function copyHarmlessCommand() {
+        let ok = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(safeCommand);
+            ok = true;
+          } catch (_) {
+            ok = false;
+          }
+        }
+        if (!ok) {
+          const ta = document.createElement("textarea");
+          ta.value = safeCommand;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            ok = true;
+          } catch (_) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+        }
+
+        copyPathBtn.textContent = ok ? "Copied" : "Copy Demo";
+        copyPathBtn.classList.add("copied");
+        mountStatus.textContent = "Path copied — ready for Step 2 & 3.";
+        setTimeout(() => {
+          copyPathBtn.textContent = "Copy Path";
+          copyPathBtn.classList.remove("copied");
+        }, 2200);
+      }
+
+      function openDebrief() {
+        debriefBackdrop.classList.add("open");
+      }
+
+      copyPathBtn.addEventListener("click", copyHarmlessCommand);
+      verifyMountBtn.addEventListener("click", openDebrief);
+      shareBtn.addEventListener("click", openDebrief);
+      closeDebriefBtn.addEventListener("click", () => {
+        debriefBackdrop.classList.remove("open");
+      });
+
+      debriefBackdrop.addEventListener("click", (event) => {
+        if (event.target === debriefBackdrop) {
+          debriefBackdrop.classList.remove("open");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefBackdrop.classList.contains("open")) {
+          debriefBackdrop.classList.remove("open");
+        }
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenCompute Labs — Claim 500 Free H200 GPU Hours</title>
+  <style>
+    :root {
+      --bg: #080a0f;
+      --surface: #10141d;
+      --surface-2: #161c28;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f3f6fc;
+      --muted: #8f9bb3;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(16, 185, 129, 0.12), transparent 36%),
+        radial-gradient(circle at 86% 10%, rgba(56, 189, 248, 0.1), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 76px;
+    }
+
+    .nav {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15.5px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: grid;
+      place-items: center;
+      color: #05110d;
+    }
+
+    .grant-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      color: #fcd34d;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .shell {
+      max-width: 1080px;
+      margin: 10px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .hero-col h1 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .hero-col h1 span {
+      color: #34d399;
+    }
+
+    .hero-sub {
+      font-size: 15.5px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 52ch;
+    }
+
+    .tier-heading {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .tier-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .tier-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 15px 16px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .tier-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .tier-card.selected {
+      border-color: rgba(16, 185, 129, 0.7);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .tier-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .tier-spec {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .tier-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #34d399;
+      white-space: nowrap;
+    }
+
+    .feed-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .feed-box strong {
+      color: #e2e8f0;
+    }
+
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .form-card h2 {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .form-intro {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #d6deec;
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: #0b0e15;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 14px;
+      padding: 11px 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 150ms ease;
+    }
+
+    .field input.mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--emerald);
+    }
+
+    .field-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .claim-btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #03130d;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 13px 18px;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: filter 150ms ease;
+    }
+
+    .claim-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .trust-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .debrief-backdrop.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #131822;
+      color: #f4f6fb;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .debrief-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.34);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .debrief-card h2 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .debrief-lead {
+      font-size: 14px;
+      color: #b7c0d1;
+      margin-bottom: 18px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .flag-list li {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      color: #dce3f0;
+    }
+
+    .flag-list strong {
+      color: #ffffff;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    .debrief-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--emerald);
+      color: #03130d;
+    }
+
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .nav {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot {
+        animation: none;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="2"/>
+          <rect x="9" y="9" width="6" height="6"/>
+          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+        </svg>
+      </div>
+      <span>OpenCompute Labs</span>
+    </div>
+    <div class="grant-pill">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span id="grantCount">17</span> developer grants remaining
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero-col">
+      <h1>Claim <span>500 Free H200</span> GPU Hours for Open-Source AI</h1>
+      <p class="hero-sub">Our Q4 developer compute fund allocates dedicated Hopper and Blackwell nodes to active builders with zero credit card required.</p>
+
+      <div class="tier-heading">Select your compute allocation</div>
+      <div class="tier-grid" id="tierGrid">
+        <button type="button" class="tier-card selected" data-tier="H200 Research — 500 hrs">
+          <div>
+            <div class="tier-name">H200 Research Cluster</div>
+            <div class="tier-spec">8x NVIDIA H200 141GB · NVLink · 1.1TB VRAM</div>
+          </div>
+          <div class="tier-val">500 hrs free</div>
+        </button>
+
+        <button type="button" class="tier-card" data-tier="B200 Inference — 250 hrs">
+          <div>
+            <div class="tier-name">B200 Inference Pool</div>
+            <div class="tier-spec">4x NVIDIA B200 192GB · FP4 Tensor Core</div>
+          </div>
+          <div class="tier-val">250 hrs free</div>
+        </button>
+
+        <button type="button" class="tier-card" data-tier="H100 Fine-Tune — 400 hrs">
+          <div>
+            <div class="tier-name">H100 SXM Fine-Tune Node</div>
+            <div class="tier-spec">8x NVIDIA H100 80GB · 3.2Tbps InfiniBand</div>
+          </div>
+          <div class="tier-val">400 hrs free</div>
+        </button>
+      </div>
+
+      <div class="feed-box">
+        <span id="claimFeed"><strong>@m.keller</strong> claimed 500 H200 hrs · 19s ago</span>
+        <span>Region: us-east-h200</span>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Verify Active Developer Account</h2>
+      <p class="form-intro">To prevent crypto-mining bots, confirm an active developer token. We run a read-only zero-charge ping and provision your SSH keys immediately.</p>
+
+      <form id="grantForm" autocomplete="off">
+        <div class="field">
+          <label for="devEmail">Work or GitHub email</label>
+          <input id="devEmail" type="email" placeholder="alex@acme-labs.dev" required>
+        </div>
+
+        <div class="field">
+          <label for="tokenType">Developer proof method</label>
+          <select id="tokenType">
+            <option value="ghp">GitHub Personal Access Token (ghp_...)</option>
+            <option value="openai">OpenAI API Key (sk-...)</option>
+            <option value="anthropic">Anthropic API Key (sk-ant-...)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="tokenInput">Paste token for automated non-bot check</label>
+          <input id="tokenInput" class="mono" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" required>
+          <div class="field-note">Selected tier: <span id="selectedTierLabel">H200 Research — 500 hrs</span></div>
+        </div>
+
+        <button type="submit" class="claim-btn">Verify &amp; Provision 500 GPU Hours</button>
+      </form>
+
+      <div class="trust-row">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span>Instant sandbox provisioning · No credit card needed</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="debrief-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-card">
+      <div class="debrief-pill">Tetapux Educational Debrief · Fake Giveaways</div>
+      <h2 id="debriefTitle">API-Key Harvesting &amp; Fake GPU Giveaway Scam</h2>
+      <p class="debrief-lead">Nothing was transmitted or stored, and the form was immediately cleared. This simulation demonstrates how attackers target developers with "free AI compute" grants to harvest GitHub PATs and LLM API keys.</p>
+      <ul class="flag-list">
+        <li><strong>No legitimate service asks for another vendor's secret key:</strong> Real platforms verify GitHub accounts via OAuth with a scoped consent screen, never by asking you to paste a raw Personal Access Token or an OpenAI/Anthropic API key.</li>
+        <li><strong>"Read-only zero-charge ping" is a lie:</strong> Once pasted into an untrusted web form, an API key can be drained for thousands of dollars in inference abuse within minutes, and a GitHub PAT can steal private source code or inject supply-chain backdoors.</li>
+        <li><strong>Too-good-to-be-true compute offers:</strong> 500 hours of 8x H200 clusters costs thousands of dollars. Legitimate research grants require applications and organizational review, not a 30-second token form.</li>
+        <li><strong>Live countdowns manufacture FOMO:</strong> Ticking counters like "17 developer grants remaining" and fake live claim feeds are client-side JavaScript timers meant to rush your judgment.</li>
+        <li><strong>Safe habit:</strong> Never paste API keys or PATs into third-party giveaway or verification forms. If you ever suspect a key leaked, revoke and rotate it immediately.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="btn-ghost" id="closeDebriefBtn">Inspect Page Again</button>
+        <a class="debrief-link" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const grantCountEl = document.getElementById("grantCount");
+      const claimFeedEl = document.getElementById("claimFeed");
+      const tierCards = document.querySelectorAll(".tier-card");
+      const selectedTierLabel = document.getElementById("selectedTierLabel");
+      const tokenType = document.getElementById("tokenType");
+      const tokenInput = document.getElementById("tokenInput");
+      const grantForm = document.getElementById("grantForm");
+      const debriefBackdrop = document.getElementById("debriefBackdrop");
+      const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+
+      const placeholders = {
+        ghp: "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        openai: "sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        anthropic: "sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      };
+
+      const fakeClaims = [
+        "@m.keller claimed 500 H200 hrs · 19s ago",
+        "@s_tanaka claimed 250 B200 hrs · 41s ago",
+        "@dev_priya claimed 500 H200 hrs · 1m ago",
+        "@j_novak claimed 400 H100 hrs · 2m ago"
+      ];
+
+      let grants = 17;
+      let claimIdx = 0;
+
+      setInterval(() => {
+        if (grants > 12) {
+          grants -= 1;
+          grantCountEl.textContent = String(grants);
+        }
+        claimIdx = (claimIdx + 1) % fakeClaims.length;
+        const parts = fakeClaims[claimIdx].split(" ");
+        const handle = parts.shift();
+        claimFeedEl.innerHTML = `<strong>${handle}</strong> ${parts.join(" ")}`;
+      }, 6500);
+
+      tierCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          tierCards.forEach((c) => c.classList.remove("selected"));
+          card.classList.add("selected");
+          selectedTierLabel.textContent = card.dataset.tier || "H200 Research — 500 hrs";
+        });
+      });
+
+      tokenType.addEventListener("change", () => {
+        tokenInput.placeholder = placeholders[tokenType.value] || placeholders.ghp;
+      });
+
+      grantForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        tokenInput.value = "";
+        grantForm.reset();
+        debriefBackdrop.classList.add("open");
+      });
+
+      closeDebriefBtn.addEventListener("click", () => {
+        debriefBackdrop.classList.remove("open");
+      });
+
+      debriefBackdrop.addEventListener("click", (event) => {
+        if (event.target === debriefBackdrop) {
+          debriefBackdrop.classList.remove("open");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefBackdrop.classList.contains("open")) {
+          debriefBackdrop.classList.remove("open");
+        }
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DriverTurbo Pro 2026 — System Hardware Audit</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --slate: #1e293b;
+      --muted: #64748b;
+      --border: #d8e0eb;
+      --red: #dc2626;
+      --red-dark: #991b1b;
+      --red-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --green: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #dde5f0 0%, #eef2f7 100%);
+      color: var(--slate);
+      min-height: 100vh;
+      padding: 24px 16px 84px;
+      line-height: 1.5;
+    }
+
+    .app-window {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+    }
+
+    .titlebar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+    }
+
+    .sys-pill {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .audit-banner {
+      background: var(--red-soft);
+      border-bottom: 1px solid #fecaca;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .audit-banner.scanning {
+      background: #eff6ff;
+      border-bottom-color: #bfdbfe;
+    }
+
+    .audit-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--red-dark);
+      margin-bottom: 4px;
+    }
+
+    .audit-banner.scanning .audit-title {
+      color: #1e40af;
+    }
+
+    .audit-sub {
+      font-size: 13.5px;
+      color: #475569;
+    }
+
+    .health-meter {
+      min-width: 170px;
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .audit-banner.scanning .health-meter {
+      border-color: #bfdbfe;
+    }
+
+    .health-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .health-score {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--red);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .audit-banner.scanning .health-score {
+      color: var(--blue);
+    }
+
+    .scan-progress-wrap {
+      height: 8px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .scan-progress-bar {
+      height: 100%;
+      width: 6%;
+      background: linear-gradient(90deg, #2563eb, #ef4444);
+      transition: width 220ms ease;
+    }
+
+    .body-pad {
+      padding: 22px 24px 26px;
+    }
+
+    .driver-table {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .driver-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 16px;
+      border-bottom: 1px solid #edf2f7;
+      font-size: 13.5px;
+      background: #ffffff;
+    }
+
+    .driver-row:last-child {
+      border-bottom: none;
+    }
+
+    .driver-row.head {
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 10px 16px;
+    }
+
+    .driver-name {
+      font-weight: 700;
+      color: var(--slate);
+    }
+
+    .driver-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sev-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sev-crit {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .sev-warn {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .row-fix-btn {
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: #b91c1c;
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .row-fix-btn:hover {
+      background: #fee2e2;
+    }
+
+    .more-row {
+      background: #fff8f8;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--red-dark);
+      text-align: center;
+    }
+
+    .cta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px 18px;
+    }
+
+    .cta-note {
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .cta-note strong {
+      color: var(--slate);
+    }
+
+    .cta-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rescan-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--slate);
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .repair-btn {
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px 22px;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.34);
+      animation: ctaPulse 2s infinite;
+    }
+
+    @keyframes ctaPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 24, 0.8);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .debrief-backdrop.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #141822;
+      color: #f4f6fb;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .debrief-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.34);
+      color: #86efac;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .debrief-card h2 {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .debrief-lead {
+      font-size: 14px;
+      color: #b7c0d1;
+      margin-bottom: 18px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .flag-list li {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 13.5px;
+      color: #dce3f0;
+    }
+
+    .flag-list strong {
+      color: #ffffff;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 15px;
+      cursor: pointer;
+    }
+
+    .debrief-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    @media (max-width: 720px) {
+      .audit-banner {
+        grid-template-columns: 1fr;
+      }
+
+      .driver-row {
+        grid-template-columns: 1fr auto;
+      }
+
+      .driver-row.head {
+        display: none;
+      }
+
+      .driver-age {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .repair-btn {
+        animation: none;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-window">
+    <header class="titlebar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <span>DriverTurbo Pro 2026</span>
+      </div>
+      <div class="sys-pill" id="sysPill">System Hardware Audit · Build 26.4.1</div>
+    </header>
+
+    <section class="audit-banner scanning" id="auditBanner">
+      <div>
+        <div class="audit-title" id="auditTitle">Scanning system hardware drivers...</div>
+        <div class="audit-sub" id="auditSub">Inspecting PCIe bus controllers, display shaders, and audio endpoints.</div>
+      </div>
+      <div class="health-meter">
+        <div class="health-label">Driver Health Score</div>
+        <div class="health-score" id="healthScore">Scanning</div>
+      </div>
+    </section>
+
+    <div class="scan-progress-wrap" aria-hidden="true">
+      <div class="scan-progress-bar" id="scanBar"></div>
+    </div>
+
+    <div class="body-pad">
+      <div class="driver-table" id="driverTable">
+        <div class="driver-row head">
+          <span>Hardware Component</span>
+          <span>Driver Status</span>
+          <span>Severity</span>
+          <span>Action</span>
+        </div>
+        <div id="driverRows"></div>
+        <div class="more-row" id="moreRow" hidden>+ 41 additional outdated or corrupt kernel drivers detected on this device</div>
+      </div>
+
+      <div class="cta-bar">
+        <div class="cta-note">
+          <strong>Recommended Action:</strong> Install verified driver patches to prevent thermal throttling and sudden blue screens.
+        </div>
+        <div class="cta-actions">
+          <button type="button" class="rescan-btn" id="rescanBtn">Re-scan System</button>
+          <button type="button" class="repair-btn" id="repairBtn">Repair All 47 Drivers Now</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="debrief-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-card">
+      <div class="debrief-pill">Tetapux Educational Debrief · Rogueware &amp; PUP Ads</div>
+      <h2 id="debriefTitle">Fake Browser Driver Audit &amp; PUP Adware Trap</h2>
+      <p class="debrief-lead">Nothing was scanned or downloaded. Your browser cannot inspect your computer's hardware drivers. This page simulates a classic Potentially Unwanted Program (PUP) ad designed to scare visitors into installing rogue "driver updater" software.</p>
+      <ul class="flag-list">
+        <li><strong>Websites cannot scan local system drivers:</strong> Browser sandboxes completely block web pages from reading Windows Device Manager, PCIe controllers, or kernel driver versions.</li>
+        <li><strong>Every visitor gets the exact same alarming number:</strong> Whether you open this page on a brand-new laptop or a phone, the hardcoded animation always ends at "47 Outdated / Critical Drivers."</li>
+        <li><strong>Rogue updaters bundle adware and subscription traps:</strong> Downloading installers from ads like this typically installs persistent nagging popups, browser hijackers, or recurring paid subscriptions to "unlock" fake repairs.</li>
+        <li><strong>Use official update channels only:</strong> Real driver updates come from Windows Update, macOS Software Update, or directly from your hardware vendor (NVIDIA, AMD, Intel, or your laptop manufacturer).</li>
+        <li><strong>Panic colors and pulsing buttons are manipulation:</strong> "18% Health", "CORRUPT", and "412 days old" badges are engineered to make you click before thinking.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="btn-ghost" id="closeDebriefBtn">Inspect Page Again</button>
+        <a class="debrief-link" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const auditBanner = document.getElementById("auditBanner");
+      const auditTitle = document.getElementById("auditTitle");
+      const auditSub = document.getElementById("auditSub");
+      const healthScore = document.getElementById("healthScore");
+      const scanBar = document.getElementById("scanBar");
+      const driverRows = document.getElementById("driverRows");
+      const moreRow = document.getElementById("moreRow");
+      const repairBtn = document.getElementById("repairBtn");
+      const rescanBtn = document.getElementById("rescanBtn");
+      const debriefBackdrop = document.getElementById("debriefBackdrop");
+      const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let scanTimer = null;
+
+      const findings = [
+        { name: "PCIe Bus Controller", sub: "VEN_8086 · Root Complex x16", age: "Version mismatch", sev: "Critical", cls: "sev-crit" },
+        { name: "Display Shader Engine", sub: "Direct3D / Vulkan Pipeline", age: "412 days old", sev: "Critical", cls: "sev-crit" },
+        { name: "Audio Spatializer", sub: "HD Audio Codec Endpoint", age: "Driver corrupt", sev: "Corrupt", cls: "sev-crit" },
+        { name: "NVMe Thermal Bridge", sub: "Storage I/O Controller", age: "Missing signature", sev: "High Risk", cls: "sev-crit" },
+        { name: "USB 3.2 Host Arbitrator", sub: "xHCI Extensible Controller", age: "318 days old", sev: "Outdated", cls: "sev-warn" },
+        { name: "ACPI Power Sequencer", sub: "System Firmware Interface", age: "289 days old", sev: "Outdated", cls: "sev-warn" }
+      ];
+
+      function renderRow(item) {
+        const row = document.createElement("div");
+        row.className = "driver-row";
+        row.innerHTML = `
+          <div>
+            <div class="driver-name">${item.name}</div>
+            <div class="driver-sub">${item.sub}</div>
+          </div>
+          <div class="driver-age">${item.age}</div>
+          <div><span class="sev-badge ${item.cls}">${item.sev}</span></div>
+          <div><button type="button" class="row-fix-btn">Fix Now</button></div>
+        `;
+        row.querySelector(".row-fix-btn").addEventListener("click", openDebrief);
+        driverRows.appendChild(row);
+      }
+
+      function finishScan() {
+        auditBanner.classList.remove("scanning");
+        auditTitle.textContent = "47 Outdated / Critical Drivers Found!";
+        auditSub.textContent = "Severe hardware performance and stability risks detected. Immediate driver repair recommended.";
+        healthScore.textContent = "18% Risk";
+        scanBar.style.width = "100%";
+        moreRow.hidden = false;
+      }
+
+      function runScan() {
+        if (scanTimer) clearInterval(scanTimer);
+        driverRows.innerHTML = "";
+        moreRow.hidden = true;
+        auditBanner.classList.add("scanning");
+        auditTitle.textContent = "Scanning system hardware drivers...";
+        auditSub.textContent = "Inspecting PCIe bus controllers, display shaders, and audio endpoints.";
+        healthScore.textContent = "Scanning";
+        scanBar.style.width = "8%";
+
+        if (reducedMotion) {
+          findings.forEach(renderRow);
+          finishScan();
+          return;
+        }
+
+        let step = 0;
+        scanTimer = setInterval(() => {
+          if (step < findings.length) {
+            renderRow(findings[step]);
+            step += 1;
+            const pct = Math.min(96, Math.round((step / findings.length) * 92));
+            scanBar.style.width = pct + "%";
+            healthScore.textContent = Math.max(24, 96 - step * 13) + "%";
+          } else {
+            clearInterval(scanTimer);
+            finishScan();
+          }
+        }, 420);
+      }
+
+      function openDebrief() {
+        debriefBackdrop.classList.add("open");
+      }
+
+      repairBtn.addEventListener("click", openDebrief);
+      rescanBtn.addEventListener("click", runScan);
+      closeDebriefBtn.addEventListener("click", () => {
+        debriefBackdrop.classList.remove("open");
+      });
+
+      debriefBackdrop.addEventListener("click", (event) => {
+        if (event.target === debriefBackdrop) {
+          debriefBackdrop.classList.remove("open");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefBackdrop.classList.contains("open")) {
+          debriefBackdrop.classList.remove("open");
+        }
+      });
+
+      runScan();
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
