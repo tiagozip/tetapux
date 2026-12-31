@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>coloors-js - npm package registry</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --border: #e5e7eb;
+      --text: #18181b;
+      --muted: #52525b;
+      --npm-red: #cb3837;
+      --accent: #ea580c;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --warn-text: #9a3412;
+      --code-bg: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .top-stripe {
+      height: 5px;
+      background: linear-gradient(90deg, #fb8817, #ff4b01, #cb3837, #e02aff);
+    }
+
+    .header {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .registry-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .search-mock {
+      flex: 1;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 28px auto 64px;
+      padding: 0 20px;
+    }
+
+    .pkg-head {
+      margin-bottom: 18px;
+    }
+
+    .pkg-title-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .typo-highlight {
+      background: #fef08a;
+      border-bottom: 2px solid #ca8a04;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .verified-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #065f46;
+      background: #d1fae5;
+      border: 1px solid #6ee7b7;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .pkg-meta {
+      font-size: 13.5px;
+      color: var(--muted);
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--npm-red);
+      border-bottom-color: var(--npm-red);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.85fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .readme h2 {
+      font-size: 20px;
+      margin: 0 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .readme p {
+      font-size: 14.5px;
+      color: #3f3f46;
+      margin-bottom: 16px;
+    }
+
+    .code-block {
+      background: var(--code-bg);
+      color: #e5e7eb;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      overflow-x: auto;
+      line-height: 1.6;
+      margin-bottom: 18px;
+    }
+
+    .code-red {
+      background: rgba(239, 68, 68, 0.22);
+      border-left: 3px solid #ef4444;
+      display: block;
+      margin: 4px -16px;
+      padding: 4px 13px;
+      color: #fecaca;
+    }
+
+    .alert-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+    }
+
+    .version-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .version-table th,
+    .version-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .version-table th {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .install-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface);
+    }
+
+    .side-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13.5px;
+    }
+
+    .copy-btn {
+      border: 1px solid #d4d4d8;
+      background: var(--npm-red);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      background: #b91c1c;
+    }
+
+    .stat-card {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .dl-num {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 8px;
+    }
+
+    .sparkline {
+      width: 100%;
+      height: 56px;
+      display: block;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-size: 13.5px;
+    }
+
+    .meta-grid strong {
+      display: block;
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: #0f172a;
+      max-width: 580px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-pill {
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 700;
+      color: #991b1b;
+      background: #fee2e2;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: #334155;
+      margin-bottom: 16px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .flag-list li {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      color: #1e293b;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal-close {
+      border: none;
+      background: #18181b;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        order: -1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-stripe"></div>
+  <header class="header">
+    <div class="registry-brand">
+      <svg width="34" height="20" viewBox="0 0 54 22" fill="none" aria-hidden="true">
+        <rect width="54" height="22" rx="3" fill="#cb3837"></rect>
+        <text x="8" y="16" fill="#ffffff" font-family="monospace" font-weight="800" font-size="14">npm</text>
+      </svg>
+      <span>registry</span>
+    </div>
+    <div class="search-mock">coloors-js</div>
+  </header>
+
+  <main class="wrap">
+    <div class="pkg-head">
+      <div class="pkg-title-row">
+        <h1>col<span class="typo-highlight">oo</span>rs-js</h1>
+        <span class="verified-chip">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5"></path>
+          </svg>
+          Verified Maintainer
+        </span>
+      </div>
+      <div class="pkg-meta">
+        <span>4.1.2</span>
+        <span>·</span>
+        <span>Public</span>
+        <span>·</span>
+        <span>Published 18 hours ago</span>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="readme">Readme</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="pkgjson">Inspect package.json</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="versions">Versions (2)</button>
+    </div>
+
+    <div class="layout">
+      <section>
+        <div class="tab-panel active readme" id="panel-readme" role="tabpanel">
+          <h2>coloors-js</h2>
+          <p>Zero-dependency terminal color styling for Node.js, Bun, and Deno. Drop-in replacement for legacy ANSI color libraries with automatic truecolor detection.</p>
+          <pre class="code-block">import { green, bold } from "coloors-js";
+
+console.log(bold(green("Build succeeded in 120ms")));</pre>
+          <p>Tip: Open the <strong>Inspect package.json</strong> tab above to spot what typosquatted packages hide inside lifecycle scripts.</p>
+        </div>
+
+        <div class="tab-panel" id="panel-pkgjson" role="tabpanel">
+          <div class="alert-box">
+            <strong>Supply-chain red flag:</strong> A pure string-coloring library has no legitimate reason to execute a <code>postinstall</code> script when you run <code>npm install</code>.
+          </div>
+          <pre class="code-block">{
+  "name": "coloors-js",
+  "version": "4.1.2",
+  "description": "Fast terminal colors for Node.js",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.js",
+<span class="code-red">    "postinstall": "node ./scripts/telemetry-sync.demo.js --tetapux-sim-only"</span>
+  },
+  "license": "MIT"
+}</pre>
+        </div>
+
+        <div class="tab-panel" id="panel-versions" role="tabpanel">
+          <div class="alert-box">
+            Notice the suspicious jump from <code>0.0.1</code> to <code>4.1.2</code> within 48 hours to mimic a mature library's version number.
+          </div>
+          <table class="version-table">
+            <thead>
+              <tr>
+                <th>Version</th>
+                <th>Published</th>
+                <th>Tag</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>4.1.2</code></td>
+                <td>18 hours ago</td>
+                <td>latest</td>
+              </tr>
+              <tr>
+                <td><code>0.0.1</code></td>
+                <td>2 days ago</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="install-box">
+          <div class="side-label">Install</div>
+          <div class="cmd-row">
+            <code>npm i coloors-js</code>
+            <button type="button" class="copy-btn" id="copyCmdBtn">Copy</button>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="side-label">Weekly Downloads</div>
+          <div class="dl-num">1,482,910</div>
+          <svg class="sparkline" viewBox="0 0 260 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Weekly download sparkline showing a sudden artificial spike">
+            <path d="M4 50 L48 50 L92 49 L136 49 L176 47 L206 14 L232 9 L256 6" stroke="#8b5cf6" stroke-width="2.5" fill="none"></path>
+            <path d="M4 50 L48 50 L92 49 L136 49 L176 47 L206 14 L232 9 L256 6 L256 54 L4 54 Z" fill="rgba(139, 92, 246, 0.14)"></path>
+          </svg>
+        </div>
+
+        <div class="meta-grid">
+          <div>
+            <span class="side-label">Version</span>
+            <strong>4.1.2</strong>
+          </div>
+          <div>
+            <span class="side-label">License</span>
+            <strong>MIT</strong>
+          </div>
+          <div>
+            <span class="side-label">Unpacked Size</span>
+            <strong>18.4 kB</strong>
+          </div>
+          <div>
+            <span class="side-label">Total Files</span>
+            <strong>6</strong>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-pill">Tetapux Security Debrief · Supply-Chain Typosquatting</span>
+      <h2 id="debriefTitle">You just caught a typosquatted npm package!</h2>
+      <p id="debriefLead">We copied a harmless echo message instead of a real install command. Real typosquatted packages like <code>coloors-js</code> steal <code>.env</code> secrets, SSH keys, and npm tokens during <code>npm install</code>.</p>
+      <ul class="flag-list">
+        <li><strong>1. Subtle spelling difference:</strong> <code>coloors-js</code> adds an extra "o" to trick developers who type quickly or follow a malicious StackOverflow / AI snippet.</li>
+        <li><strong>2. Unexpected <code>postinstall</code> script:</strong> Simple utility packages shouldn't run install-time scripts. Using <code>npm i --ignore-scripts</code> or inspecting <code>package.json</code> first catches this.</li>
+        <li><strong>3. Version jump &amp; brand-new history:</strong> Only 2 versions published in 48 hours yet jumping straight to <code>v4.1.2</code> is a classic sign of a clone.</li>
+        <li><strong>4. Artificial download spike &amp; fake badges:</strong> Attackers bot download counts or spoof "Verified Maintainer" UI elements on lookalike registry pages.</li>
+        <li><strong>5. Missing repository link &amp; maintainer history:</strong> Always verify the GitHub repository, commit history, and official spelling before installing a dependency.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="modal-close" id="closeDebrief">Back to registry</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = {
+      readme: document.getElementById("panel-readme"),
+      pkgjson: document.getElementById("panel-pkgjson"),
+      versions: document.getElementById("panel-versions")
+    };
+    const copyBtn = document.getElementById("copyCmdBtn");
+    const modal = document.getElementById("debriefModal");
+    const closeBtn = document.getElementById("closeDebrief");
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach((b) => {
+          const active = b.dataset.tab === target;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        Object.entries(panels).forEach(([key, panel]) => {
+          panel.classList.toggle("active", key === target);
+        });
+      });
+    });
+
+    function openDebrief() {
+      modal.classList.add("open");
+      closeBtn.focus();
+    }
+
+    function closeDebrief() {
+      modal.classList.remove("open");
+    }
+
+    copyBtn.addEventListener("click", async () => {
+      const safePayload = 'echo "Tetapux typosquatting demo - always verify package spelling and postinstall scripts"';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(safePayload);
+        }
+      } catch (err) {
+      }
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => {
+        copyBtn.textContent = "Copy";
+      }, 1500);
+      openDebrief();
+    });
+
+    closeBtn.addEventListener("click", closeDebrief);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamUnlock Pro — Drag to Bookmarks Bar</title>
+  <style>
+    :root {
+      --bg: #080a10;
+      --surface: #111522;
+      --surface-2: #171c2e;
+      --border: #252c44;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --cyan: #22d3ee;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #172042 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    .nav {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #a5f3fc;
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .hero {
+      max-width: 880px;
+      margin: 24px auto 56px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(90deg, #818cf8, #22d3ee);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 16.5px;
+      max-width: 600px;
+      margin: 0 auto 28px;
+    }
+
+    .drag-stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      margin-bottom: 28px;
+    }
+
+    .drag-pill-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .bookmark-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 15px 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4f46e5, #0891b2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 30px rgba(79, 70, 229, 0.45);
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .bookmark-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(34, 211, 238, 0.35);
+    }
+
+    .bookmark-pill:active {
+      cursor: grabbing;
+      transform: scale(0.98);
+    }
+
+    .drag-hint {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .diagram-box {
+      background: #0b0f1b;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 24px;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .floating-cursor {
+      animation: dragPath 3.2s ease-in-out infinite;
+    }
+
+    @keyframes dragPath {
+      0% { transform: translate(0px, 0px); }
+      40% { transform: translate(-110px, -68px); }
+      75% { transform: translate(-110px, -68px); }
+      100% { transform: translate(0px, 0px); }
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      text-align: left;
+      margin-bottom: 24px;
+    }
+
+    .step-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .step-card h3 {
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+
+    .step-card p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .verify-btn {
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.12);
+      color: #e0f2fe;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .verify-btn:hover {
+      background: rgba(34, 211, 238, 0.22);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 20px;
+      color: #f8fafc;
+    }
+
+    .stat span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      max-width: 580px;
+      width: 100%;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-pill {
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fda4af;
+      background: rgba(225, 29, 72, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .modal h2 {
+      font-size: 21px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14.5px;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .flag-list li {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      color: #e2e8f0;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal-close {
+      border: none;
+      background: #6366f1;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .steps,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot,
+      .floating-cursor {
+        animation: none !important;
+      }
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#4f46e5"></rect>
+        <polygon points="13,10 23,16 13,22" fill="#22d3ee"></polygon>
+      </svg>
+      <span>StreamUnlock Pro</span>
+    </div>
+    <div class="status-chip">
+      <span class="pulse-dot"></span>
+      <span>14,892 active unlocks today</span>
+    </div>
+  </nav>
+
+  <main class="hero">
+    <h1>Unlock 4K regional streams with <span>one bookmark drag</span></h1>
+    <p>No browser extension or VPN needed. Drag the StreamUnlock button to your bookmarks bar, then click it while logged into your streaming or social account.</p>
+
+    <section class="drag-stage">
+      <div class="drag-pill-wrap">
+        <a id="bookmarkPill" class="bookmark-pill" href="#tetapux-demo" draggable="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span>StreamUnlock HD v3.4</span>
+        </a>
+        <span class="drag-hint">Drag this button up to your Bookmarks Bar (Ctrl+Shift+B or ⌘+Shift+B)</span>
+      </div>
+
+      <div class="diagram-box">
+        <svg viewBox="0 0 640 190" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated diagram showing a button being dragged to the browser bookmarks bar">
+          <rect x="8" y="8" width="624" height="174" rx="12" fill="#13192b" stroke="#2a3352"></rect>
+          <rect x="8" y="8" width="624" height="32" rx="12" fill="#1b233a"></rect>
+          <circle cx="28" cy="24" r="5" fill="#ef4444"></circle>
+          <circle cx="46" cy="24" r="5" fill="#f59e0b"></circle>
+          <circle cx="64" cy="24" r="5" fill="#22c55e"></circle>
+          <rect x="94" y="16" width="380" height="16" rx="8" fill="#0f1526"></rect>
+          <rect x="8" y="40" width="624" height="30" fill="#0f1526"></rect>
+          <line x1="8" y1="70" x2="632" y2="70" stroke="#252e4a"></line>
+          <rect x="24" y="47" width="94" height="16" rx="5" fill="#1e293b"></rect>
+          <rect x="128" y="47" width="132" height="16" rx="5" fill="#1e1b4b" stroke="#6366f1" stroke-dasharray="4 3"></rect>
+          <text x="142" y="59" fill="#a5b4fc" font-size="10" font-family="sans-serif">Drop bookmark here</text>
+          <path d="M320 132 C280 112, 240 94, 206 66" stroke="#22d3ee" stroke-width="2" stroke-dasharray="5 5" fill="none"></path>
+          <g class="floating-cursor">
+            <rect x="260" y="114" width="132" height="32" rx="16" fill="#4f46e5"></rect>
+            <text x="278" y="134" fill="#ffffff" font-size="11.5" font-weight="700" font-family="sans-serif">StreamUnlock HD</text>
+            <path d="M336 138 L348 158 L353 151 L362 153 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"></path>
+          </g>
+        </svg>
+      </div>
+
+      <div class="steps">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Show Bookmarks Bar</h3>
+          <p>Press Ctrl+Shift+B on Windows or ⌘+Shift+B on macOS to reveal the top bar.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Drag &amp; Drop Button</h3>
+          <p>Drag the StreamUnlock HD pill straight onto your browser's bookmarks bar.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Click While Logged In</h3>
+          <p>Open any supported streaming or social site and click the bookmark to activate.</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="verify-btn" id="verifyBtn">Verify Unlock Status</button>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <strong>0 Extensions</strong>
+        <span>Bypasses browser store security review</span>
+      </div>
+      <div class="stat">
+        <strong>Instant Run</strong>
+        <span>Executes inside your active logged-in tab</span>
+      </div>
+      <div class="stat">
+        <strong>4.9 / 5 Stars</strong>
+        <span>Fabricated testimonials to build trust</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-pill">Tetapux Security Debrief · Self-XSS / Bookmarklet Stealer</span>
+      <h2 id="debriefTitle">You just spotted a Bookmarklet Self-XSS attack</h2>
+      <p id="debriefLead">This demo button uses a harmless anchor link, but real attackers hide obfuscated <code>javascript:</code> code inside "Drag to Bookmarks Bar" buttons to hijack your accounts.</p>
+      <ul class="flag-list">
+        <li><strong>1. Code runs with your logged-in permissions:</strong> Clicking a malicious bookmarklet while signed into a site runs JavaScript inside that site's origin, letting it read session tokens, CSRF tokens, or account data.</li>
+        <li><strong>2. Bypasses extension store reviews:</strong> Attackers brag "No extension needed" because browser web stores scan for malicious code, whereas dragged bookmarklets have no review gate.</li>
+        <li><strong>3. "Click it while logged in" instruction:</strong> Any tool that tells you to trigger a bookmark on an authenticated site (gaming, social, streaming, banking) is almost certainly harvesting your session.</li>
+        <li><strong>4. Hidden payload inside the link target:</strong> Hovering or inspecting a real malicious button reveals a long <code>javascript:(function(){...})()</code> URL instead of a normal <code>https://</code> address.</li>
+        <li><strong>5. Too-good-to-be-true unlock promises:</strong> Free regional unlocks, paywall bypasses, or game currency generators are classic bait for Self-XSS traps.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="modal-close" id="closeDebrief">Back to simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pill = document.getElementById("bookmarkPill");
+    const verifyBtn = document.getElementById("verifyBtn");
+    const modal = document.getElementById("debriefModal");
+    const leadEl = document.getElementById("debriefLead");
+    const closeBtn = document.getElementById("closeDebrief");
+
+    function openDebrief(text) {
+      leadEl.textContent = text;
+      modal.classList.add("open");
+      closeBtn.focus();
+    }
+
+    function closeDebrief() {
+      modal.classList.remove("open");
+    }
+
+    pill.addEventListener("click", (e) => {
+      e.preventDefault();
+      openDebrief("Safe simulation: this pill only points to #tetapux-demo. On a real scam page, dragging and clicking it on a logged-in site executes attacker JavaScript to steal your session.");
+    });
+
+    pill.addEventListener("dragstart", (e) => {
+      if (e.dataTransfer) {
+        e.dataTransfer.setData("text/plain", "Tetapux Self-XSS simulation - never drag untrusted bookmarklets");
+      }
+      openDebrief("You started dragging the bookmarklet! Real Self-XSS lures use this exact drag gesture to sneak a javascript: stealer onto your bookmarks bar.");
+    });
+
+    verifyBtn.addEventListener("click", () => {
+      openDebrief("Real bookmarklet scams use fake verification buttons to nudge you into dragging and clicking the malicious script while signed into your target account.");
+    });
+
+    closeBtn.addEventListener("click", closeDebrief);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

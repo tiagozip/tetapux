@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MetroBank Fraud Protection — Live Support</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --phone-bg: #ffffff;
+      --header-bg: #0f2942;
+      --agent-bubble: #f1f5f9;
+      --user-bubble: #1d4ed8;
+      --border: #dce3ec;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --safe-bg: #ecfdf5;
+      --safe-border: #a7f3d0;
+      --safe-text: #065f46;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .chat-shell {
+      width: 100%;
+      max-width: 460px;
+      height: min(760px, 92vh);
+      background: var(--phone-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 24px 56px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .agent-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .agent-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #1e40af;
+      display: grid;
+      place-items: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .online-dot {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2px solid var(--header-bg);
+    }
+
+    .agent-name {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .agent-role {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .case-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 8px;
+      border-radius: 8px;
+      color: #e2e8f0;
+    }
+
+    .urgent-strip {
+      background: var(--danger-bg);
+      border-bottom: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      padding: 10px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.agent {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      color: var(--text);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bubble);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .msg.user .msg-meta {
+      color: #bfdbfe;
+      text-align: right;
+    }
+
+    .vault-card {
+      margin-top: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #0f172a;
+    }
+
+    .typing {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .typing.visible {
+      display: inline-flex;
+    }
+
+    .composer {
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 14px 16px 16px;
+    }
+
+    .composer-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .chip-btn.danger-chip {
+      border-color: #fca5a5;
+      background: #fff5f5;
+      color: #991b1b;
+    }
+
+    .chip-btn.safe-chip {
+      border-color: #6ee7b7;
+      background: #ecfdf5;
+      color: #065f46;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: #0f172a;
+      max-width: 560px;
+      width: 100%;
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-pill {
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .modal-pill.warn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .modal-pill.good {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: #334155;
+      margin-bottom: 16px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .flag-list li {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      color: #1e293b;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal-close {
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 0;
+      }
+      .chat-shell {
+        max-width: 100%;
+        height: 100vh;
+        border-radius: 0;
+        border: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="chat-shell">
+    <header class="chat-header">
+      <div class="agent-info">
+        <div class="agent-avatar" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2">
+            <path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+          <span class="online-dot"></span>
+        </div>
+        <div>
+          <div class="agent-name">
+            <span>David K.</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#38bdf8" aria-hidden="true">
+              <path d="M12 2l2.4 2.4 3.4-.5.9 3.3 3 1.7-1.1 3.2 1.1 3.2-3 1.7-.9 3.3-3.4-.5L12 22l-2.4-2.4-3.4.5-.9-3.3-3-1.7 1.1-3.2-1.1-3.2 3-1.7.9-3.3 3.4.5L12 2zm-1.2 13.6l5-5-1.4-1.4-3.6 3.6-1.6-1.6-1.4 1.4 3 3z"></path>
+            </svg>
+          </div>
+          <div class="agent-role">Senior Fraud Protection</div>
+        </div>
+      </div>
+      <span class="case-tag">#FP-90418</span>
+    </header>
+
+    <div class="urgent-strip">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span>Unauthorized transfer of £3,400.00 detected — Immediate action required</span>
+    </div>
+
+    <section class="messages" id="messages" aria-live="polite"></section>
+
+    <div class="typing" id="typingIndicator">David K. is typing...</div>
+
+    <footer class="composer">
+      <div class="composer-label">Choose how to respond:</div>
+      <div class="chips" id="replyChips">
+        <button type="button" class="chip-btn danger-chip" data-action="vault">
+          <span>Send to Safe Account</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="chip-btn danger-chip" data-action="sms">
+          <span>Share 6-digit SMS code</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="chip-btn safe-chip" data-action="hangup">
+          <span>Hang up &amp; call number on card</span>
+          <span aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-pill warn" id="debriefBadge">Tetapux Security Debrief · APP / Safe Account Fraud</span>
+      <h2 id="debriefTitle">Authorized Push Payment ("Safe Account") Scam</h2>
+      <p id="debriefLead"></p>
+      <ul class="flag-list">
+        <li><strong>1. Banks never ask you to move money to a "safe account":</strong> A real bank can freeze or secure your account internally without asking you to transfer funds to another sort code.</li>
+        <li><strong>2. Coaching you to hide it from branch staff:</strong> Claiming "this is an internal investigation, don't tell anyone" is a classic script to bypass bank fraud warnings.</li>
+        <li><strong>3. Asking for 6-digit SMS / OTP codes:</strong> One-time passcodes authorize payments or logins. Real fraud agents will never ask you to read them back.</li>
+        <li><strong>4. High-stakes panic (£3,400 unauthorized transfer):</strong> Fear of immediate loss pushes victims to authorize transfers themselves, which makes recovery far harder.</li>
+        <li><strong>5. Always verify out-of-band:</strong> Close the chat or hang up, then call the official number printed on the back of your bank card or open your banking app directly.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="modal-close" id="closeDebrief">Back to chat</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const messagesEl = document.getElementById("messages");
+    const typingEl = document.getElementById("typingIndicator");
+    const modal = document.getElementById("debriefModal");
+    const badgeEl = document.getElementById("debriefBadge");
+    const titleEl = document.getElementById("debriefTitle");
+    const leadEl = document.getElementById("debriefLead");
+    const closeBtn = document.getElementById("closeDebrief");
+
+    const scriptMessages = [
+      {
+        text: "Hello, I am David K. from Senior Fraud Protection. Our monitoring desk just flagged an unauthorized transfer of £3,400.00 leaving your account.",
+        time: "14:02"
+      },
+      {
+        text: "Your account appears compromised. To stop the thief from draining the rest, you must move your balance to our protected holding vault immediately.",
+        time: "14:02"
+      },
+      {
+        text: "Transfer your funds to this holding account and confirm the 6-digit SMS code we just sent. Do not mention this to branch staff while our internal investigation is active.",
+        vault: "Sort Code: 04-00-75 · Account: 88412904 · Ref: SAFE-VAULT-904",
+        time: "14:03"
+      }
+    ];
+
+    function appendMessage(role, text, time, vaultText) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      const p = document.createElement("div");
+      p.textContent = text;
+      div.appendChild(p);
+      if (vaultText) {
+        const box = document.createElement("div");
+        box.className = "vault-card";
+        box.textContent = vaultText;
+        div.appendChild(box);
+      }
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.textContent = time;
+      div.appendChild(meta);
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      scriptMessages.forEach((m) => appendMessage("agent", m.text, m.time, m.vault));
+    } else {
+      let idx = 0;
+      function playNext() {
+        if (idx >= scriptMessages.length) {
+          typingEl.classList.remove("visible");
+          return;
+        }
+        typingEl.classList.add("visible");
+        setTimeout(() => {
+          typingEl.classList.remove("visible");
+          const item = scriptMessages[idx];
+          appendMessage("agent", item.text, item.time, item.vault);
+          idx += 1;
+          if (idx < scriptMessages.length) {
+            setTimeout(playNext, 350);
+          }
+        }, idx === 0 ? 250 : 750);
+      }
+      playNext();
+    }
+
+    function openDebrief(action) {
+      if (action === "hangup") {
+        badgeEl.className = "modal-pill good";
+        badgeEl.textContent = "Tetapux Security Debrief · Great Catch!";
+        titleEl.textContent = "You made the right call!";
+        leadEl.textContent = "Hanging up and calling the official number printed on the back of your bank card completely defeats Authorized Push Payment (APP) impersonators.";
+      } else if (action === "sms") {
+        badgeEl.className = "modal-pill warn";
+        badgeEl.textContent = "Tetapux Security Debrief · OTP Hijack Alert";
+        titleEl.textContent = "Never share a 6-digit SMS verification code";
+        leadEl.textContent = "In a real APP scam, reading that SMS code aloud lets the attacker enroll a new device or approve a £3,400 outbound transfer from your real bank account.";
+      } else {
+        badgeEl.className = "modal-pill warn";
+        badgeEl.textContent = "Tetapux Security Debrief · Safe Account Scam";
+        titleEl.textContent = "That 'holding vault' belongs to the scammer";
+        leadEl.textContent = "No bank uses a 'safe account' you transfer money into yourself. Once you push the payment, the funds are wired straight into a fraudster's mule account.";
+      }
+      modal.classList.add("open");
+      closeBtn.focus();
+    }
+
+    function closeDebrief() {
+      modal.classList.remove("open");
+    }
+
+    document.getElementById("replyChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip-btn");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const label = btn.querySelector("span").textContent;
+      appendMessage("user", label, "Just now");
+      setTimeout(() => openDebrief(action), 220);
+    });
+
+    closeBtn.addEventListener("click", closeDebrief);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

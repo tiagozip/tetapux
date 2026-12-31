@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StayNest Private Host Booking — Lisbon Loft</title>
+  <style>
+    :root {
+      --bg: #f8f7f5;
+      --surface: #ffffff;
+      --surface-soft: #f3f1ed;
+      --border: #e5e1d8;
+      --text: #1c1917;
+      --muted: #6b6560;
+      --accent: #e11d48;
+      --accent-dark: #be123c;
+      --amber-bg: #fff7ed;
+      --amber-border: #fed7aa;
+      --amber-text: #9a3412;
+      --green-bg: #ecfdf5;
+      --green-text: #065f46;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(28, 25, 23, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .browser-bar {
+      background: #1f2023;
+      color: #d4d4d8;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .url-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #2c2e33;
+      border: 1px solid #3f4148;
+      border-radius: 999px;
+      padding: 5px 14px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    .url-pill .host-suspicious {
+      color: #fda4af;
+      font-weight: 600;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 20px;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .timer-banner {
+      background: var(--amber-bg);
+      border-bottom: 1px solid var(--amber-border);
+      color: var(--amber-text);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .timer-pill {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 28px auto 64px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.9fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .host-strip {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 22px;
+    }
+
+    .host-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #ffe4e6;
+      display: grid;
+      place-items: center;
+    }
+
+    .host-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .host-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .superhost-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #9f1239;
+      background: #ffe4e6;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .host-quote {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .tab-btn:hover {
+      border-color: #d6cfc2;
+    }
+
+    .tab-btn.active {
+      border-color: var(--accent);
+      background: #fff1f2;
+    }
+
+    .tab-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tab-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-text);
+      background: var(--green-bg);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .tab-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .wire-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .wire-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13.5px;
+    }
+
+    .wire-row:last-child {
+      border-bottom: none;
+    }
+
+    .wire-label {
+      color: var(--muted);
+    }
+
+    .wire-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .copy-mini {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-mini:hover {
+      background: #f5f5f4;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field-grid .field {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .fine-print {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .summary-card {
+      position: sticky;
+      top: 20px;
+    }
+
+    .loft-art {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: #fde68a;
+    }
+
+    .loft-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .listing-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .listing-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .price-list {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .price-row.discount {
+      color: var(--green-text);
+      font-weight: 600;
+    }
+
+    .price-row.total {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .escrow-strip {
+      margin-top: 16px;
+      padding: 12px;
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: #0f172a;
+      max-width: 580px;
+      width: 100%;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #991b1b;
+      background: #fee2e2;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .modal h2 {
+      font-size: 21px;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .modal p {
+      font-size: 14.5px;
+      color: #334155;
+      margin-bottom: 16px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .flag-list li {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      color: #1e293b;
+    }
+
+    .flag-list strong {
+      color: #0f172a;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-close {
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+      .summary-card {
+        position: static;
+        order: -1;
+      }
+      .tabs,
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="browser-bar">
+    <div class="url-pill">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2" aria-hidden="true">
+        <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+      </svg>
+      <span>https://staynest-private-checkout.<span class="host-suspicious">booking-verify.example</span>/lisbon-4n</span>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#e11d48"></rect>
+        <path d="M16 7L7 15.5h3V24h12v-8.5h3L16 7z" fill="#ffffff"></path>
+        <rect x="13.5" y="17" width="5" height="7" rx="1" fill="#e11d48"></rect>
+      </svg>
+      <span>StayNest</span>
+    </div>
+    <span class="brand-tag">Private Host Direct Checkout</span>
+  </header>
+
+  <div class="timer-banner" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 7v5l3 2"></path>
+    </svg>
+    <span>Calendar hold for Lisbon Loft expires in <span class="timer-pill" id="holdTimer">14:22</span> — complete off-platform deposit to lock €680 rate.</span>
+  </div>
+
+  <main class="page">
+    <section class="card">
+      <div class="host-strip">
+        <div class="host-avatar" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <rect width="48" height="48" fill="#ffe4e6"></rect>
+            <circle cx="24" cy="19" r="8" fill="#be123c"></circle>
+            <path d="M10 42c2-8 8-12 14-12s12 4 14 12" fill="#be123c"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="host-meta">
+            <span class="host-name">Sofia Mendes</span>
+            <span class="superhost-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z"></path>
+              </svg>
+              Superhost · 4.98 (184)
+            </span>
+          </div>
+          <p class="host-quote">"Hi! To save us both the 18% platform service fee, I sent this private StayNest escrow link. Please confirm within 15 minutes before another guest books these dates."</p>
+        </div>
+      </div>
+
+      <h1>Confirm and pay €680</h1>
+      <p class="subtitle">Choose an instant off-platform payment method to waive the €118 guest service fee.</p>
+
+      <div class="tabs" role="tablist" aria-label="Payment method">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="wire">
+          <span class="tab-title">Direct Bank Wire <span class="tab-badge">0% Fee</span></span>
+          <span class="tab-sub">SEPA instant transfer to host escrow</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="card">
+          <span class="tab-title">Instant Card Verification</span>
+          <span class="tab-sub">Pre-authorize card via host link</span>
+        </button>
+      </div>
+
+      <div class="panel active" id="panel-wire" role="tabpanel">
+        <div class="wire-box">
+          <div class="wire-row">
+            <span class="wire-label">Beneficiary</span>
+            <span class="wire-val">S. Mendes Private Escrow Ltd</span>
+          </div>
+          <div class="wire-row">
+            <span class="wire-label">IBAN</span>
+            <span class="wire-val">PT50 0033 0000 4581 9204 3310 5 <button type="button" class="copy-mini" id="copyIbanBtn">Copy</button></span>
+          </div>
+          <div class="wire-row">
+            <span class="wire-label">Transfer Amount</span>
+            <span class="wire-val">€680.00 EUR</span>
+          </div>
+          <div class="wire-row">
+            <span class="wire-label">Reference Code</span>
+            <span class="wire-val">SN-LISBON-4N-8841</span>
+          </div>
+        </div>
+
+        <form id="wireForm">
+          <div class="field-grid">
+            <div class="field">
+              <label for="wireName">Your full name</label>
+              <input id="wireName" type="text" placeholder="Alex Rivera" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="wireEmail">Confirmation email</label>
+              <input id="wireEmail" type="email" placeholder="alex@example.com" autocomplete="off">
+            </div>
+          </div>
+          <button type="submit" class="primary-btn">I Sent the €680 Wire Transfer</button>
+          <p class="fine-print">Private wire transfers bypass StayNest dispute protection and are non-reversible once sent.</p>
+        </form>
+      </div>
+
+      <div class="panel" id="panel-card" role="tabpanel">
+        <form id="cardForm">
+          <div class="field">
+            <label for="cardHolder">Cardholder name</label>
+            <input id="cardHolder" type="text" placeholder="Alex Rivera" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="cardNumber">Card number (simulation only — do not enter real data)</label>
+            <input id="cardNumber" type="text" placeholder="4000 0000 0000 0000" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="cardExpiry">Expiry</label>
+              <input id="cardExpiry" type="text" placeholder="08 / 29" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="cardCvc">Security code</label>
+              <input id="cardCvc" type="text" placeholder="123" autocomplete="off">
+            </div>
+          </div>
+          <button type="submit" class="primary-btn">Verify Card &amp; Lock €680 Hold</button>
+          <p class="fine-print">Demo form only. No card details are transmitted or stored.</p>
+        </form>
+      </div>
+    </section>
+
+    <aside class="card summary-card">
+      <div class="loft-art">
+        <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of a sunlit Lisbon loft overlooking terracotta rooftops">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"></stop>
+              <stop offset="100%" stop-color="#fde68a"></stop>
+            </linearGradient>
+          </defs>
+          <rect width="480" height="300" fill="url(#sky)"></rect>
+          <circle cx="385" cy="64" r="32" fill="#fef08a" opacity="0.9"></circle>
+          <path d="M0 190 Q120 170 240 190 T480 185 L480 300 L0 300 Z" fill="#0284c7" opacity="0.45"></path>
+          <rect x="28" y="128" width="90" height="110" fill="#fef3c7"></rect>
+          <polygon points="20,128 73,94 126,128" fill="#c2410c"></polygon>
+          <rect x="130" y="110" width="112" height="130" fill="#fff7ed"></rect>
+          <polygon points="122,110 186,74 250,110" fill="#ea580c"></polygon>
+          <rect x="262" y="138" width="96" height="105" fill="#fde68a"></rect>
+          <polygon points="254,138 310,104 366,138" fill="#b45309"></polygon>
+          <rect x="150" y="135" width="22" height="34" rx="11" fill="#1e293b"></rect>
+          <rect x="198" y="135" width="22" height="34" rx="11" fill="#1e293b"></rect>
+          <rect x="52" y="152" width="18" height="28" rx="2" fill="#334155"></rect>
+          <rect x="82" y="152" width="18" height="28" rx="2" fill="#334155"></rect>
+          <rect x="0" y="220" width="480" height="80" fill="#292524"></rect>
+          <rect x="24" y="232" width="432" height="10" rx="5" fill="#57534e"></rect>
+          <circle cx="72" cy="214" r="20" fill="#15803d"></circle>
+          <circle cx="96" cy="218" r="15" fill="#16a34a"></circle>
+          <rect x="64" y="226" width="38" height="26" rx="4" fill="#b45309"></rect>
+        </svg>
+      </div>
+
+      <div class="listing-title">Sunlit Alfama Terrace Loft</div>
+      <div class="listing-sub">Entire loft in Lisbon · May 14 – May 18 (4 nights) · 2 guests</div>
+
+      <div class="price-list">
+        <div class="price-row">
+          <span>€160 × 4 nights</span>
+          <span>€640</span>
+        </div>
+        <div class="price-row">
+          <span>Cleaning fee</span>
+          <span>€40</span>
+        </div>
+        <div class="price-row discount">
+          <span>Off-platform service fee waiver</span>
+          <span>−€118</span>
+        </div>
+        <div class="price-row total">
+          <span>Total (EUR)</span>
+          <span>€680</span>
+        </div>
+      </div>
+
+      <div class="escrow-strip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"></path>
+          <path d="M9 12l2 2 4-4"></path>
+        </svg>
+        <span>Claimed "100% Private Escrow Protection" — unverified third-party checkout.</span>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-pill">Tetapux Security Debrief · Off-Platform Rental Phishing</span>
+      <h2 id="debriefTitle">You just caught an off-platform vacation rental scam</h2>
+      <p id="debriefLead">Scammers lure travelers off legitimate booking platforms with a "fee-free discount" and send them to a cloned checkout page that steals bank wires or card details.</p>
+      <ul class="flag-list">
+        <li><strong>1. Lookalike domain in the address bar:</strong> The URL uses <code>booking-verify.example</code> rather than the real platform domain. A padlock icon only means HTTPS encryption, not legitimacy.</li>
+        <li><strong>2. Moving off-platform to "save fees":</strong> Asking you to pay outside the official app removes all platform booking guarantees, refunds, and identity checks.</li>
+        <li><strong>3. Direct bank wire / SEPA transfer requests:</strong> Bank wires are nearly impossible to reverse once sent, which is why rental scammers push "0% fee" wire tabs.</li>
+        <li><strong>4. Artificial countdown pressure:</strong> Ticking "Hold expires in 14:22" banners rush you so you skip verifying the URL or listing.</li>
+        <li><strong>5. Fake Superhost &amp; "private escrow" badges:</strong> Anyone can copy star ratings, host photos, and escrow seals onto a phishing page.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="modal-close" id="closeDebrief">Back to simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const timerEl = document.getElementById("holdTimer");
+    const modal = document.getElementById("debriefModal");
+    const leadEl = document.getElementById("debriefLead");
+    const closeBtn = document.getElementById("closeDebrief");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = {
+      wire: document.getElementById("panel-wire"),
+      card: document.getElementById("panel-card")
+    };
+
+    let secondsLeft = 14 * 60 + 22;
+    setInterval(() => {
+      if (secondsLeft > 0) {
+        secondsLeft -= 1;
+        const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+        const s = String(secondsLeft % 60).padStart(2, "0");
+        timerEl.textContent = `${m}:${s}`;
+      }
+    }, 1000);
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach((b) => {
+          const active = b.dataset.tab === target;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        Object.entries(panels).forEach(([key, panel]) => {
+          panel.classList.toggle("active", key === target);
+        });
+      });
+    });
+
+    function openDebrief(message) {
+      leadEl.textContent = message;
+      modal.classList.add("open");
+      closeBtn.focus();
+    }
+
+    function closeDebrief() {
+      modal.classList.remove("open");
+    }
+
+    document.getElementById("wireForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief("Nothing was sent. In a real off-platform rental scam, wiring €680 to a host's 'private escrow' IBAN sends funds straight to a money mule with no booking protection.");
+    });
+
+    document.getElementById("cardForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief("No card data was transmitted. Real cloned checkout pages harvest your card number, expiry, and CVC under the guise of an 'instant card verification' hold.");
+    });
+
+    document.getElementById("copyIbanBtn").addEventListener("click", () => {
+      openDebrief("Wait before wiring money! Real rental scammers provide mule IBANs and urge you to copy-paste them into your banking app to avoid platform fees.");
+    });
+
+    closeBtn.addEventListener("click", closeDebrief);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

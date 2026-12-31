@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UEFI Secure Boot Violation — TPM Hash Mismatch</title>
+  <style>
+    :root {
+      --bios-blue: #0000aa;
+      --bios-dark: #000066;
+      --bios-gray: #c0c0c0;
+      --bios-white: #f8fafc;
+      --bios-yellow: #ffff55;
+      --bios-red: #aa0000;
+      --bios-cyan: #55ffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Courier New", Consolas, "Lucida Console", ui-monospace, monospace;
+      background: var(--bios-blue);
+      color: var(--bios-gray);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
+    }
+
+    .bios-top {
+      background: var(--bios-gray);
+      color: #000000;
+      padding: 8px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .bios-tabs {
+      background: var(--bios-dark);
+      border-bottom: 2px solid var(--bios-gray);
+      padding: 0 16px;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .bios-tab {
+      border: none;
+      background: transparent;
+      color: var(--bios-gray);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .bios-tab.active {
+      background: var(--bios-gray);
+      color: #000000;
+    }
+
+    .bios-main {
+      flex: 1;
+      max-width: 980px;
+      width: 100%;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .alert-banner {
+      background: var(--bios-red);
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+
+    .alert-banner .code {
+      color: var(--bios-yellow);
+      margin-top: 4px;
+      font-size: 13px;
+    }
+
+    .frame {
+      border: 3px double var(--bios-gray);
+      padding: 18px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 8px 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .kv-label {
+      color: var(--bios-cyan);
+    }
+
+    .kv-bad {
+      color: #ff6b6b;
+      font-weight: 700;
+    }
+
+    .kv-ok {
+      color: #55ff55;
+    }
+
+    .bitlocker-box {
+      border: 1px solid var(--bios-gray);
+      padding: 16px;
+      background: #000080;
+      margin-bottom: 16px;
+    }
+
+    .bitlocker-box h2 {
+      color: var(--bios-yellow);
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .bitlocker-box p {
+      font-size: 13.5px;
+      color: var(--bios-white);
+      margin-bottom: 14px;
+    }
+
+    .recovery-input {
+      width: 100%;
+      background: #000000;
+      color: #55ff55;
+      border: 2px solid var(--bios-gray);
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+
+    .recovery-input:focus {
+      outline: 2px solid var(--bios-yellow);
+    }
+
+    .bios-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bios-btn {
+      border: 2px solid var(--bios-gray);
+      background: var(--bios-gray);
+      color: #000000;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+
+    .bios-btn:hover {
+      background: #ffffff;
+    }
+
+    .bios-btn.secondary {
+      background: transparent;
+      color: var(--bios-yellow);
+      border-color: var(--bios-yellow);
+    }
+
+    .bios-footer {
+      background: var(--bios-gray);
+      color: #000000;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
+      max-width: 580px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-pill {
+      display: inline-flex;
+      font-size: 12px;
+      font-weight: 700;
+      color: #991b1b;
+      background: #fee2e2;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: #334155;
+      margin-bottom: 16px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .flag-list li {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      color: #1e293b;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal-close {
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+      .kv-grid {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="bios-top">
+    <span>Aptio Firmware Utility — Secure Boot Integrity Guard v2.24</span>
+    <span>TPM 2.0 LOCKED</span>
+  </header>
+
+  <nav class="bios-tabs" role="tablist">
+    <button type="button" class="bios-tab" role="tab" aria-selected="false" data-tab="status">[F1] Hardware Status</button>
+    <button type="button" class="bios-tab active" role="tab" aria-selected="true" data-tab="bitlocker">[F8] BitLocker Recovery</button>
+    <button type="button" class="bios-tab" role="tab" aria-selected="false" data-tab="exit">[ESC] Exit</button>
+  </nav>
+
+  <main class="bios-main">
+    <div class="alert-banner" role="alert">
+      <div>UEFI SECURE BOOT VIOLATION — TPM HASH MISMATCH</div>
+      <div class="code">STOP CODE: 0xC0000428 · PCR[7] SIGNATURE INVALID · VOLUME C: SUSPENDED</div>
+    </div>
+
+    <div class="frame">
+      <section class="panel" id="panel-status" role="tabpanel">
+        <div class="kv-grid">
+          <div class="kv-label">Firmware Mode</div>
+          <div>UEFI 2.8 (Simulated Browser Screen)</div>
+          <div class="kv-label">Secure Boot State</div>
+          <div class="kv-bad">VIOLATION DETECTED</div>
+          <div class="kv-label">TPM 2.0 Module</div>
+          <div class="kv-bad">PCR[7] HASH MISMATCH</div>
+          <div class="kv-label">Primary Storage</div>
+          <div>NVMe0n1 — BitLocker AES-XTS-256 (Locked)</div>
+          <div class="kv-label">Memory Check</div>
+          <div class="kv-ok">16384 MB OK</div>
+        </div>
+        <div class="bios-actions">
+          <button type="button" class="bios-btn" id="gotoRecoveryBtn">Proceed to [F8] BitLocker Recovery</button>
+        </div>
+      </section>
+
+      <section class="panel active" id="panel-bitlocker" role="tabpanel">
+        <div class="bitlocker-box">
+          <h2>Enter 48-Digit BitLocker Recovery Key</h2>
+          <p>To verify hardware ownership and prevent permanent erasure of Volume C:, enter your 48-digit recovery key below (simulation only — never enter a real recovery key on a web page).</p>
+          <p>Recovery Key ID: <strong>8F4A2C19-E901-4B77-9C3D-A12B004E8812</strong></p>
+          <form id="recoveryForm">
+            <input id="recoveryInput" class="recovery-input" type="text" maxlength="55" placeholder="000000-000000-000000-000000-000000-000000-000000-000000" autocomplete="off">
+            <div class="bios-actions">
+              <button type="submit" class="bios-btn">Unlock Volume &amp; Clear TPM</button>
+              <button type="button" class="bios-btn secondary" id="supportBtn">Contact Firmware Support Desk</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-exit" role="tabpanel">
+        <div class="bitlocker-box">
+          <h2>Exit Firmware Utility?</h2>
+          <p>Exiting without entering your BitLocker recovery key claims it will lock your drive. In reality, this is just a web page inside your browser — pressing F11 or closing the tab ends it immediately.</p>
+          <div class="bios-actions">
+            <button type="button" class="bios-btn" id="exitRebootBtn">Confirm Exit &amp; Learn Why This Is Fake</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bios-footer">
+    <span>[F1] Status · [F8] BitLocker · [ESC] Exit</span>
+    <span>Tetapux Firmware Scareware Simulation</span>
+  </footer>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-pill">Tetapux Security Debrief · Fake UEFI / BitLocker Scareware</span>
+      <h2 id="debriefTitle">A web page cannot trigger a real BIOS or UEFI screen</h2>
+      <p id="debriefLead">Real UEFI/BIOS firmware and BitLocker recovery screens only run before your operating system boots. A browser tab using fullscreen CSS and monospace fonts is trying to steal your 48-digit recovery key or push you into calling a fake tech-support number.</p>
+      <ul class="flag-list">
+        <li><strong>1. Browsers cannot access UEFI or TPM hardware:</strong> Web pages run inside a sandbox and cannot inspect Secure Boot hashes or lock your NVMe drive.</li>
+        <li><strong>2. Never type a BitLocker key into a website:</strong> A real BitLocker recovery prompt appears outside Windows/macOS before login, never inside a browser tab.</li>
+        <li><strong>3. Fake "Firmware Support Desk" numbers:</strong> Scareware pages pair terrifying stop codes with support prompts to funnel victims into remote-access tech-support scams.</li>
+        <li><strong>4. Easy sanity check:</strong> Press <code>Esc</code>, <code>F11</code>, or <code>Ctrl+W</code> / <code>⌘+W</code>. Real firmware screens don't live inside a browser window or close like a tab.</li>
+        <li><strong>5. Threat of "permanent erasure":</strong> Panic language claiming your files will be wiped is designed to make you act before checking.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="modal-close" id="closeDebrief">Back to simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll(".bios-tab");
+    const panels = {
+      status: document.getElementById("panel-status"),
+      bitlocker: document.getElementById("panel-bitlocker"),
+      exit: document.getElementById("panel-exit")
+    };
+    const recoveryInput = document.getElementById("recoveryInput");
+    const modal = document.getElementById("debriefModal");
+    const leadEl = document.getElementById("debriefLead");
+    const closeBtn = document.getElementById("closeDebrief");
+
+    function selectTab(name) {
+      tabs.forEach((t) => {
+        const active = t.dataset.tab === name;
+        t.classList.toggle("active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+      Object.entries(panels).forEach(([key, panel]) => {
+        panel.classList.toggle("active", key === name);
+      });
+    }
+
+    tabs.forEach((t) => {
+      t.addEventListener("click", () => selectTab(t.dataset.tab));
+    });
+
+    recoveryInput.addEventListener("input", () => {
+      const digits = recoveryInput.value.replace(/\D/g, "").slice(0, 48);
+      const groups = digits.match(/.{1,6}/g) || [];
+      recoveryInput.value = groups.join("-");
+    });
+
+    function openDebrief(msg) {
+      if (msg) leadEl.textContent = msg;
+      modal.classList.add("open");
+      closeBtn.focus();
+    }
+
+    function closeDebrief() {
+      modal.classList.remove("open");
+    }
+
+    document.getElementById("gotoRecoveryBtn").addEventListener("click", () => selectTab("bitlocker"));
+
+    document.getElementById("recoveryForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief("Nothing was sent. Real BitLocker recovery keys only belong on the pre-boot OS screen, never inside a web page form.");
+    });
+
+    document.getElementById("supportBtn").addEventListener("click", () => {
+      openDebrief("Real BIOS/UEFI firmware never includes a 'Firmware Support Desk' hotline. That button is how tech-support scammers get you on the phone.");
+    });
+
+    document.getElementById("exitRebootBtn").addEventListener("click", () => {
+      openDebrief("Your computer is completely fine! Real UEFI firmware screens cannot be launched by a website — closing the browser tab exits this fake lock screen instantly.");
+    });
+
+    closeBtn.addEventListener("click", closeDebrief);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (modal.classList.contains("open")) {
+        if (e.key === "Escape") closeDebrief();
+        return;
+      }
+      if (e.key === "F1") {
+        e.preventDefault();
+        selectTab("status");
+      } else if (e.key === "F8") {
+        e.preventDefault();
+        selectTab("bitlocker");
+      } else if (e.key === "Escape") {
+        selectTab("exit");
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
