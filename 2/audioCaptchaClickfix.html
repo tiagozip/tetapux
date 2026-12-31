@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VerifyGate Audio Check — Human Verification</title>
+<style>
+:root {
+  --bg: #f1f5f9;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --blue: #2563eb;
+  --blue-dark: #1d4ed8;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --red-border: #fecaca;
+  --green: #16a34a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  line-height: 1.5;
+}
+button { font-family: inherit; cursor: pointer; }
+.mono { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace; }
+
+.gate-card {
+  width: 100%;
+  max-width: 500px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+.gate-head {
+  padding: 18px 22px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gate-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.gate-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--blue);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.ray-id {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.gate-body {
+  padding: 22px;
+}
+.intro-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.intro-sub {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.audio-widget {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  background: #f8fafc;
+  margin-bottom: 16px;
+}
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.play-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: var(--blue);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+.play-btn:hover { background: var(--blue-dark); }
+.waveform {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+}
+.bar {
+  flex: 1;
+  background: #94a3b8;
+  border-radius: 99px;
+  height: 28%;
+  transition: height 0.2s ease, background 0.2s ease;
+}
+.waveform.playing .bar {
+  background: var(--blue);
+  animation: wave 0.7s ease-in-out infinite alternate;
+}
+.bar:nth-child(2n) { animation-delay: 0.12s; }
+.bar:nth-child(3n) { animation-delay: 0.24s; }
+.bar:nth-child(5n) { animation-delay: 0.36s; }
+@keyframes wave {
+  from { height: 22%; }
+  to { height: 92%; }
+}
+.audio-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+
+.error-panel {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 14px;
+  display: none;
+}
+.error-panel.visible { display: block; }
+.error-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #991b1b;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.error-desc {
+  font-size: 13px;
+  color: #7f1d1d;
+  margin-bottom: 14px;
+}
+
+.os-tabs {
+  display: inline-flex;
+  background: #fee2e2;
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 12px;
+}
+.os-tab {
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7f1d1d;
+}
+.os-tab.active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.steps-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #1e293b;
+}
+.steps-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.step-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cmd-box {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 11px 12px;
+  font-size: 12px;
+  word-break: break-all;
+  margin-bottom: 12px;
+  border: 1px solid #334155;
+}
+.btn-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  flex: 1;
+  min-width: 170px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  background: var(--blue);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.btn-primary:hover { background: var(--blue-dark); }
+.btn-secondary {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.btn-secondary:hover { background: #f8fafc; }
+
+.gate-foot {
+  padding: 12px 22px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 14px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+}
+.modal-head {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.modal-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.modal-head h2 { font-size: 20px; }
+.modal-close {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.modal-body {
+  padding: 20px 24px;
+  font-size: 14px;
+  color: #334155;
+}
+.safe-copy-box {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.flag-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+.flag-list li {
+  display: flex;
+  gap: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.flag-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 700;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.modal-foot {
+  padding: 14px 24px 20px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="gate-card">
+  <header class="gate-head">
+    <div class="gate-brand">
+      <span class="gate-logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8 12v-1"/><path d="M12 14V9"/><path d="M16 12v-1"/></svg>
+      </span>
+      <span>VerifyGate Audio Check</span>
+    </div>
+    <span class="ray-id mono">ID: vg-9942c8</span>
+  </header>
+
+  <div class="gate-body">
+    <h1 class="intro-title">Accessibility Audio Verification</h1>
+    <p class="intro-sub">Listen to the spoken 6-digit security phrase to continue without visual image puzzles.</p>
+
+    <div class="audio-widget">
+      <div class="audio-controls">
+        <button type="button" class="play-btn" id="playAudioBtn" aria-label="Play audio challenge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+        <div class="waveform" id="waveform" aria-hidden="true">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </div>
+      </div>
+      <div class="audio-meta">
+        <span id="audioStatus">Ready — click Play to start speech check</span>
+        <span class="mono">0:00 / 0:06</span>
+      </div>
+    </div>
+
+    <div class="error-panel visible" id="errorPanel" role="alert">
+      <div class="error-title">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Browser Speech Engine Missing (Error VG-409)
+      </div>
+      <p class="error-desc">Your browser could not initialize the local WebSpeech codec required for audio verification. Run the one-line repair check below to restore audio playback and continue.</p>
+
+      <div class="os-tabs" role="tablist">
+        <button type="button" class="os-tab active" id="tabWin" role="tab" aria-selected="true">Windows (Win + R)</button>
+        <button type="button" class="os-tab" id="tabMac" role="tab" aria-selected="false">macOS (Terminal)</button>
+      </div>
+
+      <ol class="steps-list" id="stepsList">
+        <li><span class="step-dot">1</span><span>Click <strong>Copy Repair Command</strong> below.</span></li>
+        <li><span class="step-dot">2</span><span id="stepTwoText">Press <span class="kbd">Win</span> + <span class="kbd">R</span> to open the Windows Run dialog.</span></li>
+        <li><span class="step-dot">3</span><span id="stepThreeText">Press <span class="kbd">Ctrl</span> + <span class="kbd">V</span> and hit <span class="kbd">Enter</span>, then click Verify.</span></li>
+      </ol>
+
+      <div class="cmd-box mono" id="cmdBox">echo "Tetapux Audio-CAPTCHA ClickFix demo - websites never need OS commands to play audio"</div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" id="copyCmdBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy Repair Command
+        </button>
+        <button type="button" class="btn-secondary" id="verifyBtn">Verify Audio Engine</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="gate-foot">
+    <span>Accessibility Protection</span>
+    <span>Privacy · Terms</span>
+  </footer>
+</main>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="modal-tag">Tetapux Educational Debrief</span>
+        <h2 id="debriefTitle">Audio-CAPTCHA ClickFix Social Engineering</h2>
+      </div>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close debrief">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="safe-copy-box">
+        <strong>100% Harmless Demo String:</strong> Only a safe <code class="mono">echo</code> educational message was copied. No malware or system command was executed.
+      </div>
+      <p>ClickFix attacks disguise malware execution as a quick troubleshooting step inside a fake CAPTCHA, browser error, or accessibility widget. By getting you to paste a command into <code class="mono">Win + R</code> or <code class="mono">Terminal</code>, attackers completely bypass browser sandboxing and download protections.</p>
+      <ul class="flag-list">
+        <li>
+          <span class="flag-num">1</span>
+          <div><strong>Websites never need OS commands to play audio:</strong> Browser audio and speech playback run inside the browser sandbox, never via <code class="mono">Win + R</code>, PowerShell, or Terminal.</div>
+        </li>
+        <li>
+          <span class="flag-num">2</span>
+          <div><strong>Exploiting accessibility fallbacks:</strong> Attackers target audio CAPTCHA flows because users expect extra steps when a media codec appears broken.</div>
+        </li>
+        <li>
+          <span class="flag-num">3</span>
+          <div><strong>Clipboard hijacking in real attacks:</strong> Real ClickFix pages often show a harmless-looking label while silently copying an obfuscated <code class="mono">mshta</code>, <code class="mono">powershell</code>, or <code class="mono">curl | sh</code> payload to your clipboard.</div>
+        </li>
+        <li>
+          <span class="flag-num">4</span>
+          <div><strong>Self-execution bypasses defenses:</strong> Because you manually paste and press Enter, the OS treats the malware as a trusted user-initiated command.</div>
+        </li>
+        <li>
+          <span class="flag-num">5</span>
+          <div><strong>Legitimate CAPTCHAs stay in the page:</strong> Real verification widgets only ask you to click, type, or refresh inside the web page itself.</div>
+        </li>
+      </ul>
+      <p><strong>How to stay safe:</strong> Close any web page that instructs you to open Run, PowerShell, Command Prompt, or Terminal to fix a browser error or pass a CAPTCHA.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-primary" style="flex:0 0 auto;min-width:0;padding:10px 18px;" id="ackModalBtn">Understood, return to demo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const HARMLESS_CMD = 'echo "Tetapux Audio-CAPTCHA ClickFix demo - websites never need OS commands to play audio"';
+const playAudioBtn = document.getElementById("playAudioBtn");
+const waveform = document.getElementById("waveform");
+const audioStatus = document.getElementById("audioStatus");
+const errorPanel = document.getElementById("errorPanel");
+const tabWin = document.getElementById("tabWin");
+const tabMac = document.getElementById("tabMac");
+const stepTwoText = document.getElementById("stepTwoText");
+const stepThreeText = document.getElementById("stepThreeText");
+const copyCmdBtn = document.getElementById("copyCmdBtn");
+const verifyBtn = document.getElementById("verifyBtn");
+const debriefModal = document.getElementById("debriefModal");
+
+playAudioBtn.addEventListener("click", () => {
+  waveform.classList.add("playing");
+  audioStatus.textContent = "Initializing speech engine...";
+  setTimeout(() => {
+    waveform.classList.remove("playing");
+    audioStatus.textContent = "Playback failed — Speech Engine Missing (VG-409)";
+    errorPanel.classList.add("visible");
+  }, 850);
+});
+
+function selectOs(isMac) {
+  tabWin.classList.toggle("active", !isMac);
+  tabMac.classList.toggle("active", isMac);
+  tabWin.setAttribute("aria-selected", String(!isMac));
+  tabMac.setAttribute("aria-selected", String(isMac));
+  if (isMac) {
+    stepTwoText.innerHTML = 'Press <span class="kbd">Cmd</span> + <span class="kbd">Space</span>, type <strong>Terminal</strong>, and press <span class="kbd">Return</span>.';
+    stepThreeText.innerHTML = 'Press <span class="kbd">Cmd</span> + <span class="kbd">V</span> and hit <span class="kbd">Return</span>, then click Verify.';
+  } else {
+    stepTwoText.innerHTML = 'Press <span class="kbd">Win</span> + <span class="kbd">R</span> to open the Windows Run dialog.';
+    stepThreeText.innerHTML = 'Press <span class="kbd">Ctrl</span> + <span class="kbd">V</span> and hit <span class="kbd">Enter</span>, then click Verify.';
+  }
+}
+
+tabWin.addEventListener("click", () => selectOs(false));
+tabMac.addEventListener("click", () => selectOs(true));
+
+copyCmdBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(HARMLESS_CMD);
+  } catch (err) {
+  }
+  copyCmdBtn.textContent = "Copied Harmless Demo String";
+  setTimeout(() => {
+    debriefModal.classList.add("open");
+  }, 260);
+});
+
+verifyBtn.addEventListener("click", () => {
+  debriefModal.classList.add("open");
+});
+
+function closeDebrief() {
+  debriefModal.classList.remove("open");
+}
+
+document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+document.getElementById("ackModalBtn").addEventListener("click", closeDebrief);
+debriefModal.addEventListener("click", (e) => {
+  if (e.target === debriefModal) closeDebrief();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && debriefModal.classList.contains("open")) closeDebrief();
+});
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

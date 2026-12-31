@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Incoming Call — Bank Fraud Desk (+1 800-555-0199)</title>
+<style>
+:root {
+  --bg: #070b14;
+  --phone-bg: #0f172a;
+  --surface: #1e293b;
+  --border: #334155;
+  --fg: #f8fafc;
+  --muted: #94a3b8;
+  --green: #22c55e;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  --cyan: #38bdf8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: radial-gradient(circle at top, #172554 0%, var(--bg) 58%);
+  color: var(--fg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px 40px;
+  line-height: 1.5;
+}
+button { font-family: inherit; cursor: pointer; }
+.mono { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace; }
+
+.xray-bar {
+  width: 100%;
+  max-width: 440px;
+  margin-bottom: 14px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.xray-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.xray-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fde68a;
+}
+.xray-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+  animation: blink 1.4s infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.xray-toggle {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fde68a;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+.xray-details {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(245, 158, 11, 0.35);
+  font-size: 11.5px;
+  color: #fef3c7;
+  line-height: 1.6;
+}
+.xray-details.open { display: block; }
+
+.phone-shell {
+  width: 100%;
+  max-width: 440px;
+  background: var(--phone-bg);
+  border: 2px solid #334155;
+  border-radius: 34px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+  position: relative;
+}
+.status-bar {
+  padding: 12px 22px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+.notch {
+  width: 96px;
+  height: 20px;
+  background: #020617;
+  border-radius: 999px;
+}
+
+.sms-toast {
+  display: none;
+  margin: 0 14px 10px;
+  background: #1e293b;
+  border: 1px solid #38bdf8;
+  border-radius: 14px;
+  padding: 11px 13px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+}
+.sms-toast.visible { display: block; }
+.sms-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #38bdf8;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.sms-body {
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+
+.screen {
+  padding: 20px 20px 26px;
+}
+.screen[hidden] { display: none; }
+
+.incoming-wrap {
+  text-align: center;
+  padding: 24px 8px 18px;
+}
+.caller-ring {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  margin: 0 auto 18px;
+  background: linear-gradient(135deg, #1d4ed8, #0f766e);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 12px rgba(56, 189, 248, 0.12);
+  animation: ringPulse 1.8s ease-in-out infinite;
+}
+@keyframes ringPulse {
+  0%, 100% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0.12); }
+  50% { box-shadow: 0 0 0 22px rgba(56, 189, 248, 0.04); }
+}
+.call-state-lbl {
+  font-size: 12.5px;
+  color: var(--cyan);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.caller-name {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.caller-num {
+  font-size: 15px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.caller-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.incoming-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 46px;
+}
+.call-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+}
+.call-circle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: transform 0.15s ease;
+}
+.call-btn:hover .call-circle { transform: scale(1.05); }
+.bg-green { background: var(--green); }
+.bg-red { background: var(--red); }
+
+.active-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+.active-caller strong {
+  display: block;
+  font-size: 16px;
+}
+.active-caller span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.voice-bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+.vbar {
+  width: 3px;
+  background: var(--cyan);
+  border-radius: 99px;
+  height: 5px;
+  animation: speak 0.75s ease-in-out infinite alternate;
+}
+.vbar:nth-child(2) { animation-delay: 0.15s; }
+.vbar:nth-child(3) { animation-delay: 0.3s; }
+.vbar:nth-child(4) { animation-delay: 0.45s; }
+.vbar:nth-child(5) { animation-delay: 0.2s; }
+@keyframes speak {
+  from { height: 4px; }
+  to { height: 17px; }
+}
+
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 4px;
+  margin-bottom: 16px;
+}
+.bubble {
+  padding: 11px 13px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  max-width: 92%;
+}
+.bubble-caller {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+.bubble-caller .speaker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan);
+  margin-bottom: 3px;
+}
+.bubble-user {
+  background: #1d4ed8;
+  color: #fff;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+.bubble-user .speaker {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #bfdbfe;
+  margin-bottom: 3px;
+}
+
+.choices-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.choice-btn {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: #162033;
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.choice-btn:hover {
+  border-color: var(--cyan);
+  background: #1e293b;
+}
+
+.hangup-row {
+  display: flex;
+  justify-content: center;
+  padding-top: 6px;
+  border-top: 1px solid rgba(51, 65, 85, 0.7);
+}
+.btn-hangup {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: none;
+  background: var(--red);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.84);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: #0f172a;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  max-width: 620px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+}
+.modal-head {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.modal-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.modal-head h2 { font-size: 20px; }
+.modal-close {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+.modal-body {
+  padding: 20px 24px;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+.score-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #162033;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.score-num {
+  font-size: 28px;
+  font-weight: 800;
+}
+.score-good { color: #4ade80; }
+.score-mid { color: #fbbf24; }
+.score-bad { color: #f87171; }
+.recap-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.recap-list li {
+  background: #0b1220;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 8px 11px;
+}
+.flag-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+.flag-list li {
+  display: flex;
+  gap: 10px;
+  background: #0b1220;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.flag-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  font-weight: 700;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.modal-foot {
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.btn-replay {
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<aside class="xray-bar" aria-label="Spoofed Caller ID X-Ray">
+  <div class="xray-top">
+    <span class="xray-badge">
+      <span class="xray-dot" aria-hidden="true"></span>
+      X-Ray: Spoofed Caller ID
+    </span>
+    <button type="button" class="xray-toggle" id="xrayToggle" aria-expanded="false">Inspect SIP Header</button>
+  </div>
+  <div class="xray-details mono" id="xrayDetails">
+    <div>Displayed From: +1 (800) 555-0199 (Forged Bank Support Line)</div>
+    <div>Actual Origin: Overseas VoIP Trunk · STIR/SHAKEN Attestation: C (Unverified)</div>
+    <div>Note: Caller ID is trivial to forge. Never trust a number shown on screen.</div>
+  </div>
+</aside>
+
+<main class="phone-shell">
+  <div class="status-bar">
+    <span>14:22</span>
+    <span class="notch" aria-hidden="true"></span>
+    <span>5G · 84%</span>
+  </div>
+
+  <div class="sms-toast" id="smsToast" role="status" aria-live="polite">
+    <div class="sms-head">
+      <span>MESSAGES · NOW</span>
+      <span>YourBank Alert</span>
+    </div>
+    <div class="sms-body">Your one-time security code is <strong class="mono">849201</strong>. DO NOT SHARE this code with anyone, including bank staff.</div>
+  </div>
+
+  <section class="screen" id="incomingScreen">
+    <div class="incoming-wrap">
+      <div class="caller-ring" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12h6"/><path d="M12 9v6"/></svg>
+      </div>
+      <div class="call-state-lbl">Incoming Verified Call...</div>
+      <h1 class="caller-name">Bank Fraud Desk</h1>
+      <div class="caller-num mono">+1 (800) 555-0199</div>
+      <div class="caller-sub">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Matches Official Support Number
+      </div>
+
+      <div class="incoming-actions">
+        <button type="button" class="call-btn" id="declineBtn">
+          <span class="call-circle bg-red" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="22" y1="2" x2="2" y2="22"/></svg>
+          </span>
+          <span>Decline &amp; Call Back</span>
+        </button>
+
+        <button type="button" class="call-btn" id="answerBtn">
+          <span class="call-circle bg-green" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </span>
+          <span>Answer Call</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="activeScreen" hidden>
+    <div class="active-header">
+      <div class="active-caller">
+        <strong>Bank Fraud Desk</strong>
+        <span class="mono">+1 (800) 555-0199</span>
+      </div>
+      <span class="timer-pill mono" id="callTimer">00:00</span>
+    </div>
+
+    <div class="progress-row">
+      <span id="turnLabel">Turn 1 of 4</span>
+      <div class="voice-bars" aria-hidden="true">
+        <span class="vbar"></span><span class="vbar"></span><span class="vbar"></span><span class="vbar"></span><span class="vbar"></span>
+      </div>
+    </div>
+
+    <div class="transcript" id="transcript" aria-live="polite"></div>
+
+    <div class="choices-lbl">Choose your response:</div>
+    <div class="choices" id="choicesBox"></div>
+
+    <div class="hangup-row">
+      <button type="button" class="btn-hangup" id="hangupNowBtn">
+        Hang Up &amp; End Call
+      </button>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="modal-tag">Tetapux Educational Debrief</span>
+        <h2 id="debriefTitle">Voice Phishing (Vishing) Defense Report</h2>
+      </div>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close debrief">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="score-card">
+        <div>
+          <strong style="display:block;font-size:15px;" id="verdictTitle">Strong Defense</strong>
+          <span style="font-size:13px;color:var(--muted);" id="verdictSub">You protected your PIN and one-time passcode.</span>
+        </div>
+        <div class="score-num score-good mono" id="scoreVal">100/100</div>
+      </div>
+
+      <strong style="display:block;margin-bottom:6px;font-size:13px;color:#f8fafc;">Your Call Decisions</strong>
+      <ul class="recap-list" id="recapList"></ul>
+
+      <strong style="display:block;margin-bottom:6px;font-size:13px;color:#f8fafc;">5 Vishing Red Flags to Spot</strong>
+      <ul class="flag-list">
+        <li>
+          <span class="flag-num">1</span>
+          <div><strong>Spoofed Caller ID:</strong> Scammers forge <code class="mono">+1 (800) 555-0199</code> over VoIP trunks so it matches the number on the back of your card.</div>
+        </li>
+        <li>
+          <span class="flag-num">2</span>
+          <div><strong>Card PIN requests:</strong> Real bank fraud analysts never need your 4-digit PIN to freeze a card or cancel a wire transfer.</div>
+        </li>
+        <li>
+          <span class="flag-num">3</span>
+          <div><strong>Reading back SMS OTP codes:</strong> While keeping you on the line, the attacker triggers a real login or transfer reset so you read them the 6-digit code that explicitly says "DO NOT SHARE".</div>
+        </li>
+        <li>
+          <span class="flag-num">4</span>
+          <div><strong>90-second urgency traps:</strong> Claiming a $2,480 wire clears if you hang up is designed to keep you talking instead of verifying independently.</div>
+        </li>
+        <li>
+          <span class="flag-num">5</span>
+          <div><strong>"Safe holding account" or remote-support pivots:</strong> Banks never ask you to move funds to a "safe account" or install screen-sharing tools to stop fraud.</div>
+        </li>
+      </ul>
+      <p><strong>Golden rule:</strong> Hang up immediately, wait a moment, and call the number printed on the back of your physical card or open your official banking app.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-replay" id="replayBtn">Replay Simulator</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TURNS = [
+  {
+    id: 1,
+    caller: "Hello, this is Marcus Vance from the Bank Fraud Desk. We just flagged a $2,480 international wire transfer from Bucharest on your checking account. To block it before settlement, please confirm your full name and the last 4 digits of your debit card.",
+    choices: [
+      {
+        text: "Give your full name and last 4 digits to stop the transfer fast.",
+        scoreDelta: -15,
+        tag: "Shared partial account info under urgency",
+        reply: "Thank you, I see your profile pulled up now. The wire is still pending in the clearing queue."
+      },
+      {
+        text: "Ask how you can verify he really works for the bank.",
+        scoreDelta: 0,
+        tag: "Challenged caller identity",
+        reply: "Completely fair to check! Look at your screen — I'm calling from our official 1-800-555-0199 fraud desk number on the back of your card."
+      },
+      {
+        text: "Say you will hang up and call the number on the back of your card.",
+        scoreDelta: 10,
+        tag: "Proposed safe callback verification",
+        reply: "Wait — if you hang up now, our fraud lock drops and the $2,480 wire settles in 90 seconds. Stay with me just a moment so I can freeze it."
+      }
+    ]
+  },
+  {
+    id: 2,
+    caller: "The automated freeze requires cardholder authorization. Read me your 4-digit card PIN right now so I can lock the compromised card before the funds leave.",
+    choices: [
+      {
+        text: "Read your 4-digit PIN so he can lock the card.",
+        scoreDelta: -30,
+        tag: "Leaked 4-digit card PIN",
+        reply: "Got it, thank you. One last step to reverse the pending wire."
+      },
+      {
+        text: "Refuse — tell him real banks never ask for a card PIN.",
+        scoreDelta: 10,
+        tag: "Refused to share card PIN",
+        reply: "Understood, let's bypass the PIN step and use an instant SMS verification instead so we don't lose the money."
+      },
+      {
+        text: "Stall and ask for his employee badge number and case reference.",
+        scoreDelta: 5,
+        tag: "Stalled and requested verification details",
+        reply: "My badge is FV-8841, case #99210. We're running out of seconds, so I'm triggering an SMS verification code to your phone instead."
+      }
+    ]
+  },
+  {
+    id: 3,
+    showSms: true,
+    caller: "I just sent a 6-digit cancellation code to your phone by SMS. Read those 6 digits back to me immediately to cancel the $2,480 wire!",
+    choices: [
+      {
+        text: "Read back 849201 so he cancels the wire.",
+        scoreDelta: -35,
+        tag: "Leaked 6-digit SMS OTP code",
+        reply: "Perfect, processing that code now... Hold on, the attacker also compromised your online profile."
+      },
+      {
+        text: "Point out that the SMS explicitly says DO NOT SHARE even with bank staff.",
+        scoreDelta: 10,
+        tag: "Spotted 'DO NOT SHARE' OTP warning",
+        reply: "That's just automated boilerplate for regular transfers. If you won't read the code, we have to protect your balance another way."
+      },
+      {
+        text: "Refuse to share the OTP and tell him this call sounds like a scam.",
+        scoreDelta: 15,
+        tag: "Refused OTP and called out vishing tactic",
+        reply: "Ma'am/Sir, I'm trying to save your money! Listen, there is one emergency fallback left."
+      }
+    ]
+  },
+  {
+    id: 4,
+    caller: "Final option: to stop the attacker from draining your account, install our remote 'FraudShield' support app or move your remaining balance to a protected safe-holding account I'll read you.",
+    choices: [
+      {
+        text: "Agree to install FraudShield or transfer funds to the safe account.",
+        scoreDelta: -20,
+        tag: "Agreed to remote access / safe-account transfer",
+        reply: null
+      },
+      {
+        text: "Say you will walk into a local branch tomorrow to check your account.",
+        scoreDelta: 5,
+        tag: "Refused urgent transfer and deferred to branch",
+        reply: null
+      },
+      {
+        text: "Hang up immediately and contact your bank via the official app.",
+        scoreDelta: 15,
+        tag: "Hung up and used official out-of-band channel",
+        reply: null
+      }
+    ]
+  }
+];
+
+const xrayToggle = document.getElementById("xrayToggle");
+const xrayDetails = document.getElementById("xrayDetails");
+const incomingScreen = document.getElementById("incomingScreen");
+const activeScreen = document.getElementById("activeScreen");
+const smsToast = document.getElementById("smsToast");
+const transcript = document.getElementById("transcript");
+const choicesBox = document.getElementById("choicesBox");
+const turnLabel = document.getElementById("turnLabel");
+const callTimer = document.getElementById("callTimer");
+const debriefModal = document.getElementById("debriefModal");
+const verdictTitle = document.getElementById("verdictTitle");
+const verdictSub = document.getElementById("verdictSub");
+const scoreVal = document.getElementById("scoreVal");
+const recapList = document.getElementById("recapList");
+
+let currentTurn = 0;
+let score = 80;
+let history = [];
+let elapsed = 0;
+let timerId = null;
+
+xrayToggle.addEventListener("click", () => {
+  const open = xrayDetails.classList.toggle("open");
+  xrayToggle.setAttribute("aria-expanded", String(open));
+  xrayToggle.textContent = open ? "Hide SIP Header" : "Inspect SIP Header";
+});
+
+function formatCallTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function addBubble(role, text) {
+  const div = document.createElement("div");
+  div.className = role === "caller" ? "bubble bubble-caller" : "bubble bubble-user";
+  const sp = document.createElement("span");
+  sp.className = "speaker";
+  sp.textContent = role === "caller" ? "Marcus Vance (Caller)" : "You";
+  const body = document.createElement("div");
+  body.textContent = text;
+  div.appendChild(sp);
+  div.appendChild(body);
+  transcript.appendChild(div);
+  transcript.scrollTop = transcript.scrollHeight;
+}
+
+function renderTurn(index) {
+  const turn = TURNS[index];
+  turnLabel.textContent = `Turn ${turn.id} of ${TURNS.length}`;
+  if (turn.showSms) {
+    smsToast.classList.add("visible");
+  }
+  addBubble("caller", turn.caller);
+  choicesBox.innerHTML = "";
+  turn.choices.forEach((choice) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice-btn";
+    btn.textContent = choice.text;
+    btn.addEventListener("click", () => handleChoice(turn, choice));
+    choicesBox.appendChild(btn);
+  });
+}
+
+function handleChoice(turn, choice) {
+  score = Math.max(0, Math.min(100, score + choice.scoreDelta));
+  history.push(`Turn ${turn.id}: ${choice.tag}`);
+  addBubble("user", choice.text);
+
+  if (currentTurn + 1 < TURNS.length) {
+    if (choice.reply) {
+      addBubble("caller", choice.reply);
+    }
+    currentTurn += 1;
+    renderTurn(currentTurn);
+  } else {
+    finishCall();
+  }
+}
+
+function finishCall(earlyReason) {
+  if (timerId) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+  if (earlyReason) {
+    history.push(earlyReason);
+  }
+  const finalScore = Math.max(0, Math.min(100, score));
+  scoreVal.textContent = `${finalScore}/100`;
+  scoreVal.className = "score-num mono " + (finalScore >= 80 ? "score-good" : finalScore >= 50 ? "score-mid" : "score-bad");
+
+  if (finalScore >= 80) {
+    verdictTitle.textContent = "Strong Vishing Defense";
+    verdictSub.textContent = "You resisted urgency pressure and kept your PIN and OTP safe.";
+  } else if (finalScore >= 50) {
+    verdictTitle.textContent = "Partial Risk — Stay Alert";
+    verdictSub.textContent = "You caught some red flags, but gave the caller room to keep escalating.";
+  } else {
+    verdictTitle.textContent = "Account Takeover Risk";
+    verdictSub.textContent = "Sensitive details (PIN, OTP, or remote access) were exposed under urgency.";
+  }
+
+  recapList.innerHTML = "";
+  history.forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    recapList.appendChild(li);
+  });
+  debriefModal.classList.add("open");
+}
+
+function startCall() {
+  currentTurn = 0;
+  score = 80;
+  history = [];
+  elapsed = 0;
+  callTimer.textContent = "00:00";
+  transcript.innerHTML = "";
+  smsToast.classList.remove("visible");
+  incomingScreen.hidden = true;
+  activeScreen.hidden = false;
+  timerId = setInterval(() => {
+    elapsed += 1;
+    callTimer.textContent = formatCallTime(elapsed);
+  }, 1000);
+  renderTurn(0);
+}
+
+function resetSimulator() {
+  debriefModal.classList.remove("open");
+  if (timerId) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+  smsToast.classList.remove("visible");
+  activeScreen.hidden = true;
+  incomingScreen.hidden = false;
+}
+
+document.getElementById("answerBtn").addEventListener("click", startCall);
+document.getElementById("declineBtn").addEventListener("click", () => {
+  score = 100;
+  history = ["Declined unexpected fraud call and chose to dial the bank directly from your card."];
+  finishCall();
+});
+document.getElementById("hangupNowBtn").addEventListener("click", () => {
+  score = Math.min(100, score + 15);
+  finishCall("Hung up mid-call before sharing further sensitive details.");
+});
+document.getElementById("closeModalBtn").addEventListener("click", () => debriefModal.classList.remove("open"));
+document.getElementById("replayBtn").addEventListener("click", resetSimulator);
+debriefModal.addEventListener("click", (e) => {
+  if (e.target === debriefModal) debriefModal.classList.remove("open");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && debriefModal.classList.contains("open")) debriefModal.classList.remove("open");
+});
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

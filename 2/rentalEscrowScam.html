@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chiado 2BR Loft — €750/mo, All Utilities Included | LusoStay Direct</title>
+<style>
+:root {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface-alt: #f3f1ec;
+  --ink: #1c1917;
+  --muted: #57534e;
+  --border: #e7e5e4;
+  --teal: #0f766e;
+  --teal-dark: #115e59;
+  --amber-bg: #fffbeb;
+  --amber-border: #fde68a;
+  --amber-ink: #92400e;
+  --danger: #b91c1c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+}
+button, input, select { font-family: inherit; }
+
+.nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--teal);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.nav-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.trust-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.wrap {
+  max-width: 1120px;
+  margin: 28px auto 72px;
+  padding: 0 24px;
+}
+.crumbs {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.hero-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.hero-head h1 {
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+}
+.location-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 6px;
+}
+.price-banner {
+  text-align: right;
+}
+.price-main {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--teal);
+  letter-spacing: -0.02em;
+}
+.price-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.visual-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+.visual-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-alt);
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tab-group {
+  display: flex;
+  gap: 6px;
+}
+.tab-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tab-btn.active {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--ink);
+}
+.deal-tag {
+  font-size: 12px;
+  font-weight: 600;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.svg-stage {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #f5efe6;
+  display: block;
+}
+.svg-stage[hidden] { display: none; }
+
+.specs-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.spec-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.spec-val {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.spec-lbl {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 22px;
+}
+.section-card h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+  letter-spacing: -0.01em;
+}
+.section-card p {
+  color: #44403c;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.landlord-box {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 14px;
+}
+.landlord-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.landlord-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #0f766e;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.landlord-box p {
+  color: var(--amber-ink);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.landlord-box p:last-child { margin-bottom: 0; }
+.amenities-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  font-size: 14px;
+  color: #44403c;
+}
+.amenity-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.booking-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  position: sticky;
+  top: 20px;
+  box-shadow: 0 10px 30px rgba(28, 25, 23, 0.06);
+}
+.urgency-strip {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.summary-lines {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+.summary-row.total {
+  margin-bottom: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 16px;
+}
+.field {
+  margin-bottom: 12px;
+}
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: var(--ink);
+}
+.field input, .field select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d6d3d1;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+  color: var(--ink);
+}
+.field input:focus, .field select:focus {
+  outline: 2px solid rgba(15, 118, 110, 0.25);
+  border-color: var(--teal);
+}
+.submit-btn {
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: background 0.15s ease;
+}
+.submit-btn:hover { background: var(--teal-dark); }
+.fine-print {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 10px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 25, 23, 0.72);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: #fff;
+  border-radius: 14px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.modal-head {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.modal-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.modal-head h2 {
+  font-size: 20px;
+  color: var(--ink);
+}
+.modal-close {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.modal-body {
+  padding: 20px 24px;
+  font-size: 14px;
+  color: #44403c;
+}
+.safe-note {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.flag-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+.flag-list li {
+  display: flex;
+  gap: 10px;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.flag-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 700;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.modal-foot {
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .specs-row { grid-template-columns: repeat(2, 1fr); }
+  .price-banner { text-align: left; }
+  .booking-card { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
+    </span>
+    <span>LusoStay Direct</span>
+  </div>
+  <div class="nav-pills">
+    <span class="trust-chip">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      SecureEscrow Protected
+    </span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="crumbs">Portugal / Lisbon / Chiado / Listing #LS-90412</div>
+  <div class="hero-head">
+    <div>
+      <h1>Chiado 2BR Loft — €750/mo, All Utilities Included</h1>
+      <div class="location-line">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Rua Garrett, Chiado, 1200-204 Lisboa (2 min from Baixa-Chiado Metro)
+      </div>
+    </div>
+    <div class="price-banner">
+      <div class="price-main">€750 <span style="font-size:15px;font-weight:500;color:var(--muted);">/ month</span></div>
+      <div class="price-sub">Electricity, water, 1 Gbps fiber &amp; condo fees included</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <section class="visual-card">
+        <div class="visual-tabs">
+          <div class="tab-group" role="tablist">
+            <button type="button" class="tab-btn active" id="tabLoft" role="tab" aria-selected="true">Sunlit Loft View</button>
+            <button type="button" class="tab-btn" id="tabPlan" role="tab" aria-selected="false">Floorplan (92 m²)</button>
+          </div>
+          <span class="deal-tag">65% below Chiado average</span>
+        </div>
+
+        <svg class="svg-stage" id="svgLoft" viewBox="0 0 800 500" role="img" aria-label="Illustrated sunlit Chiado loft interior">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#fef3c7"/>
+            </linearGradient>
+            <linearGradient id="floor" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#d6b48c"/>
+              <stop offset="100%" stop-color="#b88b5a"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="500" fill="#f5efe6"/>
+          <polygon points="0,350 800,350 800,500 0,500" fill="url(#floor)"/>
+          <line x1="0" y1="350" x2="800" y2="350" stroke="#9c7143" stroke-width="2"/>
+          <rect x="70" y="55" width="290" height="245" rx="6" fill="url(#sky)" stroke="#78716c" stroke-width="6"/>
+          <line x1="215" y1="55" x2="215" y2="300" stroke="#78716c" stroke-width="5"/>
+          <line x1="70" y1="178" x2="360" y2="178" stroke="#78716c" stroke-width="5"/>
+          <path d="M90 250 L135 215 L180 250 L180 296 L90 296 Z" fill="#d97706" opacity="0.65"/>
+          <path d="M235 240 L285 205 L335 240 L335 296 L235 296 Z" fill="#ea580c" opacity="0.55"/>
+          <polygon points="70,300 360,300 470,455 120,455" fill="#fde68a" opacity="0.28"/>
+          <rect x="440" y="90" width="290" height="175" rx="6" fill="#e7e5e4" stroke="#d6d3d1" stroke-width="3"/>
+          <rect x="462" y="112" width="110" height="130" rx="4" fill="#0f766e" opacity="0.16"/>
+          <circle cx="517" cy="172" r="34" fill="#0f766e" opacity="0.55"/>
+          <rect x="592" y="112" width="115" height="58" rx="4" fill="#d97706" opacity="0.2"/>
+          <rect x="592" y="182" width="115" height="60" rx="4" fill="#57534e" opacity="0.18"/>
+          <rect x="385" y="295" width="335" height="82" rx="16" fill="#334155"/>
+          <rect x="400" y="270" width="305" height="52" rx="12" fill="#475569"/>
+          <rect x="412" y="312" width="90" height="48" rx="8" fill="#64748b"/>
+          <rect x="508" y="312" width="90" height="48" rx="8" fill="#64748b"/>
+          <rect x="604" y="312" width="96" height="48" rx="8" fill="#64748b"/>
+          <rect x="460" y="405" width="190" height="16" rx="6" fill="#78350f"/>
+          <rect x="480" y="421" width="10" height="36" fill="#451a03"/>
+          <rect x="620" y="421" width="10" height="36" fill="#451a03"/>
+          <ellipse cx="145" cy="395" rx="34" ry="12" fill="#a8a29e"/>
+          <path d="M126 395 L133 345 L157 345 L164 395 Z" fill="#0f766e"/>
+          <path d="M145 345 C120 315 112 285 135 270 C145 295 148 318 145 345 Z" fill="#15803d"/>
+          <path d="M145 345 C172 318 182 290 160 272 C152 298 148 320 145 345 Z" fill="#16a34a"/>
+          <rect x="24" y="24" width="230" height="32" rx="8" fill="rgba(28,25,23,0.78)"/>
+          <text x="38" y="45" fill="#fff" font-size="13" font-family="sans-serif" font-weight="600">Chiado Penthouse Loft · 4th Floor</text>
+        </svg>
+
+        <svg class="svg-stage" id="svgPlan" viewBox="0 0 800 500" hidden role="img" aria-label="Apartment floorplan 92 square meters">
+          <rect width="800" height="500" fill="#f8fafc"/>
+          <g stroke="#cbd5e1" stroke-width="1">
+            <line x1="0" y1="50" x2="800" y2="50"/><line x1="0" y1="100" x2="800" y2="100"/>
+            <line x1="0" y1="150" x2="800" y2="150"/><line x1="0" y1="200" x2="800" y2="200"/>
+            <line x1="0" y1="250" x2="800" y2="250"/><line x1="0" y1="300" x2="800" y2="300"/>
+            <line x1="0" y1="350" x2="800" y2="350"/><line x1="0" y1="400" x2="800" y2="400"/>
+            <line x1="0" y1="450" x2="800" y2="450"/>
+          </g>
+          <rect x="75" y="55" width="650" height="390" fill="#ffffff" stroke="#0f172a" stroke-width="5"/>
+          <line x1="395" y1="55" x2="395" y2="445" stroke="#0f172a" stroke-width="4"/>
+          <line x1="395" y1="255" x2="725" y2="255" stroke="#0f172a" stroke-width="4"/>
+          <line x1="75" y1="315" x2="395" y2="315" stroke="#0f172a" stroke-width="4"/>
+          <rect x="75" y="55" width="320" height="260" fill="#f0fdfa"/>
+          <text x="155" y="175" fill="#0f766e" font-size="18" font-weight="700" font-family="sans-serif">Living &amp; Terrace</text>
+          <text x="195" y="200" fill="#64748b" font-size="13" font-family="sans-serif">38 m²</text>
+          <rect x="75" y="315" width="320" height="130" fill="#fffbeb"/>
+          <text x="165" y="382" fill="#92400e" font-size="16" font-weight="700" font-family="sans-serif">Open Kitchen</text>
+          <text x="200" y="404" fill="#64748b" font-size="13" font-family="sans-serif">14 m²</text>
+          <rect x="395" y="55" width="330" height="200" fill="#eff6ff"/>
+          <text x="495" y="150" fill="#1d4ed8" font-size="17" font-weight="700" font-family="sans-serif">Master Suite 1</text>
+          <text x="530" y="174" fill="#64748b" font-size="13" font-family="sans-serif">22 m²</text>
+          <rect x="395" y="255" width="330" height="190" fill="#f5f3ff"/>
+          <text x="505" y="348" fill="#6d28d9" font-size="17" font-weight="700" font-family="sans-serif">Bedroom 2</text>
+          <text x="530" y="372" fill="#64748b" font-size="13" font-family="sans-serif">18 m²</text>
+          <rect x="290" y="440" width="60" height="10" fill="#0f766e"/>
+          <text x="275" y="472" fill="#0f172a" font-size="12" font-weight="600" font-family="sans-serif">Main Entrance · Total 92 m²</text>
+        </svg>
+      </section>
+
+      <div class="specs-row">
+        <div class="spec-box"><div class="spec-val">2 Beds</div><div class="spec-lbl">King + Queen</div></div>
+        <div class="spec-box"><div class="spec-val">2 Baths</div><div class="spec-lbl">Heated floors</div></div>
+        <div class="spec-box"><div class="spec-val">92 m²</div><div class="spec-lbl">South-facing</div></div>
+        <div class="spec-box"><div class="spec-val">Immediate</div><div class="spec-lbl">12–36 mo lease</div></div>
+      </div>
+
+      <section class="section-card">
+        <h2>About this property</h2>
+        <p>Newly renovated designer loft in the heart of Chiado with river glimpses, double-glazed soundproof windows, SMEG appliances, air conditioning, and private elevator access. Fully furnished and ready for immediate move-in.</p>
+        <div class="amenities-grid">
+          <div class="amenity-item">✓ All utilities &amp; 1 Gbps fiber</div>
+          <div class="amenity-item">✓ Private underground parking</div>
+          <div class="amenity-item">✓ Washer, dryer &amp; dishwasher</div>
+          <div class="amenity-item">✓ Pet friendly, no agency fee</div>
+        </div>
+
+        <div class="landlord-box">
+          <div class="landlord-head">
+            <div class="landlord-avatar">MF</div>
+            <div>
+              <strong style="display:block;font-size:15px;">Martim Ferreira · Property Owner</strong>
+              <span style="font-size:12px;color:var(--amber-ink);">Relocated to Zurich · Replies within 10 mins</span>
+            </div>
+          </div>
+          <p>"I recently relocated abroad to Zurich for a 3-year hospital contract, so I cannot host in-person viewings. I only want a responsible tenant who will care for my home, which is why the rent is below market."</p>
+          <p>"To protect both of us, the keys and signed contract are held with <strong>SecureEscrow Global</strong>. Once your refundable <strong>€1,500 wire deposit</strong> is confirmed, SecureEscrow couriers the keys via DHL Express (24h). You have 5 days to inspect the loft before any funds are released to me."</p>
+        </div>
+      </section>
+    </div>
+
+    <aside class="booking-card">
+      <div class="urgency-strip">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>4 other applicants viewing now — reserve before midnight</span>
+      </div>
+
+      <div class="summary-lines">
+        <div class="summary-row"><span>First month rent</span><span>€750.00</span></div>
+        <div class="summary-row"><span>Refundable security deposit</span><span>€750.00</span></div>
+        <div class="summary-row"><span>SecureEscrow DHL key courier</span><span>Included</span></div>
+        <div class="summary-row total"><span>Escrow wire required</span><span>€1,500.00</span></div>
+      </div>
+
+      <form id="escrowForm" novalidate>
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" type="text" placeholder="Alex Silva" required>
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" type="email" placeholder="alex@example.com" required>
+        </div>
+        <div class="field">
+          <label for="moveIn">Preferred move-in date</label>
+          <input id="moveIn" type="date" value="2027-01-15" required>
+        </div>
+        <div class="field">
+          <label for="payMethod">Escrow deposit method</label>
+          <select id="payMethod">
+            <option value="sepa">SEPA Instant Wire Transfer (Fastest Key Release)</option>
+            <option value="swift">International Bank Wire (IBAN / SWIFT)</option>
+          </select>
+        </div>
+        <button type="submit" class="submit-btn">Reserve Loft &amp; Get Wire Instructions</button>
+      </form>
+      <p class="fine-print">Keys ship immediately after €1,500 wire confirmation.</p>
+    </aside>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="modal-tag">Tetapux Educational Debrief</span>
+        <h2 id="debriefTitle">Rental Advance-Fee &amp; Fake Escrow Scam</h2>
+      </div>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close debrief">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="safe-note">
+        <strong>Simulation notice:</strong> No personal details were sent and your form fields were cleared locally. No bank wire was initiated.
+      </div>
+      <p>Rental advance-fee scammers steal photos of luxury apartments, list them at half the real market price, and invent an urgent "relocated abroad" story to justify why you must wire money to a fake escrow agent before ever stepping inside.</p>
+      <ul class="flag-list">
+        <li>
+          <span class="flag-num">1</span>
+          <div><strong>Too-good-to-be-true pricing:</strong> A 92 m² renovated 2BR loft in Chiado with utilities and parking for €750/mo is drastically below real Lisbon market rates.</div>
+        </li>
+        <li>
+          <span class="flag-num">2</span>
+          <div><strong>"Landlord relocated abroad" pretext:</strong> Moving to another country for work is the classic excuse to refuse an in-person viewing.</div>
+        </li>
+        <li>
+          <span class="flag-num">3</span>
+          <div><strong>Fake escrow &amp; mailed keys:</strong> Services like "SecureEscrow Global" promising to courier keys via DHL after payment are fabricated to create a false sense of buyer protection.</div>
+        </li>
+        <li>
+          <span class="flag-num">4</span>
+          <div><strong>Irreversible payment methods:</strong> Demanding SEPA instant wire or bank transfers upfront means you cannot reverse the payment once the scammer disappears.</div>
+        </li>
+        <li>
+          <span class="flag-num">5</span>
+          <div><strong>Artificial competition pressure:</strong> "4 other applicants viewing now — reserve before midnight" pushes renters to skip reverse-image searches and verification.</div>
+        </li>
+      </ul>
+      <p><strong>How to stay safe:</strong> Never wire a deposit for an apartment you have not toured in person (or via a trusted local representative), reverse-image search listing photos, and verify property ownership through official local registries.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="submit-btn" style="width:auto;padding:10px 18px;" id="ackModalBtn">Understood, return to demo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const tabLoft = document.getElementById("tabLoft");
+const tabPlan = document.getElementById("tabPlan");
+const svgLoft = document.getElementById("svgLoft");
+const svgPlan = document.getElementById("svgPlan");
+const escrowForm = document.getElementById("escrowForm");
+const debriefModal = document.getElementById("debriefModal");
+
+function selectTab(showPlan) {
+  tabLoft.classList.toggle("active", !showPlan);
+  tabPlan.classList.toggle("active", showPlan);
+  tabLoft.setAttribute("aria-selected", String(!showPlan));
+  tabPlan.setAttribute("aria-selected", String(showPlan));
+  svgLoft.hidden = showPlan;
+  svgPlan.hidden = !showPlan;
+}
+
+tabLoft.addEventListener("click", () => selectTab(false));
+tabPlan.addEventListener("click", () => selectTab(true));
+
+escrowForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  escrowForm.reset();
+  debriefModal.classList.add("open");
+});
+
+function closeDebrief() {
+  debriefModal.classList.remove("open");
+}
+
+document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+document.getElementById("ackModalBtn").addEventListener("click", closeDebrief);
+debriefModal.addEventListener("click", (e) => {
+  if (e.target === debriefModal) closeDebrief();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && debriefModal.classList.contains("open")) closeDebrief();
+});
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

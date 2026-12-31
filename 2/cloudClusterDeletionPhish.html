@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudScale Console — Urgent Billing Suspension</title>
+<style>
+:root {
+  --bg: #090d16;
+  --panel: #111827;
+  --panel-alt: #161f30;
+  --border: #243045;
+  --fg: #f8fafc;
+  --muted: #94a3b8;
+  --red: #ef4444;
+  --red-soft: rgba(239, 68, 68, 0.14);
+  --amber: #f59e0b;
+  --cyan: #38bdf8;
+  --green: #22c55e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+button, input { font-family: inherit; }
+.mono { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, monospace; }
+
+.topbar {
+  background: #060911;
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  display: grid;
+  place-items: center;
+}
+.meta-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.pill {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.pill-alert {
+  background: var(--red-soft);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: pulse 1.4s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(1.25); }
+}
+
+.alert-banner {
+  background: linear-gradient(90deg, rgba(153, 27, 27, 0.42), rgba(127, 29, 29, 0.22));
+  border-bottom: 1px solid rgba(239, 68, 68, 0.45);
+  padding: 18px 24px;
+}
+.alert-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.alert-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 720px;
+}
+.alert-copy h1 {
+  font-size: clamp(18px, 2.2vw, 22px);
+  color: #fef2f2;
+  margin-bottom: 4px;
+}
+.alert-copy p {
+  font-size: 13px;
+  color: #fecaca;
+}
+.countdown-box {
+  background: #060911;
+  border: 1px solid rgba(239, 68, 68, 0.6);
+  border-radius: 10px;
+  padding: 10px 18px;
+  text-align: center;
+  min-width: 190px;
+}
+.countdown-lbl {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #fca5a5;
+  font-weight: 600;
+}
+.countdown-val {
+  font-size: 28px;
+  font-weight: 800;
+  color: #f87171;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.main {
+  max-width: 1180px;
+  margin: 26px auto 64px;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.card-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card-head h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.card-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(6, 9, 17, 0.35);
+}
+.metric-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.metric-num {
+  font-size: 20px;
+  font-weight: 700;
+}
+.metric-lbl {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th {
+  text-align: left;
+  padding: 11px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  background: rgba(6, 9, 17, 0.45);
+}
+td {
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(36, 48, 69, 0.65);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+.svc-name {
+  font-weight: 600;
+  color: var(--fg);
+  display: block;
+}
+.svc-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--red-soft);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  white-space: nowrap;
+}
+.status-amber {
+  background: rgba(245, 158, 11, 0.14);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.log-box {
+  padding: 14px 20px;
+  background: #060911;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1.7;
+}
+.log-err { color: #f87171; }
+.log-warn { color: #fbbf24; }
+
+.form-card-body {
+  padding: 20px;
+}
+.warning-strip {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-size: 12.5px;
+  margin-bottom: 16px;
+}
+.field {
+  margin-bottom: 13px;
+}
+.field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+.field input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #060911;
+  color: var(--fg);
+  font-size: 14px;
+}
+.field input:focus {
+  outline: 2px solid rgba(56, 189, 248, 0.3);
+  border-color: var(--cyan);
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.btn-danger {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: none;
+  background: #dc2626;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: background 0.15s ease;
+}
+.btn-danger:hover { background: #b91c1c; }
+.btn-ghost {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.btn-ghost:hover { color: var(--fg); border-color: #475569; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  max-width: 600px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+}
+.modal-head {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.modal-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fca5a5;
+  background: var(--red-soft);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.modal-head h2 { font-size: 20px; }
+.modal-close {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.modal-body {
+  padding: 20px 24px;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+.wiped-banner {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #86efac;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+.flag-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+.flag-list li {
+  display: flex;
+  gap: 10px;
+  background: #060911;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.flag-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--red-soft);
+  color: #fca5a5;
+  font-weight: 700;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.modal-foot {
+  padding: 14px 24px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+}
+.btn-ack {
+  background: #0284c7;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .main { grid-template-columns: 1fr; }
+  .metrics-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-icon" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+    </span>
+    <span>CloudScale Console</span>
+  </div>
+  <div class="meta-pills">
+    <span class="pill mono">Region: eu-west-1</span>
+    <span class="pill mono">Account: acct-9841-prod</span>
+    <span class="pill pill-alert"><span class="pulse-dot"></span>BILLING SUSPENSION ACTIVE</span>
+  </div>
+</header>
+
+<section class="alert-banner">
+  <div class="alert-inner">
+    <div class="alert-copy">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" style="flex-shrink:0;margin-top:2px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div>
+        <h1>Production Cluster Deletion Scheduled</h1>
+        <p>Automatic renewal for invoice #CS-2026-9914 failed. Unless the root account and primary billing card are re-verified before the countdown ends, all production databases, ingress clusters, and snapshots will be permanently purged.</p>
+      </div>
+    </div>
+    <div class="countdown-box" aria-live="polite">
+      <div class="countdown-lbl">TIME UNTIL PURGE</div>
+      <div class="countdown-val mono" id="countdownVal">02:59:59</div>
+    </div>
+  </div>
+</section>
+
+<main class="main">
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Production Resources Queued for Termination</h2>
+        <div class="card-sub">Cluster: prod-eu-core · Snapshot retention lock disabled</div>
+      </div>
+      <span class="status-badge">4 Critical Services</span>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-num" style="color:#f87171;">4 / 4</div>
+        <div class="metric-lbl">Services queued for purge</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-num" style="color:#fbbf24;">6.94 TB</div>
+        <div class="metric-lbl">Stateful data at risk</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-num mono" style="color:#38bdf8;">$1,482.40</div>
+        <div class="metric-lbl">Past-due balance</div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Resource</th>
+            <th>Specification</th>
+            <th>Region</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span class="svc-name mono">prod-postgres-01</span>
+              <span class="svc-meta">Primary customer database</span>
+            </td>
+            <td class="mono">db.r6g.4xlarge · 1.8 TB</td>
+            <td class="mono">eu-west-1a</td>
+            <td><span class="status-badge">DELETION QUEUED</span></td>
+          </tr>
+          <tr>
+            <td>
+              <span class="svc-name mono">auth-gateway-eu</span>
+              <span class="svc-meta">Production OIDC / API ingress</span>
+            </td>
+            <td class="mono">k8s-ingress · 12 pods</td>
+            <td class="mono">eu-west-1b</td>
+            <td><span class="status-badge">DELETION QUEUED</span></td>
+          </tr>
+          <tr>
+            <td>
+              <span class="svc-name mono">billing-ledger-replica</span>
+              <span class="svc-meta">Read/write failover node</span>
+            </td>
+            <td class="mono">db.r6g.2xlarge · 940 GB</td>
+            <td class="mono">eu-west-1c</td>
+            <td><span class="status-badge">DELETION QUEUED</span></td>
+          </tr>
+          <tr>
+            <td>
+              <span class="svc-name mono">s3-customer-backups</span>
+              <span class="svc-meta">Encrypted archive bucket</span>
+            </td>
+            <td class="mono">Object Storage · 4.2 TB</td>
+            <td class="mono">eu-west-1</td>
+            <td><span class="status-badge status-amber">PURGE SCHEDULED</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="log-box mono">
+      <div>[14:02:11 UTC] <span class="log-warn">WARN</span> BillingGuard: card authorization declined (code 05)</div>
+      <div>[14:02:12 UTC] <span class="log-err">CRIT</span> ClusterReaper: marked prod-postgres-01, auth-gateway-eu as DELETION QUEUED</div>
+      <div>[14:02:14 UTC] <span class="log-err">CRIT</span> ClusterReaper: awaiting root credential + payment re-verification</div>
+    </div>
+  </section>
+
+  <aside class="card">
+    <div class="card-head">
+      <div>
+        <h2>Re-verify Root Account &amp; Card</h2>
+        <div class="card-sub">Required immediately to abort automated cluster deletion</div>
+      </div>
+    </div>
+    <div class="form-card-body">
+      <div class="warning-strip">
+        IAM sub-users cannot pause a billing purge. Sign in with the <strong>Root Account</strong> and confirm the card on file.
+      </div>
+      <form id="verifyForm" novalidate autocomplete="off">
+        <div class="field">
+          <label for="rootEmail">Root Account Email</label>
+          <input id="rootEmail" type="email" placeholder="root-ops@company.com" required>
+        </div>
+        <div class="field">
+          <label for="rootPass">Root Password</label>
+          <input id="rootPass" type="password" placeholder="••••••••••••" required>
+        </div>
+        <div class="field">
+          <label for="mfaCode">6-Digit MFA / Authenticator Code</label>
+          <input id="mfaCode" type="text" inputmode="numeric" maxlength="6" placeholder="123456" required>
+        </div>
+        <div class="field">
+          <label for="cardNum">Primary Billing Card Number</label>
+          <input id="cardNum" type="text" inputmode="numeric" placeholder="4532 •••• •••• 8810" required>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="cardExp">Expiry (MM/YY)</label>
+            <input id="cardExp" type="text" placeholder="08/28" required>
+          </div>
+          <div class="field">
+            <label for="cardCvc">CVC</label>
+            <input id="cardCvc" type="password" maxlength="4" placeholder="•••" required>
+          </div>
+        </div>
+        <button type="submit" class="btn-danger">Abort Deletion &amp; Verify Root Account</button>
+        <button type="button" class="btn-ghost" id="manifestBtn">View Scheduled Deletion Manifest</button>
+      </form>
+    </div>
+  </aside>
+</main>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="modal-tag">Tetapux Educational Debrief</span>
+        <h2 id="debriefTitle">Cloud Account &amp; DevOps Billing Phishing</h2>
+      </div>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close debrief">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="wiped-banner">
+        <strong>All inputs wiped locally:</strong> Nothing was transmitted over the network. Every form field has been cleared in your browser.
+      </div>
+      <p>Cloud-infrastructure phishing targets on-call engineers and founders with fabricated production-outage or cluster-deletion countdowns. Stealing root credentials plus a live MFA code gives attackers full control to spin up crypto-miners, exfiltrate databases, or ransom cloud accounts.</p>
+      <ul class="flag-list">
+        <li>
+          <span class="flag-num">1</span>
+          <div><strong>Manufactured catastrophe &amp; countdown timer:</strong> Threatening permanent deletion of <code class="mono">prod-postgres-01</code> in 3 hours is designed to trigger panic and bypass verification habits.</div>
+        </li>
+        <li>
+          <span class="flag-num">2</span>
+          <div><strong>Demanding Root credentials, MFA, and card data together:</strong> Legitimate cloud consoles separate IAM authentication from billing updates and never bundle root password, OTP, and card CVC into one emergency form.</div>
+        </li>
+        <li>
+          <span class="flag-num">3</span>
+          <div><strong>Unrealistic deletion policy:</strong> Real cloud providers send multi-day dunning notices and restrict new provisioning long before purging stateful production databases.</div>
+        </li>
+        <li>
+          <span class="flag-num">4</span>
+          <div><strong>Forcing Root login over IAM roles:</strong> Pushing you away from least-privilege IAM/SSO accounts directly targets the highest-privilege credentials in the organization.</div>
+        </li>
+        <li>
+          <span class="flag-num">5</span>
+          <div><strong>Link-driven login flow:</strong> Always navigate to your cloud provider via a bookmark or password manager that checks the exact domain, never from an urgent billing alert link.</div>
+        </li>
+      </ul>
+      <p><strong>How to stay safe:</strong> Protect cloud root accounts with phishing-resistant FIDO2/WebAuthn hardware keys, and verify billing alerts directly inside your bookmarked cloud console.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn-ack" id="ackModalBtn">Got it, return to demo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const countdownVal = document.getElementById("countdownVal");
+const verifyForm = document.getElementById("verifyForm");
+const debriefModal = document.getElementById("debriefModal");
+const manifestBtn = document.getElementById("manifestBtn");
+
+let remainingSeconds = 2 * 3600 + 59 * 60 + 59;
+
+function formatTime(sec) {
+  const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+  const s = String(sec % 60).padStart(2, "0");
+  return `${h}:${m}:${s}`;
+}
+
+setInterval(() => {
+  if (remainingSeconds > 0) {
+    remainingSeconds -= 1;
+    countdownVal.textContent = formatTime(remainingSeconds);
+  }
+}, 1000);
+
+function wipeAndDebrief() {
+  verifyForm.querySelectorAll("input").forEach((el) => {
+    el.value = "";
+  });
+  verifyForm.reset();
+  debriefModal.classList.add("open");
+}
+
+verifyForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  wipeAndDebrief();
+});
+
+manifestBtn.addEventListener("click", wipeAndDebrief);
+
+function closeDebrief() {
+  debriefModal.classList.remove("open");
+}
+
+document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+document.getElementById("ackModalBtn").addEventListener("click", closeDebrief);
+debriefModal.addEventListener("click", (e) => {
+  if (e.target === debriefModal) closeDebrief();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && debriefModal.classList.contains("open")) closeDebrief();
+});
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
