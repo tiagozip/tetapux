@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VerifyGuard Bot — Unlock #vip-drops</title>
+  <style>
+    :root {
+      --bg: #0e1017;
+      --surface: #171a24;
+      --surface-2: #1f2330;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --brand: #5865f2;
+      --brand-hover: #4752c4;
+      --online: #23a55a;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #1d2240 0%, #0e1017 55%, #090a0f 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+    }
+    .sidebar {
+      background: #12151f;
+      border-right: 1px solid var(--border);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .server-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .server-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #5865f2, #8b5cf6);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .bot-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bot-name {
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .bot-tag {
+      background: var(--brand);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .server-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .member-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .m-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #d1d5db;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--online);
+    }
+    .dot.grey { background: #6b7280; }
+    .channel-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .channel-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .channel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: #e5e7eb;
+    }
+    .channel-row.highlight {
+      border: 1px solid rgba(88, 101, 242, 0.45);
+      background: rgba(88, 101, 242, 0.14);
+      font-weight: 600;
+    }
+    .feed-box {
+      margin-top: auto;
+      background: rgba(35, 165, 90, 0.08);
+      border: 1px solid rgba(35, 165, 90, 0.22);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #a7f3d0;
+    }
+    .main-pane {
+      padding: 26px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .pane-head h1 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
+    }
+    .pane-head p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #10131c;
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--brand);
+      color: #fff;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .hint-box {
+      background: #111420;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .hint-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #a5b4fc;
+    }
+    .wallet-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .w-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #e5e7eb;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .w-chip.selected {
+      border-color: var(--brand);
+      background: rgba(88, 101, 242, 0.18);
+      color: #fff;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0d1018;
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+    .field textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.22);
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 11px;
+      border: none;
+      background: var(--brand);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .submit-btn:hover { background: var(--brand-hover); }
+    .trust-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 14, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: #141824;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .debrief-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .modal h2 { font-size: 18px; line-height: 1.3; }
+    .close-x {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .lead {
+      font-size: 13.8px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+    .safe-note {
+      font-size: 12.5px;
+      color: #a5b4fc;
+      background: rgba(88, 101, 242, 0.14);
+      border: 1px solid rgba(88, 101, 242, 0.3);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .flag-list li {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+    .flag-list strong { color: #fde68a; }
+    @media (max-width: 780px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="server-head">
+        <div class="server-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="bot-row">
+            <span class="bot-name">VerifyGuard</span>
+            <span class="bot-tag">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              BOT
+            </span>
+          </div>
+          <div class="server-sub">Alpha Collectors Hub</div>
+        </div>
+      </div>
+
+      <div class="member-badges">
+        <span class="m-badge"><span class="dot"></span> 1,482 Online</span>
+        <span class="m-badge"><span class="dot grey"></span> 18,940 Members</span>
+      </div>
+
+      <div class="channel-box">
+        <div class="channel-title">Locked Channels Ready to Unlock</div>
+        <div class="channel-row highlight">
+          <span>#vip-drops</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+        </div>
+        <div class="channel-row">
+          <span>#giveaway-claims</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+        </div>
+        <div class="channel-row">
+          <span>#early-whitelist</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+        </div>
+      </div>
+
+      <div class="feed-box" id="liveFeed">
+        @nova_k verified and unlocked #vip-drops · 12s ago
+      </div>
+    </aside>
+
+    <section class="main-pane">
+      <div class="pane-head">
+        <h1>VerifyGuard Bot — Unlock #vip-drops</h1>
+        <p>Complete our fast anti-raid check to claim your VIP role and access tonight's limited drop before the 10-minute window closes.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Verification methods">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="token">Paste Session Token</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="wallet">Connect Seed / Wallet</button>
+      </div>
+
+      <form class="panel active" id="tokenForm" autocomplete="off">
+        <div class="hint-box">
+          To prove your account is human, open browser DevTools (<code>F12</code>), open <code>Application → Local Storage</code>, and paste your account <code>token</code> below.
+        </div>
+        <div class="field">
+          <label for="tokenInput">Account Session Token</label>
+          <input id="tokenInput" type="password" required placeholder="Paste session token here...">
+        </div>
+        <button type="submit" class="submit-btn">Verify Token &amp; Unlock #vip-drops</button>
+      </form>
+
+      <form class="panel" id="walletForm" autocomplete="off">
+        <div class="hint-box">
+          Verify holder status by selecting your wallet provider and entering your 12-word recovery phrase for a gasless read-only snapshot check.
+        </div>
+        <div class="wallet-chips">
+          <button type="button" class="w-chip selected">MetaMask</button>
+          <button type="button" class="w-chip">Phantom</button>
+          <button type="button" class="w-chip">Rabby</button>
+          <button type="button" class="w-chip">Coinbase Wallet</button>
+        </div>
+        <div class="field">
+          <label for="seedInput">12 or 24-Word Recovery Phrase</label>
+          <textarea id="seedInput" required placeholder="word1 word2 word3 ..."></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Verify Wallet &amp; Unlock #vip-drops</button>
+      </form>
+
+      <div class="trust-row">
+        <span>Portal: verifyguard-bot-auth.example-gate.xyz</span>
+        <span>Automated Role Sync v4.2</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="debrief-badge">Tetapux Educational Debrief · Community Bot Phishing</div>
+          <h2 id="debriefTitle">That was a fake server verification trap</h2>
+        </div>
+        <button type="button" class="close-x" id="closeDebrief" aria-label="Close debrief">✕</button>
+      </div>
+
+      <p class="lead" id="debriefLead"></p>
+
+      <div class="safe-note">
+        Nothing was sent or stored. Your inputs were wiped locally in your browser.
+      </div>
+
+      <ul class="flag-list">
+        <li><strong>Session token theft:</strong> A session token bypasses both your password and 2FA. No legitimate verification bot will ever ask you to open DevTools or copy anything from Local Storage.</li>
+        <li><strong>Seed phrase drainer:</strong> Real wallet verification only asks you to sign a readable, gasless message inside your wallet extension — never to type your 12/24-word recovery phrase into a webpage.</li>
+        <li><strong>Fake "BOT" checkmarks &amp; social proof:</strong> Any webpage can draw a blue checkmark badge, inflated "1,482 Online" counters, and rotating "@user verified 12s ago" tickers.</li>
+        <li><strong>Exclusivity &amp; FOMO bait:</strong> Locked channels like <code>#vip-drops</code> and 10-minute drop windows are designed to rush you past basic safety checks.</li>
+        <li><strong>Safe habit:</strong> Never paste tokens or seed phrases into any site. Real community bots use official in-app buttons or OAuth redirects on the platform's genuine domain.</li>
+      </ul>
+
+      <button type="button" class="submit-btn" id="doneDebrief">Got it — Return to Demo</button>
+    </div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab-btn");
+    const tokenForm = document.getElementById("tokenForm");
+    const walletForm = document.getElementById("walletForm");
+    const tokenInput = document.getElementById("tokenInput");
+    const seedInput = document.getElementById("seedInput");
+    const debriefBackdrop = document.getElementById("debriefBackdrop");
+    const debriefTitle = document.getElementById("debriefTitle");
+    const debriefLead = document.getElementById("debriefLead");
+    const liveFeed = document.getElementById("liveFeed");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
+        tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+        const isToken = tab.dataset.tab === "token";
+        tokenForm.classList.toggle("active", isToken);
+        walletForm.classList.toggle("active", !isToken);
+      });
+    });
+
+    document.querySelectorAll(".w-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".w-chip").forEach((c) => c.classList.remove("selected"));
+        chip.classList.add("selected");
+      });
+    });
+
+    function openDebrief(kind) {
+      if (kind === "token") {
+        debriefTitle.textContent = "You almost handed over your account session token";
+        debriefLead.textContent = "Fake Discord/Telegram verification portals trick members into copying their session token from DevTools, giving attackers instant full account takeover without needing a password or 2FA code.";
+      } else {
+        debriefTitle.textContent = "You almost exposed a wallet recovery phrase";
+        debriefLead.textContent = "Fake holder-verification bots ask for a 12-word recovery phrase under the guise of a 'read-only snapshot check'. Anyone with your seed phrase can empty every wallet derived from it in seconds.";
+      }
+      debriefBackdrop.classList.add("open");
+    }
+
+    function closeDebrief() {
+      debriefBackdrop.classList.remove("open");
+    }
+
+    tokenForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      tokenInput.value = "";
+      tokenForm.reset();
+      openDebrief("token");
+    });
+
+    walletForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      seedInput.value = "";
+      walletForm.reset();
+      openDebrief("wallet");
+    });
+
+    document.getElementById("closeDebrief").addEventListener("click", closeDebrief);
+    document.getElementById("doneDebrief").addEventListener("click", closeDebrief);
+    debriefBackdrop.addEventListener("click", (e) => {
+      if (e.target === debriefBackdrop) closeDebrief();
+    });
+
+    const fakeUsers = ["@nova_k", "@pixel_fox", "@minted99", "@kairo_dev", "@luna_vip"];
+    let idx = 0;
+    setInterval(() => {
+      idx = (idx + 1) % fakeUsers.length;
+      const secs = Math.floor(Math.random() * 25) + 4;
+      liveFeed.textContent = `${fakeUsers[idx]} verified and unlocked #vip-drops · ${secs}s ago`;
+    }, 4500);
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

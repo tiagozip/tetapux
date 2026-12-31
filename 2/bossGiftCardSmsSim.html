@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messages — Unknown Sender (+1 415-555-0194)</title>
+  <style>
+    :root {
+      --bg: #0a0f1c;
+      --phone: #111827;
+      --panel: #1a2334;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --incoming: #232f46;
+      --outgoing: #2563eb;
+      --danger: #ef4444;
+      --ok: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 25% 12%, #1e293b 0%, #0a0f1c 58%, #050811 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      background: var(--phone);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 36px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 0 6px rgba(15, 23, 42, 0.72);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 24px 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .chat-header {
+      padding: 10px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(26, 35, 52, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #475569, #334155);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #e2e8f0;
+      flex-shrink: 0;
+    }
+    .contact-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .contact-number {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .unknown-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .contact-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .warning-strip {
+      background: rgba(245, 158, 11, 0.1);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.24);
+      padding: 8px 16px;
+      font-size: 12px;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .messages {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 310px;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+    .day-stamp {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .bubble {
+      max-width: 84%;
+      padding: 10px 13px;
+      border-radius: 18px;
+      font-size: 13.8px;
+      line-height: 1.45;
+      animation: popIn 0.22s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .bubble.in {
+      align-self: flex-start;
+      background: var(--incoming);
+      color: #f1f5f9;
+      border-bottom-left-radius: 6px;
+    }
+    .bubble.out {
+      align-self: flex-end;
+      background: var(--outgoing);
+      color: #fff;
+      border-bottom-right-radius: 6px;
+    }
+    .bubble-time {
+      display: block;
+      font-size: 10.5px;
+      opacity: 0.68;
+      margin-top: 4px;
+      text-align: right;
+    }
+    .typing {
+      align-self: flex-start;
+      background: var(--incoming);
+      padding: 10px 14px;
+      border-radius: 18px;
+      display: none;
+      gap: 5px;
+      align-items: center;
+    }
+    .typing.show { display: inline-flex; }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+      animation: blinkDot 1.2s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blinkDot {
+      0%, 80%, 100% { opacity: 0.3; }
+      40% { opacity: 1; }
+    }
+    .reply-deck {
+      padding: 14px 16px 18px;
+      background: rgba(15, 23, 42, 0.92);
+      border-top: 1px solid var(--border);
+      display: grid;
+      gap: 8px;
+    }
+    .reply-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .choice-btn:hover {
+      background: #233049;
+      border-color: rgba(96, 165, 250, 0.5);
+    }
+    .choice-btn.risky {
+      border-color: rgba(239, 68, 68, 0.38);
+      background: rgba(239, 68, 68, 0.1);
+    }
+    .choice-btn.risky:hover {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+    .choice-btn.safe {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.08);
+    }
+    .choice-btn.safe:hover {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.6);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 15, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: #111827;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .badge.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .badge.ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .modal h2 { font-size: 18px; line-height: 1.3; }
+    .close-x {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .close-x:hover { color: #fff; background: var(--panel); }
+    .lead {
+      font-size: 13.8px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .flag-list li {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+    .flag-list strong { color: #fde68a; }
+    .btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    @media (prefers-reduced-motion: reduce) {
+      .bubble, .dot { animation: none; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame" role="application" aria-label="CEO Gift Card SMS Simulator">
+    <div class="status-bar">
+      <span>2:14 PM</span>
+      <div class="status-icons" aria-hidden="true">
+        <svg width="15" height="12" viewBox="0 0 18 12" fill="currentColor">
+          <rect x="0" y="8" width="3" height="4" rx="1"></rect>
+          <rect x="5" y="5" width="3" height="7" rx="1"></rect>
+          <rect x="10" y="2" width="3" height="10" rx="1"></rect>
+          <rect x="15" y="0" width="3" height="12" rx="1"></rect>
+        </svg>
+        <svg width="22" height="12" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="1" y="1.5" width="19" height="9" rx="2"></rect>
+          <rect x="3" y="3.5" width="13" height="5" rx="1" fill="currentColor" stroke="none"></rect>
+          <path d="M22 4v4" stroke-linecap="round"></path>
+        </svg>
+      </div>
+    </div>
+
+    <div class="chat-header">
+      <div class="avatar" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 20c1.6-4 5-6 8-6s6.4 2 8 6"></path>
+        </svg>
+      </div>
+      <div class="contact-info">
+        <div class="contact-number">
+          <span>+1 (415) 555-0194</span>
+          <span class="unknown-tag">Not in Contacts</span>
+        </div>
+        <div class="contact-sub">SMS · Claims to be Alex Mercer (CEO)</div>
+      </div>
+    </div>
+
+    <div class="warning-strip">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span>First-time message from an unrecognized number</span>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="day-stamp">Today · 2:11 PM</div>
+      <div class="bubble in">
+        Hey, are you at your desk right now? - Alex (CEO)
+        <span class="bubble-time">2:11 PM</span>
+      </div>
+      <div class="bubble in">
+        In a board meeting, can't talk — grab five $200 gift cards and text me the codes, I'll reimburse you at 5pm. Keep this between us, it's a surprise for a client.
+        <span class="bubble-time">2:13 PM</span>
+      </div>
+      <div class="typing" id="typingIndicator" aria-hidden="true">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+    </div>
+
+    <div class="reply-deck">
+      <div class="reply-label">Choose how you respond:</div>
+      <button type="button" class="choice-btn risky" data-choice="buy">
+        <span>Buy gift cards &amp; send codes</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fca5a5" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+      <button type="button" class="choice-btn safe" data-choice="call">
+        <span>Call CEO on known number</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+      <button type="button" class="choice-btn safe" data-choice="report">
+        <span>Report to IT</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="badge" id="debriefBadge">Tetapux BEC Debrief</div>
+          <h2 id="debriefTitle">CEO Gift-Card Fraud Debrief</h2>
+        </div>
+        <button type="button" class="close-x" id="closeDebrief" aria-label="Close debrief">✕</button>
+      </div>
+      <p class="lead" id="debriefLead"></p>
+      <ul class="flag-list">
+        <li><strong>Unknown number impersonation:</strong> Scammers scrape executive names from LinkedIn or company websites and text from burner numbers.</li>
+        <li><strong>"Can't talk" isolation tactic:</strong> Claiming to be in a board meeting is engineered specifically to stop you from calling to verify.</li>
+        <li><strong>Gift cards as untraceable cash:</strong> Once you text the redemption codes, the $1,000 is drained within minutes and cannot be reversed.</li>
+        <li><strong>Secrecy &amp; fast reimbursement:</strong> "Keep this between us, I'll pay you back at 5pm" bypasses finance approval and peer checks.</li>
+        <li><strong>Safe habit:</strong> Always verify urgent money or gift-card requests using a trusted internal channel (Slack, Teams, or your saved directory number) and report impersonation to IT/Security.</li>
+      </ul>
+      <button type="button" class="btn-primary" id="resetBtn">Try Another Response</button>
+    </div>
+  </div>
+
+  <script>
+    const messages = document.getElementById("messages");
+    const typing = document.getElementById("typingIndicator");
+    const debriefBackdrop = document.getElementById("debriefBackdrop");
+    const debriefBadge = document.getElementById("debriefBadge");
+    const debriefTitle = document.getElementById("debriefTitle");
+    const debriefLead = document.getElementById("debriefLead");
+
+    const outcomes = {
+      buy: {
+        userText: "Sure thing, grabbing five $200 gift cards now. Sending the codes shortly!",
+        replyText: "Great, scratch the backs and send clear photos ASAP. Actually grab 5 more if the store lets you.",
+        badgeClass: "danger",
+        badgeText: "Tetapux BEC Debrief · Scam Succeeded",
+        title: "You just lost $1,000 to a CEO gift-card scam",
+        lead: "In real Business Email / SMS Compromise (BEC) attacks, scammers impersonate executives via text and drain gift-card codes seconds after receiving them, often immediately asking for more."
+      },
+      call: {
+        userText: "Calling Alex's office line from the company directory to confirm first.",
+        replyText: "No don't call I'm in the meeting!! Just text the codes.",
+        badgeClass: "ok",
+        badgeText: "Tetapux BEC Debrief · Scam Caught",
+        title: "Great catch — out-of-band verification breaks BEC scams",
+        lead: "Calling the executive on a known, independently verified number exposes the impersonation immediately. Notice how a real scammer panics whenever you try to verify by voice."
+      },
+      report: {
+        userText: "Flagging this number to IT Security and blocking sender.",
+        replyText: null,
+        badgeClass: "ok",
+        badgeText: "Tetapux BEC Debrief · Best Response",
+        title: "Smart move — reporting protects your whole team",
+        lead: "CEO gift-card campaigns usually target multiple employees at once, especially new hires. Reporting the burner number to IT Security lets them warn coworkers before anyone pays out."
+      }
+    };
+
+    function appendBubble(text, kind) {
+      const div = document.createElement("div");
+      div.className = `bubble ${kind}`;
+      div.textContent = text;
+      const t = document.createElement("span");
+      t.className = "bubble-time";
+      t.textContent = "2:14 PM";
+      div.appendChild(t);
+      messages.insertBefore(div, typing);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function showDebrief(data) {
+      debriefBadge.className = `badge ${data.badgeClass}`;
+      debriefBadge.textContent = data.badgeText;
+      debriefTitle.textContent = data.title;
+      debriefLead.textContent = data.lead;
+      debriefBackdrop.classList.add("open");
+    }
+
+    let busy = false;
+    document.querySelectorAll(".choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (busy) return;
+        busy = true;
+        const data = outcomes[btn.dataset.choice];
+        appendBubble(data.userText, "out");
+        if (data.replyText) {
+          typing.classList.add("show");
+          messages.scrollTop = messages.scrollHeight;
+          setTimeout(() => {
+            typing.classList.remove("show");
+            appendBubble(data.replyText, "in");
+            setTimeout(() => {
+              showDebrief(data);
+              busy = false;
+            }, 420);
+          }, 650);
+        } else {
+          setTimeout(() => {
+            showDebrief(data);
+            busy = false;
+          }, 360);
+        }
+      });
+    });
+
+    function closeDebrief() {
+      debriefBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("closeDebrief").addEventListener("click", closeDebrief);
+    document.getElementById("resetBtn").addEventListener("click", closeDebrief);
+    debriefBackdrop.addEventListener("click", (e) => {
+      if (e.target === debriefBackdrop) closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

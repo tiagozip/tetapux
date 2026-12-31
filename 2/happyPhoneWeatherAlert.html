@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>National Phone Mood Service — Category 5 Sadness Storm Approaching</title>
+  <style>
+    :root {
+      --bg: #07111e;
+      --panel: #0e1d30;
+      --panel-2: #142740;
+      --border: rgba(56, 189, 248, 0.24);
+      --text: #f0f9ff;
+      --muted: #93c5fd;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --danger: #f43f5e;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #102a49 0%, #07111e 60%, #040a12 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .broadcast-bar {
+      background: #0b1626;
+      border-bottom: 2px solid var(--amber);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .agency {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .agency-badge {
+      background: var(--amber);
+      color: #111827;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .storm-cat {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.48);
+      color: #fda4af;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    main {
+      width: 100%;
+      max-width: 980px;
+      margin: 22px auto;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .radar-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    .radar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .radar-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      background: radial-gradient(circle at center, #0c2338 0%, #061320 75%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+    .sweep-arm {
+      transform-origin: 200px 200px;
+      animation: spinRadar 4.5s linear infinite;
+    }
+    .storm-swirl {
+      transform-origin: 200px 200px;
+      animation: spinStorm 14s linear infinite reverse;
+    }
+    @keyframes spinRadar {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinStorm {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .info-card {
+      display: grid;
+      gap: 16px;
+    }
+    .headline-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .headline-box h1 {
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .headline-box p {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+    .barometer-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: grid;
+      gap: 10px;
+    }
+    .baro-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .baro-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .baro-reading {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 26px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .baro-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #08121f;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      overflow: hidden;
+    }
+    .baro-fill {
+      height: 100%;
+      width: 68%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f43f5e, #f59e0b, #38bdf8);
+      transition: width 0.6s ease;
+    }
+    .baro-note {
+      font-size: 12.5px;
+      color: #fda4af;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .shelter-btn {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(234, 88, 12, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .shelter-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+    .chyron {
+      background: #b91c1c;
+      border-top: 2px solid #fde047;
+      color: #fff;
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 10px 0;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+    }
+    .chyron-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 22s linear infinite;
+    }
+    @keyframes ticker {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 18, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: #0f1c2e;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .debrief-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .modal h2 { font-size: 18px; line-height: 1.3; }
+    .close-x {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .lead {
+      font-size: 13.8px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .flag-list li {
+      background: rgba(7, 17, 30, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      border-left: 3px solid var(--amber);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+    .flag-list strong { color: #fde68a; }
+    .btn-done {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #0284c7;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    @media (max-width: 800px) {
+      main { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sweep-arm, .storm-swirl, .live-dot, .chyron-track { animation: none; }
+      .chyron { white-space: normal; padding: 10px 16px; text-align: center; }
+      .chyron-track { padding-left: 0; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="broadcast-bar">
+    <div class="agency">
+      <span class="agency-badge">NPMS</span>
+      <span>National Phone Mood Service · Weather Desk</span>
+    </div>
+    <div class="storm-cat">
+      <span class="live-dot"></span>
+      <span>CATEGORY 5 SADNESS STORM</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="radar-card" aria-label="Animated Doppler mood radar">
+      <div class="radar-head">
+        <span>DOPPLER MODE: GLOOM-NEXRAD</span>
+        <span id="radarCoords">CELL 404 · 142 MPH SIGHING</span>
+      </div>
+      <svg class="radar-svg" viewBox="0 0 400 400" role="img" aria-label="Swirling weather radar over a phone silhouette">
+        <defs>
+          <radialGradient id="sweepGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.4"></stop>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+        <circle cx="200" cy="200" r="175" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.2"></circle>
+        <circle cx="200" cy="200" r="130" fill="none" stroke="rgba(56,189,248,0.2)" stroke-width="1.2"></circle>
+        <circle cx="200" cy="200" r="85" fill="none" stroke="rgba(56,189,248,0.2)" stroke-width="1.2"></circle>
+        <line x1="200" y1="20" x2="200" y2="380" stroke="rgba(56,189,248,0.16)" stroke-width="1"></line>
+        <line x1="20" y1="200" x2="380" y2="200" stroke="rgba(56,189,248,0.16)" stroke-width="1"></line>
+
+        <g class="storm-swirl">
+          <path d="M200 72 C275 72, 330 132, 315 205 C300 265, 240 290, 200 268" fill="none" stroke="#38bdf8" stroke-width="18" stroke-linecap="round" opacity="0.32"></path>
+          <path d="M200 328 C125 328, 70 268, 85 195 C100 135, 160 110, 200 132" fill="none" stroke="#f59e0b" stroke-width="16" stroke-linecap="round" opacity="0.4"></path>
+          <path d="M200 104 C252 104, 288 148, 276 200" fill="none" stroke="#f43f5e" stroke-width="12" stroke-linecap="round" opacity="0.55"></path>
+          <circle cx="118" cy="148" r="18" fill="#10b981" opacity="0.35"></circle>
+          <circle cx="278" cy="248" r="22" fill="#f43f5e" opacity="0.32"></circle>
+        </g>
+
+        <g class="sweep-arm">
+          <path d="M200 200 L200 25 A175 175 0 0 1 325 78 Z" fill="url(#sweepGrad)"></path>
+          <line x1="200" y1="200" x2="200" y2="25" stroke="#7dd3fc" stroke-width="2"></line>
+        </g>
+
+        <g transform="translate(158, 128)">
+          <rect x="0" y="0" width="84" height="144" rx="16" fill="#0f172a" stroke="#7dd3fc" stroke-width="2.5"></rect>
+          <rect x="28" y="8" width="28" height="4" rx="2" fill="#334155"></rect>
+          <rect x="8" y="20" width="68" height="102" rx="8" fill="#172554"></rect>
+          <circle cx="30" cy="60" r="4.5" fill="#93c5fd"></circle>
+          <circle cx="54" cy="60" r="4.5" fill="#93c5fd"></circle>
+          <path d="M28 84 Q42 74 56 84" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"></path>
+          <circle cx="42" cy="133" r="4" fill="#334155"></circle>
+        </g>
+      </svg>
+    </section>
+
+    <section class="info-card">
+      <div class="headline-box">
+        <h1>Category 5 Sadness Storm Approaching Your Device!</h1>
+        <p>Meteorologists at the National Phone Mood Service detected a severe low-cheer front heading directly toward your home screen. Enable emergency Cheer Pings before your battery catches the blues.</p>
+      </div>
+
+      <div class="barometer-card">
+        <div class="baro-top">
+          <span class="baro-label">Joy Barometer Readout</span>
+          <span class="baro-reading" id="baroVal">982 jPa</span>
+        </div>
+        <div class="baro-track" aria-hidden="true">
+          <div class="baro-fill" id="baroFill"></div>
+        </div>
+        <div class="baro-note">
+          <span>Mood Pressure: Falling Rapidly</span>
+          <span id="baroStatus">Advisory Active</span>
+        </div>
+      </div>
+
+      <button type="button" class="shelter-btn" id="shelterBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+        Activate Happiness Shelter (Allow Alerts)
+      </button>
+    </section>
+  </main>
+
+  <div class="chyron" role="marquee" aria-label="Emergency mood weather chyron">
+    <div class="chyron-track">
+      EXTREME NOTIFICATION DROUGHT DETECTED · ZERO UNREAD BADGES FORECAST THROUGH MIDNIGHT · SEEK DOPAMINE SHELTER IMMEDIATELY · EXTREME NOTIFICATION DROUGHT DETECTED · ALLOW ALERTS TO KEEP YOUR PHONE CHEERFUL
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="debrief-badge">Tetapux Educational Debrief · Notification Spam Traps</div>
+          <h2 id="debriefTitle">Your phone's mood is fine — that was a push-notification trap!</h2>
+        </div>
+        <button type="button" class="close-x" id="closeDebrief" aria-label="Close debrief">✕</button>
+      </div>
+
+      <p class="lead">
+        Here the "Category 5 Sadness Storm" is obviously silly, but real push-notification scams use the exact same playbook — swapping mood weather for fake virus scans, "Verify you are human", or fake video players — just to make you click <strong>Allow</strong> on browser notifications.
+      </p>
+
+      <ul class="flag-list">
+        <li><strong>Disguised permission prompts:</strong> Buttons labeled "Activate Shelter", "Continue", or "Click Allow to prove you aren't a robot" actually trigger your browser's notification permission box.</li>
+        <li><strong>Persistent OS-level spam:</strong> Once you click Allow, a shady website can send fake antivirus alerts, scam crypto links, and bogus system warnings straight to your desktop or lock screen — even after you close the tab.</li>
+        <li><strong>Fake live telemetry:</strong> Dropping barometers, spinning radars, and scrolling emergency chyrons are simple animations designed to create urgency out of thin air.</li>
+        <li><strong>How to fix it if it happens:</strong> Open your browser's Site Settings → Notifications and remove any unfamiliar domain you don't recognize.</li>
+        <li><strong>Safe habit:</strong> Almost no random website needs notification permission. Default to clicking <strong>Block</strong> unless it is a web app you actively rely on (like email or calendar).</li>
+      </ul>
+
+      <button type="button" class="btn-done" id="doneDebrief">Awesome — Keep My Notifications Quiet</button>
+    </div>
+  </div>
+
+  <script>
+    const baroVal = document.getElementById("baroVal");
+    const baroFill = document.getElementById("baroFill");
+    const baroStatus = document.getElementById("baroStatus");
+    const debriefBackdrop = document.getElementById("debriefBackdrop");
+
+    let jpa = 982;
+    setInterval(() => {
+      if (jpa > 912) {
+        jpa -= 1;
+        baroVal.textContent = `${jpa} jPa`;
+        const pct = Math.max(12, Math.round(((jpa - 900) / 100) * 100));
+        baroFill.style.width = `${pct}%`;
+        if (jpa < 950) baroStatus.textContent = "Gloom Watch";
+        if (jpa < 930) baroStatus.textContent = "Shelter Recommended";
+      }
+    }, 900);
+
+    function openDebrief() { debriefBackdrop.classList.add("open"); }
+    function closeDebrief() { debriefBackdrop.classList.remove("open"); }
+
+    document.getElementById("shelterBtn").addEventListener("click", openDebrief);
+    document.getElementById("closeDebrief").addEventListener("click", closeDebrief);
+    document.getElementById("doneDebrief").addEventListener("click", closeDebrief);
+    debriefBackdrop.addEventListener("click", (e) => {
+      if (e.target === debriefBackdrop) closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
