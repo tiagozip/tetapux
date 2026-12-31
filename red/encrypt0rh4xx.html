@@ -1,29 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Simulation: Ransomware Lock</title>
-
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Krub:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
-
   <style>
     :root {
       --bg-color: #000000;
-      --text-red: #ff0f0f;
-      /* Vibrant red */
-      --text-white: #e0e0e0;
+      --text-red: #ff1a1a;
+      --text-white: #e6e6e6;
       --text-grey: #a0a0a0;
-      --text-blue: #3b82f6;
-      --text-yellow: #eab308;
-      --font-header: 'Instrument Serif', serif;
-      --font-body: 'Krub', sans-serif;
+      --text-blue: #4f86d6;
+      --font-header: Georgia, "Times New Roman", Times, serif;
+      --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * {
@@ -42,30 +31,26 @@
       flex-direction: column;
       justify-content: center;
       position: relative;
-      user-select: none;
-      animation: bodyenter 1s;
+      animation: bodyenter 0.85s ease-out;
     }
 
     @keyframes bodyenter {
       from {
         opacity: 0;
-        filter: blur(10px);
-        transform: scale(.99);
+        filter: blur(8px);
+        transform: scale(0.99);
       }
-
       to {
         opacity: 1;
+        filter: blur(0);
         transform: scale(1);
       }
     }
 
     .crt-overlay {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 9999;
+      inset: 0;
+      z-index: 2;
       background:
         linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.2) 50%),
         linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
@@ -73,40 +58,40 @@
       pointer-events: none;
     }
 
-    /* --- Layout --- */
     .container {
-      max-width: 1300px;
+      width: 100%;
+      max-width: 1260px;
       margin: 0 auto;
       padding: 40px 5vw;
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
-      gap: 60px;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 56px;
       align-items: start;
       position: relative;
       z-index: 1;
     }
 
-    /* --- Left Column --- */
     .left-col {
       display: flex;
       flex-direction: column;
-      gap: 40px;
+      gap: 34px;
+      min-width: 0;
     }
 
     h1 {
       font-family: var(--font-header);
       font-weight: 400;
-      font-size: 3rem;
-      line-height: 1;
+      font-size: clamp(2.1rem, 4vw, 3.1rem);
+      line-height: 1.06;
       color: var(--text-red);
-      text-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
-      letter-spacing: -1px;
+      text-shadow: 0 0 18px rgba(255, 0, 0, 0.42);
+      letter-spacing: -0.5px;
     }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: auto auto auto;
-      gap: 20px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
     }
 
     .stat-item {
@@ -115,176 +100,270 @@
     }
 
     .stat-label {
-      font-size: 0.9rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
-      color: var(--text-white);
-      letter-spacing: 0.5px;
-      margin-bottom: 5px;
+      color: var(--text-grey);
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
     }
 
     .stat-value {
       font-family: var(--font-header);
-      font-size: 2.5rem;
-      line-height: 1;
+      font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+      line-height: 1.05;
       font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
     }
 
     .email-section {
-      margin-top: 10px;
+      margin-top: 4px;
     }
 
     .email-label {
       font-family: var(--font-header);
-      font-size: 1.5rem;
-      margin-bottom: 10px;
+      font-size: 1.35rem;
+      margin-bottom: 8px;
       display: block;
+      color: #f0f0f0;
     }
 
     .email-address {
       font-family: var(--font-body);
-      font-size: 1.8rem;
+      font-size: clamp(1.2rem, 2.2vw, 1.65rem);
       font-weight: 300;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
       color: #dcdcdc;
+      word-break: break-all;
     }
 
     .decryption-wrapper {
-      margin-top: 20px;
+      margin-top: 8px;
     }
 
     .input-header {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-bottom: 10px;
     }
 
     .input-label {
       font-family: var(--font-header);
-      font-size: 1.5rem;
+      font-size: 1.35rem;
     }
 
     .decrypt-link {
-      color: #4378c0;
+      background: none;
+      border: none;
+      color: #60a5fa;
       text-decoration: underline;
       cursor: pointer;
       font-family: var(--font-header);
-      font-size: 1.5rem;
-      transition: color 0.2s;
+      font-size: 1.35rem;
+      transition: color 0.2s ease;
+      padding: 0;
     }
 
-    .decrypt-link:hover {
-      color: #6aa5f7;
+    .decrypt-link:hover,
+    .decrypt-link:focus-visible {
+      color: #93c5fd;
+      outline: none;
     }
 
-    input[type="text"] {
+    .decrypt-link.is-error {
+      color: #ff4545;
+      text-decoration: none;
+    }
+
+    .code-input {
       width: 100%;
-      background: transparent;
-      border: 1px solid #444;
-      padding: 15px;
-      color: white;
+      background: #090909;
+      border: 1px solid #444444;
+      padding: 14px 15px;
+      color: #ffffff;
       font-family: var(--font-body);
       font-size: 1rem;
       border-radius: 4px;
       outline: none;
-      user-select: auto;
     }
 
-    input[type="text"]:focus {
-      border-color: #666;
+    .code-input:focus {
+      border-color: #888888;
     }
 
-    input::placeholder {
-      color: #555;
+    .code-input.is-error {
+      border-color: #ff1a1a;
     }
 
-    /* --- Right Column --- */
+    .code-input::placeholder {
+      color: #666666;
+    }
+
+    .code-hint {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #8a8a8a;
+      min-height: 1.2em;
+    }
+
     .right-col {
-      padding-top: 10px;
+      padding-top: 6px;
+      min-width: 0;
     }
 
     .info-block {
-      margin-bottom: 25px;
+      margin-bottom: 24px;
     }
 
     .info-title {
       font-weight: 700;
-      font-size: 1.1rem;
-      margin-bottom: 15px;
-      color: #fff;
+      font-size: 1.08rem;
+      margin-bottom: 12px;
+      color: #ffffff;
     }
 
     p {
-      font-size: 1rem;
-      line-height: 1.5;
+      font-size: 0.98rem;
+      line-height: 1.55;
       color: #cccccc;
-      margin-bottom: 15px;
+      margin-bottom: 14px;
       font-weight: 300;
     }
 
     .warning-text {
-      color: #d6d6d6;
+      color: #e2e2e2;
     }
 
     .highlight-red {
       color: var(--text-red);
-      font-weight: 400;
+      font-weight: 700;
     }
 
-    /* --- Footer --- */
     .simulation-footer {
-      opacity: .5;
+      opacity: 0.6;
       font-family: var(--font-header);
-      font-weight: 100;
-      font-size: 0.8rem;
-      letter-spacing: 0.5px;
-      position: relative;
-      z-index: 1;
+      font-size: 0.9rem;
+      letter-spacing: 0.4px;
+      margin-top: 12px;
     }
 
-    /* --- Responsive --- */
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .debrief-backdrop.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 560px;
+      background: #111318;
+      color: #f3f4f6;
+      border: 1px solid #303642;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .debrief-tag {
+      display: inline-block;
+      background: #991b1b;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .debrief-card h2 {
+      font-family: var(--font-header);
+      font-size: 1.55rem;
+      font-weight: 400;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .debrief-card p {
+      color: #cbd5e1;
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    .debrief-list {
+      margin: 0 0 18px 20px;
+      color: #e2e8f0;
+      font-size: 0.91rem;
+      line-height: 1.55;
+    }
+
+    .debrief-list li {
+      margin-bottom: 8px;
+    }
+
+    .debrief-close {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .debrief-close:hover,
+    .debrief-close:focus-visible {
+      background: #b91c1c;
+      outline: 2px solid #fca5a5;
+      outline-offset: 2px;
+    }
+
     @media (max-width: 900px) {
       .container {
         grid-template-columns: 1fr;
-        gap: 40px;
-        padding: 40px 20px;
-      }
-
-      h1 {
-        font-size: 3rem;
+        gap: 36px;
+        padding: 32px 20px;
       }
 
       .stats-grid {
-        grid-template-columns: 1fr 1fr;
-        row-gap: 20px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
     @media (max-width: 480px) {
-      h1 {
-        font-size: 2.2rem;
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body {
+        animation: none;
       }
 
-      .stat-value {
-        font-size: 2rem;
-      }
-
-      .email-address {
-        font-size: 1.4rem;
-        word-break: break-all;
+      .decrypt-link {
+        transition: none;
       }
     }
   </style>
 </head>
-
 <body>
+  <div class="crt-overlay" aria-hidden="true"></div>
 
-  <!-- Visual Effects -->
-  <div class="crt-overlay"></div>
-
-  <div class="container">
-    <!-- Left Column -->
-    <div class="left-col">
+  <main class="container">
+    <section class="left-col" aria-label="Simulated ransom demand">
       <h1>Your files have been encrypted and uploaded to our dark web servers.</h1>
 
       <div class="stats-grid">
@@ -304,47 +383,41 @@
 
       <div class="email-section">
         <span class="email-label">Email for instructions to decrypt:</span>
-        <div class="email-address">9rbymx7a@proton.me</div>
+        <div class="email-address">demo-decrypt@tetapux.invalid</div>
       </div>
 
-      <div class="decryption-wrapper">
+      <form class="decryption-wrapper" id="decryptForm" novalidate>
         <div class="input-header">
-          <span class="input-label">Decryption code:</span>
-          <a class="decrypt-link">Decrypt files</a>
+          <label class="input-label" for="codeInput">Decryption code:</label>
+          <button type="submit" class="decrypt-link" id="decryptBtn">Decrypt files</button>
         </div>
-        <input type="text" placeholder="Type your 32-character decryption code...">
-      </div>
-    </div>
+        <input id="codeInput" class="code-input" type="text" placeholder="Type your 32-character decryption code..." autocomplete="off">
+        <div class="code-hint" id="codeHint" aria-live="polite"></div>
+      </form>
+    </section>
 
-    <!-- Right Column -->
-    <div class="right-col">
+    <section class="right-col" aria-label="Simulated ransom instructions">
       <div class="info-block">
         <div class="info-title">Ooops, your important files are encrypted.</div>
         <p>
-          If you see this text, then your files are no longer accessible because they have been encrypted with
-          military-grade technology. Perhaps you are busy looking for a way to recover your files, but do not waste your
-          time. Nobody can recover your files without our decryption service.
+          If you see this text, then your files are no longer accessible because they have been encrypted with military-grade technology. Perhaps you are busy looking for a way to recover your files, but do not waste your time. Nobody can recover your files without our decryption service.
         </p>
       </div>
 
       <div class="info-block">
         <p>We guarantee that you can recover all your files safely and easily.</p>
         <p>
-          If you do not pay within 24 hours, the price of <strong>20 000$</strong> to decrypt your files will double. If
-          you do not pay within 48 hours, you will no longer be able to decrypt them and all information will be sold in
-          the dark web. There is no way to prevent this.
+          If you do not pay within 24 hours, the price of <strong>20 000$</strong> to decrypt your files will double. If you do not pay within 48 hours, you will no longer be able to decrypt them and all information will be sold in the dark web. There is no way to prevent this.
         </p>
         <p class="warning-text">
-          <span class="highlight-red">WARNING:</span> Any attempt to turn off the computer or remove the software will
-          result in the immediate destruction of your files.
+          <span class="highlight-red">WARNING:</span> Any attempt to turn off the computer or remove the software will result in the immediate destruction of your files.
         </p>
       </div>
 
       <div class="info-block">
         <div class="info-title">How to decrypt your files:</div>
         <p>
-          Send an email to the address on the left with another personal device to obtain instructions on how to pay and
-          get in contact with us. We will provide you with all instructions and clarifications.
+          Send an email to the address on the left with another personal device to obtain instructions on how to pay and get in contact with us. We will provide you with all instructions and clarifications.
         </p>
         <p>
           Once we send you the decryption code, type it in the box.
@@ -354,96 +427,105 @@
           Simulation only, files not encrypted or uploaded, email not real.
         </div>
       </div>
+    </section>
+  </main>
+
+  <div class="debrief-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-card">
+      <span class="debrief-tag">Tetapux Security Debrief</span>
+      <h2 id="debriefTitle">Double-Extortion Ransomware Tactics</h2>
+      <p id="debriefMessage">This page is a safe browser simulation. No files were encrypted, uploaded, or locked.</p>
+      <ul class="debrief-list">
+        <li><strong>Double-extortion pressure:</strong> Threatening both file deletion and "dark web" leaks alongside escalating 24h and 48h timers is meant to rush victims into paying.</li>
+        <li><strong>Fake "do not shut down" warnings:</strong> Scareware pages often claim closing the window or restarting will destroy data, keeping victims staring at the ransom note.</li>
+        <li><strong>Off-platform contact:</strong> Asking you to email an anonymous inbox from another device moves the conversation away from corporate IT and security monitoring.</li>
+        <li><strong>Browser-only theater:</strong> Real ransomware runs as native OS malware, not a website. Simply closing the tab exits a browser scareware page safely.</li>
+      </ul>
+      <button type="button" class="debrief-close" id="closeDebrief">Back to simulation</button>
     </div>
   </div>
 
   <script>
-    // Function to handle the countdown timers
     function startTimer(duration, displayId) {
-      let timer = duration, hours, minutes, seconds;
+      let timer = duration;
+      const el = document.getElementById(displayId);
 
       setInterval(() => {
-        hours = parseInt(timer / 3600, 10);
-        minutes = parseInt((timer % 3600) / 60, 10);
-        seconds = parseInt(timer % 60, 10);
+        const hours = Math.floor(timer / 3600);
+        const minutes = Math.floor((timer % 3600) / 60);
+        const seconds = timer % 60;
 
-        hours = hours < 10 ? "0" + hours : hours;
-        minutes = minutes < 10 ? "0" + minutes : minutes;
-        seconds = seconds < 10 ? "0" + seconds : seconds;
+        el.textContent =
+          `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
-        document.getElementById(displayId).textContent = hours + ":" + minutes + ":" + seconds;
-
-        if (--timer < 0) {
-          timer = 0;
+        if (timer > 0) {
+          timer--;
         }
       }, 1000);
     }
 
-    window.onload = () => {
-      // 23 hours 45 mins 36 seconds in seconds
-      const doublesTime = (23 * 3600) + (45 * 60) + 36;
-      // 48 hours 45 mins 36 seconds in seconds
-      const destructTime = (48 * 3600) + (45 * 60) + 36;
+    startTimer((23 * 3600) + (45 * 60) + 36, "timer-doubles");
+    startTimer((48 * 3600) + (45 * 60) + 36, "timer-destruct");
 
-      startTimer(doublesTime, "timer-doubles");
-      startTimer(destructTime, "timer-destruct");
-    };
+    const decryptForm = document.getElementById("decryptForm");
+    const codeInput = document.getElementById("codeInput");
+    const decryptBtn = document.getElementById("decryptBtn");
+    const codeHint = document.getElementById("codeHint");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefMessage = document.getElementById("debriefMessage");
+    const closeDebrief = document.getElementById("closeDebrief");
+    let resetTimerId = null;
 
-    document.querySelector(".decrypt-link").addEventListener("click", () => {
-      const codeInput = document.querySelector("input[type='text']");
+    function openDebrief(msg) {
+      debriefMessage.textContent = msg;
+      debriefModal.classList.add("open");
+      closeDebrief.focus();
+    }
+
+    function hideDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    decryptForm.addEventListener("submit", (event) => {
+      event.preventDefault();
       const code = codeInput.value.trim();
 
       if (code.length === 32) {
-        alert("Decryption successful! Your files have been restored.");
-      } else {
-        codeInput.style.borderColor = "red";
-        document.querySelector(".decrypt-link").style.color = "red";
-        document.querySelector(".decrypt-link").innerText = "Invalid code";
-        document.querySelector(".decrypt-link").style.pointerEvents = "none";
-        document.querySelector(".decrypt-link").style.textDecoration = "none";
-
-        codeInput.focus();
-        setInterval(() => {
-          codeInput.style.borderColor = "";
-          document.querySelector(".decrypt-link").style.color = "#4378c0";
-          document.querySelector(".decrypt-link").innerText = "Decrypt files";
-          document.querySelector(".decrypt-link").style.pointerEvents = "auto";
-          document.querySelector(".decrypt-link").style.textDecoration = "underline";
-        }, 1500);
-      }
-    });
-
-    document.body.addEventListener("click", () => {
-      var elem = document.documentElement;
-
-      if (elem.requestFullscreen) {
-        elem.requestFullscreen();
-      } else if (elem.webkitRequestFullscreen) { /* Safari */
-        elem.webkitRequestFullscreen();
-      } else if (elem.msRequestFullscreen) { /* IE11 */
-        elem.msRequestFullscreen();
-      }
-    });
-
-    window.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-    });
-    document.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-    });
-    document.body.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-    });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
+        codeInput.classList.remove("is-error");
+        codeHint.textContent = "";
+        openDebrief("Simulation complete: even a 32-character code here is just a demo check. Real ransomware payments do not guarantee working decryption keys.");
         return;
       }
+
+      codeInput.classList.add("is-error");
+      decryptBtn.classList.add("is-error");
+      decryptBtn.textContent = "Invalid code";
+      codeHint.textContent = "Simulated check failed (demo expects 32 characters). Opening security debrief...";
+
+      clearTimeout(resetTimerId);
+      resetTimerId = setTimeout(() => {
+        codeInput.classList.remove("is-error");
+        decryptBtn.classList.remove("is-error");
+        decryptBtn.textContent = "Decrypt files";
+      }, 1500);
+
+      openDebrief("This decryption box is a prop inside a safe simulation. No code is sent anywhere, and your files were never encrypted.");
     });
 
+    closeDebrief.addEventListener("click", hideDebrief);
 
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) {
+        hideDebrief();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+        hideDebrief();
+      }
+    });
   </script>
+  <script src="/tetapux/disclaimer.js" async></script>
 </body>
-
 </html>
