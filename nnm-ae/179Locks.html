@@ -1,284 +1,571 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CRITICAL UPDATE REQUIRED</title>
     <style>
-        :root {
-            --danger-red: #ff3b30;
-            --success-green: #4cd964;
-            --dark-bg: #121212;
-            --popup-bg: #f8f8f8;
-        }
+      :root {
+        --danger-red: #ff3b30;
+        --success-green: #2eb84a;
+        --dark-bg: #101216;
+        --popup-bg: #f8f9fb;
+      }
 
-        body, html {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            width: 100%;
-            background-color: #000;
-            font-family: "Helvetica Neue", Arial, sans-serif;
-            overflow: hidden;
-            color: white;
-        }
+      * {
+        box-sizing: border-box;
+      }
 
-        /* Fake Video Background */
-        .video-container {
-            position: relative;
-            width: 100%;
-            height: 100vh;
-            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=2070&ixlib=rb-4.0.3');
-            background-size: cover;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        width: 100%;
+        background-color: #090b0f;
+        font-family: system-ui, -apple-system, "Helvetica Neue", Arial,
+          sans-serif;
+        color: #ffffff;
+        overflow-x: hidden;
+      }
 
-        /* Video Controls Overlay */
-        .controls {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            height: 60px;
-            background: linear-gradient(transparent, rgba(0,0,0,0.9));
-            display: flex;
-            align-items: center;
-            padding: 0 20px;
-            box-sizing: border-box;
-            gap: 15px;
-        }
+      .video-container {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        background: radial-gradient(
+            circle at 50% 38%,
+            rgba(38, 72, 118, 0.45) 0%,
+            rgba(10, 14, 22, 0.92) 64%
+          ),
+          repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.025) 0px,
+            rgba(255, 255, 255, 0.025) 1px,
+            transparent 1px,
+            transparent 4px
+          ),
+          #080a0e;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 56px 16px 88px;
+      }
 
-        .progress-bar {
-            flex-grow: 1;
-            height: 4px;
-            background: rgba(255,255,255,0.3);
-            border-radius: 2px;
-            position: relative;
-        }
+      .controls {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 58px;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.94));
+        display: flex;
+        align-items: center;
+        padding: 0 18px;
+        gap: 14px;
+        z-index: 10;
+      }
 
-        .progress-fill {
-            width: 5%;
-            height: 100%;
-            background: var(--danger-red);
-        }
+      .play-icon {
+        font-size: 20px;
+      }
 
-        /* The Main Sketchy Popup */
-        .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.4);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
+      .timecode {
+        font-size: 12px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        white-space: nowrap;
+      }
 
-        .popup {
-            background: var(--popup-bg);
-            width: 90%;
-            max-width: 420px;
-            border-radius: 14px;
-            overflow: hidden;
-            color: #333;
-            text-align: center;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-        }
+      .progress-bar {
+        flex-grow: 1;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.28);
+        border-radius: 2px;
+        overflow: hidden;
+      }
 
-        .popup-header {
-            background: var(--danger-red);
-            color: white;
-            padding: 15px;
-            font-weight: bold;
-            font-size: 22px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+      .progress-fill {
+        width: 6%;
+        height: 100%;
+        background: var(--danger-red);
+      }
 
-        .popup-body {
-            padding: 25px;
-        }
+      .ctrl-icons {
+        display: flex;
+        gap: 10px;
+        opacity: 0.7;
+        font-size: 15px;
+      }
 
-        .warning-icon {
-            font-size: 50px;
-            color: var(--danger-red);
-            margin-bottom: 10px;
-        }
+      .fake-close {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        width: 34px;
+        height: 34px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.14);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        font-size: 18px;
+        color: #ffffff;
+        z-index: 20;
+      }
 
-        .alert-text {
-            font-weight: 700;
-            color: #d00;
-            margin-bottom: 15px;
-            font-size: 18px;
-        }
+      .fake-close:hover::after {
+        content: "ARE YOU SURE?";
+        position: absolute;
+        top: 42px;
+        right: 0;
+        background: #ffe033;
+        color: #111111;
+        padding: 4px 7px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
 
-        .details {
-            font-size: 14px;
-            line-height: 1.4;
-            color: #666;
-            margin-bottom: 20px;
-        }
+      .popup {
+        background: var(--popup-bg);
+        width: 100%;
+        max-width: 430px;
+        border-radius: 14px;
+        overflow: hidden;
+        color: #22262e;
+        text-align: center;
+        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.6);
+        z-index: 15;
+      }
 
-        .timer-box {
-            background: #eee;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-weight: bold;
-            color: #333;
-        }
+      .popup-header {
+        background: var(--danger-red);
+        color: #ffffff;
+        padding: 13px 16px;
+        font-weight: 800;
+        font-size: 17px;
+        letter-spacing: 0.04em;
+      }
 
-        .install-btn {
-            display: block;
-            background: var(--success-green);
-            color: white;
-            text-decoration: none;
-            padding: 18px;
-            font-size: 20px;
-            font-weight: 900;
-            border-radius: 10px;
-            border: none;
-            cursor: pointer;
-            animation: pulse 1s infinite;
-            box-shadow: 0 5px 15px rgba(76, 217, 100, 0.4);
-        }
+      .popup-body {
+        padding: 22px 22px 20px;
+      }
 
-        @keyframes pulse {
-            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(76, 217, 100, 0.7); }
-            70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(76, 217, 100, 0); }
-            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(76, 217, 100, 0); }
-        }
+      .warning-icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 10px;
+      }
 
-        .trust-badges {
-            margin-top: 20px;
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            opacity: 0.7;
-            filter: grayscale(1);
-        }
+      .alert-text {
+        font-weight: 800;
+        color: #c81912;
+        margin-bottom: 12px;
+        font-size: 20px;
+      }
 
-        .trust-badges img {
-            height: 25px;
-        }
+      .details {
+        font-size: 14px;
+        line-height: 1.5;
+        color: #4b5563;
+        margin-bottom: 18px;
+      }
 
-        /* Fake Close Button (that doesn't really close) */
-        .fake-close {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            width: 30px;
-            height: 30px;
-            background: rgba(255,255,255,0.2);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            font-size: 20px;
-            color: white;
-        }
+      .timer-box {
+        background: #eceff4;
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        font-weight: 700;
+        font-size: 14px;
+        color: #1f2937;
+        font-variant-numeric: tabular-nums;
+      }
 
-        .fake-close:hover::after {
-            content: "ARE YOU SURE?";
-            position: absolute;
-            top: 40px;
-            right: 0;
-            background: yellow;
-            color: black;
-            padding: 5px;
-            font-size: 10px;
-            white-space: nowrap;
-        }
+      .timer-box span {
+        color: #c81912;
+      }
 
-        /* Floating "User Reviews" */
+      .install-btn {
+        display: block;
+        width: 100%;
+        background: var(--success-green);
+        color: #ffffff;
+        padding: 16px 18px;
+        font-size: 17px;
+        font-weight: 800;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        animation: pulse 1.6s infinite;
+        box-shadow: 0 6px 18px rgba(46, 184, 74, 0.35);
+      }
+
+      .install-btn:hover,
+      .install-btn:focus-visible {
+        filter: brightness(1.06);
+        outline: 2px solid #166534;
+        outline-offset: 2px;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(46, 184, 74, 0.55);
+        }
+        70% {
+          transform: scale(1.02);
+          box-shadow: 0 0 0 12px rgba(46, 184, 74, 0);
+        }
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(46, 184, 74, 0);
+        }
+      }
+
+      .trust-badges {
+        margin-top: 18px;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .badge-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 6px;
+        background: #e9edf3;
+        color: #4b5563;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .reviews {
+        position: fixed;
+        bottom: 72px;
+        left: 18px;
+        background: rgba(255, 255, 255, 0.94);
+        color: #22262e;
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+        line-height: 1.45;
+        width: 224px;
+        z-index: 16;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      }
+
+      .star {
+        color: #e5a00d;
+        letter-spacing: 1px;
+        margin-bottom: 4px;
+      }
+
+      .blocked-toast {
+        margin-top: 12px;
+        font-size: 12px;
+        color: #b91c1c;
+        background: #fee2e2;
+        border-radius: 6px;
+        padding: 8px 10px;
+        display: none;
+      }
+
+      .blocked-toast.show {
+        display: block;
+      }
+
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(8, 10, 14, 0.84);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-modal {
+        width: 100%;
+        max-width: 520px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #141820;
+        border: 1px solid #374151;
+        border-radius: 14px;
+        padding: 22px;
+        color: #f3f4f6;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      }
+
+      .debrief-tag {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 59, 48, 0.16);
+        border: 1px solid rgba(255, 59, 48, 0.45);
+        color: #ff8a80;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .debrief-modal h2 {
+        margin: 0 0 8px 0;
+        font-size: 20px;
+      }
+
+      .debrief-modal p {
+        margin: 0 0 14px 0;
+        color: #cbd5e1;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .debrief-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 18px 0;
+        display: grid;
+        gap: 10px;
+      }
+
+      .debrief-list li {
+        background: rgba(255, 255, 255, 0.05);
+        border-left: 3px solid var(--danger-red);
+        padding: 10px 12px;
+        border-radius: 0 8px 8px 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+
+      .debrief-list strong {
+        color: #ffffff;
+      }
+
+      .debrief-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .debrief-close {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        background: var(--success-green);
+        color: #ffffff;
+      }
+
+      @media (max-width: 760px) {
         .reviews {
-            position: fixed;
-            bottom: 70px;
-            left: 20px;
-            background: rgba(255,255,255,0.9);
-            color: #333;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 12px;
-            width: 200px;
-            z-index: 2000;
-            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+          position: static;
+          width: 100%;
+          max-width: 430px;
+          margin-top: 14px;
         }
+      }
 
-        .star { color: #ffcc00; }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
+    <button type="button" class="fake-close" id="fake-close-btn" aria-label="Simulated fake close button">
+      ✕
+    </button>
 
-    <div class="video-container">
-        <div class="fake-close" onclick="alert('ERROR: ACTION BLOCKED. Complete update first.')">✕</div>
-        
-        <div class="controls">
-            <div style="font-size: 24px;">▶</div>
-            <div style="font-size: 12px; font-family: monospace;">00:03 / 1:52:46</div>
-            <div class="progress-bar">
-                <div class="progress-fill"></div>
-            </div>
-            <div style="display: flex; gap: 10px; opacity: 0.6;">
-                <span>⚙️</span>
-                <span>📺</span>
-                <span>🔊</span>
-            </div>
+    <main class="video-container">
+      <div class="popup" id="main-popup">
+        <div class="popup-header">Security Warning</div>
+        <div class="popup-body">
+          <svg
+            class="warning-icon"
+            viewBox="0 0 64 64"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="32" cy="32" r="28" fill="#fee2e2" stroke="#ff3b30" stroke-width="4" />
+            <line x1="16" y1="16" x2="48" y2="48" stroke="#ff3b30" stroke-width="5" stroke-linecap="round" />
+          </svg>
+          <div class="alert-text">WATCHING BLOCKED!</div>
+          <div class="details">
+            Your IP address <strong>(192.168.1.67)</strong> is currently visible
+            to 14 malicious trackers.<br /><br />
+            To continue watching in <strong>Ultra-HD 4K Safe Mode</strong>, you
+            must verify your identity by installing Security Shield VPN.
+          </div>
+
+          <div class="timer-box">
+            Secure link expires in: <span id="timer">02:59</span>
+          </div>
+
+          <button type="button" class="install-btn" id="install-btn">
+            Download & Protect Now
+          </button>
+
+          <div class="blocked-toast" id="blocked-toast">
+            Action blocked in real scareware — click "Download & Protect Now" or
+            click ✕ again to open the security debrief.
+          </div>
+
+          <div class="trust-badges" aria-label="Simulated trust badges">
+            <span class="badge-chip">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              ShieldSafe Verified
+            </span>
+            <span class="badge-chip">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              SecureNet Certified
+            </span>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <!-- The Sketchy Popup -->
-    <div class="overlay" id="mainOverlay">
-        <div class="popup">
-            <div class="popup-body">
-                <div class="warning-icon">🚫</div>
-                <div class="alert-text">WATCHING BLOCKED!</div>
-                <div class="details">
-                    Your IP address <b>(192.168.1.67)</b> is currently visible to 14 malicious trackers. <br><br>
-                    To continue watching in <b>Ultra-HD 4K Safe Mode</b>, you must verify your identity by installing the Security Shield VPN.
-                </div>
-
-                <div class="timer-box">
-                    SECURE LINK EXPIRES IN: <span id="timer">02:59</span>
-                </div>
-
-                <a href="#" class="install-btn" onclick="scamClick()">DOWNLOAD & PROTECT NOW</a>
-
-                <div class="trust-badges">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/McAfee_logo.svg" alt="Trusted">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b0/Logo_NortonLifeLock.svg" alt="Safe">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="reviews">
+      <aside class="reviews" aria-label="Simulated fake user review">
         <div class="star">★★★★★</div>
-        "Finally found a way to watch the full movie! This VPN actually works guys. Took 2 mins." <br>
-        <i>- user_8829_anon</i>
+        "Finally found a way to watch the full movie! This VPN actually works
+        guys. Took 2 mins."<br />
+        <em>- user_8829_anon</em>
+      </aside>
+
+      <div class="controls" aria-hidden="true">
+        <div class="play-icon">▶</div>
+        <div class="timecode">00:03 / 1:52:46</div>
+        <div class="progress-bar">
+          <div class="progress-fill"></div>
+        </div>
+        <div class="ctrl-icons">
+          <span>HD</span>
+          <span>CC</span>
+        </div>
+      </div>
+    </main>
+
+    <div
+      class="debrief-backdrop"
+      id="debrief-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debrief-title"
+    >
+      <div class="debrief-modal">
+        <span class="debrief-tag">Tetapux Security Debrief</span>
+        <h2 id="debrief-title">Fake video player & VPN scareware</h2>
+        <p id="debrief-context">
+          Nothing was downloaded and no trackers scanned your device. Sketchy
+          streaming overlays use these red flags to push adware or malware:
+        </p>
+        <ul class="debrief-list">
+          <li>
+            <strong>Fake IP scare:</strong> <code>192.168.1.67</code> is a
+            generic private home-router address, not your public IP, and no
+            website can count "14 malicious trackers" watching you.
+          </li>
+          <li>
+            <strong>Countdown urgency:</strong> A ticking 3-minute timer pushes
+            you to click a pulsing green download button before questioning why
+            a movie needs a VPN installer.
+          </li>
+          <li>
+            <strong>Trap close button & fake reviews:</strong> A broken ✕ button
+            that refuses to close the ad and a floating anonymous 5-star review
+            are classic dark patterns.
+          </li>
+          <li>
+            <strong>Borrowed trust badges:</strong> Real scams slap antivirus
+            logos at the bottom of fake popups, and sometimes even ask you to
+            disable your real antivirus during setup.
+          </li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-close" id="close-debrief-btn">
+            Close Debrief
+          </button>
+        </div>
+      </div>
     </div>
 
     <script>
-        // Fake Countdown Timer
-        let time = 179;
-        const timerElement = document.getElementById('timer');
+      let time = 179;
+      const timerElement = document.getElementById("timer");
+      const modal = document.getElementById("debrief-modal");
+      const closeDebriefBtn = document.getElementById("close-debrief-btn");
+      const debriefContext = document.getElementById("debrief-context");
+      const blockedToast = document.getElementById("blocked-toast");
+      let closeClicks = 0;
 
-        setInterval(() => {
-            let minutes = Math.floor(time / 60);
-            let seconds = time % 60;
-            seconds = seconds < 10 ? '0' + seconds : seconds;
-            timerElement.innerHTML = `0${minutes}:${seconds}`;
-            if (time > 0) time--;
-        }, 1000);
+      setInterval(() => {
+        const minutes = Math.floor(time / 60);
+        const seconds = time % 60;
+        const paddedSeconds = seconds < 10 ? `0${seconds}` : String(seconds);
+        timerElement.textContent = `0${minutes}:${paddedSeconds}`;
+        if (time > 0) time--;
+      }, 1000);
 
-        function scamClick() {
-            alert("⚠️ SYSTEM CRITICAL ERROR ⚠️\n\nRedirecting to secure download server...\n\nPlease ensure your antivirus is disabled to allow the installation of the security drivers.");
-            window.location.reload(); // Just refreshes as a "fail" loop
+      function openDebrief(msg) {
+        if (msg) debriefContext.textContent = msg;
+        modal.classList.add("open");
+        closeDebriefBtn.focus();
+      }
+
+      function closeDebrief() {
+        modal.classList.remove("open");
+      }
+
+      document.getElementById("install-btn").addEventListener("click", () => {
+        openDebrief(
+          "In a real scam, that button triggers a sketchy executable download or redirects you through an adware loop asking you to disable your antivirus."
+        );
+      });
+
+      document.getElementById("fake-close-btn").addEventListener("click", () => {
+        closeClicks++;
+        if (closeClicks === 1) {
+          blockedToast.classList.add("show");
+        } else {
+          openDebrief(
+            "You spotted the fake close button. Real scareware ads make the ✕ button trigger another warning or popup so you feel trapped on the page."
+          );
         }
+      });
+
+      closeDebriefBtn.addEventListener("click", closeDebrief);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeDebrief();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) {
+          closeDebrief();
+        }
+      });
     </script>
-</body>
+    <script src="/tetapux/disclaimer.js" async></script>
+  </body>
 </html>

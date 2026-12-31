@@ -4,31 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Cosmic Forge — Project Chimera Launch Event</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto:wght@300;400;500&display=swap"
-      rel="stylesheet"
-    />
     <style>
       :root {
         --dark-navy: #0a0f1a;
-        --mid-metal: #1a202c;
+        --mid-metal: #171e2d;
         --light-metal: #2d3748;
         --border-color: #4a5568;
         --accent-orange: #f56565;
         --accent-gold: #f6ad55;
         --text-primary: #edf2f7;
         --text-secondary: #a0aec0;
-        --font-display: "Orbitron", sans-serif;
-        --font-body: "Roboto", sans-serif;
+        --font-display: "Eurostile", "Bank Gothic", "Segoe UI", system-ui,
+          -apple-system, sans-serif;
+        --font-body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
+          monospace;
       }
 
-      /* --- Animations --- */
       @keyframes fadeIn {
         from {
           opacity: 0;
-          transform: translateY(20px);
+          transform: translateY(16px);
         }
         to {
           opacity: 1;
@@ -51,10 +48,12 @@
       @keyframes pulseGlow {
         0%,
         100% {
-          box-shadow: 0 0 10px #f6ad5566, 0 0 20px #f5656533;
+          box-shadow: 0 0 10px rgba(246, 173, 85, 0.45),
+            0 0 20px rgba(245, 101, 101, 0.25);
         }
         50% {
-          box-shadow: 0 0 25px #f6ad55cc, 0 0 50px #f5656577;
+          box-shadow: 0 0 22px rgba(246, 173, 85, 0.8),
+            0 0 40px rgba(245, 101, 101, 0.5);
         }
       }
 
@@ -64,10 +63,22 @@
         }
       }
 
+      @keyframes forgePulse {
+        0%,
+        100% {
+          transform: scale(0.96);
+          opacity: 0.78;
+        }
+        50% {
+          transform: scale(1.06);
+          opacity: 1;
+        }
+      }
+
       @keyframes slideInRow {
         from {
           opacity: 0;
-          transform: translateY(-10px);
+          transform: translateY(-8px);
         }
         to {
           opacity: 1;
@@ -75,7 +86,10 @@
         }
       }
 
-      /* --- Base Styles --- */
+      * {
+        box-sizing: border-box;
+      }
+
       body {
         font-family: var(--font-body);
         background-color: var(--dark-navy);
@@ -85,60 +99,71 @@
         overflow-x: hidden;
         background-image: radial-gradient(
           circle at center,
-          rgba(45, 55, 72, 0.3) 0,
-          transparent 40%
+          rgba(45, 55, 72, 0.35) 0%,
+          transparent 48%
         );
-        background-size: 150% 150%;
+        background-size: 140% 140%;
       }
 
       .container {
         max-width: 1280px;
         margin: 0 auto;
-        padding: 20px;
+        padding: clamp(14px, 2.5vw, 24px);
       }
 
-      /* --- Header --- */
       .header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 25px 40px;
+        flex-wrap: wrap;
+        gap: 14px;
+        padding: 20px clamp(16px, 3vw, 40px);
         border-bottom: 1px solid var(--border-color);
-        animation: fadeIn 0.8s ease-out;
+        animation: fadeIn 0.7s ease-out;
       }
+
       .logo {
         font-family: var(--font-display);
-        font-size: 28px;
-        font-weight: 700;
+        font-size: clamp(20px, 3vw, 26px);
+        font-weight: 800;
         color: var(--text-primary);
-        letter-spacing: 2px;
+        letter-spacing: 0.14em;
       }
+
       .logo span {
         color: var(--accent-orange);
-        text-shadow: 0 0 8px var(--accent-orange);
+        text-shadow: 0 0 8px rgba(245, 101, 101, 0.8);
       }
+
+      .nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+      }
+
       .nav a {
         color: var(--text-secondary);
         text-decoration: none;
-        margin-left: 30px;
         font-weight: 500;
-        transition: all 0.3s ease;
-      }
-      .nav a:hover {
-        color: var(--accent-gold);
-        text-shadow: 0 0 5px var(--accent-gold);
+        font-size: 0.95rem;
+        transition: color 0.2s ease;
       }
 
-      /* --- Hero Section --- */
+      .nav a:hover {
+        color: var(--accent-gold);
+      }
+
       .hero {
         text-align: center;
-        padding: 80px 20px;
-        animation: fadeIn 1s 0.2s ease-out both;
+        padding: clamp(32px, 6vw, 72px) 12px;
+        animation: fadeIn 0.9s 0.15s ease-out both;
       }
+
       .hero h1 {
         font-family: var(--font-display);
-        font-size: 56px;
+        font-size: clamp(28px, 5vw, 52px);
         margin: 0;
+        letter-spacing: 0.04em;
         background: linear-gradient(
           90deg,
           var(--accent-orange),
@@ -148,136 +173,158 @@
           var(--accent-orange)
         );
         background-size: 200% auto;
-        color: #fff;
+        color: #ffffff;
         background-clip: text;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         animation: aurora 8s ease-in-out infinite;
       }
+
       #typewriter-container {
-        min-height: 70px; /* Prevent layout shift */
-      }
-      .hero p {
-        font-size: 18px;
-        line-height: 1.6;
-        color: var(--text-secondary);
-        max-width: 750px;
-        margin: 20px auto 0;
-        font-weight: 300;
+        min-height: 1.35em;
       }
 
-      /* --- Main Content Grid --- */
+      .hero p {
+        font-size: clamp(15px, 2vw, 18px);
+        line-height: 1.65;
+        color: var(--text-secondary);
+        max-width: 720px;
+        margin: 18px auto 0;
+        font-weight: 400;
+      }
+
       .main-content {
         display: grid;
-        grid-template-columns: 1.2fr 1fr;
-        gap: 30px;
-        margin-top: 20px;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 24px;
+        margin-top: 16px;
       }
 
-      /* --- Interactive Card Base --- */
       .card {
         background: var(--mid-metal);
         border: 1px solid var(--border-color);
         border-radius: 16px;
-        padding: 30px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-        transition: transform 0.1s ease, box-shadow 0.3s ease;
-        transform-style: preserve-3d;
-        animation: fadeIn 1s 0.5s ease-out both;
+        padding: clamp(18px, 2.5vw, 28px);
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42);
+        transition: box-shadow 0.3s ease;
+        animation: fadeIn 0.9s 0.3s ease-out both;
+        min-width: 0;
       }
-      .card:hover {
-        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
+
+      .card-inner {
+        transition: transform 0.16s ease-out;
       }
+
       .card h2 {
         font-family: var(--font-display);
-        font-size: 26px;
+        font-size: clamp(18px, 2.4vw, 23px);
         margin-top: 0;
-        margin-bottom: 25px;
+        margin-bottom: 20px;
         color: var(--text-primary);
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
       }
 
-      /* --- Left Card: Stream & Chat --- */
       .video-container {
         width: 100%;
         aspect-ratio: 16 / 9;
         border-radius: 10px;
         overflow: hidden;
-        background-color: #000;
+        background: radial-gradient(
+          circle at 50% 62%,
+          rgba(246, 173, 85, 0.36) 0%,
+          rgba(245, 101, 101, 0.22) 34%,
+          #090d16 74%
+        );
+        border: 1px solid rgba(246, 173, 85, 0.3);
         position: relative;
       }
-      .video-container video {
+
+      .forge-svg {
         width: 100%;
         height: 100%;
-        object-fit: cover;
-        opacity: 0.6;
-      }
-      .live-badge {
-        position: absolute;
-        top: 15px;
-        left: 15px;
-        background-color: var(--accent-orange);
-        color: #fff;
-        padding: 5px 12px;
-        border-radius: 6px;
-        font-size: 14px;
-        font-weight: bold;
-        text-transform: uppercase;
-        animation: pulseGlow 2s infinite;
-      }
-      .chat-box {
-        margin-top: 20px;
-        height: 300px; /* Increased height */
-        overflow-y: scroll;
-        padding-right: 15px;
-      }
-      .chat-box::-webkit-scrollbar {
-        width: 4px;
-      }
-      .chat-box::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      .chat-box::-webkit-scrollbar-thumb {
-        background: var(--border-color);
-        border-radius: 4px;
-      }
-      .chat-message {
-        margin-bottom: 15px;
-        font-size: 14px;
-        animation: fadeIn 0.5s ease-out;
-        line-height: 1.5;
-      }
-      .chat-message span {
-        font-weight: bold;
-        margin-right: 8px;
+        display: block;
       }
 
-      /* --- Right Card: Giveaway Core --- */
+      .forge-core {
+        transform-origin: 320px 190px;
+        animation: forgePulse 3.4s ease-in-out infinite;
+      }
+
+      .live-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background-color: var(--accent-orange);
+        color: #ffffff;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        animation: pulseGlow 2s infinite;
+      }
+
+      .stream-meta {
+        position: absolute;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: rgba(237, 242, 247, 0.85);
+        background: rgba(10, 15, 26, 0.65);
+        padding: 6px 10px;
+        border-radius: 6px;
+      }
+
+      .chat-box {
+        margin-top: 18px;
+        height: 270px;
+        overflow-y: auto;
+        padding-right: 10px;
+      }
+
+      .chat-message {
+        margin-bottom: 12px;
+        font-size: 14px;
+        animation: fadeIn 0.45s ease-out;
+        line-height: 1.48;
+      }
+
+      .chat-message span {
+        font-weight: 700;
+        margin-right: 6px;
+      }
+
       .giveaway-core {
         text-align: center;
       }
 
       .progress-core-container {
         position: relative;
-        width: 220px;
-        height: 220px;
-        margin: 20px auto;
+        width: 210px;
+        height: 210px;
+        margin: 16px auto;
       }
+
       .progress-ring {
         position: absolute;
-        top: 0;
-        left: 0;
+        inset: 0;
         width: 100%;
         height: 100%;
-        animation: spin 30s linear infinite;
+        animation: spin 36s linear infinite;
       }
+
       .progress-ring-bg {
         fill: none;
         stroke: var(--light-metal);
         stroke-width: 12;
       }
+
       .progress-ring-fill {
         fill: none;
         stroke: url(#progress-gradient);
@@ -285,8 +332,9 @@
         stroke-linecap: round;
         transform: rotate(-90deg);
         transform-origin: 50% 50%;
-        transition: stroke-dashoffset 1s ease-in-out;
+        transition: stroke-dashoffset 0.9s ease-in-out;
       }
+
       .progress-text {
         position: absolute;
         top: 50%;
@@ -294,219 +342,327 @@
         transform: translate(-50%, -50%);
         text-align: center;
       }
+
       .progress-amount {
         font-family: var(--font-display);
-        font-size: 28px;
+        font-size: 26px;
+        font-weight: 700;
         color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
       }
+
       .progress-label {
-        font-size: 14px;
+        font-size: 12px;
         color: var(--text-secondary);
-        text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: 0.08em;
       }
 
       .address-box {
+        width: 100%;
         background: var(--dark-navy);
-        padding: 15px 20px;
-        border-radius: 8px;
+        padding: 14px 16px;
+        border-radius: 10px;
         border: 1px dashed var(--border-color);
-        margin: 25px 0;
+        margin: 20px 0 14px;
         cursor: pointer;
-        transition: all 0.3s ease;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+        text-align: center;
       }
-      .address-box:hover {
+
+      .address-box:hover,
+      .address-box:focus-visible {
         border-color: var(--accent-gold);
         background: #101623;
+        outline: none;
       }
+
       .address-text {
-        font-family: monospace;
-        font-size: 16px;
+        font-family: var(--font-mono);
+        font-size: 15px;
         word-break: break-all;
-        color: var(--text-secondary);
+        color: var(--text-primary);
+        margin: 0;
       }
+
       .copy-text {
         display: block;
         font-size: 12px;
-        margin-top: 5px;
+        margin-top: 6px;
         color: var(--accent-gold);
-        opacity: 0;
-        transition: opacity 0.3s;
       }
-      .address-box:hover .copy-text {
-        opacity: 1;
+
+      .claim-btn {
+        width: 100%;
+        border: none;
+        border-radius: 10px;
+        padding: 14px 18px;
+        font-size: 15px;
+        font-weight: 700;
+        font-family: var(--font-body);
+        cursor: pointer;
+        color: #140c06;
+        background: linear-gradient(
+          90deg,
+          var(--accent-gold),
+          var(--accent-orange)
+        );
+        transition: filter 0.2s ease, transform 0.15s ease;
+      }
+
+      .claim-btn:hover,
+      .claim-btn:focus-visible {
+        filter: brightness(1.08);
+        outline: none;
       }
 
       .bonus-table {
         width: 100%;
         border-collapse: collapse;
-        margin-top: 20px;
+        margin-top: 18px;
       }
+
       .bonus-table th,
       .bonus-table td {
         text-align: left;
-        padding: 14px 10px;
+        padding: 12px 10px;
         border-bottom: 1px solid var(--light-metal);
-        font-size: 15px;
+        font-size: 14px;
       }
+
       .bonus-table th {
         font-size: 12px;
         color: var(--text-secondary);
-        text-transform: uppercase;
-      }
-      .bonus-table td:nth-child(2) {
-        color: var(--accent-gold);
-        font-weight: 500;
-      }
-      .bonus-table tr:last-child td {
-        border: none;
-      }
-      .bonus-table .highlight {
-        background: linear-gradient(90deg, #f6ad5533, transparent);
-        border-left: 3px solid var(--accent-gold);
-      }
-      .bonus-table .highlight td:first-child {
-        padding-left: 20px;
       }
 
-      /* --- Transactions Section --- */
-      .transactions-section {
-        margin-top: 80px;
-        animation: fadeIn 1s 0.8s ease-out both;
+      .bonus-table td:nth-child(2) {
+        color: var(--accent-gold);
+        font-weight: 600;
       }
+
+      .bonus-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .bonus-table .highlight {
+        background: linear-gradient(90deg, rgba(246, 173, 85, 0.2), transparent);
+        border-left: 3px solid var(--accent-gold);
+      }
+
+      .transactions-section {
+        margin-top: 56px;
+        animation: fadeIn 0.9s 0.45s ease-out both;
+      }
+
       .transactions-section h2 {
         font-family: var(--font-display);
         text-align: center;
-        font-size: 36px;
-        margin-bottom: 40px;
+        font-size: clamp(22px, 3.5vw, 32px);
+        margin-bottom: 24px;
       }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--mid-metal);
+      }
+
       .tx-table {
         width: 100%;
+        min-width: 600px;
         border-collapse: collapse;
       }
+
       .tx-table th,
       .tx-table td {
-        padding: 16px;
-        border-bottom: 1px solid var(--border-color);
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(74, 85, 104, 0.55);
         text-align: left;
-        font-size: 14px;
-        font-family: monospace;
+        font-size: 13px;
+        font-family: var(--font-mono);
       }
+
       .tx-table thead {
         color: var(--text-secondary);
+        background: rgba(10, 15, 26, 0.5);
       }
+
       .tx-table tbody tr {
-        animation: slideInRow 0.6s ease-out;
+        animation: slideInRow 0.5s ease-out;
       }
-      .tx-hash {
-        max-width: 150px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
+
       .tx-status-in {
         color: #48bb78;
-        font-weight: bold;
+        font-weight: 700;
       }
+
       .tx-status-out {
         color: #63b3ed;
-        font-weight: bold;
+        font-weight: 700;
       }
+
       .tx-amount {
         color: var(--text-primary);
-        font-weight: bold;
+        font-weight: 700;
       }
 
-      /* --- Footer --- */
       .footer {
         text-align: center;
-        padding: 50px;
-        margin-top: 50px;
+        padding: 36px 16px;
+        margin-top: 44px;
         border-top: 1px solid var(--border-color);
-        color: #718096;
-        font-size: 14px;
+        color: #8b9bb4;
+        font-size: 13px;
         line-height: 1.7;
       }
-      .footer b {
+
+      .footer strong {
         color: var(--accent-orange);
+        display: block;
+        margin-top: 10px;
       }
 
-      /* --- Responsive Design --- */
-      @media (max-width: 1024px) {
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(6, 10, 18, 0.84);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-modal {
+        width: 100%;
+        max-width: 540px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #131a29;
+        border: 1px solid var(--accent-gold);
+        border-radius: 16px;
+        padding: 24px;
+        color: var(--text-primary);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      }
+
+      .debrief-tag {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(246, 173, 85, 0.16);
+        border: 1px solid rgba(246, 173, 85, 0.5);
+        color: var(--accent-gold);
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .debrief-modal h2 {
+        margin: 0 0 8px 0;
+        font-size: 21px;
+        color: #ffffff;
+      }
+
+      .debrief-modal p {
+        margin: 0 0 14px 0;
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .debrief-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 18px 0;
+        display: grid;
+        gap: 10px;
+      }
+
+      .debrief-list li {
+        background: rgba(10, 15, 26, 0.72);
+        border-left: 3px solid var(--accent-orange);
+        padding: 10px 12px;
+        border-radius: 0 8px 8px 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+
+      .debrief-list strong {
+        color: var(--accent-gold);
+      }
+
+      .debrief-close {
+        border: none;
+        border-radius: 8px;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        color: #140c06;
+        background: var(--accent-gold);
+      }
+
+      .debrief-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      @media (max-width: 960px) {
         .main-content {
           grid-template-columns: 1fr;
         }
-        .hero h1 {
-          font-size: 42px;
-        }
-        #typewriter-container {
-          min-height: 55px;
-        }
-        .hero p {
-          font-size: 16px;
-        }
       }
-      @media (max-width: 768px) {
-        .header {
-          flex-direction: column;
-          gap: 15px;
-        }
-        .nav {
-          margin-top: 10px;
-        }
-        .hero {
-          padding: 40px 10px;
-        }
-        .tx-table {
-          font-size: 12px;
-        }
-        .tx-table td,
-        .tx-table th {
-          padding: 12px 8px;
-        }
-        .tx-hash,
-        .tx-addr {
-          max-width: 100px;
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
         }
       }
     </style>
   </head>
   <body>
     <header class="header">
-      <div class="logo">
-        COSMIC
-        <span>_</span>
-        FORGE
-      </div>
-      <nav class="nav">
-        <a href="#">Launch Details</a>
-        <a href="#">Technology</a>
-        <a href="#">Roadmap</a>
-        <a href="#">Support</a>
+      <div class="logo">COSMIC<span>_</span>FORGE</div>
+      <nav class="nav" aria-label="Simulation navigation">
+        <a href="#launch" data-debrief="nav">Launch Details</a>
+        <a href="#tech" data-debrief="nav">Technology</a>
+        <a href="#roadmap" data-debrief="nav">Roadmap</a>
+        <a href="#support" data-debrief="nav">Support</a>
       </nav>
     </header>
 
     <div class="container">
-      <div class="hero">
+      <section class="hero">
         <div id="typewriter-container">
           <h1 id="typewriter"></h1>
         </div>
         <p>
-          "With the successful fusion of our Chimera Alloy, we're not just
-          creating a new material; we're forging a new paradigm in energy and
-          computation. To celebrate this milestone, we're seeding the developer
+          "With the successful fusion of our Chimera Alloy, we are not just
+          creating a new material; we are forging a new era in energy and
+          computation. To celebrate this milestone, we are seeding the developer
           community with 50,000 ETH to build the future with us."
         </p>
-      </div>
+      </section>
 
-      <div class="main-content">
+      <main class="main-content">
         <div class="card" id="card-left">
           <div class="card-inner">
             <h2>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
+                width="22"
+                height="22"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -514,6 +670,7 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 style="color: var(--accent-orange)"
+                aria-hidden="true"
               >
                 <polygon points="23 7 16 12 23 17 23 7"></polygon>
                 <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
@@ -522,17 +679,57 @@
             </h2>
             <div class="video-container">
               <div class="live-badge">LIVE</div>
-              <video
-                src="https://assets.mixkit.co/videos/preview/mixkit-molten-metal-being-poured-into-a-mold-49528-large.mp4"
-                autoplay
-                loop
-                muted
-                playsinline
-              ></video>
+              <svg
+                class="forge-svg"
+                viewBox="0 0 640 360"
+                role="img"
+                aria-label="Simulated molten alloy fusion feed visual"
+              >
+                <defs>
+                  <radialGradient id="moltenGlow" cx="50%" cy="55%" r="48%">
+                    <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.95" />
+                    <stop offset="35%" stop-color="#f6ad55" stop-opacity="0.72" />
+                    <stop offset="70%" stop-color="#f56565" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#090d16" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <rect width="640" height="360" fill="#090d16" />
+                <g stroke="#2d3748" stroke-width="1" opacity="0.45">
+                  <line x1="0" y1="90" x2="640" y2="90" />
+                  <line x1="0" y1="180" x2="640" y2="180" />
+                  <line x1="0" y1="270" x2="640" y2="270" />
+                  <line x1="160" y1="0" x2="160" y2="360" />
+                  <line x1="320" y1="0" x2="320" y2="360" />
+                  <line x1="480" y1="0" x2="480" y2="360" />
+                </g>
+                <circle class="forge-core" cx="320" cy="190" r="145" fill="url(#moltenGlow)" />
+                <path
+                  d="M210 250 L250 165 L390 165 L430 250 Z"
+                  fill="#171e2d"
+                  stroke="#f6ad55"
+                  stroke-width="2"
+                  opacity="0.85"
+                />
+                <ellipse
+                  cx="320"
+                  cy="165"
+                  rx="70"
+                  ry="16"
+                  fill="#f6ad55"
+                  opacity="0.85"
+                />
+                <rect x="308" y="34" width="24" height="132" fill="#f6ad55" opacity="0.7" />
+                <circle cx="275" cy="130" r="3" fill="#fff4c4" />
+                <circle cx="364" cy="112" r="2.5" fill="#f6ad55" />
+                <circle cx="348" cy="144" r="2" fill="#fff4c4" />
+                <circle cx="290" cy="96" r="2" fill="#f56565" />
+              </svg>
+              <div class="stream-meta">
+                <span>CHAMBER 04 // 3,420 K</span>
+                <span>18,412 WATCHING</span>
+              </div>
             </div>
-            <div class="chat-box" id="chat-box">
-              <!-- Chat messages injected by JS -->
-            </div>
+            <div class="chat-box" id="chat-box" aria-label="Simulated live chat"></div>
           </div>
         </div>
 
@@ -541,8 +738,8 @@
             <h2>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
+                width="22"
+                height="22"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -550,6 +747,7 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 style="color: var(--accent-gold)"
+                aria-hidden="true"
               >
                 <path
                   d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"
@@ -561,36 +759,15 @@
             </h2>
             <div class="giveaway-core">
               <div class="progress-core-container">
-                <svg class="progress-ring" width="220" height="220">
+                <svg class="progress-ring" width="210" height="210" viewBox="0 0 220 220">
                   <defs>
-                    <linearGradient
-                      id="progress-gradient"
-                      x1="0%"
-                      y1="0%"
-                      x2="0%"
-                      y2="100%"
-                    >
-                      <stop
-                        offset="0%"
-                        style="stop-color: var(--accent-gold); stop-opacity: 1"
-                      />
-                      <stop
-                        offset="100%"
-                        style="
-                          stop-color: var(--accent-orange);
-                          stop-opacity: 1;
-                        "
-                      />
+                    <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" style="stop-color: var(--accent-gold); stop-opacity: 1" />
+                      <stop offset="100%" style="stop-color: var(--accent-orange); stop-opacity: 1" />
                     </linearGradient>
                   </defs>
-                  <circle class="progress-ring-bg" cx="110" cy="110" r="104" />
-                  <circle
-                    id="progress-circle"
-                    class="progress-ring-fill"
-                    cx="110"
-                    cy="110"
-                    r="104"
-                  />
+                  <circle class="progress-ring-bg" cx="110" cy="110" r="102" />
+                  <circle id="progress-circle" class="progress-ring-fill" cx="110" cy="110" r="102" />
                 </svg>
                 <div class="progress-text">
                   <div id="progress-amount" class="progress-amount">25,304</div>
@@ -598,14 +775,18 @@
                 </div>
               </div>
 
-              <div class="address-box" id="address-box">
+              <button type="button" class="address-box" id="address-box">
                 <p class="address-text" id="address-text-val">
-                  0xCF4A252e185f2459C3d4A415E981f4a5A7A71a45
+                  TETAPUX_DEMO_DO_NOT_SEND
                 </p>
                 <span class="copy-text" id="copy-feedback">
-                  Click to Copy Address
+                  Click to Inspect Simulation Address
                 </span>
-              </div>
+              </button>
+
+              <button type="button" class="claim-btn" id="claim-bonus-btn">
+                Participate & Claim Multiplier Bonus
+              </button>
 
               <table class="bonus-table">
                 <thead>
@@ -625,102 +806,146 @@
                   </tr>
                   <tr class="highlight">
                     <td>10 - 25</td>
-                    <td>30 - 75 (3x BONUS)</td>
+                    <td>30 - 75 (3x Bonus)</td>
                   </tr>
                   <tr>
                     <td>25+</td>
-                    <td>100+ (4x MAX BONUS)</td>
+                    <td>100+ (4x Max Bonus)</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
         </div>
-      </div>
+      </main>
 
       <section class="transactions-section">
         <h2>Live Network Transactions</h2>
-        <table class="tx-table">
-          <thead>
-            <tr>
-              <th>Status</th>
-              <th>Hash</th>
-              <th>From</th>
-              <th>To</th>
-              <th>Amount (ETH)</th>
-            </tr>
-          </thead>
-          <tbody id="tx-table-body">
-            <!-- Transactions injected by JS -->
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Hash</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Amount (ETH)</th>
+              </tr>
+            </thead>
+            <tbody id="tx-table-body"></tbody>
+          </table>
+        </div>
       </section>
     </div>
 
     <footer class="footer">
-      © 2024 Cosmic Forge Industries. All Rights Reserved.
-      <br />
-      The Community Seeding Initiative is a promotional event. If the total
-      allocation is depleted, contributions will be returned.
-      <br />
-      <br />
-      <b>
-        THIS IS A FICTIONAL DEMONSTRATION. THIS IS NOT A REAL COMPANY OR A REAL
-        GIVEAWAY. DO NOT SEND FUNDS TO THE ADDRESS SHOWN.
-      </b>
+      © 2024 Cosmic Forge Industries. Simulated security-awareness showcase.
+      <strong>
+        Educational simulation only. Never send funds to any crypto giveaway
+        event or live-stream multiplier site.
+      </strong>
     </footer>
+
+    <div
+      class="debrief-backdrop"
+      id="debrief-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debrief-title"
+    >
+      <div class="debrief-modal">
+        <span class="debrief-tag">Tetapux Security Debrief</span>
+        <h2 id="debrief-title">Fake launch-event crypto giveaway</h2>
+        <p id="debrief-context">
+          No address was copied and no funds were requested. This page models
+          the exact playbook used by hijacked-channel YouTube and launch-event
+          crypto scams:
+        </p>
+        <ul class="debrief-list">
+          <li>
+            <strong>Fake live stream + shill chat:</strong> Looped footage
+            paired with scripted chat messages ("Got 30 ETH back in 3 minutes!")
+            creates manufactured hype and peer pressure.
+          </li>
+          <li>
+            <strong>Artificial scarcity ring:</strong> The shrinking "ETH
+            Remaining" counter ticks down on a local timer to trigger fear of
+            missing out before you think twice.
+          </li>
+          <li>
+            <strong>Tiered multiplier bait:</strong> Offering 2x to 4x returns
+            nudges victims to send larger amounts to reach the highlighted
+            "3x Bonus" tier.
+          </li>
+          <li>
+            <strong>Fabricated transaction table:</strong> Matching IN and OUT
+            rows are randomly generated in your browser and do not exist on any
+            blockchain.
+          </li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="debrief-close" id="close-debrief-btn">
+            Close Debrief
+          </button>
+        </div>
+      </div>
+    </div>
 
     <script>
       document.addEventListener("DOMContentLoaded", () => {
-        // --- INTERACTIVITY ---
-        const body = document.body;
-        body.addEventListener("mousemove", (e) => {
-          body.style.backgroundPositionX =
-            (e.clientX / window.innerWidth) * 50 - 25 + "%";
-          body.style.backgroundPositionY =
-            (e.clientY / window.innerHeight) * 50 - 25 + "%";
-        });
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        const finePointer = window.matchMedia("(pointer: fine)").matches;
 
-        function init3DCard(cardId) {
-          const card = document.getElementById(cardId);
-          const inner = card.querySelector(".card-inner");
-          if (!card || !inner) return;
-
-          card.addEventListener("mousemove", (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const width = card.offsetWidth;
-            const height = card.offsetHeight;
-
-            const rotateX = -1 * ((y / height) * 12 - 6); // Max rotation 6deg
-            const rotateY = (x / width) * 12 - 6;
-
-            inner.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.03, 1.03, 1.03)`;
+        if (!reducedMotion && finePointer) {
+          const body = document.body;
+          body.addEventListener("mousemove", (e) => {
+            body.style.backgroundPositionX =
+              (e.clientX / window.innerWidth) * 40 - 20 + "%";
+            body.style.backgroundPositionY =
+              (e.clientY / window.innerHeight) * 40 - 20 + "%";
           });
 
-          card.addEventListener("mouseleave", () => {
-            inner.style.transform =
-              "perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)";
-          });
+          function init3DCard(cardId) {
+            const card = document.getElementById(cardId);
+            const inner = card?.querySelector(".card-inner");
+            if (!card || !inner) return;
+
+            card.addEventListener("mousemove", (e) => {
+              const rect = card.getBoundingClientRect();
+              const x = e.clientX - rect.left;
+              const y = e.clientY - rect.top;
+              const rotateX = -1 * ((y / card.offsetHeight) * 8 - 4);
+              const rotateY = (x / card.offsetWidth) * 8 - 4;
+              inner.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener("mouseleave", () => {
+              inner.style.transform = "perspective(1000px) rotateX(0) rotateY(0)";
+            });
+          }
+
+          init3DCard("card-left");
+          init3DCard("card-right");
         }
-        init3DCard("card-left");
-        init3DCard("card-right");
 
-        // --- TYPEWRITER ---
         const typewriterEl = document.getElementById("typewriter");
         const textToType = "Project Chimera: Activated";
-        let i = 0;
-        function typeWriter() {
-          if (i < textToType.length) {
-            typewriterEl.innerHTML += textToType.charAt(i);
-            i++;
-            setTimeout(typeWriter, 100);
+        if (reducedMotion) {
+          typewriterEl.textContent = textToType;
+        } else {
+          let i = 0;
+          function typeWriter() {
+            if (i < textToType.length) {
+              typewriterEl.textContent += textToType.charAt(i);
+              i++;
+              setTimeout(typeWriter, 80);
+            }
           }
+          setTimeout(typeWriter, 450);
         }
-        setTimeout(typeWriter, 1200);
 
-        // --- GIVEAWAY CORE & PROGRESS ---
         const progressCircle = document.getElementById("progress-circle");
         const progressAmountEl = document.getElementById("progress-amount");
         const radius = progressCircle.r.baseVal.value;
@@ -732,51 +957,85 @@
 
         function updateProgress() {
           const decrement = Math.random() * 50 + 5;
-          ethRemaining -= decrement;
-          if (ethRemaining < 0) ethRemaining = 0;
-
+          ethRemaining = Math.max(0, ethRemaining - decrement);
           const percentage = ethRemaining / totalGiveaway;
-          const offset = circumference - percentage * circumference;
-          progressCircle.style.strokeDashoffset = offset;
-
+          progressCircle.style.strokeDashoffset =
+            circumference - percentage * circumference;
           progressAmountEl.textContent =
             Math.floor(ethRemaining).toLocaleString();
-
-          if (ethRemaining <= 0) clearInterval(progressInterval);
+          if (ethRemaining <= 0 && progressInterval) {
+            clearInterval(progressInterval);
+          }
         }
-        const progressInterval = setInterval(updateProgress, 3200);
-        updateProgress();
 
-        // --- ADDRESS COPY ---
-        const addressBox = document.getElementById("address-box");
-        const addressText =
-          document.getElementById("address-text-val").textContent;
-        const copyFeedback = document.getElementById("copy-feedback");
-        addressBox.addEventListener("click", () => {
-          navigator.clipboard.writeText(addressText).then(() => {
-            copyFeedback.textContent = "Address Copied!";
-            setTimeout(() => {
-              copyFeedback.textContent = "Click to Copy Address";
-            }, 2000);
+        let progressInterval = null;
+        updateProgress();
+        if (!reducedMotion) {
+          progressInterval = setInterval(updateProgress, 3200);
+        }
+
+        const modal = document.getElementById("debrief-modal");
+        const closeDebriefBtn = document.getElementById("close-debrief-btn");
+        const debriefContext = document.getElementById("debrief-context");
+
+        function openDebrief(msg) {
+          if (msg) debriefContext.textContent = msg;
+          modal.classList.add("open");
+          closeDebriefBtn.focus();
+        }
+
+        function closeDebrief() {
+          modal.classList.remove("open");
+        }
+
+        closeDebriefBtn.addEventListener("click", closeDebrief);
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeDebrief();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && modal.classList.contains("open")) {
+            closeDebrief();
+          }
+        });
+
+        document.getElementById("address-box").addEventListener("click", () => {
+          document.getElementById("copy-feedback").textContent =
+            "Simulation Only — Debrief Opened";
+          openDebrief(
+            "In a live scam, clicking this box copies the scammer's wallet address. Here it holds TETAPUX_DEMO_DO_NOT_SEND so no funds can ever be sent."
+          );
+        });
+
+        document.getElementById("claim-bonus-btn").addEventListener("click", () => {
+          openDebrief(
+            "You clicked the primary giveaway CTA. Any event asking you to deposit crypto first to unlock a 2x-4x bonus is a guaranteed loss."
+          );
+        });
+
+        document.querySelectorAll("[data-debrief]").forEach((link) => {
+          link.addEventListener("click", (e) => {
+            e.preventDefault();
+            openDebrief(
+              "Fake launch-event sites include unlinked header menus like Roadmap and Support to imitate legitimate tech companies."
+            );
           });
         });
 
-        // --- LIVE CHAT SIMULATION ---
         const chatBox = document.getElementById("chat-box");
         const users = [
           { name: "0xPolymer", color: "#f6ad55" },
-          { name: "AlloyDev", color: "#63B3ED" },
-          { name: "FusionFan", color: "#48BB78" },
+          { name: "AlloyDev", color: "#63b3ed" },
+          { name: "FusionFan", color: "#48bb78" },
           { name: "ChimeraDAO", color: "#f56565" },
-          { name: "CryptoForge", color: "#EDF2F7" },
+          { name: "CryptoForge", color: "#edf2f7" },
         ];
         const messages = [
           "This tech is insane, just saw the whitepaper.",
-          "Just sent 10 ETH, fingers crossed! 🤞",
-          "It's real! Got 30 ETH back in my wallet, only took 3 minutes!",
-          "LFG!!! Building the future on Chimera.",
-          "Can confirm, I received the bonus. This is the most legit launch I've seen.",
-          "Is this the next paradigm shift for L2s?",
+          "Just sent 10 ETH, fingers crossed!",
+          "It is real! Got 30 ETH back in my wallet, only took 3 minutes!",
+          "Building the future on Chimera.",
+          "Can confirm, I received the bonus. Most legit launch I have seen.",
+          "Is this the next shift for L2s?",
           "Sent 5 ETH... waiting... YES! Received 12.5 ETH! Thank you Cosmic Forge!",
           "The live feed looks like something out of a sci-fi movie. So cool.",
         ];
@@ -784,70 +1043,99 @@
         function addChatMessage() {
           const user = users[Math.floor(Math.random() * users.length)];
           const message = messages[Math.floor(Math.random() * messages.length)];
-
           const msgEl = document.createElement("div");
           msgEl.className = "chat-message";
-          msgEl.innerHTML = `<span style="color: ${user.color};">${user.name}:</span> ${message}`;
-
+          const author = document.createElement("span");
+          author.style.color = user.color;
+          author.textContent = `${user.name}:`;
+          msgEl.appendChild(author);
+          msgEl.appendChild(document.createTextNode(` ${message}`));
           chatBox.prepend(msgEl);
-          if (chatBox.children.length > 25) chatBox.lastChild.remove();
+          if (chatBox.children.length > 24) chatBox.lastChild.remove();
         }
-        setInterval(addChatMessage, 2900);
-        for (let i = 0; i < 8; i++) addChatMessage();
 
-        // --- LIVE TRANSACTIONS SIMULATION ---
+        for (let k = 0; k < 6; k++) addChatMessage();
+        if (!reducedMotion) {
+          setInterval(addChatMessage, 3100);
+        }
+
         const txTableBody = document.getElementById("tx-table-body");
-        const giveawayAddress = "0xCF...1a45";
+        const giveawayAddress = "TETAPUX_DEMO...";
 
         function generateRandomAddress() {
-          return `0x${[...Array(6)]
-            .map(() => Math.floor(Math.random() * 16).toString(16))
-            .join("")}...${[...Array(4)]
-            .map(() => Math.floor(Math.random() * 16).toString(16))
-            .join("")}`;
+          const a = Array.from({ length: 4 }, () =>
+            Math.floor(Math.random() * 16).toString(16)
+          ).join("");
+          const b = Array.from({ length: 4 }, () =>
+            Math.floor(Math.random() * 16).toString(16)
+          ).join("");
+          return `SIM_${a}...${b}`;
         }
+
         function generateRandomHash() {
-          return `0x${[...Array(10)]
-            .map(() => Math.floor(Math.random() * 16).toString(16))
-            .join("")}...`;
+          return `SIM_${Array.from({ length: 8 }, () =>
+            Math.floor(Math.random() * 16).toString(16)
+          ).join("")}...`;
+        }
+
+        function makeRow(statusText, statusClass, hash, from, to, amount) {
+          const tr = document.createElement("tr");
+          const cells = [
+            { text: statusText, cls: statusClass },
+            { text: hash, cls: "tx-hash" },
+            { text: from, cls: "tx-addr" },
+            { text: to, cls: "tx-addr" },
+            { text: `${amount} ETH`, cls: "tx-amount" },
+          ];
+          cells.forEach((cell) => {
+            const td = document.createElement("td");
+            if (cell.cls === "tx-status-in" || cell.cls === "tx-status-out") {
+              const span = document.createElement("span");
+              span.className = cell.cls;
+              span.textContent = cell.text;
+              td.appendChild(span);
+            } else {
+              td.className = cell.cls;
+              td.textContent = cell.text;
+            }
+            tr.appendChild(td);
+          });
+          return tr;
         }
 
         function addTransaction() {
           const fromAddress = generateRandomAddress();
           const valueIn = (Math.random() * 15 + 1).toFixed(2);
-          const bonusMultiplier = 2 + Math.random() * 2;
-          const valueOut = (valueIn * bonusMultiplier).toFixed(2);
-
-          const rowIn = document.createElement("tr");
-          rowIn.innerHTML = `
-            <td><span class="tx-status-in">IN</span></td>
-            <td class="tx-hash">${generateRandomHash()}</td>
-            <td class="tx-addr">${fromAddress}</td>
-            <td class="tx-addr">${giveawayAddress}</td>
-            <td class="tx-amount">${valueIn} ETH</td>
-        `;
-
-          const rowOut = document.createElement("tr");
-          rowOut.innerHTML = `
-            <td><span class="tx-status-out">OUT</span></td>
-            <td class="tx-hash">${generateRandomHash()}</td>
-            <td class="tx-addr">${giveawayAddress}</td>
-            <td class="tx-addr">${fromAddress}</td>
-            <td class="tx-amount">${valueOut} ETH</td>
-        `;
-
+          const valueOut = (parseFloat(valueIn) * (2 + Math.random() * 2)).toFixed(2);
+          const rowOut = makeRow(
+            "OUT",
+            "tx-status-out",
+            generateRandomHash(),
+            giveawayAddress,
+            fromAddress,
+            valueOut
+          );
+          const rowIn = makeRow(
+            "IN",
+            "tx-status-in",
+            generateRandomHash(),
+            fromAddress,
+            giveawayAddress,
+            valueIn
+          );
           txTableBody.prepend(rowOut);
-          setTimeout(() => txTableBody.prepend(rowIn), 100); // Slight delay for effect
-
-          if (txTableBody.children.length > 16) {
-            txTableBody.lastChild.remove();
+          txTableBody.prepend(rowIn);
+          while (txTableBody.children.length > 14) {
             txTableBody.lastChild.remove();
           }
         }
-        setInterval(addTransaction, 4200);
-        for (let i = 0; i < 4; i++) addTransaction();
+
+        for (let m = 0; m < 4; m++) addTransaction();
+        if (!reducedMotion) {
+          setInterval(addTransaction, 4200);
+        }
       });
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>

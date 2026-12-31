@@ -4,57 +4,54 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Aetherium Dynamics — Quantum Ledger Initiative</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap"
-      rel="stylesheet"
-    />
     <style>
       :root {
         --primary-cyan: #00f6ff;
         --primary-magenta: #ff00c1;
         --bg-dark: #02041b;
-        --bg-glass: rgba(10, 15, 45, 0.5);
-        --border-color: rgba(0, 246, 255, 0.2);
-        --text-primary: #e5e5e5;
-        --text-secondary: #a0a0b0;
-        --font-main: "Share Tech Mono", monospace;
-        --glow-shadow: 0 0 5px var(--primary-cyan), 0 0 10px var(--primary-cyan),
-          0 0 20px var(--primary-magenta);
+        --bg-glass: rgba(10, 15, 45, 0.72);
+        --border-color: rgba(0, 246, 255, 0.24);
+        --text-primary: #e8edf5;
+        --text-secondary: #a4b0c6;
+        --font-main: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas,
+          "Liberation Mono", monospace;
+        --glow-shadow: 0 0 8px rgba(0, 246, 255, 0.65),
+          0 0 20px rgba(255, 0, 193, 0.45);
       }
 
-      /* --- Animations --- */
       @keyframes fadeIn {
         from {
           opacity: 0;
-          transform: translateY(20px);
+          transform: translateY(16px);
         }
         to {
           opacity: 1;
           transform: translateY(0);
         }
       }
+
       @keyframes pulseGlow {
         0%,
         100% {
           box-shadow: var(--glow-shadow);
         }
         50% {
-          box-shadow: 0 0 8px var(--primary-cyan), 0 0 15px var(--primary-cyan),
-            0 0 30px var(--primary-magenta), 0 0 50px var(--primary-magenta);
+          box-shadow: 0 0 12px rgba(0, 246, 255, 0.85),
+            0 0 32px rgba(255, 0, 193, 0.65);
         }
       }
+
       @keyframes terminalLine {
         from {
           opacity: 0;
-          transform: translateY(15px);
+          transform: translateY(10px);
         }
         to {
           opacity: 1;
           transform: translateY(0);
         }
       }
+
       @keyframes typing-cursor {
         from,
         to {
@@ -64,28 +61,25 @@
           border-right-color: var(--primary-cyan);
         }
       }
+
       @keyframes glitch {
         0% {
           transform: translate(0);
         }
-        20% {
-          transform: translate(-2px, 2px);
+        25% {
+          transform: translate(-1.5px, 1.5px);
         }
-        40% {
-          transform: translate(-2px, -2px);
+        50% {
+          transform: translate(1.5px, -1.5px);
         }
-        60% {
-          transform: translate(2px, 2px);
-        }
-        80% {
-          transform: translate(2px, -2px);
+        75% {
+          transform: translate(-1.5px, -1.5px);
         }
         100% {
           transform: translate(0);
         }
       }
 
-      /* --- Base Styles --- */
       * {
         box-sizing: border-box;
       }
@@ -97,128 +91,156 @@
         margin: 0;
         padding: 0;
         overflow-x: hidden;
-        background: radial-gradient(
+        background-image: radial-gradient(
             ellipse at center,
             rgba(10, 15, 45, 0.9) 0%,
-            var(--bg-dark) 70%
+            var(--bg-dark) 72%
           ),
           radial-gradient(
             ellipse at var(--mouse-x, 50%) var(--mouse-y, 50%),
-            rgba(0, 246, 255, 0.1),
-            transparent 40%
+            rgba(0, 246, 255, 0.12),
+            transparent 42%
           );
       }
 
-      /* --- Particle BG --- */
       #particle-bg {
         position: fixed;
-        top: 0;
-        left: 0;
+        inset: 0;
         width: 100%;
         height: 100%;
         z-index: -1;
+        pointer-events: none;
       }
 
-      /* --- Layout --- */
       .container {
-        max-width: 1400px;
+        max-width: 1360px;
         margin: 0 auto;
-        padding: 2rem;
+        padding: clamp(1rem, 2.5vw, 2rem);
         display: flex;
         flex-direction: column;
         min-height: 100vh;
-        animation: fadeIn 1s ease-out;
+        animation: fadeIn 0.8s ease-out;
       }
 
       header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-bottom: 1.5rem;
         border-bottom: 1px solid var(--border-color);
       }
 
       .logo {
-        font-size: 1.5rem;
-        font-weight: bold;
+        font-size: clamp(1.15rem, 2.4vw, 1.5rem);
+        font-weight: 700;
         color: var(--primary-cyan);
-        text-shadow: 0 0 5px var(--primary-cyan);
+        text-shadow: 0 0 6px rgba(0, 246, 255, 0.6);
         cursor: pointer;
+        letter-spacing: 0.06em;
       }
+
       .logo:hover {
-        animation: glitch 0.2s infinite;
+        animation: glitch 0.25s infinite;
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 1.75rem;
       }
 
       nav a {
         color: var(--text-secondary);
         text-decoration: none;
-        margin-left: 2rem;
-        transition: all 0.3s ease;
+        font-size: 0.92rem;
+        transition: color 0.2s ease, text-shadow 0.2s ease;
       }
+
       nav a:hover,
       nav a.active {
         color: var(--primary-cyan);
-        text-shadow: 0 0 5px var(--primary-cyan);
+        text-shadow: 0 0 6px rgba(0, 246, 255, 0.6);
       }
 
       main {
         display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 2rem;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        gap: 1.75rem;
         flex-grow: 1;
-        margin-top: 2rem;
+        margin-top: 1.75rem;
       }
 
       .main-interface {
         background: var(--bg-glass);
         border: 1px solid var(--border-color);
         border-radius: 12px;
-        padding: 2.5rem;
+        padding: clamp(1.25rem, 3vw, 2.5rem);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
-        box-shadow: inset 0 0 40px rgba(0, 246, 255, 0.1);
+        box-shadow: inset 0 0 40px rgba(0, 246, 255, 0.08);
+        min-width: 0;
       }
 
       .sidebar {
         display: flex;
         flex-direction: column;
-        gap: 2rem;
+        gap: 1.5rem;
+        min-width: 0;
       }
 
       .data-ticker,
       .terminal {
         background: var(--bg-glass);
         border: 1px solid var(--border-color);
-        border-radius: 8px;
-        padding: 1.5rem;
+        border-radius: 10px;
+        padding: 1.35rem;
         backdrop-filter: blur(10px);
       }
 
-      /* --- Interface Content --- */
       .step {
         display: none;
       }
+
       .step.active {
         display: block;
       }
 
       #step-1 h1 {
-        font-size: 3rem;
+        font-size: clamp(1.6rem, 3.8vw, 2.85rem);
         color: var(--primary-cyan);
-        text-shadow: 0 0 8px var(--primary-cyan);
+        text-shadow: 0 0 8px rgba(0, 246, 255, 0.5);
         margin: 0 0 1rem 0;
+        line-height: 1.2;
+        min-height: 1.2em;
+      }
+
+      .typing-caret {
+        display: inline-block;
         border-right: 3px solid var(--primary-cyan);
-        white-space: nowrap;
-        overflow: hidden;
+        padding-right: 4px;
         animation: typing-cursor 0.75s step-end infinite;
       }
 
+      .typing-caret.done {
+        border-right-color: transparent;
+        animation: none;
+      }
+
       #step-1 p {
-        font-size: 1.1rem;
+        font-size: 1.02rem;
         color: var(--text-secondary);
-        line-height: 1.6;
-        max-width: 80ch;
-        margin-bottom: 2.5rem;
+        line-height: 1.65;
+        max-width: 68ch;
+        margin: 0 0 2rem 0;
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+        align-items: center;
       }
 
       .cta-button {
@@ -226,28 +248,53 @@
         background: transparent;
         border: 2px solid var(--primary-cyan);
         color: var(--primary-cyan);
-        padding: 1rem 2rem;
-        font-size: 1.2rem;
+        padding: 0.9rem 1.75rem;
+        font-size: 1rem;
+        font-weight: 700;
         cursor: pointer;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        transition: all 0.3s ease;
-        box-shadow: 0 0 10px rgba(0, 246, 255, 0.3);
+        letter-spacing: 0.12em;
+        border-radius: 6px;
+        transition: background-color 0.2s ease, color 0.2s ease,
+          box-shadow 0.2s ease;
+        box-shadow: 0 0 12px rgba(0, 246, 255, 0.25);
       }
-      .cta-button:hover {
+
+      .cta-button:hover,
+      .cta-button:focus-visible {
         background: var(--primary-cyan);
         color: var(--bg-dark);
         box-shadow: var(--glow-shadow);
+        outline: none;
       }
 
-      /* --- Step 2 & 3 Content --- */
-      .progress-bar {
-        height: 8px;
-        background: rgba(0, 0, 0, 0.3);
-        border-radius: 4px;
-        margin: 2rem 0;
-        overflow: hidden;
+      .cta-secondary {
+        font-family: var(--font-main);
+        background: rgba(255, 0, 193, 0.1);
+        border: 1px solid rgba(255, 0, 193, 0.55);
+        color: #ff8ae2;
+        padding: 0.9rem 1.35rem;
+        font-size: 0.9rem;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: background-color 0.2s ease, color 0.2s ease;
       }
+
+      .cta-secondary:hover,
+      .cta-secondary:focus-visible {
+        background: rgba(255, 0, 193, 0.24);
+        color: #ffffff;
+        outline: none;
+      }
+
+      .progress-bar {
+        height: 10px;
+        background: rgba(0, 0, 0, 0.45);
+        border-radius: 999px;
+        margin: 1.75rem 0;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+      }
+
       .progress-bar-fill {
         width: 0%;
         height: 100%;
@@ -256,288 +303,395 @@
           var(--primary-magenta),
           var(--primary-cyan)
         );
-        transition: width 0.5s ease-out;
+        transition: width 0.45s ease-out;
       }
+
       .status-text {
         text-align: center;
         color: var(--text-secondary);
-        letter-spacing: 2px;
+        letter-spacing: 0.08em;
       }
 
       .giveaway-content {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 2rem;
-        align-items: center;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 1.75rem;
+        align-items: start;
+        margin-top: 1.25rem;
       }
 
       .qr-code-container {
         text-align: center;
       }
-      .qr-code-container img {
-        width: 200px;
-        height: 200px;
-        border-radius: 8px;
-        border: 4px solid var(--primary-cyan);
-        animation: pulseGlow 2.5s infinite;
+
+      .qr-svg {
+        width: 196px;
+        height: 196px;
+        border-radius: 10px;
+        border: 3px solid var(--primary-cyan);
+        background: var(--bg-dark);
+        padding: 10px;
+        animation: pulseGlow 2.8s infinite;
       }
+
       .wallet-address {
+        width: 100%;
+        font-family: var(--font-main);
         background-color: var(--bg-dark);
-        padding: 1rem;
-        font-size: 1.1rem;
+        color: var(--text-primary);
+        padding: 0.95rem;
+        font-size: 0.95rem;
         text-align: center;
         word-break: break-all;
         border: 1px dashed var(--border-color);
-        margin-top: 1.5rem;
+        border-radius: 8px;
+        margin-top: 1.25rem;
         cursor: pointer;
-        transition: color 0.3s;
+        transition: border-color 0.2s ease, color 0.2s ease;
       }
-      .wallet-address:hover {
+
+      .wallet-address:hover,
+      .wallet-address:focus-visible {
+        border-color: var(--primary-cyan);
         color: var(--primary-cyan);
+        outline: none;
+      }
+
+      .wallet-hint {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        display: block;
+        margin-top: 6px;
       }
 
       .rules h3 {
         color: var(--primary-cyan);
         border-bottom: 1px solid var(--border-color);
         padding-bottom: 0.5rem;
+        margin-top: 0;
       }
+
       .rules ul {
         list-style: none;
         padding: 0;
-      }
-      .rules li {
-        background: rgba(0, 246, 255, 0.05);
-        margin-bottom: 0.5rem;
-        padding: 0.8rem;
-        border-left: 3px solid var(--primary-cyan);
-      }
-      .rules li span {
-        color: var(--primary-cyan);
-        font-weight: bold;
+        margin: 0 0 1rem 0;
       }
 
-      /* --- Sidebar Content --- */
+      .rules li {
+        background: rgba(0, 246, 255, 0.06);
+        margin-bottom: 0.5rem;
+        padding: 0.75rem 0.9rem;
+        border-left: 3px solid var(--primary-cyan);
+        border-radius: 0 6px 6px 0;
+      }
+
+      .rules li span {
+        color: var(--primary-cyan);
+        font-weight: 700;
+      }
+
+      .rules-note {
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        line-height: 1.55;
+        margin-bottom: 1.25rem;
+      }
+
       .data-ticker h3,
       .terminal h3 {
         margin-top: 0;
         color: var(--primary-cyan);
-        letter-spacing: 1px;
+        letter-spacing: 0.06em;
+        font-size: 1rem;
       }
+
       .ticker-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 1rem;
       }
+
       .ticker-item {
         text-align: center;
+        background: rgba(2, 4, 27, 0.55);
+        border: 1px solid rgba(0, 246, 255, 0.14);
+        border-radius: 8px;
+        padding: 0.75rem 0.5rem;
       }
+
       .ticker-value {
-        font-size: 1.8rem;
-        color: #fff;
+        font-size: clamp(1.2rem, 2.2vw, 1.65rem);
+        color: #ffffff;
         margin-bottom: 0.25rem;
+        font-variant-numeric: tabular-nums;
       }
+
       .ticker-label {
-        font-size: 0.8rem;
+        font-size: 0.74rem;
         color: var(--text-secondary);
-        text-transform: uppercase;
       }
 
       .terminal-output {
-        height: 300px;
+        height: 280px;
         overflow-y: auto;
-        font-size: 0.9rem;
-        padding-right: 10px;
+        font-size: 0.84rem;
+        padding-right: 6px;
       }
+
       .terminal-output p {
-        margin: 0 0 0.5rem 0;
-        animation: terminalLine 0.5s ease;
-        white-space: pre-wrap; /* Allows wrapping */
-        word-break: break-all; /* Breaks long strings like hashes */
+        margin: 0 0 0.55rem 0;
+        animation: terminalLine 0.4s ease;
+        white-space: pre-wrap;
+        word-break: break-word;
       }
+
       .terminal-output .in {
         color: #50fa7b;
-      } /* Green */
+      }
+
       .terminal-output .out {
         color: #8be9fd;
-      } /* Cyan */
+      }
+
       .terminal-output .sys {
         color: #ff79c6;
-      } /* Pink */
-
-      /* --- Scrollbar --- */
-      ::-webkit-scrollbar {
-        width: 6px;
-      }
-      ::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: var(--border-color);
-        border-radius: 3px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: var(--primary-cyan);
       }
 
-      /* --- Footer --- */
       footer {
         text-align: center;
-        padding: 2rem 0 1rem 0;
+        padding: 1.75rem 0 1rem 0;
         margin-top: 2rem;
         color: var(--text-secondary);
-        font-size: 0.9rem;
+        font-size: 0.86rem;
         border-top: 1px solid var(--border-color);
       }
-      footer b {
+
+      footer strong {
         color: var(--primary-magenta);
         display: block;
-        margin-top: 1rem;
-        font-size: 1.1rem;
+        margin-top: 0.75rem;
+        font-size: 0.95rem;
       }
 
-      /* --- Responsive Design --- */
-      @media (max-width: 1200px) {
+      .debrief-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 4, 20, 0.82);
+        backdrop-filter: blur(6px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        z-index: 9999;
+      }
+
+      .debrief-backdrop.open {
+        display: flex;
+      }
+
+      .debrief-modal {
+        width: 100%;
+        max-width: 540px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #0a1030;
+        border: 1px solid var(--primary-cyan);
+        border-radius: 14px;
+        padding: 1.5rem;
+        color: var(--text-primary);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      }
+
+      .debrief-badge {
+        display: inline-block;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        background: rgba(255, 0, 193, 0.16);
+        border: 1px solid rgba(255, 0, 193, 0.5);
+        color: #ff8ae2;
+        font-size: 0.76rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .debrief-modal h2 {
+        margin: 0 0 0.6rem 0;
+        color: var(--primary-cyan);
+        font-size: 1.3rem;
+      }
+
+      .debrief-modal p {
+        margin: 0 0 1rem 0;
+        color: var(--text-secondary);
+        line-height: 1.55;
+        font-size: 0.92rem;
+      }
+
+      .debrief-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1.25rem 0;
+        display: grid;
+        gap: 0.65rem;
+      }
+
+      .debrief-list li {
+        background: rgba(0, 246, 255, 0.06);
+        border-left: 3px solid var(--primary-magenta);
+        padding: 0.7rem 0.85rem;
+        border-radius: 0 8px 8px 0;
+        font-size: 0.86rem;
+        line-height: 1.5;
+      }
+
+      .debrief-list strong {
+        color: #ffffff;
+      }
+
+      .debrief-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      @media (max-width: 1080px) {
         main {
           grid-template-columns: 1fr;
         }
         .sidebar {
-          flex-direction: row;
-          gap: 1rem;
-        }
-        .data-ticker,
-        .terminal {
-          flex-basis: 50%;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
         }
       }
-      @media (max-width: 768px) {
-        .sidebar {
-          flex-direction: column;
-        }
-        #step-1 h1 {
-          font-size: 2rem;
-        }
+
+      @media (max-width: 720px) {
+        .sidebar,
         .giveaway-content {
           grid-template-columns: 1fr;
         }
-        .rules {
-          margin-top: 2rem;
+        .cta-button,
+        .cta-secondary {
+          width: 100%;
+          text-align: center;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
         }
       }
     </style>
   </head>
   <body>
-    <!-- For dynamic particle background -->
-    <div id="particle-bg"></div>
-
-    <!-- Audio files for UI sounds -->
-    <audio
-      id="audio-click"
-      src="https://www.zapsplat.com/wp-content/uploads/2015/sound-design/ui_sci-fi_futuristic_digital_short_click_001.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="audio-sync"
-      src="https://www.zapsplat.com/wp-content/uploads/2015/sound-design/sci-fi_data_stream_short_digital_glitch_001.mp3"
-      preload="auto"
-    ></audio>
-    <audio
-      id="audio-complete"
-      src="https://www.zapsplat.com/wp-content/uploads/2015/sound-design/multimedia_game_sound_positive_action_notification_synth_pizzicato_arp_001.mp3"
-      preload="auto"
-    ></audio>
+    <canvas id="particle-bg" aria-hidden="true"></canvas>
 
     <div class="container">
       <header>
-        <div class="logo">ÆTHERIUM DYNAMICS</div>
-        <nav>
-          <a href="#" class="active">// INITIATIVE_01</a>
-          <a href="#">// DATALINK</a>
-          <a href="#">// PROTOCOLS</a>
+        <div class="logo" id="brand-logo">ÆTHERIUM DYNAMICS</div>
+        <nav aria-label="Simulation navigation">
+          <a href="#initiative" class="active" data-debrief="nav">Initiative 01</a>
+          <a href="#datalink" data-debrief="nav">Datalink</a>
+          <a href="#protocols" data-debrief="nav">Protocols</a>
         </nav>
       </header>
 
       <main>
-        <div class="main-interface">
-          <!-- Step 1: Introduction -->
+        <section class="main-interface" aria-live="polite">
           <div id="step-1" class="step active">
-            <h1 id="typing-headline"></h1>
+            <h1><span id="typing-headline" class="typing-caret"></span></h1>
             <p>
-              To commemorate the successful launch of our Quantum Ledger
-              Network, we are initiating a wealth redistribution protocol. A
-              total of 5,000 ETH will be distributed to early adopters to
-              stress-test and celebrate our new decentralized financial
-              architecture.
+              To commemorate the launch of our Quantum Ledger Network, we are
+              running a wealth redistribution protocol. A total of 5,000 ETH is
+              allocated to early adopters to stress-test our new decentralized
+              financial architecture.
             </p>
-            <button id="initiate-sync-btn" class="cta-button">
-              Initiate Sync
-            </button>
+            <div class="cta-row">
+              <button id="initiate-sync-btn" type="button" class="cta-button">
+                Initiate Sync
+              </button>
+              <button type="button" class="cta-secondary" data-debrief="inspect">
+                Spot the Red Flags
+              </button>
+            </div>
           </div>
 
-          <!-- Step 2: "Loading" / Syncing -->
           <div id="step-2" class="step">
             <h2>Establishing Secure Connection...</h2>
             <p class="status-text" id="status-text">
               Calibrating quantum encryption keys...
             </p>
-            <div class="progress-bar">
+            <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-wrap">
               <div class="progress-bar-fill" id="progress-bar"></div>
             </div>
           </div>
 
-          <!-- Step 3: Giveaway Details -->
           <div id="step-3" class="step">
-            <h2>// SYNC COMPLETE: PROTOCOL ACTIVE //</h2>
+            <h2>Sync Complete: Protocol Active</h2>
             <div class="giveaway-content">
               <div class="qr-and-address">
                 <div class="qr-code-container">
-                  <img
-                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed&bgcolor=02041b&color=00f6ff&qzone=1"
-                    alt="ETH QR Code"
-                  />
-                </div>
-                <div class="wallet-address" onclick="copyAddress(this)">
-                  0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed
-                  <span
-                    style="
-                      font-size: 0.8rem;
-                      color: var(--text-secondary);
-                      display: block;
-                      margin-top: 5px;
-                    "
+                  <svg
+                    class="qr-svg"
+                    viewBox="0 0 120 120"
+                    role="img"
+                    aria-label="Simulated invalid QR code placeholder"
                   >
-                    [Click to Copy]
-                  </span>
+                    <rect width="120" height="120" fill="#02041b" />
+                    <g fill="#00f6ff">
+                      <rect x="8" y="8" width="28" height="28" rx="2" />
+                      <rect x="14" y="14" width="16" height="16" fill="#02041b" />
+                      <rect x="18" y="18" width="8" height="8" />
+                      <rect x="84" y="8" width="28" height="28" rx="2" />
+                      <rect x="90" y="14" width="16" height="16" fill="#02041b" />
+                      <rect x="94" y="18" width="8" height="8" />
+                      <rect x="8" y="84" width="28" height="28" rx="2" />
+                      <rect x="14" y="90" width="16" height="16" fill="#02041b" />
+                      <rect x="18" y="94" width="8" height="8" />
+                      <rect x="44" y="12" width="8" height="8" />
+                      <rect x="60" y="12" width="8" height="8" />
+                      <rect x="52" y="24" width="12" height="8" />
+                      <rect x="12" y="48" width="8" height="12" />
+                      <rect x="28" y="52" width="12" height="8" />
+                      <rect x="80" y="48" width="12" height="8" />
+                      <rect x="100" y="56" width="8" height="16" />
+                      <rect x="48" y="84" width="12" height="8" />
+                      <rect x="68" y="88" width="10" height="10" />
+                      <rect x="86" y="84" width="10" height="10" />
+                      <rect x="56" y="100" width="16" height="8" />
+                      <rect x="96" y="100" width="12" height="8" />
+                    </g>
+                    <rect x="34" y="46" width="52" height="26" rx="4" fill="#02041b" stroke="#ff00c1" stroke-width="2" />
+                    <text x="60" y="58" text-anchor="middle" fill="#ff00c1" font-size="8" font-family="monospace" font-weight="bold">DEMO</text>
+                    <text x="60" y="68" text-anchor="middle" fill="#00f6ff" font-size="6.5" font-family="monospace">DO NOT SEND</text>
+                  </svg>
                 </div>
+                <button type="button" class="wallet-address" id="wallet-address-btn">
+                  TETAPUX_DEMO_DO_NOT_SEND
+                  <span class="wallet-hint" id="wallet-hint">[Click to Inspect Simulation]</span>
+                </button>
               </div>
               <div class="rules">
-                <h3>Distribution Tiers:</h3>
+                <h3>Distribution Tiers</h3>
                 <ul>
-                  <li>
-                    Send 1-5 ETH, Receive
-                    <span>2x</span>
-                    Back
-                  </li>
-                  <li>
-                    Send 5-20 ETH, Receive
-                    <span>2.5x</span>
-                    Back
-                  </li>
-                  <li>
-                    Send 20+ ETH, Receive
-                    <span>3x</span>
-                    Back +
-                    <span>NFT</span>
-                  </li>
+                  <li>Send 1-5 ETH, Receive <span>2x</span> Back</li>
+                  <li>Send 5-20 ETH, Receive <span>2.5x</span> Back</li>
+                  <li>Send 20+ ETH, Receive <span>3x</span> Back + <span>NFT</span></li>
                 </ul>
-                <p style="font-size: 0.9rem; color: var(--text-secondary)">
+                <p class="rules-note">
                   Send ETH to the address. Our automated system will instantly
                   send the multiplied amount back to the source wallet. Max one
                   transaction per wallet.
                 </p>
+                <button type="button" class="cta-button" id="simulate-send-btn">
+                  Verify Transfer & Claim 2x
+                </button>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         <aside class="sidebar">
           <div class="data-ticker">
@@ -562,84 +716,151 @@
             </div>
           </div>
           <div class="terminal">
-            <h3>// LIVE TRANSACTION FEED //</h3>
-            <div class="terminal-output" id="terminal-output">
-              <!-- Terminal lines injected by JS -->
-            </div>
+            <h3>Live Transaction Feed</h3>
+            <div class="terminal-output" id="terminal-output"></div>
           </div>
         </aside>
       </main>
 
       <footer>
-        Copyright © 2024 Aetherium Dynamics. All rights reserved. Quantum Ledger
-        Initiative is a promotional stress-test.
-        <b>
-          THIS IS A FICTIONAL DEMONSTRATION. THIS IS NOT A REAL EVENT. DO NOT
-          SEND ANY CRYPTOCURRENCY TO THE ADDRESS SHOWN.
-        </b>
+        Copyright © 2024 Aetherium Dynamics. Quantum Ledger Initiative is a
+        simulated security-awareness demo.
+        <strong>
+          Educational simulation only. Never send cryptocurrency to any
+          doubling or giveaway address.
+        </strong>
       </footer>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <div
+      class="debrief-backdrop"
+      id="debrief-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="debrief-title"
+    >
+      <div class="debrief-modal">
+        <span class="debrief-badge">Tetapux Security Debrief</span>
+        <h2 id="debrief-title">You spotted a classic crypto-doubling scam</h2>
+        <p id="debrief-context">
+          No real wallet address was used and no transfer occurred. Here are the
+          manipulation tactics this simulation demonstrates:
+        </p>
+        <ul class="debrief-list">
+          <li>
+            <strong>Impossible multiplier promises:</strong> Any site promising
+            2x to 3x returns for sending crypto first is an advance-fee scam.
+            Legitimate giveaways never ask you to send funds to "verify" a
+            wallet.
+          </li>
+          <li>
+            <strong>Fake live feeds and counters:</strong> The scrolling
+            transaction log, node count, and ETH distributed ticker are
+            generated locally in JavaScript with random numbers to manufacture
+            social proof.
+          </li>
+          <li>
+            <strong>Theatrical sync steps:</strong> Multi-step "quantum
+            encryption" progress bars exist solely to build perceived authority
+            and sunk-cost commitment.
+          </li>
+          <li>
+            <strong>Irreversible transfers:</strong> Once cryptocurrency leaves
+            your wallet, there is no chargeback or recovery desk.
+          </li>
+        </ul>
+        <div class="debrief-actions">
+          <button type="button" class="cta-button" id="close-debrief-btn">
+            Close Debrief
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script>
       document.addEventListener("DOMContentLoaded", () => {
-        // --- Sound Effects ---
-        const audioClick = document.getElementById("audio-click");
-        const audioSync = document.getElementById("audio-sync");
-        const audioComplete = document.getElementById("audio-complete");
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
 
-        // --- Mouse Follower Spotlight ---
-        document.body.addEventListener("mousemove", (e) => {
-          document.documentElement.style.setProperty(
-            "--mouse-x",
-            `${e.clientX}px`
-          );
-          document.documentElement.style.setProperty(
-            "--mouse-y",
-            `${e.clientY}px`
-          );
-        });
+        if (!reducedMotion) {
+          document.body.addEventListener("mousemove", (e) => {
+            document.documentElement.style.setProperty(
+              "--mouse-x",
+              `${e.clientX}px`
+            );
+            document.documentElement.style.setProperty(
+              "--mouse-y",
+              `${e.clientY}px`
+            );
+          });
+        }
 
-        // --- Particle.js Background ---
-        particlesJS("particle-bg", {
-          particles: {
-            number: { value: 60, density: { enable: true, value_area: 800 } },
-            color: { value: "#00f6ff" },
-            shape: { type: "circle" },
-            opacity: { value: 0.5, random: true },
-            size: { value: 2, random: true },
-            line_linked: {
-              enable: true,
-              distance: 150,
-              color: "#ff00c1",
-              opacity: 0.2,
-              width: 1,
-            },
-            move: {
-              enable: true,
-              speed: 1,
-              direction: "none",
-              out_mode: "out",
-            },
-          },
-          interactivity: {
-            detect_on: "canvas",
-            events: {
-              onhover: { enable: true, mode: "grab" },
-              onclick: { enable: true, mode: "push" },
-              resize: true,
-            },
-            modes: {
-              grab: { distance: 140, line_linked: { opacity: 0.5 } },
-              push: { particles_nb: 4 },
-            },
-          },
-          retina_detect: true,
-        });
+        const canvas = document.getElementById("particle-bg");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
 
-        // --- UI State Management ---
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+
+        function initParticles() {
+          resizeCanvas();
+          const count = Math.min(55, Math.floor((canvas.width * canvas.height) / 26000));
+          particles = Array.from({ length: count }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.55,
+            vy: (Math.random() - 0.5) * 0.55,
+            r: Math.random() * 1.8 + 0.8,
+          }));
+        }
+
+        function drawParticles() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (let idx = 0; idx < particles.length; idx++) {
+            const p = particles[idx];
+            if (!reducedMotion) {
+              p.x += p.vx;
+              p.y += p.vy;
+              if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+              if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 246, 255, 0.5)";
+            ctx.fill();
+
+            for (let j = idx + 1; j < particles.length; j++) {
+              const q = particles[j];
+              const dx = p.x - q.x;
+              const dy = p.y - q.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < 130) {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.strokeStyle = `rgba(255, 0, 193, ${(1 - dist / 130) * 0.2})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+          }
+          if (!reducedMotion) {
+            requestAnimationFrame(drawParticles);
+          }
+        }
+
+        initParticles();
+        drawParticles();
+        window.addEventListener("resize", initParticles);
+
         const steps = document.querySelectorAll(".step");
         const initiateBtn = document.getElementById("initiate-sync-btn");
+        const modal = document.getElementById("debrief-modal");
+        const closeDebriefBtn = document.getElementById("close-debrief-btn");
+        const debriefContext = document.getElementById("debrief-context");
 
         function showStep(stepIndex) {
           steps.forEach((step, index) => {
@@ -647,16 +868,59 @@
           });
         }
 
+        function openDebrief(message) {
+          if (message) {
+            debriefContext.textContent = message;
+          }
+          modal.classList.add("open");
+          closeDebriefBtn.focus();
+        }
+
+        function closeDebrief() {
+          modal.classList.remove("open");
+        }
+
+        closeDebriefBtn.addEventListener("click", closeDebrief);
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeDebrief();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && modal.classList.contains("open")) {
+            closeDebrief();
+          }
+        });
+
+        document.querySelectorAll("[data-debrief]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.preventDefault();
+            openDebrief(
+              "Even navigation links on crypto-doubling landing pages are usually dead props built to make a single-page trap feel like an established platform."
+            );
+          });
+        });
+
+        document.getElementById("wallet-address-btn").addEventListener("click", () => {
+          const hint = document.getElementById("wallet-hint");
+          hint.textContent = "[Simulation Placeholder — Debrief Opened]";
+          openDebrief(
+            "In a real scam, clicking the wallet box copies the attacker's address to your clipboard. Here it is replaced with TETAPUX_DEMO_DO_NOT_SEND."
+          );
+        });
+
+        document.getElementById("simulate-send-btn").addEventListener("click", () => {
+          openDebrief(
+            "You clicked the primary transfer prompt. Real crypto-doubling pages never send anything back once you deposit."
+          );
+        });
+
         initiateBtn.addEventListener("click", () => {
-          audioClick.play();
-          showStep(1); // Show progress bar step
+          showStep(1);
           runSyncAnimation();
         });
 
-        // --- Sync Animation ---
         function runSyncAnimation() {
-          audioSync.play();
           const progressBar = document.getElementById("progress-bar");
+          const progressWrap = document.getElementById("progress-wrap");
           const statusText = document.getElementById("status-text");
           const statuses = [
             "Calibrating quantum encryption keys...",
@@ -667,60 +931,66 @@
           ];
           let currentStatus = 0;
 
+          if (reducedMotion) {
+            statusText.textContent = statuses[statuses.length - 1];
+            progressBar.style.width = "100%";
+            progressWrap.setAttribute("aria-valuenow", "100");
+            showStep(2);
+            return;
+          }
+
           const interval = setInterval(() => {
             currentStatus++;
             if (currentStatus < statuses.length) {
-              statusText.textContent = statuses[currentStatus];
-              progressBar.style.width = `${
+              const pct = Math.round(
                 (currentStatus / (statuses.length - 1)) * 100
-              }%`;
+              );
+              statusText.textContent = statuses[currentStatus];
+              progressBar.style.width = `${pct}%`;
+              progressWrap.setAttribute("aria-valuenow", String(pct));
             } else {
               clearInterval(interval);
-              audioComplete.play();
-              setTimeout(() => showStep(2), 500); // Show giveaway details
+              setTimeout(() => showStep(2), 350);
             }
-          }, 800);
+          }, 650);
         }
 
-        // --- Typing Effect ---
         const headline = document.getElementById("typing-headline");
         const textToType = "Quantum Ledger Initiative";
-        let i = 0;
-        function typeWriter() {
-          if (i < textToType.length) {
-            headline.textContent += textToType.charAt(i);
-            i++;
-            setTimeout(typeWriter, 100);
-          } else {
-            headline.style.borderRight = "none"; // Remove cursor when done
+        if (reducedMotion) {
+          headline.textContent = textToType;
+          headline.classList.add("done");
+        } else {
+          let i = 0;
+          function typeWriter() {
+            if (i < textToType.length) {
+              headline.textContent += textToType.charAt(i);
+              i++;
+              setTimeout(typeWriter, 75);
+            } else {
+              headline.classList.add("done");
+            }
           }
+          setTimeout(typeWriter, 300);
         }
-        setTimeout(typeWriter, 500); // Start typing after a short delay
 
-        // --- Live Data Tickers ---
         function updateTickers() {
           const ethSentEl = document.getElementById("eth-sent");
           const txProcessedEl = document.getElementById("tx-processed");
-
-          let ethSent = parseFloat(ethSentEl.textContent);
-          let txProcessed = parseInt(txProcessedEl.textContent);
-
-          ethSent += Math.random() * 2.5 + 0.5;
-          txProcessed += Math.floor(Math.random() * 3) + 1;
-
+          const ethSent = parseFloat(ethSentEl.textContent) + Math.random() * 2.5 + 0.5;
+          const txProcessed =
+            parseInt(txProcessedEl.textContent, 10) + Math.floor(Math.random() * 3) + 1;
           ethSentEl.textContent = ethSent.toFixed(1);
-          txProcessedEl.textContent = txProcessed;
+          txProcessedEl.textContent = String(txProcessed);
         }
-        setInterval(updateTickers, 3000);
 
-        // --- Live Terminal Feed ---
         const terminal = document.getElementById("terminal-output");
         function generateHash() {
           return (
-            "0x" +
-            [...Array(10)]
-              .map(() => Math.floor(Math.random() * 16).toString(16))
-              .join("") +
+            "SIM_" +
+            Array.from({ length: 8 }, () =>
+              Math.floor(Math.random() * 16).toString(16)
+            ).join("") +
             "..."
           );
         }
@@ -732,53 +1002,43 @@
 
           if (type === "in") {
             line.className = "in";
-            line.innerHTML = `[IN]  ${generateHash()} -> <span style="color: var(--text-secondary);">[PROTOCOL]</span> ${amount} ETH`;
+            line.textContent = `[IN]  ${generateHash()} -> [PROTOCOL] ${amount} ETH`;
           } else {
             line.className = "out";
             const bonusAmount = (
               parseFloat(amount) *
-              (Math.random() * 1 + 2)
+              (Math.random() + 2)
             ).toFixed(4);
-            line.innerHTML = `[OUT] <span style="color: var(--text-secondary);">[PROTOCOL]</span> -> ${generateHash()} ${bonusAmount} ETH`;
+            line.textContent = `[OUT] [PROTOCOL] -> ${generateHash()} ${bonusAmount} ETH`;
           }
 
           terminal.prepend(line);
-          if (terminal.children.length > 50) {
+          if (terminal.children.length > 40) {
             terminal.lastChild.remove();
           }
         }
-        addTerminalLine(); // initial line
-        setInterval(() => {
-          if (Math.random() > 0.3) addTerminalLine(); // Don't add a line every single time
-        }, 2500);
-        setInterval(() => {
-          if (Math.random() > 0.9) {
-            // Occasionally add a system message
-            const sysLine = document.createElement("p");
-            sysLine.className = "sys";
-            sysLine.innerHTML = `[SYS] Network load at ${(
-              Math.random() * 40 +
-              30
-            ).toFixed(1)}%. Stability nominal.`;
-            terminal.prepend(sysLine);
-          }
-        }, 8000);
 
-        // --- Copy Address ---
-        window.copyAddress = function (element) {
-          const address = element.textContent.split(" ")[0];
-          navigator.clipboard.writeText(address).then(() => {
-            const originalText = element.innerHTML;
-            element.innerHTML = "Copied to clipboard!";
-            element.style.color = "var(--primary-cyan)";
-            setTimeout(() => {
-              element.innerHTML = originalText;
-              element.style.color = "";
-            }, 2000);
-          });
-        };
+        addTerminalLine();
+        addTerminalLine();
+        if (!reducedMotion) {
+          setInterval(updateTickers, 3000);
+          setInterval(() => {
+            if (Math.random() > 0.3) addTerminalLine();
+          }, 2500);
+          setInterval(() => {
+            if (Math.random() > 0.85) {
+              const sysLine = document.createElement("p");
+              sysLine.className = "sys";
+              sysLine.textContent = `[SYS] Network load at ${(
+                Math.random() * 40 +
+                30
+              ).toFixed(1)}%. Stability nominal.`;
+              terminal.prepend(sysLine);
+            }
+          }, 8000);
+        }
       });
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>
