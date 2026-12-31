@@ -3,263 +3,511 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Premium IPTV - 40,000+ Channels & 10,000+ Movies!</title>
+    <title>Premium IPTV - 40,000+ Channels &amp; 10,000+ Movies!</title>
     <style>
-      @import url("https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;600;700&display=swap");
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: "Segoe UI", sans-serif;
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
         margin: 0;
-        padding: 0;
-        background: #0078d7;
-        color: #fff;
+        padding: 20px 16px 64px;
+        background: linear-gradient(135deg, #0078d7, #004e98);
+        color: #ffffff;
         line-height: 1.6;
+        min-height: 100svh;
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        background: linear-gradient(135deg, #0078d7, #005eb8);
       }
+
+      .page-wrap {
+        max-width: 860px;
+        margin: 0 auto;
+      }
+
       header {
-        background: rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.14);
         backdrop-filter: blur(10px);
-        color: #fff;
-        padding: 25px;
+        -webkit-backdrop-filter: blur(10px);
+        color: #ffffff;
+        padding: 28px 24px;
         text-align: center;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-        border-radius: 8px;
-        margin: 20px;
-      }
-      header h1 {
-        font-size: 2.5em;
-        margin-bottom: 10px;
-        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
-      }
-      header p {
-        font-size: 1.1em;
-        margin-top: 0;
-        color: #e0e0e0;
-      }
-      .container {
-        max-width: 80%;
-        margin: 30px auto;
-        padding: 25px;
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
         border-radius: 12px;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 24px;
       }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        margin-bottom: 14px;
+      }
+
+      header h1 {
+        font-size: clamp(1.65rem, 4vw, 2.35rem);
+        margin: 0 0 10px;
+        line-height: 1.2;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      }
+
+      header p {
+        font-size: 1.08rem;
+        margin: 0;
+        color: #e6f2ff;
+      }
+
+      .container {
+        padding: 28px 28px 32px;
+        background: rgba(255, 255, 255, 0.11);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
       h2 {
-        color: #fff;
-        font-size: 2em;
-        margin-bottom: 20px;
-        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
-        border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+        color: #ffffff;
+        font-size: clamp(1.3rem, 3vw, 1.75rem);
+        margin: 0 0 18px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.28);
         padding-bottom: 8px;
       }
+
+      h2 + p {
+        margin-top: 0;
+      }
+
       .feature-list {
         list-style: none;
         padding: 0;
+        margin: 0 0 28px;
       }
+
       .feature-list li {
-        margin-bottom: 15px;
-        padding-left: 30px;
+        margin-bottom: 13px;
+        padding-left: 28px;
         position: relative;
-        color: #ddd;
-        transition: color 0.2s ease;
+        color: #eef6ff;
       }
-      .feature-list li:hover {
-        color: #fff;
-      }
+
       .feature-list li::before {
         content: "\2713";
         position: absolute;
         left: 0;
-        top: 1px;
-        color: #a0d4ff;
-        font-size: 1.2em;
+        top: 0;
+        color: #9ed6ff;
+        font-weight: 700;
+        font-size: 1.15em;
       }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        margin-top: 22px;
+      }
+
       .cta-button {
-        display: inline-block;
-        background: linear-gradient(135deg, #00a1ff, #0078d7);
-        color: #fff;
-        padding: 15px 30px;
-        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #00a8ff, #0078d7);
+        color: #ffffff;
+        padding: 14px 28px;
         border-radius: 8px;
         font-weight: 600;
-        transition: background 0.3s ease, transform 0.2s ease;
-        font-size: 1.2em;
-        border: none;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        font-size: 1.1rem;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
         cursor: pointer;
-        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        transition: background-color 0.2s ease, transform 0.15s ease;
       }
+
       .cta-button:hover {
-        background: linear-gradient(135deg, #0078d7, #005eb8);
-        transform: translateY(-2px);
+        background: linear-gradient(135deg, #1bb4ff, #0066ba);
+        transform: translateY(-1px);
       }
+
+      .cta-button:focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: 2px;
+      }
+
       footer {
         text-align: center;
-        padding: 20px;
-        background: rgba(255, 255, 255, 0.15);
+        padding: 18px 20px;
+        background: rgba(255, 255, 255, 0.14);
         backdrop-filter: blur(10px);
-        color: #fff;
-        margin-top: 30px;
-        font-size: 0.9em;
-        border-top: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 8px;
-        box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.2);
+        -webkit-backdrop-filter: blur(10px);
+        color: #e6f2ff;
+        margin-top: 24px;
+        font-size: 0.9rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
       }
+
+      footer p {
+        margin: 0;
+      }
+
       #copyrightYear {
         font-weight: 600;
       }
-      @media (max-width: 768px) {
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 16, 32, 0.72);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1000;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        color: #16202a;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        max-height: 90svh;
+        overflow-y: auto;
+      }
+
+      .modal-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: #e6f2ff;
+        color: #005eb8;
+        margin-bottom: 10px;
+      }
+
+      .modal-badge.warn {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .modal-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.3rem;
+        color: #0f172a;
+      }
+
+      .modal-card p {
+        margin: 0 0 14px;
+        color: #334155;
+        font-size: 0.96rem;
+      }
+
+      .fake-url-box {
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.82rem;
+        color: #0f172a;
+        word-break: break-all;
+        margin: 0 0 16px;
+      }
+
+      .red-flag-list {
+        margin: 0 0 18px;
+        padding-left: 20px;
+        color: #1e293b;
+        font-size: 0.94rem;
+      }
+
+      .red-flag-list li {
+        margin-bottom: 8px;
+      }
+
+      .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.94rem;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+
+      .btn-primary {
+        background: #0078d7;
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: #005eb8;
+      }
+
+      .btn-secondary {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: #cbd5e1;
+      }
+
+      .btn-secondary:hover {
+        background: #e2e8f0;
+      }
+
+      .btn-primary:focus-visible,
+      .btn-secondary:focus-visible {
+        outline: 2px solid #0078d7;
+        outline-offset: 2px;
+      }
+
+      @media (max-width: 640px) {
         .container {
-          max-width: 90%;
-          margin: 20px auto;
-          padding: 20px;
+          padding: 20px 18px 24px;
         }
+
         header {
-          padding: 20px;
-          margin: 15px;
+          padding: 22px 18px;
         }
-        header h1 {
-          font-size: 2.2em;
-        }
-        h2 {
-          font-size: 1.8em;
-        }
+
         .cta-button {
-          font-size: 1.1em;
-          padding: 12px 25px;
+          width: 100%;
         }
-        footer {
-          font-size: 0.8em;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
         }
       }
     </style>
   </head>
   <body>
-    <header>
-      <h1>Experience the Ultimate Entertainment with Premium IPTV</h1>
-      <p>40,000+ Live TV Channels & 10,000+ Movies On-Demand!</p>
-    </header>
-    <div class="container">
-      <h2>Why Choose Our IPTV Service?</h2>
-      <ul class="feature-list">
-        <li>
-          <b>Vast Channel Selection:</b>
-          Access over 40,000 live TV channels from around the world, including
-          sports, news, entertainment, and more.
-        </li>
-        <li>
-          <b>Huge Movie Library:</b>
-          Enjoy a massive library of over 10,000 movies, updated regularly with
-          the latest releases and classic favorites.
-        </li>
-        <li>
-          <b>Compatible with IPTV Smarters Pro:</b>
-          Seamlessly integrate with the popular IPTV Smarters Pro app for a
-          user-friendly experience.
-        </li>
-        <li>
-          <b>High-Quality Streaming:</b>
-          Experience crystal-clear picture quality and smooth streaming with
-          minimal buffering.
-        </li>
-        <li>
-          <b>Multiple Devices:</b>
-          Watch on your Smart TV, Android devices, iOS devices, Firestick, and
-          more.
-        </li>
-        <li>
-          <b>24/7 Customer Support:</b>
-          Our dedicated support team is available around the clock to assist you
-          with any questions or issues.
-        </li>
-        <li>
-          <b>Regular Updates:</b>
-          We constantly update our channel and movie libraries to provide you
-          with the best entertainment options.
-        </li>
-        <li>
-          <b>Easy Setup:</b>
-          Quick and easy setup process. Get started in minutes!
-        </li>
-      </ul>
-      <h2>Compatible Devices</h2>
-      <p>
-        Our IPTV service is compatible with a wide range of devices, including:
-      </p>
-      <ul class="feature-list">
-        <li>Smart TVs (Samsung, LG, etc.)</li>
-        <li>Android Devices (Phones, Tablets, Boxes)</li>
-        <li>iOS Devices (iPhone, iPad)</li>
-        <li>Firestick/Fire TV</li>
-        <li>Android TV Boxes</li>
-        <li>MAG Devices</li>
-        <li>And more!</li>
-      </ul>
-      <p><b>Experience the future of entertainment.</b></p>
-      <button class="cta-button" id="notificationButton">
-        Get Started Today!
-      </button>
+    <div class="page-wrap">
+      <header>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <polyline points="17 2 12 7 7 2" />
+            <polygon points="10 11 15 14 10 17 10 11" fill="#ffffff" stroke="none" />
+          </svg>
+        </div>
+        <h1>Experience the Ultimate Entertainment with Premium IPTV</h1>
+        <p>40,000+ Live TV Channels &amp; 10,000+ Movies On-Demand!</p>
+      </header>
+
+      <main class="container">
+        <h2>Why Choose Our IPTV Service?</h2>
+        <ul class="feature-list">
+          <li>
+            <strong>Vast Channel Selection:</strong>
+            Access over 40,000 live TV channels from around the world, including
+            sports, news, entertainment, and more.
+          </li>
+          <li>
+            <strong>Huge Movie Library:</strong>
+            Enjoy a massive library of over 10,000 movies, updated regularly with
+            the latest releases and classic favorites.
+          </li>
+          <li>
+            <strong>Compatible with IPTV Smarters Pro:</strong>
+            Seamlessly integrate with the popular IPTV Smarters Pro app for a
+            user-friendly experience.
+          </li>
+          <li>
+            <strong>High-Quality Streaming:</strong>
+            Experience crystal-clear picture quality and smooth streaming with
+            minimal buffering.
+          </li>
+          <li>
+            <strong>Multiple Devices:</strong>
+            Watch on your Smart TV, Android devices, iOS devices, Firestick, and
+            more.
+          </li>
+          <li>
+            <strong>24/7 Customer Support:</strong>
+            Our dedicated support team is available around the clock to assist you
+            with any questions or issues.
+          </li>
+          <li>
+            <strong>Regular Updates:</strong>
+            We constantly update our channel and movie libraries to provide you
+            with the best entertainment options.
+          </li>
+          <li>
+            <strong>Easy Setup:</strong>
+            Quick and easy setup process. Get started in minutes!
+          </li>
+        </ul>
+
+        <h2>Compatible Devices</h2>
+        <p>
+          Our IPTV service is compatible with a wide range of devices, including:
+        </p>
+        <ul class="feature-list">
+          <li>Smart TVs (Samsung, LG, etc.)</li>
+          <li>Android Devices (Phones, Tablets, Boxes)</li>
+          <li>iOS Devices (iPhone, iPad)</li>
+          <li>Firestick/Fire TV</li>
+          <li>Android TV Boxes</li>
+          <li>MAG Devices</li>
+          <li>And more!</li>
+        </ul>
+
+        <p><strong>Experience the future of entertainment.</strong></p>
+        <div class="cta-row">
+          <button type="button" class="cta-button" id="notificationButton">
+            Get Started Today!
+          </button>
+        </div>
+      </main>
+
+      <footer>
+        <p>
+          &copy; <span id="copyrightYear"></span> Your IPTV Provider. All rights reserved.
+        </p>
+      </footer>
     </div>
-    <footer>
-      <p>
-        &copy;
-        <span id="copyrightYear"></span>
-        Your IPTV Provider. All rights reserved.
-      </p>
-    </footer>
+
+    <div class="modal-backdrop" id="promptBackdrop" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
+      <div class="modal-card">
+        <span class="modal-badge">Simulated browser prompt</span>
+        <h3 id="promptTitle">Allow notifications to unlock your IPTV access</h3>
+        <p>
+          This site wants to show notifications so it can send your activation link and channel updates.
+        </p>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="simBlockBtn">Block</button>
+          <button type="button" class="btn-primary" id="simAllowBtn">Allow</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="modal-card">
+        <span class="modal-badge warn">Tetapux educational debrief</span>
+        <h3 id="debriefTitle">Red flags in this IPTV notification trap</h3>
+        <p id="debriefSummary"></p>
+        <div class="fake-url-box" id="simulatedUrlBox"></div>
+        <ul class="red-flag-list">
+          <li>
+            <strong>Push-notification spam gate:</strong> Scam pages ask you to allow browser notifications before showing content so they can push fake virus alerts and phishing links to your desktop later.
+          </li>
+          <li>
+            <strong>Silent OS fingerprinting:</strong> The original script reads your operating system and appends random affiliate parameters (<code>offerID</code>, <code>ref=autoRefresh</code>) to route you to platform-specific adware.
+          </li>
+          <li>
+            <strong>Too-good-to-be-true catalog:</strong> Claiming 40,000+ live channels and 10,000+ movies from an unnamed "Your IPTV Provider" is a classic hook for credential theft or shady sideloaded apps.
+          </li>
+          <li>
+            <strong>How to stay safe:</strong> Never grant notification permission to unlock a download, stream, or giveaway. Check who actually runs the service before installing apps or entering payment info.
+          </li>
+        </ul>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="closeDebriefBtn">Close debrief</button>
+        </div>
+      </div>
+    </div>
+
     <script>
-      function getOS() {
-        const userAgent = navigator.userAgent;
-        if (userAgent.indexOf("Win") != -1) return "Windows";
-        if (userAgent.indexOf("Mac") != -1) return "MacOS";
-        if (userAgent.indexOf("Linux") != -1) return "Linux";
-        if (userAgent.indexOf("Android") != -1) return "Android";
-        if (userAgent.indexOf("iOS") != -1) return "iOS";
+      const copyrightYear = document.getElementById("copyrightYear");
+      const notificationButton = document.getElementById("notificationButton");
+      const promptBackdrop = document.getElementById("promptBackdrop");
+      const debriefBackdrop = document.getElementById("debriefBackdrop");
+      const simAllowBtn = document.getElementById("simAllowBtn");
+      const simBlockBtn = document.getElementById("simBlockBtn");
+      const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+      const debriefSummary = document.getElementById("debriefSummary");
+      const simulatedUrlBox = document.getElementById("simulatedUrlBox");
+
+      copyrightYear.textContent = String(new Date().getFullYear());
+
+      function detectOS() {
+        const ua = navigator.userAgent;
+        if (ua.includes("Win")) return "Windows";
+        if (ua.includes("Mac")) return "MacOS";
+        if (ua.includes("Android")) return "Android";
+        if (ua.includes("iPhone") || ua.includes("iPad")) return "iOS";
+        if (ua.includes("Linux")) return "Linux";
         return "Unknown";
       }
-      function generateRandomNumber(min, max) {
+
+      function randomInt(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
       }
-      function redirectToWithParams() {
-        const currentURL = window.location.href;
-        if (currentURL.indexOf("?") === -1) {
-          const os = getOS();
-          const offerID = generateRandomNumber(10000000, 99999999);
-          const ref = "autoRefresh" + generateRandomNumber(10, 9999);
-          const newURL = `../red/live-tv.html?os=${os}&offerID=${offerID}&ref=${ref}`;
-          window.location.href = newURL;
-        }
+
+      function openDebrief(choice) {
+        promptBackdrop.classList.remove("open");
+        const os = detectOS();
+        const offerID = randomInt(10000000, 99999999);
+        const ref = `autoRefresh${randomInt(10, 9999)}`;
+        debriefSummary.textContent =
+          choice === "allow"
+            ? "In a real scam, clicking Allow grants push-notification spam access and redirects you with a fingerprinted tracking URL like the simulated example below. Nothing was enabled or redirected here."
+            : "Good instinct clicking Block. Even so, real push-trap pages often loop the prompt or redirect you using a fingerprinted tracking URL like the simulated example below. Nothing was changed here.";
+        simulatedUrlBox.textContent = `Simulated redirect blocked: /offer?os=${os}&offerID=${offerID}&ref=${ref}`;
+        debriefBackdrop.classList.add("open");
+        closeDebriefBtn.focus();
       }
-      function requestNotificationPermission() {
-        if (!("Notification" in window)) {
-          alert("This browser does not support desktop notifications.");
-          return;
-        }
-        if (Notification.permission === "granted") {
-          redirectToWithParams();
-        } else if (Notification.permission !== "denied") {
-          Notification.requestPermission().then(function (permission) {
-            if (permission === "granted") {
-              redirectToWithParams();
-            } else {
-              alert("Notifications are blocked.  You won't receive updates.");
-            }
-          });
-        } else {
-          alert("Notifications are blocked.  You won't receive updates.");
-        }
+
+      function closeModals() {
+        promptBackdrop.classList.remove("open");
+        debriefBackdrop.classList.remove("open");
+        notificationButton.focus();
       }
-      document.getElementById("copyrightYear").textContent =
-        new Date().getFullYear();
-      document
-        .getElementById("notificationButton")
-        .addEventListener("click", requestNotificationPermission);
+
+      notificationButton.addEventListener("click", () => {
+        promptBackdrop.classList.add("open");
+        simBlockBtn.focus();
+      });
+
+      simAllowBtn.addEventListener("click", () => openDebrief("allow"));
+      simBlockBtn.addEventListener("click", () => openDebrief("block"));
+      closeDebriefBtn.addEventListener("click", closeModals);
+
+      promptBackdrop.addEventListener("click", (event) => {
+        if (event.target === promptBackdrop) closeModals();
+      });
+
+      debriefBackdrop.addEventListener("click", (event) => {
+        if (event.target === debriefBackdrop) closeModals();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeModals();
+      });
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>

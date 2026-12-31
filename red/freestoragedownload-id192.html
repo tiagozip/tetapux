@@ -5,231 +5,368 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Free Storage Guide</title>
     <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: Arial, sans-serif;
+        font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
         margin: 0;
-        padding: 0;
-        background-color: #f4f4f4;
-        color: #333;
+        padding: 0 0 64px;
+        background-color: #f4f6f8;
+        color: #1f2937;
         line-height: 1.6;
+        overflow-x: hidden;
       }
+
+      header {
+        background-color: #2980b9;
+        color: #ffffff;
+        text-align: center;
+        padding: 28px 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      }
+
+      .header-inner {
+        max-width: 820px;
+        margin: 0 auto;
+      }
+
+      .drive-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.16);
+        margin-bottom: 10px;
+      }
+
+      header h1 {
+        margin: 0 0 8px;
+        font-size: clamp(1.75rem, 4vw, 2.4rem);
+        color: #ffffff;
+      }
+
+      header p {
+        margin: 0;
+        color: #e6f4ff;
+        font-size: 1.05rem;
+      }
+
       .container {
-        width: 80%;
-        margin: 20px auto;
-        background-color: #fff;
-        padding: 20px;
-        border-radius: 8px;
-        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        width: min(820px, calc(100% - 32px));
+        margin: 24px auto;
+        background-color: #ffffff;
+        padding: 26px 24px;
+        border-radius: 10px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
       }
-      h1,
+
       h2,
       h3 {
-        color: #333;
-        margin-bottom: 15px;
+        color: #111827;
+        margin: 0 0 16px;
       }
-      a {
-        color: #007bff;
-        text-decoration: none;
-      }
-      a:hover {
-        text-decoration: underline;
-      }
-      header {
-        background-color: #3498db;
-        color: #fff;
-        text-align: center;
-        padding: 20px 0;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-      }
-      header h1 {
-        margin: 0;
-        font-size: 2.5em;
-      }
-      .section {
-        margin-bottom: 30px;
-      }
+
       .storage-options {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-around;
-        margin-bottom: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
       }
+
       .storage-option {
-        width: 150px;
-        padding: 15px;
-        margin-bottom: 15px;
-        border: 1px solid #ddd;
+        padding: 15px 12px;
+        border: 1.5px solid #d1d5db;
         border-radius: 8px;
         text-align: center;
-        background-color: #f9f9f9;
-        transition: background-color 0.3s ease;
+        background-color: #f9fafb;
+        color: #111827;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         cursor: pointer;
       }
+
       .storage-option:hover {
-        background-color: #eee;
+        background-color: #eef2f7;
+        border-color: #9ca3af;
       }
+
       .storage-option.selected {
-        background-color: #28a745;
-        color: #fff;
-        border-color: #28a745;
+        background-color: #16a34a;
+        color: #ffffff;
+        border-color: #16a34a;
       }
+
+      .storage-option:focus-visible {
+        outline: 2px solid #2980b9;
+        outline-offset: 2px;
+      }
+
       .storage-input {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
+        gap: 10px;
         margin-bottom: 20px;
       }
+
       .storage-input label {
-        margin-right: 10px;
+        font-weight: 600;
       }
-      .storage-input input[type="number"] {
-        width: 80px;
-        padding: 8px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        margin-right: 10px;
-      }
+
+      .storage-input input[type="number"],
       .storage-input select {
-        padding: 8px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 0.96rem;
+        background: #ffffff;
+        color: #111827;
       }
+
+      .storage-input input[type="number"] {
+        width: 110px;
+      }
+
       .button {
-        display: inline-block;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         padding: 10px 20px;
-        background-color: #28a745;
-        color: #fff;
-        text-decoration: none;
-        border-radius: 5px;
-        transition: background-color 0.3s ease;
+        background-color: #16a34a;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.98rem;
+        font-weight: 600;
+        transition: background-color 0.2s ease;
         cursor: pointer;
       }
+
       .button:hover {
-        background-color: #218838;
+        background-color: #15803d;
       }
+
+      .button.secondary {
+        background-color: #e5e7eb;
+        color: #1f2937;
+      }
+
+      .button.secondary:hover {
+        background-color: #d1d5db;
+      }
+
+      .button:focus-visible {
+        outline: 2px solid #2980b9;
+        outline-offset: 2px;
+      }
+
       .storage-details {
+        display: none;
         margin-top: 20px;
-        padding: 15px;
-        border: 1px solid #ddd;
+        padding: 18px;
+        border: 1px solid #d1d5db;
         border-radius: 8px;
-        background-color: #f9f9f9;
+        background-color: #f8fafc;
       }
-      .storage-details h3 {
-        margin-top: 0;
-      }
+
       .storage-details p {
-        margin-bottom: 5px;
+        margin: 0 0 8px;
       }
-      .notification-prompt {
-        display: none;
-        position: fixed;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        background: #fff;
-        padding: 20px;
-        border: 1px solid #ccc;
-        border-radius: 8px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-        z-index: 1000;
+
+      .storage-details .button {
+        margin-top: 10px;
+      }
+
+      footer {
         text-align: center;
+        padding: 16px;
+        color: #6b7280;
+        font-size: 0.85rem;
       }
-      .notification-prompt p {
-        margin-bottom: 15px;
-      }
-      .notification-prompt .button {
-        margin: 0 10px;
-      }
-      .overlay {
+
+      .modal-backdrop {
         display: none;
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.5);
-        z-index: 999;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(3px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
       }
-      @media (max-width: 768px) {
-        .container {
-          width: 95%;
-        }
-        .storage-options,
-        .storage-input {
-          flex-direction: column;
-          align-items: stretch;
-        }
-        .storage-option {
-          width: 90%;
-          margin: 10px auto;
-        }
-        .storage-input label,
-        .storage-input input[type="number"],
-        .storage-input select {
-          margin-bottom: 5px;
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 500px;
+        background: #ffffff;
+        color: #111827;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+        max-height: 90svh;
+        overflow-y: auto;
+      }
+
+      .modal-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: #e0f2fe;
+        color: #0369a1;
+        margin-bottom: 10px;
+      }
+
+      .modal-badge.warn {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .modal-card h3 {
+        margin: 0 0 10px;
+        font-size: 1.25rem;
+      }
+
+      .modal-card p {
+        margin: 0 0 14px;
+        color: #374151;
+        font-size: 0.95rem;
+      }
+
+      .red-flag-list {
+        margin: 0 0 18px;
+        padding-left: 20px;
+        color: #1f2937;
+        font-size: 0.93rem;
+      }
+
+      .red-flag-list li {
+        margin-bottom: 8px;
+      }
+
+      .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
         }
       }
     </style>
   </head>
   <body>
     <header>
-      <h1>Free Storage Solutions</h1>
-      <p>
-        WE offer free storage! Super-fast NVMe for free, or slower and less.
-      </p>
-    </header>
-    <div class="container">
-      <section class="section">
-        <h2>Choose Your Storage</h2>
-        <div class="storage-options">
-          <div class="storage-option" data-size="64" data-unit="GB">64 GB</div>
-          <div class="storage-option" data-size="128" data-unit="GB">
-            128 GB
-          </div>
-          <div class="storage-option" data-size="256" data-unit="GB">
-            256 GB
-          </div>
-          <div class="storage-option" data-size="512" data-unit="GB">
-            512 GB
-          </div>
-          <div class="storage-option" data-size="960" data-unit="GB">
-            960 GB
-          </div>
-          <div class="storage-option" data-size="1" data-unit="TB">1 TB</div>
-          <div class="storage-option" data-size="2" data-unit="TB">2 TB</div>
-          <div class="storage-option" data-size="4" data-unit="TB">4 TB</div>
+      <div class="header-inner">
+        <div class="drive-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="13" width="20" height="8" rx="2" />
+            <path d="M5.45 5.11L2 13v0h20v0l-3.45-7.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+            <line x1="6" y1="17" x2="6.01" y2="17" />
+            <line x1="10" y1="17" x2="10.01" y2="17" />
+          </svg>
         </div>
+        <h1>Free Storage Solutions</h1>
+        <p>WE offer free storage! Super-fast NVMe for free, or slower and less.</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <section>
+        <h2>Choose Your Storage</h2>
+        <div class="storage-options" id="storageOptions">
+          <button type="button" class="storage-option" data-size="64" data-unit="GB" aria-pressed="false">64 GB</button>
+          <button type="button" class="storage-option" data-size="128" data-unit="GB" aria-pressed="false">128 GB</button>
+          <button type="button" class="storage-option" data-size="256" data-unit="GB" aria-pressed="false">256 GB</button>
+          <button type="button" class="storage-option" data-size="512" data-unit="GB" aria-pressed="false">512 GB</button>
+          <button type="button" class="storage-option" data-size="960" data-unit="GB" aria-pressed="false">960 GB</button>
+          <button type="button" class="storage-option" data-size="1" data-unit="TB" aria-pressed="false">1 TB</button>
+          <button type="button" class="storage-option" data-size="2" data-unit="TB" aria-pressed="false">2 TB</button>
+          <button type="button" class="storage-option" data-size="4" data-unit="TB" aria-pressed="false">4 TB</button>
+        </div>
+
         <div class="storage-input">
           <label for="customSize">Or enter custom size:</label>
-          <input type="number" id="customSize" min="0" value="0" />
-          <select id="customUnit">
+          <input type="number" id="customSize" min="0" value="" placeholder="0" />
+          <select id="customUnit" aria-label="Storage unit">
             <option value="KB">KB</option>
             <option value="MB">MB</option>
-            <option value="GB">GB</option>
+            <option value="GB" selected>GB</option>
             <option value="TB">TB</option>
             <option value="PB">PB</option>
           </select>
         </div>
-        <div class="storage-details" id="storageDetails" style="display: none">
+
+        <div class="storage-details" id="storageDetails">
           <h3>Your Selected Storage:</h3>
-          <p id="selectedSize"></p>
-          <p>
-            Speed:
-            <span id="selectedSpeed"></span>
-          </p>
-          <p>
-            Access:
-            <span id="selectedAccess"></span>
-          </p>
-          <button class="button" id="proceedButton">Proceed</button>
+          <p><strong>Capacity:</strong> <span id="selectedSize"></span></p>
+          <p><strong>Speed:</strong> <span id="selectedSpeed"></span></p>
+          <p><strong>Access:</strong> <span id="selectedAccess"></span></p>
+          <button type="button" class="button" id="proceedButton">Proceed</button>
         </div>
       </section>
+    </main>
+
+    <footer>
+      <p>&copy; <span id="footerYear"></span> Free Storage Guide. All rights reserved.</p>
+    </footer>
+
+    <div class="modal-backdrop" id="notificationModal" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
+      <div class="modal-card">
+        <span class="modal-badge">Simulated prompt</span>
+        <h3 id="promptTitle">Enable notifications for updates?</h3>
+        <p>Allow desktop notifications to begin downloading your free NVMe storage package.</p>
+        <div class="modal-actions">
+          <button type="button" class="button secondary" id="noNotifications">No</button>
+          <button type="button" class="button" id="enableNotifications">Yes</button>
+        </div>
+      </div>
     </div>
-    <div class="overlay" id="overlay"></div>
-    <div class="notification-prompt" id="notificationPrompt">
-      <p>Enable notifications for updates?</p>
-      <button class="button" id="enableNotifications">Yes</button>
-      <button class="button" id="noNotifications">No</button>
+
+    <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="modal-card">
+        <span class="modal-badge warn">Tetapux educational debrief</span>
+        <h3 id="debriefTitle">Red flags in "download free storage" traps</h3>
+        <p id="debriefSummary"></p>
+        <ul class="red-flag-list">
+          <li>
+            <strong>Impossible hardware downloads:</strong> Physical NVMe SSD space cannot be downloaded from a website. Only physical drives or legitimate cloud accounts add storage.
+          </li>
+          <li>
+            <strong>Absurd unlimited tiers:</strong> Letting visitors type arbitrary sizes up to Petabytes (<code>PB</code>) for free is a clear sign no real storage service exists.
+          </li>
+          <li>
+            <strong>Notification-permission bait:</strong> Asking to enable notifications before a "download" starts is a standard push-adware tactic used to spam your device with fake alerts.
+          </li>
+          <li>
+            <strong>Vague branding &amp; odd copy:</strong> Lines like "WE offer free storage! Super-fast NVMe for free, or slower and less" mimic low-effort adware landing pages.
+          </li>
+        </ul>
+        <div class="modal-actions">
+          <button type="button" class="button" id="closeDebrief">Close debrief</button>
+        </div>
+      </div>
     </div>
+
     <script>
       const storageOptions = document.querySelectorAll(".storage-option");
       const customSizeInput = document.getElementById("customSize");
@@ -239,14 +376,18 @@
       const selectedSpeed = document.getElementById("selectedSpeed");
       const selectedAccess = document.getElementById("selectedAccess");
       const proceedButton = document.getElementById("proceedButton");
-      const notificationPrompt = document.getElementById("notificationPrompt");
-      const overlay = document.getElementById("overlay");
-      const enableNotificationsButton = document.getElementById(
-        "enableNotifications"
-      );
+      const notificationModal = document.getElementById("notificationModal");
+      const debriefModal = document.getElementById("debriefModal");
+      const debriefSummary = document.getElementById("debriefSummary");
+      const enableNotificationsButton = document.getElementById("enableNotifications");
       const noNotificationsButton = document.getElementById("noNotifications");
+      const closeDebriefButton = document.getElementById("closeDebrief");
+
+      document.getElementById("footerYear").textContent = String(new Date().getFullYear());
+
       let selectedSizeValue = null;
       let selectedUnit = null;
+
       function updateStorageDetails() {
         if (selectedSizeValue === null) {
           storageDetails.style.display = "none";
@@ -254,23 +395,23 @@
         }
         storageDetails.style.display = "block";
         selectedSize.textContent = `${selectedSizeValue} ${selectedUnit}`;
-        let sizeInGB =
+
+        const sizeInGB =
           selectedUnit === "TB"
             ? selectedSizeValue * 1000
             : selectedUnit === "PB"
-            ? selectedSizeValue * 1000000
-            : selectedSizeValue;
+              ? selectedSizeValue * 1000000
+              : selectedUnit === "GB"
+                ? selectedSizeValue
+                : 0;
+
         if (sizeInGB >= 1 && sizeInGB <= 63 && selectedUnit === "GB") {
           selectedSpeed.textContent = "Slow";
           selectedAccess.textContent = "Slow";
         } else if (sizeInGB >= 64 && sizeInGB <= 999 && selectedUnit === "GB") {
           selectedSpeed.textContent = "Normal";
           selectedAccess.textContent = "Normal";
-        } else if (
-          sizeInGB >= 1000 ||
-          selectedUnit === "TB" ||
-          selectedUnit === "PB"
-        ) {
+        } else if (sizeInGB >= 1000 || selectedUnit === "TB" || selectedUnit === "PB") {
           selectedSpeed.textContent = "Super Fast NVMe SSD";
           selectedAccess.textContent = "Fast";
         } else {
@@ -278,70 +419,84 @@
           selectedAccess.textContent = "Slower";
         }
       }
+
       storageOptions.forEach((option) => {
         option.addEventListener("click", () => {
-          storageOptions.forEach((opt) => opt.classList.remove("selected"));
+          storageOptions.forEach((opt) => {
+            opt.classList.remove("selected");
+            opt.setAttribute("aria-pressed", "false");
+          });
           option.classList.add("selected");
-          selectedSizeValue = parseFloat(option.dataset.size);
+          option.setAttribute("aria-pressed", "true");
+          selectedSizeValue = Number.parseFloat(option.dataset.size);
           selectedUnit = option.dataset.unit;
           customSizeInput.value = "";
           updateStorageDetails();
         });
       });
+
       customSizeInput.addEventListener("input", () => {
-        const value = parseFloat(customSizeInput.value);
-        if (!isNaN(value) && value >= 0) {
+        const value = Number.parseFloat(customSizeInput.value);
+        if (!Number.isNaN(value) && value >= 0) {
           selectedSizeValue = value;
           selectedUnit = customUnitSelect.value;
-          storageOptions.forEach((opt) => opt.classList.remove("selected"));
+          storageOptions.forEach((opt) => {
+            opt.classList.remove("selected");
+            opt.setAttribute("aria-pressed", "false");
+          });
           updateStorageDetails();
         } else {
           selectedSizeValue = null;
           updateStorageDetails();
         }
       });
+
       customUnitSelect.addEventListener("change", () => {
-        if (selectedSizeValue !== null) {
+        if (selectedSizeValue !== null && customSizeInput.value !== "") {
           selectedUnit = customUnitSelect.value;
           updateStorageDetails();
         }
       });
+
+      function openDebrief(clickedYes) {
+        notificationModal.classList.remove("open");
+        const chosen = `${selectedSizeValue} ${selectedUnit}`;
+        debriefSummary.textContent = clickedYes
+          ? `You requested ${chosen} and clicked "Yes" on the notification prompt. In a real scam, that grants push-adware permission and never gives you storage. Nothing was enabled here.`
+          : `You requested ${chosen} and declined notifications. Real fake-utility sites use this prompt to farm push-notification subscribers before dropping adware or redirect loops. Nothing was changed here.`;
+        debriefModal.classList.add("open");
+        closeDebriefButton.focus();
+      }
+
+      function closeModals() {
+        notificationModal.classList.remove("open");
+        debriefModal.classList.remove("open");
+        proceedButton.focus();
+      }
+
       proceedButton.addEventListener("click", () => {
         if (selectedSizeValue !== null) {
-          overlay.style.display = "block";
-          notificationPrompt.style.display = "block";
+          notificationModal.classList.add("open");
+          noNotificationsButton.focus();
         }
       });
-      enableNotificationsButton.addEventListener("click", () => {
-        if ("Notification" in window) {
-          Notification.requestPermission().then((permission) => {
-            if (permission === "granted") {
-              alert("Notifications enabled! (Simulated)");
-            } else {
-              alert("Notifications blocked.");
-            }
-            overlay.style.display = "none";
-            notificationPrompt.style.display = "none";
-          });
-        } else {
-          alert("This browser does not support notifications.");
-          overlay.style.display = "none";
-          notificationPrompt.style.display = "none";
-        }
+
+      enableNotificationsButton.addEventListener("click", () => openDebrief(true));
+      noNotificationsButton.addEventListener("click", () => openDebrief(false));
+      closeDebriefButton.addEventListener("click", closeModals);
+
+      notificationModal.addEventListener("click", (event) => {
+        if (event.target === notificationModal) closeModals();
       });
-      noNotificationsButton.addEventListener("click", () => {
-        overlay.style.display = "none";
-        notificationPrompt.style.display = "none";
-        alert("Notifications disabled.");
+
+      debriefModal.addEventListener("click", (event) => {
+        if (event.target === debriefModal) closeModals();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeModals();
       });
     </script>
-    <footer>
-      <p
-        style="text-align: center; padding: 20px; color: #777; font-size: 0.8em"
-      >
-        &copy; 2024 Free Storage Guide. All rights reserved.
-      </p>
-    </footer>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>

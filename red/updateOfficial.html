@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Configuring Windows Updates</title>
     <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
       @keyframes spin {
         0% {
           transform: rotate(0deg);
@@ -17,7 +23,7 @@
       @keyframes fadeIn {
         from {
           opacity: 0;
-          transform: translateY(10px);
+          transform: translateY(8px);
         }
         to {
           opacity: 1;
@@ -25,101 +31,230 @@
         }
       }
 
-      body,
-      html {
-        height: 100%;
+      html,
+      body {
+        min-height: 100svh;
         margin: 0;
         padding: 0;
-        background-color: #0078d4; /* Windows blue */
+        background-color: #0078d4;
         color: #ffffff;
-        font-family: "Segoe UI", Arial, sans-serif;
+        font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      }
+
+      body {
         display: flex;
         justify-content: center;
         align-items: center;
         text-align: center;
-        overflow: hidden; /* Prevent scrollbars */
-        cursor: none; /* Hide cursor like a real update screen */
+        padding: 32px 20px 72px;
+        overflow-x: hidden;
       }
 
       .update-container {
         display: flex;
         flex-direction: column;
         align-items: center;
+        max-width: 520px;
+        width: 100%;
       }
 
       .spinner {
         border: 5px solid rgba(255, 255, 255, 0.3);
         border-radius: 50%;
         border-top: 5px solid #ffffff;
-        width: 60px;
-        height: 60px;
+        width: 58px;
+        height: 58px;
         animation: spin 1s linear infinite;
-        margin-bottom: 30px;
+        margin-bottom: 28px;
       }
 
       .error-icon {
-        font-size: 60px;
-        color: #ffcc00; /* Warning yellow */
+        display: none;
         margin-bottom: 20px;
-        display: none; /* Hidden initially */
-        animation: fadeIn 0.5s ease-out;
+        animation: fadeIn 0.4s ease-out;
       }
 
       .status-text {
-        font-size: 1.8em;
-        margin-bottom: 15px;
+        font-size: clamp(1.4rem, 4vw, 1.85rem);
+        margin-bottom: 12px;
+        font-weight: 400;
       }
 
       .percentage {
-        font-size: 1.8em; /* Same size as status text */
+        font-size: clamp(1.35rem, 4vw, 1.75rem);
         font-weight: 300;
-        margin-bottom: 35px;
+        margin-bottom: 30px;
+        font-variant-numeric: tabular-nums;
       }
 
       .instruction-text {
-        font-size: 1.1em;
+        font-size: 1.05rem;
         font-weight: 300;
+        color: rgba(255, 255, 255, 0.92);
       }
 
       .error-message {
-        margin-top: 25px;
-        font-size: 1.1em;
-        color: #ffdddd; /* Lighter red for visibility */
-        display: none; /* Hidden initially */
-        animation: fadeIn 0.5s ease-out;
-        max-width: 450px;
-        line-height: 1.4;
+        margin-top: 18px;
+        font-size: 1.05rem;
+        color: #ffe4e6;
+        display: none;
+        animation: fadeIn 0.4s ease-out;
+        max-width: 460px;
+        line-height: 1.5;
       }
 
       .download-button {
-        display: none; /* Hidden initially */
-        margin-top: 30px;
-        padding: 12px 30px;
-        font-size: 1em;
-        font-weight: 500;
+        display: none;
+        margin-top: 28px;
+        padding: 12px 28px;
+        font-size: 1rem;
+        font-weight: 600;
         color: #0078d4;
         background-color: #ffffff;
         border: none;
-        border-radius: 3px;
-        cursor: pointer; /* Show cursor only for the button */
-        animation: fadeIn 0.5s ease-out 0.3s; /* Delayed fade-in */
-        animation-fill-mode: backwards; /* Apply start style before animation */
-        transition: background-color 0.2s, transform 0.1s;
+        border-radius: 4px;
+        cursor: pointer;
+        animation: fadeIn 0.4s ease-out 0.15s backwards;
+        transition: background-color 0.2s ease, transform 0.1s ease;
       }
 
       .download-button:hover {
-        background-color: #e6e6e6;
+        background-color: #e6eef7;
       }
 
       .download-button:active {
         transform: scale(0.98);
       }
+
+      .download-button:focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: 3px;
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(6, 18, 36, 0.76);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1000;
+        text-align: left;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        color: #16202a;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        max-height: 90svh;
+        overflow-y: auto;
+      }
+
+      .modal-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        background: #fee2e2;
+        color: #991b1b;
+        margin-bottom: 10px;
+      }
+
+      .modal-card h2 {
+        margin: 0 0 10px;
+        font-size: 1.3rem;
+        color: #0f172a;
+      }
+
+      .modal-card p {
+        margin: 0 0 14px;
+        color: #334155;
+        font-size: 0.96rem;
+        line-height: 1.5;
+      }
+
+      .red-flag-list {
+        margin: 0 0 18px;
+        padding-left: 20px;
+        color: #1e293b;
+        font-size: 0.94rem;
+        line-height: 1.5;
+      }
+
+      .red-flag-list li {
+        margin-bottom: 8px;
+      }
+
+      .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.94rem;
+        cursor: pointer;
+        border: 1px solid transparent;
+      }
+
+      .btn-primary {
+        background: #0078d4;
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: #005fa3;
+      }
+
+      .btn-secondary {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: #cbd5e1;
+      }
+
+      .btn-secondary:hover {
+        background: #e2e8f0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .spinner {
+          animation: none;
+        }
+
+        .error-icon,
+        .error-message,
+        .download-button {
+          animation: none;
+        }
+      }
     </style>
   </head>
   <body>
-    <div class="update-container">
-      <div class="spinner" id="spinner"></div>
-      <div class="error-icon" id="error-icon">⚠️</div>
+    <main class="update-container">
+      <div class="spinner" id="spinner" aria-hidden="true"></div>
+      <div class="error-icon" id="error-icon" aria-hidden="true">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3L22 20H2L12 3Z" fill="#ffcc00" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round" />
+          <rect x="11" y="9" width="2" height="5.5" rx="1" fill="#1e293b" />
+          <circle cx="12" cy="17" r="1.2" fill="#1e293b" />
+        </svg>
+      </div>
       <div class="status-text" id="status-text">Working on updates</div>
       <div class="percentage" id="percentage">0% complete</div>
       <div class="instruction-text" id="instruction-text">
@@ -127,14 +262,41 @@
       </div>
       <div class="error-message" id="error-message">
         Update failed (Error Code: 0x8007042c). Important system files could not
-        be updated.
-        <br />
+        be updated.<br />
         Download the Windows Update Repair Tool to resolve this issue and
         protect your system.
       </div>
-      <button class="download-button" id="download-button">
+      <button type="button" class="download-button" id="download-button">
         Use Repair Tool
       </button>
+    </main>
+
+    <div class="modal-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+      <div class="modal-card">
+        <span class="modal-badge">Tetapux educational debrief</span>
+        <h2 id="debriefTitle">Red flags in fake OS update screens</h2>
+        <p>
+          You clicked "Use Repair Tool". In a real scareware attack, this button downloads an infostealer, trojan, or fake tech-support tool. Nothing was downloaded or redirected here.
+        </p>
+        <ul class="red-flag-list">
+          <li>
+            <strong>Runs inside your web browser:</strong> Genuine Windows updates happen at the OS level, never inside a browser tab with a URL bar.
+          </li>
+          <li>
+            <strong>Stalls at 99% then panics:</strong> Fake update pages climb quickly to 99% and then throw a dramatic error code (<code>0x8007042c</code>) to trigger urgency.
+          </li>
+          <li>
+            <strong>Pushes a "Repair Tool" download:</strong> Microsoft never tells you to download a third-party repair executable from a webpage to fix Windows Update.
+          </li>
+          <li>
+            <strong>Safe exit:</strong> Press <code>Esc</code> if fullscreened and close the tab. Run updates only through your system's built-in Settings app.
+          </li>
+        </ul>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="replayBtn">Replay simulation</button>
+          <button type="button" class="btn-primary" id="closeDebriefBtn">Close debrief</button>
+        </div>
+      </div>
     </div>
 
     <script>
@@ -145,47 +307,83 @@
       const errorMessageElement = document.getElementById("error-message");
       const downloadButtonElement = document.getElementById("download-button");
       const errorIconElement = document.getElementById("error-icon");
+      const debriefBackdrop = document.getElementById("debriefBackdrop");
+      const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+      const replayBtn = document.getElementById("replayBtn");
+
       let percentage = 0;
-      let intervalId;
+      let intervalId = null;
+      let timeoutId = null;
+
+      function showError() {
+        timeoutId = setTimeout(() => {
+          statusElement.textContent = "Update Installation Failed";
+          percentageElement.style.display = "none";
+          instructionElement.style.display = "none";
+          spinnerElement.style.display = "none";
+          errorIconElement.style.display = "block";
+          errorMessageElement.style.display = "block";
+          downloadButtonElement.style.display = "inline-block";
+        }, 1400);
+      }
 
       function updateProgress() {
-        percentage += Math.floor(Math.random() * 10) + 1; // Increment randomly
-
+        percentage += Math.floor(Math.random() * 12) + 4;
         if (percentage >= 99) {
-          percentage = 99; // Cap at 99%
+          percentage = 99;
           percentageElement.textContent = `${percentage}% complete`;
-          clearInterval(intervalId); // Stop the regular interval
+          clearInterval(intervalId);
+          intervalId = null;
           showError();
         } else {
           percentageElement.textContent = `${percentage}% complete`;
         }
       }
 
-      function showError() {
-        // Wait a bit before showing the error
-        setTimeout(() => {
-          statusElement.textContent = "Update Installation Failed";
-          percentageElement.style.display = "none"; // Hide percentage
-          instructionElement.style.display = "none"; // Hide original instruction
-          spinnerElement.style.display = "none"; // Hide spinner
-          errorIconElement.style.display = "block"; // Show error icon
-
-          errorMessageElement.style.display = "block";
-          downloadButtonElement.style.display = "inline-block";
-          document.body.style.cursor = "default"; // Restore cursor
-        }, 2000); // Wait 4 seconds after hitting 99%
+      function startSimulation() {
+        clearInterval(intervalId);
+        clearTimeout(timeoutId);
+        percentage = 0;
+        statusElement.textContent = "Working on updates";
+        percentageElement.textContent = "0% complete";
+        percentageElement.style.display = "block";
+        instructionElement.style.display = "block";
+        spinnerElement.style.display = "block";
+        errorIconElement.style.display = "none";
+        errorMessageElement.style.display = "none";
+        downloadButtonElement.style.display = "none";
+        intervalId = setInterval(updateProgress, 260);
       }
 
-      // Start the update simulation
-      intervalId = setInterval(updateProgress, 300); // Update progress roughly every 350ms
+      function closeDebrief() {
+        debriefBackdrop.classList.remove("open");
+        downloadButtonElement.focus();
+      }
 
-      // Link the button to another Tetapux page (e.g., fake download or RAM page)
       downloadButtonElement.addEventListener("click", () => {
-        // Redirect to a fake download page or another scam page
-        // Using freeram.html as an example placeholder
-        window.location.href = "/tetapux/red/winSec-o.html";
+        debriefBackdrop.classList.add("open");
+        closeDebriefBtn.focus();
       });
+
+      closeDebriefBtn.addEventListener("click", closeDebrief);
+
+      replayBtn.addEventListener("click", () => {
+        debriefBackdrop.classList.remove("open");
+        startSimulation();
+      });
+
+      debriefBackdrop.addEventListener("click", (event) => {
+        if (event.target === debriefBackdrop) closeDebrief();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && debriefBackdrop.classList.contains("open")) {
+          closeDebrief();
+        }
+      });
+
+      startSimulation();
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
-  <script src="/tetapux/disclaimer.js" async></script>
 </html>
