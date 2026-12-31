@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StagePass VIP — World Tour Floor Seats</title>
+  <style>
+    :root {
+      --bg: #0c0a16;
+      --surface: #17132a;
+      --surface-light: #221c3d;
+      --border: #322a57;
+      --text: #f8fafc;
+      --muted: #b4aed0;
+      --pink: #ec4899;
+      --pink-hover: #db2777;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --green: #10b981;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top center, #26164a 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 68px;
+      line-height: 1.5;
+    }
+
+    .urgency-strip {
+      background: linear-gradient(90deg, #be185d, #dc2626);
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .timer-pill {
+      background: rgba(0, 0, 0, 0.34);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+    }
+
+    .topbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .vip-tag {
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      color: #0c0a16;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .live-viewers {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(236, 72, 153, 0.14);
+      border: 1px solid rgba(236, 72, 153, 0.35);
+      color: #fbcfe8;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f43f5e;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    .hero-banner {
+      max-width: 1120px;
+      margin: 0 auto 22px;
+      padding: 0 20px;
+    }
+
+    .event-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .event-card h1 {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+
+    .event-meta {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .sold-ticker {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .grid {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-head h2 {
+      font-size: 17px;
+    }
+
+    .scarcity-badge {
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      animation: flash 1.1s infinite;
+    }
+
+    @keyframes flash {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .stadium-wrap {
+      background: #100d1f;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stadium-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .seat-zone {
+      cursor: pointer;
+      transition: opacity 0.15s ease, stroke-width 0.15s ease;
+    }
+
+    .seat-zone:hover {
+      opacity: 0.88;
+    }
+
+    .seat-zone.selected {
+      stroke: #fde047;
+      stroke-width: 3.5;
+    }
+
+    .zone-hint {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .section-summary {
+      background: var(--surface-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 16px;
+    }
+
+    .section-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+
+    .price-strike {
+      text-decoration: line-through;
+      color: var(--muted);
+      font-size: 13px;
+      margin-right: 6px;
+    }
+
+    .price-now {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .payment-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .pay-option {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-light);
+    }
+
+    .pay-option.disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .pay-option.active {
+      border-color: var(--pink);
+      background: rgba(236, 72, 153, 0.12);
+    }
+
+    .pay-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .pay-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .fee-badge {
+      background: #10b981;
+      color: #042f2e;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f0c1d;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ec4899, #f97316);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .cta-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .cta-btn:active {
+      transform: translateY(1px);
+    }
+
+    .fine-print {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 6, 16, 0.84);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      max-width: 560px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.45);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 14px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .flag-list li {
+      font-size: 13px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .modal-btn.primary {
+      background: #db2777;
+      color: #ffffff;
+    }
+
+    .modal-btn.secondary {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot,
+      .scarcity-badge {
+        animation: none;
+      }
+      .seat-zone,
+      .cta-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="urgency-strip">
+    <span>High-demand VIP allocation held for</span>
+    <span class="timer-pill" id="holdTimer">02:59</span>
+    <span>Prices increase automatically if timer expires</span>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="8" fill="#ec4899"/>
+        <path d="M7 10.5H21V13C19.8 13 19 13.8 19 15C19 16.2 19.8 17 21 17V19.5H7V17C8.2 17 9 16.2 9 15C9 13.8 8.2 13 7 13V10.5Z" fill="#ffffff"/>
+      </svg>
+      <span>StagePass</span>
+      <span class="vip-tag">VIP FLASH</span>
+    </div>
+    <div class="live-viewers">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span><strong id="viewerCount">184</strong> people viewing right now</span>
+    </div>
+  </header>
+
+  <section class="hero-banner">
+    <div class="event-card">
+      <div>
+        <h1>SOLARIS — World Tour 2026 (Floor Release)</h1>
+        <div class="event-meta">Saturday, Oct 17 • 8:00 PM • Metro Dome Arena • Verified Resale</div>
+      </div>
+      <div class="sold-ticker" id="soldTicker">Just sold: 2 Floor A tickets to Marcus T. (14s ago)</div>
+    </div>
+  </section>
+
+  <main class="grid">
+    <section class="panel" aria-label="Interactive stadium seating map">
+      <div class="panel-head">
+        <h2>Select Arena Section</h2>
+        <span class="scarcity-badge" id="mapBadge">FLOOR A — ONLY 2 LEFT</span>
+      </div>
+
+      <div class="stadium-wrap">
+        <svg class="stadium-svg" viewBox="0 0 560 360" role="img" aria-label="Stadium seating map with clickable sections">
+          <rect x="135" y="14" width="290" height="44" rx="10" fill="#312e81" stroke="#818cf8" stroke-width="2"/>
+          <text x="280" y="42" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" letter-spacing="2">MAIN STAGE</text>
+
+          <g class="seat-zone" data-id="pit" tabindex="0" role="button" aria-label="VIP Pit section">
+            <rect x="165" y="72" width="230" height="50" rx="10" fill="#be185d" stroke="#f9a8d4" stroke-width="1.5"/>
+            <text x="280" y="95" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">VIP FRONT PIT</text>
+            <text x="280" y="112" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">$245 • ONLY 2 LEFT</text>
+          </g>
+
+          <g class="seat-zone selected" data-id="floorA" tabindex="0" role="button" aria-label="Floor A section">
+            <rect x="115" y="136" width="155" height="64" rx="10" fill="#7c3aed" stroke="#c4b5fd" stroke-width="1.5"/>
+            <text x="192" y="164" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">FLOOR A</text>
+            <text x="192" y="182" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">$195 • ONLY 2 LEFT</text>
+          </g>
+
+          <g class="seat-zone" data-id="floorB" tabindex="0" role="button" aria-label="Floor B section">
+            <rect x="290" y="136" width="155" height="64" rx="10" fill="#6d28d9" stroke="#c4b5fd" stroke-width="1.5"/>
+            <text x="367" y="164" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">FLOOR B</text>
+            <text x="367" y="182" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">$185 • ONLY 2 LEFT</text>
+          </g>
+
+          <g class="seat-zone" data-id="sec102" tabindex="0" role="button" aria-label="Lower Bowl 102">
+            <rect x="65" y="218" width="205" height="58" rx="10" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="167" y="244" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">LOWER BOWL 102</text>
+            <text x="167" y="262" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">$135 • ONLY 2 LEFT</text>
+          </g>
+
+          <g class="seat-zone" data-id="sec104" tabindex="0" role="button" aria-label="Lower Bowl 104">
+            <rect x="290" y="218" width="205" height="58" rx="10" fill="#1e40af" stroke="#93c5fd" stroke-width="1.5"/>
+            <text x="392" y="244" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">LOWER BOWL 104</text>
+            <text x="392" y="262" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">$130 • ONLY 2 LEFT</text>
+          </g>
+
+          <g class="seat-zone" data-id="upper" tabindex="0" role="button" aria-label="Upper Club 210">
+            <rect x="115" y="292" width="330" height="50" rx="10" fill="#334155" stroke="#94a3b8" stroke-width="1.5"/>
+            <text x="280" y="315" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">UPPER CLUB 210</text>
+            <text x="280" y="332" text-anchor="middle" fill="#fde047" font-size="11" font-weight="700">$89 • ONLY 2 LEFT</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="zone-hint">
+        <span>Click any section to lock your flash-sale price.</span>
+        <span style="color:#fda4af;font-weight:600;">Every section somehow has "ONLY 2 LEFT"</span>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-head">
+        <h2>Express Checkout</h2>
+        <span style="font-size:12px;color:#86efac;font-weight:700;">No Service Fees</span>
+      </div>
+
+      <div class="section-summary">
+        <div class="section-row">
+          <strong id="selectedName">Floor A — Row 4, Seats 11-12</strong>
+          <div>
+            <span class="price-strike" id="oldPrice">$480</span>
+            <span class="price-now" id="unitPrice">$195</span>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#fda4af;font-weight:600;">Flash VIP allocation — 59% below box office resale</div>
+        <div class="qty-row">
+          <span>Quantity (max 2 remaining)</span>
+          <div class="qty-controls">
+            <button type="button" class="qty-btn" id="qtyMinus" aria-label="Decrease tickets">-</button>
+            <strong id="qtyVal">2</strong>
+            <button type="button" class="qty-btn" id="qtyPlus" aria-label="Increase tickets">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="payment-box">
+        <div class="pay-option disabled">
+          <div class="pay-title">
+            <span>Credit / Debit Card</span>
+            <span style="font-size:11px;color:#fca5a5;">Unavailable</span>
+          </div>
+          <div class="pay-sub">Temporarily paused during flash drops to save you $68 in processing fees.</div>
+        </div>
+
+        <div class="pay-option active">
+          <div class="pay-title">
+            <span>Zelle / Instant Bank Transfer</span>
+            <span class="fee-badge">0% FEES</span>
+          </div>
+          <div class="pay-sub">Send directly to <strong>vip-desk@stagepass-transfers.net</strong> for instant QR ticket release.</div>
+        </div>
+      </div>
+
+      <form id="checkoutForm" novalidate>
+        <div class="field">
+          <label for="buyerEmail">Email for Mobile QR Tickets</label>
+          <input id="buyerEmail" type="email" value="fan@example.com" autocomplete="off">
+        </div>
+        <button type="submit" class="cta-btn" id="payBtn">Pay $390 via Zelle / Instant Transfer</button>
+        <div class="fine-print">All Zelle transfers are final. QR barcode delivered after bank confirmation.</div>
+      </form>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-badge">Tetapux Simulation Debrief — Ticket Scalper Fraud</div>
+      <h2 id="debriefTitle">You spotted a fake concert ticket checkout</h2>
+      <p>No payment was sent. High-pressure ticket scam sites mimic official seating charts and push you to pay with irreversible peer-to-peer transfers before you notice the tickets do not exist.</p>
+      <ul class="flag-list">
+        <li><strong>1. Demanding Zelle or instant bank transfer:</strong> Legitimate ticket platforms accept credit cards with buyer protection. Scammers disable cards ("no credit card fees!") because bank transfers cannot be charged back.</li>
+        <li><strong>2. Fake countdown timers and viewer tickers:</strong> The 02:59 hold clock and "184 people viewing right now" counter are pure JavaScript theater designed to stop you from checking reviews.</li>
+        <li><strong>3. Manufactured scarcity everywhere:</strong> Notice how clicking any section on the map flashes "ONLY 2 LEFT" — real venues do not have identical 2-ticket scarcity in every tier.</li>
+        <li><strong>4. Too-good-to-be-true floor discounts:</strong> Sold-out world tour floor seats listed at 60% below face value are a hallmark of non-delivery ticket fraud.</li>
+        <li><strong>5. Protect yourself:</strong> Buy only from the venue's official box office or established resale platforms that support credit cards and verified ticket transfers.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn primary" id="closeModalBtn">Keep Exploring</button>
+        <a href="/tetapux/" class="modal-btn secondary">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sections = {
+      pit: { name: "VIP Front Pit — Standing GA", price: 245, old: 620, label: "VIP FRONT PIT" },
+      floorA: { name: "Floor A — Row 4, Seats 11-12", price: 195, old: 480, label: "FLOOR A" },
+      floorB: { name: "Floor B — Row 6, Seats 3-4", price: 185, old: 460, label: "FLOOR B" },
+      sec102: { name: "Lower Bowl 102 — Row C, Seats 8-9", price: 135, old: 310, label: "LOWER BOWL 102" },
+      sec104: { name: "Lower Bowl 104 — Row E, Seats 14-15", price: 130, old: 295, label: "LOWER BOWL 104" },
+      upper: { name: "Upper Club 210 — Row A, Seats 5-6", price: 89, old: 210, label: "UPPER CLUB 210" }
+    };
+
+    const salesFeed = [
+      "Just sold: 2 Floor A tickets to Marcus T. (14s ago)",
+      "Just sold: 2 VIP Pit passes to Elena R. (6s ago)",
+      "Just sold: 2 Lower Bowl 102 seats to Devon K. (21s ago)",
+      "Just sold: 2 Floor B tickets to Priya S. (9s ago)"
+    ];
+
+    let activeId = "floorA";
+    let qty = 2;
+    let secondsLeft = 179;
+    let viewers = 184;
+    let feedIndex = 0;
+
+    const selectedName = document.getElementById("selectedName");
+    const unitPrice = document.getElementById("unitPrice");
+    const oldPrice = document.getElementById("oldPrice");
+    const qtyVal = document.getElementById("qtyVal");
+    const payBtn = document.getElementById("payBtn");
+    const mapBadge = document.getElementById("mapBadge");
+    const holdTimer = document.getElementById("holdTimer");
+    const viewerCount = document.getElementById("viewerCount");
+    const soldTicker = document.getElementById("soldTicker");
+    const debriefModal = document.getElementById("debriefModal");
+
+    function renderSelection() {
+      const s = sections[activeId];
+      selectedName.textContent = s.name;
+      unitPrice.textContent = `$${s.price}`;
+      oldPrice.textContent = `$${s.old}`;
+      qtyVal.textContent = String(qty);
+      mapBadge.textContent = `${s.label} — ONLY 2 LEFT`;
+      payBtn.textContent = `Pay $${s.price * qty} via Zelle / Instant Transfer`;
+      document.querySelectorAll(".seat-zone").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.id === activeId);
+      });
+    }
+
+    document.querySelectorAll(".seat-zone").forEach((el) => {
+      const select = () => {
+        activeId = el.dataset.id;
+        renderSelection();
+      };
+      el.addEventListener("click", select);
+      el.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          select();
+        }
+      });
+    });
+
+    document.getElementById("qtyMinus").addEventListener("click", () => {
+      qty = Math.max(1, qty - 1);
+      renderSelection();
+    });
+
+    document.getElementById("qtyPlus").addEventListener("click", () => {
+      qty = Math.min(2, qty + 1);
+      renderSelection();
+    });
+
+    document.getElementById("checkoutForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      debriefModal.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      debriefModal.classList.remove("open");
+    });
+
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) debriefModal.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") debriefModal.classList.remove("open");
+    });
+
+    setInterval(() => {
+      secondsLeft = secondsLeft > 12 ? secondsLeft - 1 : 179;
+      const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+      const secs = String(secondsLeft % 60).padStart(2, "0");
+      holdTimer.textContent = `${mins}:${secs}`;
+    }, 1000);
+
+    setInterval(() => {
+      const delta = Math.floor(Math.random() * 9) - 3;
+      viewers = Math.max(162, Math.min(219, viewers + delta));
+      viewerCount.textContent = String(viewers);
+      feedIndex = (feedIndex + 1) % salesFeed.length;
+      soldTicker.textContent = salesFeed[feedIndex];
+    }, 3400);
+
+    renderSelection();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

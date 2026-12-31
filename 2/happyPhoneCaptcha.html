@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HumanCheck — Select All Happy Phones</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --card: #ffffff;
+      --blue: #1a73e8;
+      --blue-dark: #1557b0;
+      --border: #d4dce6;
+      --text: #1f2937;
+      --muted: #64748b;
+      --warn-bg: #fff7ed;
+      --warn-border: #fdba74;
+      --warn-text: #9a3412;
+      --shadow: 0 22px 50px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #ffffff 0%, var(--bg) 75%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px 72px;
+    }
+
+    .captcha-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .captcha-header {
+      background: var(--blue);
+      color: #ffffff;
+      padding: 18px 20px;
+    }
+
+    .captcha-kicker {
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    .captcha-header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 2px 0 4px;
+    }
+
+    .captcha-sub {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .grid-wrap {
+      padding: 12px;
+      background: #f8fafc;
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .tile:hover {
+      border-color: #93c5fd;
+    }
+
+    .tile.selected {
+      border-color: var(--blue);
+      transform: scale(0.94);
+      box-shadow: inset 0 0 0 2px rgba(26, 115, 232, 0.25);
+    }
+
+    .tile svg {
+      width: 82%;
+      height: 82%;
+      display: block;
+    }
+
+    .tile-tag {
+      position: absolute;
+      bottom: 4px;
+      left: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .check-badge {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #ffffff;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(26, 115, 232, 0.4);
+    }
+
+    .tile.selected .check-badge {
+      display: flex;
+    }
+
+    .mood-caption {
+      min-height: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 12px 2px;
+      background: #f8fafc;
+    }
+
+    .prompt-banner {
+      margin: 0 12px 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .prompt-banner.show {
+      display: block;
+    }
+
+    .captcha-footer {
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+    }
+
+    .tool-icons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover {
+      background: #eef2f7;
+      color: #0f172a;
+    }
+
+    .verify-btn {
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .verify-btn:hover {
+      background: var(--blue-dark);
+    }
+
+    .meta-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 18px;
+      max-width: 550px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .flag-list li {
+      font-size: 13px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .modal-btn.primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .modal-btn.secondary {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tile,
+      .verify-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="captcha-shell">
+    <header class="captcha-header">
+      <div class="captcha-kicker">Select all squares with a</div>
+      <h1>HAPPY PHONE</h1>
+      <div class="captcha-sub">Click verify once you have judged every phone's emotional state.</div>
+    </header>
+
+    <div class="mood-caption" id="moodCaption">Hover or tap any phone to inspect its vibe.</div>
+
+    <div class="grid-wrap">
+      <div class="tile-grid" id="tileGrid">
+        <button type="button" class="tile" data-id="1" data-mood="Phone #1: Ecstatic — just got a 100% charge and zero spam calls" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">&#10003;</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="26" y="10" width="48" height="80" rx="10" fill="#fef08a" stroke="#1e293b" stroke-width="3"/>
+            <rect x="32" y="19" width="36" height="58" rx="4" fill="#ffffff"/>
+            <path d="M40 38L43 32L46 38L43 44Z" fill="#f59e0b"/>
+            <path d="M54 38L57 32L60 38L57 44Z" fill="#f59e0b"/>
+            <path d="M39 51Q50 66 61 51Z" fill="#ec4899" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="20" cy="24" r="4" fill="#ec4899"/>
+            <circle cx="82" cy="28" r="4" fill="#38bdf8"/>
+            <circle cx="80" cy="70" r="3" fill="#22c55e"/>
+          </svg>
+          <span class="tile-tag">#1</span>
+        </button>
+
+        <button type="button" class="tile" data-id="2" data-mood="Phone #2: Furious — stuck at 1% battery while updating" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">&#10003;</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="26" y="10" width="48" height="80" rx="10" fill="#fecaca" stroke="#991b1b" stroke-width="3"/>
+            <rect x="32" y="19" width="36" height="58" rx="4" fill="#fff1f2"/>
+            <path d="M37 35L47 41M63 35L53 41" stroke="#991b1b" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="42" cy="44" r="3" fill="#1e293b"/>
+            <circle cx="58" cy="44" r="3" fill="#1e293b"/>
+            <path d="M40 60Q50 51 60 60" fill="none" stroke="#991b1b" stroke-width="3" stroke-linecap="round"/>
+            <text x="50" y="72" text-anchor="middle" fill="#dc2626" font-size="9" font-weight="800">1%!</text>
+            <path d="M16 26Q10 18 18 14M84 26Q90 18 82 14" stroke="#ef4444" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span class="tile-tag">#2</span>
+        </button>
+
+        <button type="button" class="tile" data-id="3" data-mood="Phone #3: Weeping inconsolably over disabled notifications" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">&#10003;</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="26" y="10" width="48" height="80" rx="10" fill="#dbeafe" stroke="#1e3a8a" stroke-width="3"/>
+            <rect x="32" y="19" width="36" height="58" rx="4" fill="#eff6ff"/>
+            <rect x="38" y="42" width="6" height="28" rx="3" fill="#38bdf8"/>
+            <rect x="56" y="42" width="6" height="28" rx="3" fill="#38bdf8"/>
+            <circle cx="41" cy="40" r="3" fill="#1e293b"/>
+            <circle cx="59" cy="40" r="3" fill="#1e293b"/>
+            <path d="M44 57Q50 52 56 57" fill="none" stroke="#1e3a8a" stroke-width="2.6" stroke-linecap="round"/>
+            <text x="50" y="30" text-anchor="middle" fill="#dc2626" font-size="7.5" font-weight="800">MUTE</text>
+          </svg>
+          <span class="tile-tag">#3</span>
+        </button>
+
+        <button type="button" class="tile" data-id="4" data-mood="Phone #4: Mildly disappointed in your screen-time choices" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">&#10003;</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="26" y="10" width="48" height="80" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="3"/>
+            <rect x="32" y="19" width="36" height="58" rx="4" fill="#f8fafc"/>
+            <line x1="37" y1="38" x2="46" y2="38" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+            <line x1="54" y1="38" x2="63" y2="38" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="44" cy="42" r="2.6" fill="#0f172a"/>
+            <circle cx="61" cy="42" r="2.6" fill="#0f172a"/>
+            <line x1="42" y1="57" x2="58" y2="55" stroke="#334155" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+          <span class="tile-tag">#4</span>
+        </button>
+
+        <button type="button" class="tile" data-id="5" data-mood="Phone #5: Wearing aviator sunglasses and loving life" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">&#10003;</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="26" y="10" width="48" height="80" rx="10" fill="#bbf7d0" stroke="#14532d" stroke-width="3"/>
+            <rect x="32" y="19" width="36" height="58" rx="4" fill="#f0fdf4"/>
+            <rect x="34" y="34" width="14" height="10" rx="3" fill="#0f172a"/>
+            <rect x="52" y="34" width="14" height="10" rx="3" fill="#0f172a"/>
+            <line x1="48" y1="38" x2="52" y2="38" stroke="#0f172a" stroke-width="2.5"/>
+            <path d="M40 53Q50 63 61 52" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round"/>
+            <path d="M36 37L40 37M54 37L58 37" stroke="#38bdf8" stroke-width="1.5"/>
+          </svg>
+          <span class="tile-tag">#5</span>
+        </button>
+
+        <button type="button" class="tile" data-id="6" data-mood="Phone #6: Wearing a beret and proudly holding a French baguette" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">&#10003;</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <ellipse cx="48" cy="14" rx="20" ry="7" fill="#be123c"/>
+            <rect x="24" y="16" width="44" height="74" rx="10" fill="#fde68a" stroke="#78350f" stroke-width="3"/>
+            <rect x="30" y="24" width="32" height="52" rx="4" fill="#fffbeb"/>
+            <circle cx="40" cy="42" r="2.8" fill="#1e293b"/>
+            <circle cx="52" cy="42" r="2.8" fill="#1e293b"/>
+            <path d="M40 52Q46 58 52 52" fill="none" stroke="#78350f" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="74" cy="58" rx="9" ry="26" transform="rotate(14 74 58)" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+            <path d="M70 46L78 49M68 57L76 60M66 68L74 71" stroke="#fef3c7" stroke-width="2"/>
+          </svg>
+          <span class="tile-tag">#6</span>
+        </button>
+
+        <button type="button" class="tile" data-id="7" data-mood="Phone #7: Existential dread — Storage 99.9% Full" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">&#10003;</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="26" y="10" width="48" height="80" rx="10" fill="#e9d5ff" stroke="#581c87" stroke-width="3"/>
+            <rect x="32" y="19" width="36" height="58" rx="4" fill="#faf5ff"/>
+            <circle cx="42" cy="40" r="5" fill="none" stroke="#581c87" stroke-width="2"/>
+            <circle cx="42" cy="40" r="2" fill="#581c87"/>
+            <circle cx="58" cy="40" r="5" fill="none" stroke="#581c87" stroke-width="2"/>
+            <circle cx="58" cy="40" r="2" fill="#581c87"/>
+            <ellipse cx="50" cy="56" rx="6" ry="4" fill="#581c87"/>
+            <text x="50" y="72" text-anchor="middle" fill="#7e22ce" font-size="7.5" font-weight="800">99.9% FULL</text>
+          </svg>
+          <span class="tile-tag">#7</span>
+        </button>
+
+        <button type="button" class="tile" data-id="8" data-mood="Phone #8: Wearing a birthday party hat, beaming with joy" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">&#10003;</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <polygon points="50,4 37,24 63,24" fill="#ec4899" stroke="#831843" stroke-width="2"/>
+            <circle cx="50" cy="5" r="3.5" fill="#fde047"/>
+            <rect x="26" y="20" width="48" height="72" rx="10" fill="#bae6fd" stroke="#0369a1" stroke-width="3"/>
+            <rect x="32" y="28" width="36" height="52" rx="4" fill="#ffffff"/>
+            <path d="M38 45Q42 40 46 45M54 45Q58 40 62 45" fill="none" stroke="#0369a1" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M40 55Q50 67 60 55" fill="none" stroke="#0369a1" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="37" cy="53" r="3" fill="#fda4af"/>
+            <circle cx="63" cy="53" r="3" fill="#fda4af"/>
+          </svg>
+          <span class="tile-tag">#8</span>
+        </button>
+
+        <button type="button" class="tile" data-id="9" data-mood="Phone #9: Sleepy at 3 AM — Software Update 4h remaining" aria-pressed="false">
+          <span class="check-badge" aria-hidden="true">&#10003;</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect x="26" y="10" width="48" height="80" rx="10" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>
+            <rect x="32" y="19" width="36" height="58" rx="4" fill="#f1f5f9"/>
+            <path d="M37 42Q42 46 47 42M53 42Q58 46 63 42" fill="none" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="50" cy="56" r="3.5" fill="#64748b"/>
+            <text x="58" y="31" fill="#475569" font-size="9" font-weight="800">zZz</text>
+          </svg>
+          <span class="tile-tag">#9</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="prompt-banner" id="promptBanner" role="status" aria-live="polite"></div>
+
+    <footer class="captcha-footer">
+      <div class="tool-icons">
+        <button type="button" class="tool-btn" id="resetBtn" title="Reset selections" aria-label="Reset selections">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+        </button>
+        <button type="button" class="tool-btn" id="infoBtn" title="Why is this CAPTCHA so weird?" aria-label="Why is this CAPTCHA so weird?">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+        </button>
+      </div>
+      <button type="button" class="verify-btn" id="verifyBtn">VERIFY</button>
+    </footer>
+  </main>
+
+  <p class="meta-note">HumanCheck Emotional Telemetry v2.6 • Protected by Absurdity</p>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-badge">Tetapux Simulation Debrief — CAPTCHA Bait</div>
+      <h2 id="debriefTitle">Congratulations, you are 100% human (and spotted a fake CAPTCHA!)</h2>
+      <p>This one was a playful parody, because real attackers constantly abuse the familiar blue-header CAPTCHA grid. Because users solve CAPTCHAs on autopilot, fake verification gates are one of the highest-converting traps on the web.</p>
+      <ul class="flag-list">
+        <li><strong>1. Endless verification loops:</strong> Scammers stall you with repeated "try again" prompts to rack up ad impressions or exhaust your patience until you click "Allow" on a browser prompt.</li>
+        <li><strong>2. Notification-permission hijacks:</strong> Fake CAPTCHAs often say "Click Allow to prove you are not a robot" — which actually subscribes your browser to relentless scam push notifications.</li>
+        <li><strong>3. ClickFix clipboard attacks:</strong> Modern fake CAPTCHAs tell you to press <code>Win+R</code>, <code>Ctrl+V</code>, and <code>Enter</code> to "complete verification," tricking you into running a malware command yourself.</li>
+        <li><strong>4. Real CAPTCHAs never leave the browser:</strong> A legitimate bot check will never ask you to copy-paste terminal commands, download a file, or grant system permissions.</li>
+        <li><strong>5. Pause when a gate feels absurd:</strong> If a verification screen demands weird steps or refuses to let you through, close the tab instead of pushing harder.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn primary" id="closeModalBtn">Play Again</button>
+        <a href="/tetapux/" class="modal-btn secondary">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tiles = Array.from(document.querySelectorAll(".tile"));
+    const moodCaption = document.getElementById("moodCaption");
+    const promptBanner = document.getElementById("promptBanner");
+    const debriefModal = document.getElementById("debriefModal");
+    let attempts = 0;
+
+    tiles.forEach((tile) => {
+      tile.addEventListener("mouseenter", () => {
+        moodCaption.textContent = tile.dataset.mood;
+      });
+      tile.addEventListener("focus", () => {
+        moodCaption.textContent = tile.dataset.mood;
+      });
+      tile.addEventListener("click", () => {
+        const next = !tile.classList.contains("selected");
+        tile.classList.toggle("selected", next);
+        tile.setAttribute("aria-pressed", String(next));
+        moodCaption.textContent = tile.dataset.mood;
+      });
+    });
+
+    document.getElementById("verifyBtn").addEventListener("click", () => {
+      attempts += 1;
+      const selected = tiles.filter((t) => t.classList.contains("selected")).map((t) => t.dataset.id);
+      promptBanner.classList.add("show");
+
+      if (attempts === 1) {
+        if (selected.length === 0) {
+          promptBanner.textContent = "Not a single happy phone? That's cold. Phone #1 is literally sparkling with joy. Try again!";
+        } else if (selected.includes("4")) {
+          promptBanner.textContent = "Hold on — Phone #4 is STILL mildly disappointed. Selecting it only made it judge you harder. Please re-verify.";
+        } else {
+          promptBanner.textContent = "Almost! Phone #4 is STILL mildly disappointed, and Phone #6's baguette joy level requires a second review.";
+        }
+        return;
+      }
+
+      if (attempts === 2) {
+        promptBanner.textContent = "Wait: Phone #6 is holding a baguette, which legally counts as happiness in 14 jurisdictions. Click Verify one final time to confirm you're human.";
+        return;
+      }
+
+      promptBanner.textContent = "Emotional audit complete! Revealing the real CAPTCHA security lesson...";
+      debriefModal.classList.add("open");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      tiles.forEach((t) => {
+        t.classList.remove("selected");
+        t.setAttribute("aria-pressed", "false");
+      });
+      attempts = 0;
+      promptBanner.classList.remove("show");
+      moodCaption.textContent = "Selections cleared. Re-evaluate the phones carefully.";
+    });
+
+    document.getElementById("infoBtn").addEventListener("click", () => {
+      debriefModal.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      debriefModal.classList.remove("open");
+    });
+
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) debriefModal.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") debriefModal.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

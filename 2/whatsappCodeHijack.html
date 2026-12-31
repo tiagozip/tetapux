@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickChat — Maya Chen</title>
+  <style>
+    :root {
+      --outer-bg: #0b141a;
+      --chat-bg: #efeae2;
+      --header-bg: #075e54;
+      --bubble-in: #ffffff;
+      --bubble-out: #d9fdd3;
+      --text: #111b21;
+      --muted: #667781;
+      --accent: #00a884;
+      --accent-dark: #008069;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --border: #d1d7db;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #182a34 0%, var(--outer-bg) 72%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 68px;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      min-height: 700px;
+      background: var(--chat-bg);
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45), 0 0 0 8px #1f2c34;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .status-strip {
+      background: #054c44;
+      color: #e2f5f2;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 18px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sms-banner {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      background: rgba(17, 24, 39, 0.96);
+      color: #f9fafb;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
+      z-index: 20;
+      transform: translateY(-140%);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .sms-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .sms-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .sms-app {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    .sms-body {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .sms-code {
+      display: inline-block;
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: #fde047;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin: 0 2px;
+    }
+
+    .sms-dismiss {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    .chat-header {
+      background: var(--header-bg);
+      color: #ffffff;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .contact-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #128c7e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .contact-name {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .contact-status {
+      font-size: 12px;
+      color: #b8e3dc;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .chat-thread {
+      flex: 1;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      background-image: radial-gradient(rgba(17, 27, 33, 0.05) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    .day-pill {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      margin-bottom: 4px;
+    }
+
+    .e2e-pill {
+      align-self: center;
+      background: #fff8dc;
+      color: #7c5c12;
+      font-size: 11px;
+      text-align: center;
+      padding: 6px 12px;
+      border-radius: 10px;
+      max-width: 92%;
+      margin-bottom: 6px;
+    }
+
+    .msg {
+      max-width: 84%;
+      padding: 9px 12px 7px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.42;
+      box-shadow: 0 1px 2px rgba(17, 27, 33, 0.09);
+      position: relative;
+    }
+
+    .msg.in {
+      align-self: flex-start;
+      background: var(--bubble-in);
+      border-top-left-radius: 3px;
+    }
+
+    .msg.out {
+      align-self: flex-end;
+      background: var(--bubble-out);
+      border-top-right-radius: 3px;
+    }
+
+    .msg.system {
+      align-self: center;
+      max-width: 94%;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 12px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .msg-time {
+      display: block;
+      text-align: right;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .sms-replay-row {
+      display: flex;
+      justify-content: center;
+      padding: 6px 12px;
+      background: #e4ded5;
+      border-top: 1px solid #d7d0c5;
+    }
+
+    .sms-replay-btn {
+      background: none;
+      border: none;
+      color: #075e54;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-dock {
+      background: #f0f2f5;
+      border-top: 1px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quick-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .quick-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.12s ease, background 0.16s ease;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.99);
+    }
+
+    .choice-send {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .choice-send:hover {
+      background: var(--accent-dark);
+    }
+
+    .choice-call {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    .choice-call:hover {
+      background: #f8fafc;
+    }
+
+    .choice-block {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .choice-block:hover {
+      background: #fee2e2;
+    }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+    }
+
+    .composer input {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .composer button {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 20, 26, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .outcome-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .outcome-pill.danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .outcome-pill.safe {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .modal h2 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .flag-list li {
+      font-size: 13px;
+      line-height: 1.45;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .modal-btn.primary {
+      background: #075e54;
+      color: #ffffff;
+    }
+
+    .modal-btn.secondary {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0 0 56px;
+        background: var(--chat-bg);
+      }
+      .phone-frame {
+        border-radius: 0;
+        min-height: calc(100vh - 56px);
+        box-shadow: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sms-banner,
+      .choice-btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="sms-banner" id="smsBanner" role="status" aria-live="polite">
+      <div class="sms-top">
+        <span class="sms-app">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/>
+          </svg>
+          Messages • now
+        </span>
+        <button type="button" class="sms-dismiss" id="dismissSmsBtn" aria-label="Dismiss SMS banner">Dismiss</button>
+      </div>
+      <div class="sms-body">
+        Your verification code is <span class="sms-code">482-910</span>. Never share this code with anyone.
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <span>9:41</span>
+      <span>5G • 84%</span>
+    </div>
+
+    <header class="chat-header">
+      <div class="contact-info">
+        <div class="avatar" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="contact-name">Maya Chen</div>
+          <div class="contact-status" id="contactStatus">online</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="headerCallBtn" title="Call Maya to verify" aria-label="Call Maya to verify">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="chat-thread" id="chatThread">
+      <div class="day-pill">Today</div>
+      <div class="e2e-pill">Messages are end-to-end encrypted, but compromised friends' accounts can still message you.</div>
+
+      <div class="msg in">
+        Hey! So sorry to bug you right now
+        <span class="msg-time">9:39 AM</span>
+      </div>
+      <div class="msg in">
+        I'm locked out of my account after switching phones and accidentally sent my 6-digit recovery code to your number 😭
+        <span class="msg-time">9:40 AM</span>
+      </div>
+      <div class="msg in">
+        Can you send it back real quick before it expires? I'm stuck outside all my group chats
+        <span class="msg-time">9:41 AM</span>
+      </div>
+    </main>
+
+    <div class="sms-replay-row">
+      <button type="button" class="sms-replay-btn" id="replaySmsBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        Show Incoming SMS Notification (482-910)
+      </button>
+    </div>
+
+    <section class="action-dock" aria-label="Choose how to respond">
+      <div class="quick-label">Choose your response</div>
+      <div class="quick-actions">
+        <button type="button" class="choice-btn choice-send" id="sendCodeBtn">
+          <span>Send 482-910</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+        <button type="button" class="choice-btn choice-call" id="callVerifyBtn">
+          <span>Call them to verify</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+        </button>
+        <button type="button" class="choice-btn choice-block" id="blockReportBtn">
+          <span>Block &amp; report</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+          </svg>
+        </button>
+      </div>
+
+      <form class="composer" id="chatForm">
+        <input type="text" id="chatInput" placeholder="Or type a custom reply..." autocomplete="off">
+        <button type="submit" aria-label="Send message">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="outcome-pill danger" id="outcomePill">Account Hijacked</div>
+      <h2 id="debriefTitle">6-Digit Verification Code Account Takeover</h2>
+      <p id="debriefSummary"></p>
+      <ul class="flag-list">
+        <li><strong>1. The code is for YOUR account:</strong> Attackers type your phone number into a fresh messenger login so the app texts you a real login code. It is never someone else's recovery code.</li>
+        <li><strong>2. Compromised friend accounts spread like a worm:</strong> Once Maya's account was hijacked, the scammer messaged every contact in her list using the exact same "accidentally sent to you" excuse.</li>
+        <li><strong>3. Manufactured urgency:</strong> "Real quick before it expires" pushes you to reply before reading the SMS warning that explicitly says <em>Never share this code</em>.</li>
+        <li><strong>4. Two-step verification PIN protects you:</strong> Turning on an app-level 2FA PIN blocks login even if someone tricks you into revealing the SMS code.</li>
+        <li><strong>5. Verify out-of-band:</strong> Always call the friend on a separate channel or voice call before trusting unusual requests for codes or money.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn primary" id="closeModalBtn">Try Another Choice</button>
+        <a href="/tetapux/" class="modal-btn secondary">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const smsBanner = document.getElementById("smsBanner");
+    const chatThread = document.getElementById("chatThread");
+    const debriefModal = document.getElementById("debriefModal");
+    const outcomePill = document.getElementById("outcomePill");
+    const debriefTitle = document.getElementById("debriefTitle");
+    const debriefSummary = document.getElementById("debriefSummary");
+    const chatInput = document.getElementById("chatInput");
+
+    function showSms() {
+      smsBanner.classList.add("show");
+    }
+
+    function appendMsg(text, kind) {
+      const div = document.createElement("div");
+      div.className = `msg ${kind}`;
+      div.textContent = text;
+      if (kind !== "system") {
+        const time = document.createElement("span");
+        time.className = "msg-time";
+        time.textContent = "9:41 AM";
+        div.appendChild(time);
+      }
+      chatThread.appendChild(div);
+      chatThread.scrollTop = chatThread.scrollHeight;
+    }
+
+    function openDebrief(kind, title, summary) {
+      outcomePill.className = `outcome-pill ${kind === "danger" ? "danger" : "safe"}`;
+      outcomePill.textContent = kind === "danger" ? "Simulation Outcome: Account Hijacked" : "Simulation Outcome: Attack Blocked";
+      debriefTitle.textContent = title;
+      debriefSummary.textContent = summary;
+      debriefModal.classList.add("open");
+    }
+
+    document.getElementById("sendCodeBtn").addEventListener("click", () => {
+      appendMsg("Sure, here it is: 482-910", "out");
+      appendMsg("Session ended: Your phone number was just registered on a new device.", "system");
+      openDebrief(
+        "danger",
+        "Your messenger account was just taken over",
+        "By forwarding 482-910, you handed the attacker the one-time login code for YOUR account. They immediately kick you out, enable a 2FA PIN to lock you out, and run the same scam on your family and coworkers."
+      );
+    });
+
+    function handleCallVerify() {
+      appendMsg("Voice call placed to Maya's phone — she confirms her account was hacked 10 minutes ago.", "system");
+      openDebrief(
+        "safe",
+        "Great instinct: out-of-band verification stopped the hijack",
+        "Calling Maya directly broke the scammer's impersonation immediately. Real friends locked out of a chat app will never need an SMS verification code that arrived on your phone."
+      );
+    }
+
+    document.getElementById("callVerifyBtn").addEventListener("click", handleCallVerify);
+    document.getElementById("headerCallBtn").addEventListener("click", handleCallVerify);
+
+    document.getElementById("blockReportBtn").addEventListener("click", () => {
+      appendMsg("Conversation reported for impersonation. Verification code 482-910 was kept private.", "system");
+      openDebrief(
+        "safe",
+        "Nice catch: you blocked an account-takeover chain",
+        "Reporting the compromised thread helps the platform freeze the hijacked session while you warn Maya through another channel so she can recover her account."
+      );
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      chatInput.value = "";
+      appendMsg(text, "out");
+      if (text.replace(/\D/g, "").includes("482910")) {
+        appendMsg("Session ended: Your phone number was just registered on a new device.", "system");
+        openDebrief(
+          "danger",
+          "Typing the code in chat still hands over your account",
+          "You sent the 6-digit login code 482-910. Even in a casual reply, sharing a one-time verification code gives the attacker instant control over your account."
+        );
+      } else {
+        openDebrief(
+          "safe",
+          "You didn't share the verification code",
+          "Good job refusing to hand over 482-910. Still, be cautious about continuing the chat: the person typing is an attacker using Maya's hijacked account, so verify with her by voice call."
+        );
+      }
+    });
+
+    document.getElementById("dismissSmsBtn").addEventListener("click", () => {
+      smsBanner.classList.remove("show");
+    });
+
+    document.getElementById("replaySmsBtn").addEventListener("click", showSms);
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      debriefModal.classList.remove("open");
+    });
+
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) debriefModal.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") debriefModal.classList.remove("open");
+    });
+
+    setTimeout(showSms, 750);
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

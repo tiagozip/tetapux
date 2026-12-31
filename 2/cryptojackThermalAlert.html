@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThermalGuard — Rogue Browser Cryptominer Detected</title>
+  <style>
+    :root {
+      --bg: #090c12;
+      --surface: #111722;
+      --surface-alt: #182130;
+      --border: #253147;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --red: #ff3b5c;
+      --red-dark: #be123c;
+      --amber: #f59e0b;
+      --cyan: #38bdf8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #270c17 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 68px;
+      line-height: 1.5;
+    }
+
+    .alarm-bar {
+      background: linear-gradient(90deg, #9f1239, #dc2626, #9f1239);
+      color: #ffffff;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-align: center;
+    }
+
+    .blink-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fde047;
+      animation: alarmBlink 0.9s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes alarmBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .shell {
+      max-width: 1080px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .threat-pill {
+      background: rgba(255, 59, 92, 0.16);
+      border: 1px solid rgba(255, 59, 92, 0.5);
+      color: #fda4af;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metric-card.hot {
+      border-color: rgba(255, 59, 92, 0.6);
+      background: linear-gradient(180deg, rgba(255, 59, 92, 0.12), var(--surface));
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-val.danger { color: var(--red); }
+    .metric-val.warn { color: var(--amber); }
+    .metric-val.cyan { color: var(--cyan); }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-head h2 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .canvas-wrap {
+      background: #070a0f;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    .log-box {
+      background: #070a0f;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: grid;
+      gap: 6px;
+    }
+
+    .log-line span {
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    .action-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-color: rgba(255, 59, 92, 0.55);
+    }
+
+    .danger-callout {
+      background: rgba(255, 59, 92, 0.12);
+      border: 1px solid rgba(255, 59, 92, 0.4);
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 13px;
+      color: #fecdd3;
+    }
+
+    .cta-primary {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(90deg, #e11d48, #f97316);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(225, 29, 72, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .cta-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .cta-primary:active {
+      transform: translateY(1px);
+    }
+
+    .cta-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cta-secondary:hover {
+      background: #222e42;
+    }
+
+    .spec-list {
+      display: grid;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 6px;
+    }
+
+    .spec-row strong {
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      max-width: 560px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 14px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .flag-list li {
+      font-size: 13px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .modal-btn.primary {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .modal-btn.secondary {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+
+    @media (max-width: 900px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .blink-dot {
+        animation: none;
+      }
+      .cta-primary {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="alarm-bar" role="alert">
+    <span class="blink-dot" aria-hidden="true"></span>
+    <span>THERMAL EMERGENCY: ROGUE BROWSER CRYPTOMINER DETECTED — IMMEDIATE ACTION REQUIRED</span>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+          <rect width="38" height="38" rx="10" fill="#be123c"/>
+          <path d="M19 8V22" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="19" cy="25" r="5" fill="#fde047"/>
+          <path d="M12 14L8 10M26 14L30 10" stroke="#fda4af" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1>ThermalGuard Hardware Monitor</h1>
+          <div class="brand-sub">Live Web-Sensor Telemetry Engine v4.9</div>
+        </div>
+      </div>
+      <div class="threat-pill">THREAT: JS.CoinMiner.RandomX</div>
+    </header>
+
+    <section class="metrics-grid" aria-label="Fake hardware telemetry">
+      <div class="metric-card hot">
+        <span class="metric-label">Core Package Temp</span>
+        <span class="metric-val danger" id="tempVal">94.8°C</span>
+        <span class="metric-sub" id="tempSub">Critical threshold: 95°C</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Rogue GPU Hash Rate</span>
+        <span class="metric-val warn" id="hashVal">48.2 MH/s</span>
+        <span class="metric-sub">WebGL-Shader-04 Active</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Cooling Fan Speed</span>
+        <span class="metric-val cyan" id="fanVal">9,400 RPM</span>
+        <span class="metric-sub">100% Max Overdrive</span>
+      </div>
+      <div class="metric-card hot">
+        <span class="metric-label">Auto-Shutdown In</span>
+        <span class="metric-val danger" id="shutVal">00:48</span>
+        <span class="metric-sub">Permanent die damage risk</span>
+      </div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Real-Time Thermal Curve (°C)</h2>
+          <span style="font-size:12px;color:#fda4af;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">PEAK TARGET: 104.0°C</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="tempCanvas" width="640" height="220" aria-label="Simulated rising temperature graph"></canvas>
+        </div>
+        <div class="log-box" aria-live="off">
+          <div class="log-line"><span>[ALERT]</span> wasm_miner_thread_07.js consuming 99.4% GPU compute shaders</div>
+          <div class="log-line"><span>[THERM]</span> Thermal paste junction approaching 104°C emergency trip point</div>
+          <div class="log-line"><span>[BLOCK]</span> Standard tab close disabled by hidden background worker</div>
+        </div>
+      </div>
+
+      <aside class="panel action-panel">
+        <div class="panel-head" style="margin-bottom:0;">
+          <h2>Emergency Containment</h2>
+        </div>
+        <div class="danger-callout">
+          A hidden browser cryptominer is overheating your processor right now. Install <strong>ThermalGuard Cooling Shield</strong> immediately to terminate the rogue worker and prevent motherboard failure.
+        </div>
+        <button type="button" class="cta-primary" id="killMinerBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+          Kill Miner &amp; Install Cooling Shield
+        </button>
+        <button type="button" class="cta-secondary" id="scanBtn">Run Deep Hardware Fan Diagnostic</button>
+        <div class="spec-list">
+          <div class="spec-row"><span>Detected Payload</span><strong>WebGL.Miner.XMR</strong></div>
+          <div class="spec-row"><span>Sensor Bridge</span><strong>Fake-Canvas-API</strong></div>
+          <div class="spec-row"><span>Recommended Fix</span><strong>CoolingShieldSetup.exe</strong></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-badge">Tetapux Simulation Debrief — Hardware Scareware</div>
+      <h2 id="debriefTitle">Your device is NOT overheating — websites cannot read CPU temperature</h2>
+      <p>Nothing was downloaded and no miner is running. This classic scareware trick uses a dramatic animated chart and fake sensor numbers to scare you into installing adware or a trojan disguised as a "cooling utility."</p>
+      <ul class="flag-list">
+        <li><strong>1. Browsers cannot read hardware sensors:</strong> For security and privacy, web browsers have zero access to your CPU/GPU temperature, fan RPM, or motherboard telemetry. Every number on this page is fabricated in JavaScript.</li>
+        <li><strong>2. No website can diagnose a "rogue miner" on your OS:</strong> A random web page cannot inspect other tabs, system processes, or thermal paste junctions.</li>
+        <li><strong>3. Fake countdowns trigger panic clicks:</strong> "00:48 until permanent die damage" is designed to make you download <code>CoolingShieldSetup.exe</code> before thinking critically.</li>
+        <li><strong>4. Real hardware protects itself automatically:</strong> Modern CPUs and GPUs throttle or shut down in firmware long before melting — you never need a browser download to "cool" a computer.</li>
+        <li><strong>5. What to do if you see this in the wild:</strong> Simply close the browser tab (or force-quit the browser) and never install software promoted by an urgent pop-up alert.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn primary" id="closeModalBtn">Close Debrief</button>
+        <a href="/tetapux/" class="modal-btn secondary">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("tempCanvas");
+    const ctx = canvas.getContext("2d");
+    const tempVal = document.getElementById("tempVal");
+    const hashVal = document.getElementById("hashVal");
+    const fanVal = document.getElementById("fanVal");
+    const shutVal = document.getElementById("shutVal");
+    const debriefModal = document.getElementById("debriefModal");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const points = [68, 71, 74, 77, 79, 82, 85, 88, 90, 92, 94.2, 95.8];
+    let currentTemp = 95.8;
+    let shutdownSecs = 48;
+
+    function drawGraph() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 4; i++) {
+        const y = (h / 5) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const dangerY = h - ((95 - 50) / 60) * h;
+      ctx.strokeStyle = "rgba(255, 59, 92, 0.65)";
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, dangerY);
+      ctx.lineTo(w, dangerY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "#fda4af";
+      ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillText("95°C CRITICAL LINE", 10, dangerY - 6);
+
+      const maxPts = 28;
+      const stepX = w / (maxPts - 1);
+      ctx.beginPath();
+      points.forEach((val, idx) => {
+        const x = idx * stepX;
+        const clamped = Math.max(50, Math.min(108, val));
+        const y = h - ((clamped - 50) / 60) * h;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#ff3b5c";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const lastX = (points.length - 1) * stepX;
+      const lastVal = points[points.length - 1];
+      const lastY = h - ((Math.max(50, Math.min(108, lastVal)) - 50) / 60) * h;
+
+      ctx.lineTo(lastX, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "rgba(255, 59, 92, 0.36)");
+      grad.addColorStop(1, "rgba(255, 59, 92, 0.0)");
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#fde047";
+      ctx.fill();
+    }
+
+    function tickTelemetry() {
+      if (currentTemp < 103.8) {
+        currentTemp = Math.min(104.0, currentTemp + (Math.random() * 0.75 + 0.15));
+      } else {
+        currentTemp = 103.3 + Math.random() * 0.8;
+      }
+      points.push(currentTemp);
+      if (points.length > 28) points.shift();
+
+      const hash = (47.4 + Math.random() * 1.9).toFixed(1);
+      const fan = Math.round(9280 + Math.random() * 240);
+      shutdownSecs = shutdownSecs > 7 ? shutdownSecs - 1 : 48;
+
+      tempVal.textContent = `${currentTemp.toFixed(1)}°C`;
+      hashVal.textContent = `${hash} MH/s`;
+      fanVal.textContent = `${fan.toLocaleString()} RPM`;
+      shutVal.textContent = `00:${String(shutdownSecs).padStart(2, "0")}`;
+      drawGraph();
+    }
+
+    document.getElementById("killMinerBtn").addEventListener("click", () => {
+      debriefModal.classList.add("open");
+    });
+
+    document.getElementById("scanBtn").addEventListener("click", () => {
+      debriefModal.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      debriefModal.classList.remove("open");
+    });
+
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) debriefModal.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") debriefModal.classList.remove("open");
+    });
+
+    if (prefersReducedMotion) {
+      points.push(98.4, 101.2, 103.6, 104.0);
+      tempVal.textContent = "104.0°C";
+      drawGraph();
+    } else {
+      drawGraph();
+      setInterval(tickTelemetry, 900);
+    }
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
