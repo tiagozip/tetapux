@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EuroPost Express — Parcel #EP-948201 Held at Customs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0f2447;
+      --yellow: #ffcc00;
+      --yellow-dark: #e0b300;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --border: #dde3ec;
+      --text: #10203a;
+      --muted: #55657d;
+      --danger: #c81e1e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 12px 48px;
+      line-height: 1.5;
+    }
+    .phone-frame {
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(15, 36, 71, 0.14);
+      border: 1px solid var(--border);
+    }
+    .carrier-bar {
+      background: var(--yellow);
+      color: var(--navy);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .carrier-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+    .carrier-lang {
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(15, 36, 71, 0.1);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .urgent-strip {
+      background: var(--danger);
+      color: #fff;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .urgent-strip .timer {
+      font-family: "JetBrains Mono", monospace;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .content {
+      padding: 20px 18px 24px;
+    }
+    .tracking-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tracking-head small {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .tracking-id {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .status-pill {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .stepper-card {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      margin-bottom: 16px;
+    }
+    .stepper-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .stepper-labels {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .stepper-labels .alert-step {
+      color: var(--danger);
+      font-weight: 700;
+    }
+    .barcode-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #fff;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .barcode-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .barcode-code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: var(--navy);
+      margin-top: 4px;
+    }
+    .fee-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 14px 15px;
+      margin-bottom: 18px;
+    }
+    .fee-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #45330a;
+      margin-bottom: 5px;
+    }
+    .fee-row.total {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #fcd34d;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--navy);
+      margin-bottom: 0;
+    }
+    .form-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .form-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .pay-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 11px;
+      background: var(--navy);
+      color: var(--yellow);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s ease;
+    }
+    .pay-btn:hover { opacity: 0.94; }
+    .trust-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 540px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+    .modal-badge {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .modal h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    .modal p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .cleared-note {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .flags li {
+      font-size: 13px;
+      color: #1e293b;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .close-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--navy);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone-frame">
+    <header class="carrier-bar">
+      <div class="carrier-logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        <span>EuroPost Express</span>
+      </div>
+      <span class="carrier-lang">EU · EN</span>
+    </header>
+
+    <div class="urgent-strip">
+      <span>€2.95 clearance fee required before return to sender</span>
+      <span class="timer" id="countdown">04:12</span>
+    </div>
+
+    <div class="content">
+      <div class="tracking-head">
+        <div>
+          <small>International Parcel Tracking</small>
+          <div class="tracking-id">#EP-948201</div>
+        </div>
+        <span class="status-pill">Held at Customs</span>
+      </div>
+
+      <div class="stepper-card">
+        <svg class="stepper-svg" viewBox="0 0 360 44" aria-label="Parcel tracking status: held at customs">
+          <line x1="36" y1="22" x2="324" y2="22" stroke="#dbe3ef" stroke-width="4" stroke-linecap="round"></line>
+          <line x1="36" y1="22" x2="228" y2="22" stroke="#0f2447" stroke-width="4" stroke-linecap="round"></line>
+          <circle cx="36" cy="22" r="11" fill="#0f2447"></circle>
+          <path d="M31 22l3.5 3.5L41 19" stroke="#ffcc00" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="132" cy="22" r="11" fill="#0f2447"></circle>
+          <path d="M127 22l3.5 3.5L137 19" stroke="#ffcc00" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+          <circle cx="228" cy="22" r="13" fill="#c81e1e"></circle>
+          <path d="M228 16v7M228 27h.01" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"></path>
+          <circle cx="324" cy="22" r="11" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"></circle>
+        </svg>
+        <div class="stepper-labels">
+          <span>Dispatched</span>
+          <span>EU Hub</span>
+          <span class="alert-step">Customs Hold</span>
+          <span>Delivery</span>
+        </div>
+      </div>
+
+      <div class="barcode-box">
+        <div class="barcode-meta">
+          <span>Origin: Frankfurt Int'l Hub</span>
+          <span>Weight: 1.40 kg</span>
+        </div>
+        <svg width="100%" height="48" viewBox="0 0 280 48" aria-hidden="true">
+          <g fill="#0f2447">
+            <rect x="8" y="4" width="3" height="40"></rect><rect x="14" y="4" width="1.5" height="40"></rect>
+            <rect x="19" y="4" width="4" height="40"></rect><rect x="26" y="4" width="2" height="40"></rect>
+            <rect x="31" y="4" width="1.5" height="40"></rect><rect x="36" y="4" width="3.5" height="40"></rect>
+            <rect x="43" y="4" width="2" height="40"></rect><rect x="49" y="4" width="4" height="40"></rect>
+            <rect x="57" y="4" width="1.5" height="40"></rect><rect x="62" y="4" width="3" height="40"></rect>
+            <rect x="69" y="4" width="2" height="40"></rect><rect x="75" y="4" width="4" height="40"></rect>
+            <rect x="83" y="4" width="1.5" height="40"></rect><rect x="88" y="4" width="3" height="40"></rect>
+            <rect x="95" y="4" width="2" height="40"></rect><rect x="100" y="4" width="4" height="40"></rect>
+            <rect x="108" y="4" width="1.5" height="40"></rect><rect x="113" y="4" width="3" height="40"></rect>
+            <rect x="120" y="4" width="2.5" height="40"></rect><rect x="126" y="4" width="1.5" height="40"></rect>
+            <rect x="131" y="4" width="4" height="40"></rect><rect x="139" y="4" width="2" height="40"></rect>
+            <rect x="145" y="4" width="3" height="40"></rect><rect x="152" y="4" width="1.5" height="40"></rect>
+            <rect x="157" y="4" width="4" height="40"></rect><rect x="165" y="4" width="2" height="40"></rect>
+            <rect x="171" y="4" width="3" height="40"></rect><rect x="178" y="4" width="1.5" height="40"></rect>
+            <rect x="183" y="4" width="3.5" height="40"></rect><rect x="190" y="4" width="2" height="40"></rect>
+            <rect x="196" y="4" width="4" height="40"></rect><rect x="204" y="4" width="1.5" height="40"></rect>
+            <rect x="209" y="4" width="3" height="40"></rect><rect x="216" y="4" width="2" height="40"></rect>
+            <rect x="222" y="4" width="4" height="40"></rect><rect x="230" y="4" width="1.5" height="40"></rect>
+            <rect x="235" y="4" width="3" height="40"></rect><rect x="242" y="4" width="2" height="40"></rect>
+            <rect x="248" y="4" width="4" height="40"></rect><rect x="256" y="4" width="1.5" height="40"></rect>
+            <rect x="261" y="4" width="3" height="40"></rect><rect x="268" y="4" width="3.5" height="40"></rect>
+          </g>
+        </svg>
+        <div class="barcode-code">EP-948201-DE-EU</div>
+      </div>
+
+      <div class="fee-card">
+        <div class="fee-row"><span>Customs Inspection Surcharge</span><span>€2.10</span></div>
+        <div class="fee-row"><span>Automated Clearance Handling</span><span>€0.85</span></div>
+        <div class="fee-row total"><span>Total Due Now</span><span>€2.95</span></div>
+      </div>
+
+      <form id="customsForm" autocomplete="off">
+        <div class="form-title">Release Parcel for Delivery</div>
+        <p class="form-sub">Confirm your card details to settle the €2.95 customs duty and schedule next-day delivery.</p>
+
+        <div class="field">
+          <label for="cardName">Cardholder Name</label>
+          <input id="cardName" type="text" placeholder="Alex Rivera" required>
+        </div>
+        <div class="field">
+          <label for="cardNum">Card Number</label>
+          <input id="cardNum" type="text" inputmode="numeric" maxlength="19" placeholder="4000 1234 5678 9010" required>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="cardExp">Expiry Date</label>
+            <input id="cardExp" type="text" inputmode="numeric" maxlength="5" placeholder="08/29" required>
+          </div>
+          <div class="field">
+            <label for="cardCvv">Security Code (CVV)</label>
+            <input id="cardCvv" type="password" inputmode="numeric" maxlength="4" placeholder="123" required>
+          </div>
+        </div>
+        <button type="submit" class="pay-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          Pay €2.95 &amp; Release Parcel
+        </button>
+      </form>
+
+      <div class="trust-row">
+        <span>256-bit TLS</span>
+        <span>·</span>
+        <span>EU Customs Gateway</span>
+        <span>·</span>
+        <span>Instant Release</span>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-badge">Tetapux Educational Debrief · Smishing</span>
+      <h2 id="debriefTitle">Micro-Fee Parcel Customs Smishing</h2>
+      <div class="cleared-note">Simulation safe: all form inputs were cleared locally and zero data was transmitted.</div>
+      <p>Scammers send mass SMS or iMessage texts claiming a package is stuck in customs for a tiny fee like €2.95. The low dollar amount lowers suspicion, but the real goal is stealing your full card number, CVV, and often a follow-up bank OTP to enroll your card into a mobile wallet.</p>
+      <ul class="flags">
+        <li><strong>1. Artificial countdown timer:</strong> Real postal customs holds give days or weeks with official paper or portal notices, never a 4-minute return-to-sender timer.</li>
+        <li><strong>2. Generic tracking numbers and no sender details:</strong> Smishing pages rarely know what you ordered, who sent it, or your real recipient name.</li>
+        <li><strong>3. Tiny "micro-fee" lure:</strong> Asking for €1–€3 makes victims rush through checkout without verifying the URL.</li>
+        <li><strong>4. Lookalike or shortened SMS links:</strong> Always navigate to the carrier's official website directly and enter your real merchant tracking number there.</li>
+        <li><strong>5. Follow-up OTP prompts:</strong> Many live smishing kits immediately display a fake 3D-Secure screen to hijack an Apple Pay or Google Pay activation code.</li>
+      </ul>
+      <button type="button" class="close-btn" id="closeModalBtn">Close Debrief</button>
+    </div>
+  </div>
+
+  <script>
+    let remainingSeconds = 252;
+    const countdownEl = document.getElementById("countdown");
+    const form = document.getElementById("customsForm");
+    const cardNum = document.getElementById("cardNum");
+    const cardExp = document.getElementById("cardExp");
+    const modal = document.getElementById("debriefModal");
+
+    setInterval(() => {
+      if (remainingSeconds > 1) {
+        remainingSeconds -= 1;
+        const m = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+        const s = String(remainingSeconds % 60).padStart(2, "0");
+        countdownEl.textContent = `${m}:${s}`;
+      }
+    }, 1000);
+
+    cardNum.addEventListener("input", () => {
+      const digits = cardNum.value.replace(/\D/g, "").slice(0, 16);
+      cardNum.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+    });
+
+    cardExp.addEventListener("input", () => {
+      const digits = cardExp.value.replace(/\D/g, "").slice(0, 4);
+      cardExp.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      form.reset();
+      modal.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") modal.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

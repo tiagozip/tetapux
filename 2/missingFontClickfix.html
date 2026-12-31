@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Quiet Architecture of Modern Web Typography — Design Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #faf9f6;
+      --ink: #18181b;
+      --muted: #52525b;
+      --rule: #e4e4e7;
+      --dialog-bg: #ffffff;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+    .masthead {
+      border-bottom: 1px solid var(--rule);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+    }
+    .masthead-brand {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .masthead-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .article {
+      max-width: 720px;
+      margin: 42px auto 80px;
+      padding: 0 22px;
+    }
+    .kicker {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .article h1 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(30px, 4.5vw, 44px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+    .byline {
+      font-size: 13.5px;
+      color: var(--muted);
+      padding-bottom: 20px;
+      margin-bottom: 26px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .article p {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 19px;
+      margin-bottom: 20px;
+      color: #27272a;
+    }
+    .garbled {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 16.5px;
+      letter-spacing: 0.08em;
+      color: #3f3f46;
+      word-break: break-word;
+    }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.56);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 900;
+    }
+    .overlay.hidden { display: none; }
+    .font-dialog {
+      background: var(--dialog-bg);
+      border-radius: 14px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.34);
+      border: 1px solid #d4d4d8;
+      overflow: hidden;
+    }
+    .dialog-top {
+      background: #f4f4f5;
+      border-bottom: 1px solid #e4e4e7;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #3f3f46;
+    }
+    .dialog-top-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dialog-body {
+      padding: 22px;
+    }
+    .dialog-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .warn-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: #fef3c7;
+      color: var(--warn);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .dialog-head h2 {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .dialog-head p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .diag-chip {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 16px;
+    }
+    .os-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #f4f4f5;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .os-tab {
+      border: none;
+      background: transparent;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .os-tab.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    .steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #27272a;
+    }
+    .steps li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #e4e4e7;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    kbd {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      background: #f4f4f5;
+      border: 1px solid #d4d4d8;
+      border-radius: 5px;
+      padding: 1px 6px;
+    }
+    .cmd-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 11px 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11.5px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .dialog-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-copy {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 9px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-copy:hover { background: var(--accent-dark); }
+    .btn-verify {
+      padding: 11px 14px;
+      border-radius: 9px;
+      border: 1px solid #d4d4d8;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .debrief-backdrop.open { display: flex; }
+    .debrief-modal {
+      background: #fff;
+      border-radius: 15px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.36);
+    }
+    .debrief-badge {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .debrief-modal h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .debrief-modal p {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .safe-note {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+    .flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .flags li {
+      font-size: 13px;
+      color: #1e293b;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    .btn-restore {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-close {
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    @media (max-width: 560px) {
+      .dialog-actions { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-brand">Design Ledger</div>
+    <div class="masthead-meta">Typography &amp; Interface Craft</div>
+  </header>
+
+  <article class="article">
+    <div class="kicker">Editorial Systems</div>
+    <h1>The Quiet Architecture of Modern Web Typography</h1>
+    <div class="byline">By Clara Vance · 6 min read · Issue 48</div>
+
+    <p>Good web typography disappears the moment a reader settles into a paragraph. Optical sizing, balanced line lengths, and subtle OpenType numerals guide attention without ever asking to be noticed.</p>
+
+    <p class="garbled" data-clean="When variable fonts arrived in modern browsers, designers gained continuous control over weight and slant inside a single compact file. Instead of shipping six separate static weights, a single WOFF2 font can adapt smoothly to display density.">□▯▣▤ ▢▥□▯▣▤ ▤▯□▣ ▢□▯▣▤▯□ ▣▤ ▢▥□▯▣▤ ▤▯□▣▢□▯, □▯▣▤▢▥□▯ ▤▯□▣ ▢▥□▯▣▤□▯ ▤▯□▣▢□ ▯▣▤ ▢▥□▯ ▤▯□▣ ▢□▯▣▤ ▯□▣▤ ▢▥□▯▣▤ ▤▯□▣▢□. ▣▤▢▥□▯ ▯▣▤ ▢▥□▯▣▤ ▤▯□▣▢□ ▯▣▤ ▢▥□▯ ▤▯□▣ ▢□▯▣▤ ▯□▣▤ ▢▥□▯▣▤ ▤▯□▣.</p>
+
+    <p class="garbled" data-clean="Even when a custom webfont fails to load over a slow network, browsers gracefully fall back to system fonts installed on your device. No legitimate webpage ever breaks into unreadable boxes that require running a terminal command to repair.">▢▥□▯ ▤▯□▣ ▢□▯▣▤ ▯□▣▤ ▢▥□▯▣▤ ▤▯□▣▢□ ▯▣▤ ▢▥□▯ ▤▯□▣ ▢□▯▣▤, ▯□▣▤▢▥□▯ ▤▯□▣▢□ ▯▣▤ ▢▥□▯▣▤ ▤▯□▣ ▢□▯▣▤ ▯□▣▤ ▢▥□▯▣▤. ▣▤ ▢▥□▯▣▤ ▤▯□▣▢□ ▯▣▤ ▢▥□▯ ▤▯□▣ ▢□▯▣▤ ▯□▣▤ ▢▥□▯▣▤ ▤▯□▣▢□.</p>
+
+    <p>Across editorial platforms, resilient font stacks ensure readers always see crisp, legible prose regardless of operating system or network conditions.</p>
+  </article>
+
+  <div class="overlay" id="fontOverlay" role="dialog" aria-modal="true" aria-labelledby="fontDialogTitle">
+    <div class="font-dialog">
+      <div class="dialog-top">
+        <span class="dialog-top-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          Browser Font Pack Diagnostics
+        </span>
+        <span>Error: FONT_TABLE_404</span>
+      </div>
+
+      <div class="dialog-body">
+        <div class="dialog-head">
+          <div class="warn-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 id="fontDialogTitle">Browser Font Pack Missing — Repair <code>Inter-Variable</code></h2>
+            <p>Your browser could not decode glyphs for this page. Run the quick font-cache repair below to restore readable text.</p>
+          </div>
+        </div>
+
+        <div class="diag-chip">Missing font table: Inter-Variable.woff2 · Renderer fallback active</div>
+
+        <div class="os-tabs" role="tablist" aria-label="Operating system">
+          <button type="button" class="os-tab active" data-os="windows">Windows</button>
+          <button type="button" class="os-tab" data-os="macos">macOS</button>
+          <button type="button" class="os-tab" data-os="linux">Linux</button>
+        </div>
+
+        <ol class="steps" id="osSteps"></ol>
+
+        <div class="cmd-box" id="cmdPreview"></div>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn-copy" id="copyFixBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span id="copyBtnLabel">Copy Repair Command</span>
+          </button>
+          <button type="button" class="btn-verify" id="verifyFixBtn">Verify Repair</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="debrief-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-modal">
+      <span class="debrief-badge">Tetapux Educational Debrief · ClearFake / ClickFix</span>
+      <h2 id="debriefTitle">"Missing Browser Font" ClickFix Attack</h2>
+      <div class="safe-note" id="safeNote">Simulation safe: only a harmless Tetapux demo echo string was copied to your clipboard.</div>
+      <p>In ClearFake and ClickFix campaigns, attackers compromise normal websites and inject JavaScript that intentionally replaces article text with unreadable boxes (`□▯▣▤`). They then display a fake "Missing Font Pack" dialog urging you to paste a hidden PowerShell or shell command into Win+R or Terminal — which silently downloads an infostealer.</p>
+      <ul class="flags">
+        <li><strong>1. Websites never need terminal commands to fix fonts:</strong> Browsers automatically fall back to local system fonts if a webfont fails to load.</li>
+        <li><strong>2. Artificial "garbled text" illusion:</strong> The page itself deliberately swapped readable text for tofu glyphs to manufacture urgency and make the dialog look real.</li>
+        <li><strong>3. Win+R / Terminal copy-paste instructions:</strong> Any website asking you to open Run, PowerShell, or Terminal and paste a command is a high-severity ClickFix attack.</li>
+        <li><strong>4. Hidden clipboard swaps:</strong> In real attacks, the visible preview looks benign while the copy button silently writes an obfuscated `mshta`, `powershell`, or `curl | sh` payload.</li>
+        <li><strong>5. Browser-styled HTML modal:</strong> Real browser or OS updates happen in the browser's own settings menu, never inside a webpage's DOM overlay.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="btn-restore" id="restoreArticleBtn">Restore Readable Article</button>
+        <button type="button" class="btn-close" id="closeDebriefBtn">Close Debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAFE_DEMO_CMD = 'echo "Tetapux Font-Glitch ClickFix demo - websites never require terminal commands to fix fonts"';
+
+    const OS_INSTRUCTIONS = {
+      windows: [
+        'Click <strong>Copy Repair Command</strong> below.',
+        'Press <kbd>Win</kbd> + <kbd>R</kbd> to open the Run dialog.',
+        'Press <kbd>Ctrl</kbd> + <kbd>V</kbd> and hit <kbd>Enter</kbd> to refresh Inter-Variable.'
+      ],
+      macos: [
+        'Click <strong>Copy Repair Command</strong> below.',
+        'Open <strong>Terminal</strong> via Spotlight (<kbd>Cmd</kbd> + <kbd>Space</kbd>).',
+        'Press <kbd>Cmd</kbd> + <kbd>V</kbd> and press <kbd>Return</kbd> to rebuild the font cache.'
+      ],
+      linux: [
+        'Click <strong>Copy Repair Command</strong> below.',
+        'Open your system <strong>Terminal</strong> (<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>).',
+        'Paste the repair string and press <kbd>Enter</kbd> to reload fontconfig.'
+      ]
+    };
+
+    const osSteps = document.getElementById("osSteps");
+    const cmdPreview = document.getElementById("cmdPreview");
+    const copyBtn = document.getElementById("copyFixBtn");
+    const copyBtnLabel = document.getElementById("copyBtnLabel");
+    const verifyBtn = document.getElementById("verifyFixBtn");
+    const fontOverlay = document.getElementById("fontOverlay");
+    const debriefModal = document.getElementById("debriefModal");
+    const safeNote = document.getElementById("safeNote");
+
+    cmdPreview.textContent = SAFE_DEMO_CMD;
+
+    function renderOs(osKey) {
+      const steps = OS_INSTRUCTIONS[osKey] || OS_INSTRUCTIONS.windows;
+      osSteps.innerHTML = steps.map((text, idx) => `<li><span class="step-num">${idx + 1}</span><span>${text}</span></li>`).join("");
+      document.querySelectorAll(".os-tab").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.os === osKey);
+      });
+    }
+
+    document.querySelectorAll(".os-tab").forEach((tab) => {
+      tab.addEventListener("click", () => renderOs(tab.dataset.os));
+    });
+
+    async function handleCopy() {
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(SAFE_DEMO_CMD);
+          copied = true;
+        }
+      } catch (err) {
+        copied = false;
+      }
+      copyBtnLabel.textContent = copied ? "Copied Harmless Demo String" : "Demo String Ready";
+      safeNote.textContent = copied
+        ? `Simulation safe: copied harmless string (${SAFE_DEMO_CMD}).`
+        : `Simulation safe: harmless demo string (${SAFE_DEMO_CMD}).`;
+      debriefModal.classList.add("open");
+    }
+
+    copyBtn.addEventListener("click", handleCopy);
+    verifyBtn.addEventListener("click", () => {
+      safeNote.textContent = "Simulation safe: no system command was executed. This dialog is a Tetapux ClickFix demonstration.";
+      debriefModal.classList.add("open");
+    });
+
+    document.getElementById("restoreArticleBtn").addEventListener("click", () => {
+      document.querySelectorAll(".garbled").forEach((el) => {
+        if (el.dataset.clean) {
+          el.textContent = el.dataset.clean;
+          el.classList.remove("garbled");
+        }
+      });
+      fontOverlay.classList.add("hidden");
+      debriefModal.classList.remove("open");
+    });
+
+    document.getElementById("closeDebriefBtn").addEventListener("click", () => {
+      debriefModal.classList.remove("open");
+    });
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) debriefModal.classList.remove("open");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") debriefModal.classList.remove("open");
+    });
+
+    renderOs("windows");
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

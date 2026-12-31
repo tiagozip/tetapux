@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MFA &amp; Auth Defense Lab — Interactive Security Trainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --good: #059669;
+      --good-bg: #ecfdf5;
+      --good-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-border: #fecaca;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 28px 18px 64px;
+    }
+    .shell {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      min-width: 240px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+    }
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 54px;
+      height: 54px;
+    }
+    .ring-bg { fill: none; stroke: #e2e8f0; stroke-width: 5; }
+    .ring-fg {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 138.23;
+      stroke-dashoffset: 138.23;
+      transition: stroke-dashoffset 0.45s ease, stroke 0.3s ease;
+    }
+    .ring-val {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .score-meta { flex: 1; }
+    .score-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .score-tier {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .score-progress {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .nav-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+    }
+    .nav-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 10px 10px;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--surface-muted); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+    .nav-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .nav-btn.active .nav-badge { background: var(--accent); color: #fff; }
+    .nav-btn.done-good .nav-badge { background: var(--good); color: #fff; }
+    .nav-btn.done-warn .nav-badge { background: var(--warn); color: #fff; }
+    .nav-btn.done-bad .nav-badge { background: var(--bad); color: #fff; }
+    .nav-footer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .debrief-trigger {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--text);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .debrief-trigger:hover { opacity: 0.9; }
+    .reset-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: var(--surface-muted); color: var(--text); }
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+    .stage-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #1d4ed8;
+    }
+    .stage-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .stage-prompt {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+    .artifact {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+      border: 1px solid #1e293b;
+      overflow-x: auto;
+    }
+    .artifact-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #1e293b;
+      color: #94a3b8;
+      font-size: 11.5px;
+    }
+    .artifact-tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+    .artifact-warn {
+      color: #fca5a5;
+    }
+    .artifact-ok {
+      color: #6ee7b7;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .opt-btn:hover {
+      border-color: var(--accent);
+      background: #f8fbff;
+    }
+    .opt-btn.selected-good {
+      border-color: var(--good);
+      background: var(--good-bg);
+    }
+    .opt-btn.selected-warn {
+      border-color: var(--warn);
+      background: var(--warn-bg);
+    }
+    .opt-btn.selected-bad {
+      border-color: var(--bad);
+      background: var(--bad-bg);
+    }
+    .opt-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .opt-body strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .opt-body span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .feedback {
+      margin-top: 18px;
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.good { background: var(--good-bg); border-color: var(--good-border); }
+    .feedback.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+    .feedback.bad { background: var(--bad-bg); border-color: var(--bad-border); }
+    .feedback-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .feedback-title {
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .feedback.good .feedback-title { color: #065f46; }
+    .feedback.warn .feedback-title { color: #92400e; }
+    .feedback.bad .feedback-title { color: #991b1b; }
+    .feedback-pts {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .feedback p {
+      font-size: 13.5px;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+    .stage-actions {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-secondary {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      border: 1px solid var(--border);
+    }
+    .modal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1e40af;
+      margin-bottom: 10px;
+    }
+    .modal h2 {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .modal-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .summary-tile {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .summary-tile small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .summary-tile strong {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .flags-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .flags-list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 13.5px;
+      color: #1e293b;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .flag-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; }
+      .score-box { width: 100%; }
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>MFA &amp; Auth Defense Lab</h1>
+          <p>Test 5 realistic sign-in and account-hardening scenarios with live security scoring.</p>
+        </div>
+      </div>
+      <div class="score-box" aria-live="polite">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 54 54" aria-hidden="true">
+            <circle class="ring-bg" cx="27" cy="27" r="22"></circle>
+            <circle class="ring-fg" id="scoreRing" cx="27" cy="27" r="22"></circle>
+          </svg>
+          <div class="ring-val" id="scoreVal">0</div>
+        </div>
+        <div class="score-meta">
+          <div class="score-label">Security Score</div>
+          <div class="score-tier" id="scoreTier">Unassessed</div>
+          <div class="score-progress" id="scoreProgress">0 of 5 scenarios completed</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="nav-card" aria-label="Lab scenarios">
+        <div class="nav-title">Defense Scenarios</div>
+        <div class="nav-list" id="navList"></div>
+        <div class="nav-footer">
+          <button type="button" class="debrief-trigger" id="openDebriefBtn">Open Defense Debrief</button>
+          <button type="button" class="reset-btn" id="resetLabBtn">Reset Lab Progress</button>
+        </div>
+      </aside>
+
+      <section class="stage-card" id="stageCard" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefHeading">
+    <div class="modal">
+      <div class="modal-badge">Tetapux Educational Debrief</div>
+      <h2 id="debriefHeading">Authentication &amp; MFA Defense Summary</h2>
+      <p class="modal-sub">Modern account takeovers rarely rely on brute force. Attackers use adversary-in-the-middle phishing proxies, credential stuffing from old breaches, fake password checkers, and forgotten OAuth tokens.</p>
+      <div class="summary-grid">
+        <div class="summary-tile">
+          <small>Final Security Score</small>
+          <strong id="modalScore">0 / 100</strong>
+        </div>
+        <div class="summary-tile">
+          <small>Defense Readiness</small>
+          <strong id="modalTier">Unassessed</strong>
+        </div>
+      </div>
+      <ul class="flags-list">
+        <li><span class="flag-dot">1</span><span><strong>SMS and 6-digit codes can be phished:</strong> Adversary-in-the-middle proxies relay one-time codes in real time. Prefer origin-bound passkeys or FIDO2 hardware keys whenever offered.</span></li>
+        <li><span class="flag-dot">2</span><span><strong>Minor password tweaks fail against stuffing:</strong> Adding a digit or site name to a leaked password is guessed automatically. Use a password manager to generate unique random passwords per site.</span></li>
+        <li><span class="flag-dot">3</span><span><strong>Never type live passwords into leak checkers:</strong> Unknown "check if your password is leaked" widgets harvest credentials directly. Use k-anonymity services or your manager's built-in breach audit.</span></li>
+        <li><span class="flag-dot">4</span><span><strong>Protect recovery codes like master keys:</strong> Backup codes bypass MFA. Keep them in an encrypted vault or a secure printed copy, never in synced screenshots or plain email drafts.</span></li>
+        <li><span class="flag-dot">5</span><span><strong>Password changes do not always kill OAuth tokens:</strong> Periodically audit connected third-party apps and revoke stale integrations that still hold mail or file scopes.</span></li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="closeDebriefBtn">Back to Lab</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SCENARIOS = [
+      {
+        id: "mfa",
+        short: "SMS OTP vs Passkey",
+        tag: "Scenario 1 · Phishing Resistance",
+        title: "Choose your primary sign-in factor for banking",
+        prompt: "You receive an urgent alert email with a link to sign in to your corporate treasury portal. Which MFA setup best protects your account even if the link leads to a lookalike phishing proxy?",
+        artifactTitle: "Login Challenge · treasury-portal.example",
+        artifactTag: "Auth Policy",
+        artifactBody: "Origin seen by browser: https://treasury-portal-login.example\nReal service domain:    https://treasury.company.com\nStatus:                 Awaiting 2nd factor verification",
+        options: [
+          {
+            key: "A",
+            title: "SMS one-time code sent to your phone",
+            desc: "Type the 6-digit text message code into the login form.",
+            rating: "bad",
+            points: 5,
+            verdict: "High Risk — Vulnerable to SIM Swap & AitM Phishing",
+            explain: "An adversary-in-the-middle proxy forwards your typed SMS code to the real site in milliseconds, capturing your session cookie. SMS is also vulnerable to carrier SIM swaps."
+          },
+          {
+            key: "B",
+            title: "Authenticator app (TOTP 6-digit code)",
+            desc: "Enter the rotating 30-second code from your phone app.",
+            rating: "warn",
+            points: 12,
+            verdict: "Moderate Defense — Blocks SIM Swap, Still Phishable",
+            explain: "TOTP beats SMS because it stays on your device, but if you type the 6-digit code into a lookalike site, a real-time phishing proxy can still replay it."
+          },
+          {
+            key: "C",
+            title: "Passkey / FIDO2 hardware security key",
+            desc: "Tap your device biometric or USB security key to sign the challenge.",
+            rating: "good",
+            points: 20,
+            verdict: "Strong Defense — Cryptographically Origin-Bound",
+            explain: "Passkeys and FIDO2 keys bind the cryptographic signature to the exact domain. On a lookalike domain like treasury-portal-login.example, the authenticator refuses to sign."
+          }
+        ]
+      },
+      {
+        id: "reuse",
+        short: "Password Reuse",
+        tag: "Scenario 2 · Credential Stuffing",
+        title: "A hobby forum you joined in 2022 was just breached",
+        prompt: "A small music forum leaked its user table with weak hashes. How should you structure passwords across your work email, bank, and low-trust forums?",
+        artifactTitle: "Breach Telemetry · retro-synths.example",
+        artifactTag: "Leak Alert",
+        artifactBody: "Exposed record:   alex.rivera@company.com\nCracked pattern:  AutumnBlue2022!\nAutomated bots:   Testing variations on 140+ major sites...",
+        options: [
+          {
+            key: "A",
+            title: "Reuse one strong passphrase everywhere",
+            desc: "Use a long 18-character phrase so it is hard to guess.",
+            rating: "bad",
+            points: 0,
+            verdict: "Vulnerable — One Breach Exposes Every Account",
+            explain: "Length alone cannot save a reused password. Once leaked from one weakly protected forum, credential-stuffing bots immediately replay it across email, cloud, and banking portals."
+          },
+          {
+            key: "B",
+            title: "Add the site name or number at the end",
+            desc: "Use AutumnBlue2022!Bank and AutumnBlue2022!Mail.",
+            rating: "warn",
+            points: 8,
+            verdict: "Weak Pattern — Easily Predicted by Rule-Based Crackers",
+            explain: "Attackers run mutation rules that strip or append domain names, years, and punctuation. Predictable variations are often cracked within minutes."
+          },
+          {
+            key: "C",
+            title: "Generate a unique random password per site",
+            desc: "Store separate 20-character random strings in a password manager.",
+            rating: "good",
+            points: 20,
+            verdict: "Strong Defense — Contains Any Breach to One Site",
+            explain: "Unique random passwords ensure a leak on a forum never unlocks your email or bank. Password managers also refuse to autofill on lookalike phishing domains."
+          }
+        ]
+      },
+      {
+        id: "harvester",
+        short: "Fake Leak Checker",
+        tag: "Scenario 3 · Credential Harvesting",
+        title: "Pop-up offers to test if your password is on the dark web",
+        prompt: "A sponsored search result leads to 'DarkWebPassCheck.io' with a form asking for your email and current password so it can scan leaked databases instantly. What do you do?",
+        artifactTitle: "Widget · DarkWebPassCheck.io",
+        artifactTag: "Suspicious Form",
+        artifactBody: "Headline:   'Is your password stolen? Check in 3 seconds!'\nInputs:     [ Email address ]  [ Your current password ]\nNotice:     No k-anonymity protocol, unknown operator.",
+        options: [
+          {
+            key: "A",
+            title: "Type your real email and password to be sure",
+            desc: "Check immediately so you know whether to change it.",
+            rating: "bad",
+            points: 0,
+            verdict: "Compromised — You Just Handed Over Live Credentials",
+            explain: "Fake password leak checkers are direct credential harvesters. Even if your password was never breached before, the site operator now has your email and password pair."
+          },
+          {
+            key: "B",
+            title: "Test a close variation without your email",
+            desc: "Enter most of the password to stay partly anonymous.",
+            rating: "warn",
+            points: 6,
+            verdict: "Still Unsafe — Leaks Your Password Pattern",
+            explain: "Typing live password fragments into an untrusted site still exposes your password structure and habits to an unknown server."
+          },
+          {
+            key: "C",
+            title: "Close the page and use a trusted k-anonymity check",
+            desc: "Use your password manager's built-in audit or Have I Been Pwned.",
+            rating: "good",
+            points: 20,
+            verdict: "Strong Defense — Zero-Knowledge Breach Verification",
+            explain: "Reputable breach services use k-anonymity: your browser hashes the password locally and sends only the first 5 characters of the hash, never the password itself."
+          }
+        ]
+      },
+      {
+        id: "recovery",
+        short: "Recovery Codes",
+        tag: "Scenario 4 · Backup Hygiene",
+        title: "Storing your 10 single-use MFA recovery codes",
+        prompt: "You just enabled hardware-key MFA on your primary email account and received 10 emergency recovery codes. Where should those codes live?",
+        artifactTitle: "Account Security · Emergency Backup Codes",
+        artifactTag: "High Sensitivity",
+        artifactBody: "1. 8492-1044   2. 3910-8821   3. 7741-5509\n4. 6120-4493   5. 2058-9134   (5 more codes...)\nWarning: Anyone with a code can bypass your 2FA.",
+        options: [
+          {
+            key: "A",
+            title: "Email them to yourself and screenshot them",
+            desc: "Keep them handy in your inbox and cloud photo library.",
+            rating: "bad",
+            points: 4,
+            verdict: "Risky — Exposed in Cloud Backups and Same Inbox",
+            explain: "Storing recovery codes inside the very email account they protect defeats recovery if you are locked out, and synced photo libraries are a prime target for infostealers."
+          },
+          {
+            key: "B",
+            title: "Skip saving them so nobody can steal them",
+            desc: "Rely purely on your current phone and security key.",
+            rating: "warn",
+            points: 10,
+            verdict: "Fragile — Risk of Permanent Lockout",
+            explain: "If your phone or hardware key is lost or damaged, having zero recovery path or second hardware key can lock you out of your account permanently."
+          },
+          {
+            key: "C",
+            title: "Store in an encrypted vault or secure printed copy",
+            desc: "Keep offline paper backup in a safe place plus a separate encrypted manager.",
+            rating: "good",
+            points: 20,
+            verdict: "Strong Defense — Resilient and Protected",
+            explain: "Offline physical storage in a safe location or an encrypted password manager separate from the account keeps recovery codes safe from malware while preventing lockout."
+          }
+        ]
+      },
+      {
+        id: "oauth",
+        short: "OAuth App Audit",
+        tag: "Scenario 5 · Token Persistence",
+        title: "Auditing a forgotten third-party app with mail access",
+        prompt: "While checking your account's connected apps, you spot 'QuickPDF Convert Pro' connected two years ago with permission to read and send email. What is the right fix?",
+        artifactTitle: "Connected OAuth Apps · Permissions Inspector",
+        artifactTag: "Active Grant",
+        artifactBody: "App:         QuickPDF Convert Pro (unverified publisher)\nGranted:     2024-03-14 · Last token refresh: 2 hours ago\nScopes:      mail.read, mail.send, drive.readonly",
+        options: [
+          {
+            key: "A",
+            title: "Leave it alone since you do not open the app anymore",
+            desc: "If you stopped visiting the site, it cannot do anything.",
+            rating: "bad",
+            points: 0,
+            verdict: "Exposed — Background Refresh Tokens Stay Active",
+            explain: "OAuth refresh tokens keep working silently in the background without you visiting the app. If the app was sold or breached, attackers can read and send mail as you."
+          },
+          {
+            key: "B",
+            title: "Change your account password only",
+            desc: "Update your password to kick out old integrations.",
+            rating: "warn",
+            points: 8,
+            verdict: "Incomplete — Many OAuth Grants Survive Password Resets",
+            explain: "On several major identity providers, existing third-party OAuth tokens are not automatically revoked when you change your password."
+          },
+          {
+            key: "C",
+            title: "Revoke the app's OAuth access and review all grants",
+            desc: "Explicitly remove the app in security settings and check recent mail rules.",
+            rating: "good",
+            points: 20,
+            verdict: "Strong Defense — Immediately Invalidates Stale Tokens",
+            explain: "Revoking the OAuth grant invalidates both access and refresh tokens right away. Follow up by checking forwarding rules and unknown connected apps quarterly."
+          }
+        ]
+      }
+    ];
+
+    let activeIndex = 0;
+    const answers = {};
+
+    const navList = document.getElementById("navList");
+    const stageCard = document.getElementById("stageCard");
+    const scoreRing = document.getElementById("scoreRing");
+    const scoreVal = document.getElementById("scoreVal");
+    const scoreTier = document.getElementById("scoreTier");
+    const scoreProgress = document.getElementById("scoreProgress");
+    const debriefModal = document.getElementById("debriefModal");
+    const modalScore = document.getElementById("modalScore");
+    const modalTier = document.getElementById("modalTier");
+
+    function computeScore() {
+      const keys = Object.keys(answers);
+      const total = keys.reduce((sum, id) => sum + answers[id].points, 0);
+      let tier = "Unassessed";
+      let color = "#2563eb";
+      if (keys.length > 0) {
+        if (total >= 85) { tier = "Hardened"; color = "#059669"; }
+        else if (total >= 60) { tier = "Resilient"; color = "#2563eb"; }
+        else if (total >= 30) { tier = "Developing"; color = "#d97706"; }
+        else { tier = "Vulnerable"; color = "#dc2626"; }
+      }
+      return { total, count: keys.length, tier, color };
+    }
+
+    function updateScoreUI() {
+      const { total, count, tier, color } = computeScore();
+      const circumference = 138.23;
+      const offset = circumference - (total / 100) * circumference;
+      scoreRing.style.strokeDashoffset = String(offset);
+      scoreRing.style.stroke = color;
+      scoreVal.textContent = String(total);
+      scoreTier.textContent = tier;
+      scoreTier.style.color = color;
+      scoreProgress.textContent = `${count} of ${SCENARIOS.length} scenarios completed`;
+      modalScore.textContent = `${total} / 100`;
+      modalTier.textContent = tier;
+    }
+
+    function renderNav() {
+      navList.innerHTML = "";
+      SCENARIOS.forEach((sc, idx) => {
+        const ans = answers[sc.id];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-btn" + (idx === activeIndex ? " active" : "") + (ans ? ` done-${ans.rating}` : "");
+        const badgeText = ans ? (ans.rating === "good" ? "✓" : ans.rating === "warn" ? "!" : "✕") : String(idx + 1);
+        btn.innerHTML = `<span class="nav-badge">${badgeText}</span><span>${sc.short}</span>`;
+        btn.addEventListener("click", () => {
+          activeIndex = idx;
+          render();
+        });
+        navList.appendChild(btn);
+      });
+    }
+
+    function renderStage() {
+      const sc = SCENARIOS[activeIndex];
+      const selected = answers[sc.id];
+      const isLast = activeIndex === SCENARIOS.length - 1;
+      const allDone = Object.keys(answers).length === SCENARIOS.length;
+
+      stageCard.innerHTML = `
+        <div class="stage-meta">
+          <span class="pill">${sc.tag}</span>
+          <span style="font-size:12.5px;color:var(--text-muted);font-weight:600;">${activeIndex + 1} / ${SCENARIOS.length}</span>
+        </div>
+        <h2 class="stage-title">${sc.title}</h2>
+        <p class="stage-prompt">${sc.prompt}</p>
+        <div class="artifact">
+          <div class="artifact-head">
+            <span>${sc.artifactTitle}</span>
+            <span class="artifact-tag">${sc.artifactTag}</span>
+          </div>
+          <pre style="font-family:inherit;white-space:pre-wrap;margin:0;">${sc.artifactBody}</pre>
+        </div>
+        <div class="options" id="optionsWrap"></div>
+        <div class="feedback ${selected ? "show " + selected.rating : ""}" id="feedbackBox">
+          ${selected ? `
+            <div class="feedback-head">
+              <span class="feedback-title">${selected.verdict}</span>
+              <span class="feedback-pts">+${selected.points} / 20 pts</span>
+            </div>
+            <p>${selected.explain}</p>
+          ` : ""}
+        </div>
+        <div class="stage-actions">
+          <button type="button" class="btn-secondary" id="prevBtn" ${activeIndex === 0 ? "disabled" : ""}>Previous</button>
+          <button type="button" class="btn-primary" id="nextBtn">${isLast ? (allDone ? "View Defense Debrief" : "Open Debrief Summary") : "Next Scenario"}</button>
+        </div>
+      `;
+
+      const optionsWrap = document.getElementById("optionsWrap");
+      sc.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isPicked = selected && selected.key === opt.key;
+        btn.className = "opt-btn" + (isPicked ? ` selected-${opt.rating}` : "");
+        btn.innerHTML = `
+          <span class="opt-key">${opt.key}</span>
+          <span class="opt-body">
+            <strong>${opt.title}</strong>
+            <span>${opt.desc}</span>
+          </span>
+        `;
+        btn.addEventListener("click", () => {
+          answers[sc.id] = opt;
+          render();
+        });
+        optionsWrap.appendChild(btn);
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        if (activeIndex > 0) {
+          activeIndex -= 1;
+          render();
+        }
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        if (!isLast) {
+          activeIndex += 1;
+          render();
+        } else {
+          openDebrief();
+        }
+      });
+    }
+
+    function openDebrief() {
+      updateScoreUI();
+      debriefModal.classList.add("open");
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    function render() {
+      updateScoreUI();
+      renderNav();
+      renderStage();
+    }
+
+    document.getElementById("openDebriefBtn").addEventListener("click", openDebrief);
+    document.getElementById("closeDebriefBtn").addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDebrief();
+    });
+    document.getElementById("resetLabBtn").addEventListener("click", () => {
+      Object.keys(answers).forEach((k) => delete answers[k]);
+      activeIndex = 0;
+      render();
+    });
+
+    render();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
