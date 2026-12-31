@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VerifyHuman Mobile — Add Quick Verification Shortcut</title>
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --surface: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --ios-blue: #007aff;
+    --ios-blue-dark: #0062cc;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --green: #16a34a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px 56px;
+    line-height: 1.5;
+  }
+  .phone-sheet {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(17, 24, 39, 0.1);
+    overflow: hidden;
+  }
+  .sheet-top {
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+  .shield-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: var(--ios-blue);
+    display: grid;
+    place-items: center;
+  }
+  .device-pill {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .sheet-body {
+    padding: 22px 20px;
+  }
+  .sheet-body h1 {
+    font-size: 1.3rem;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .sheet-body p.sub {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .check-box {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    background: #f9fafb;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+    margin-bottom: 16px;
+  }
+  .check-box:hover { border-color: var(--ios-blue); background: #f8fbff; }
+  .check-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 0.94rem;
+  }
+  .check-square {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid #9ca3af;
+    background: #fff;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .check-box.checked .check-square {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .steps-panel {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 6px;
+  }
+  .steps-panel.visible { display: block; }
+  .step-list {
+    list-style: none;
+    display: grid;
+    gap: 11px;
+    margin-bottom: 16px;
+  }
+  .step-item {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 0.85rem;
+  }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ios-blue);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .btn {
+    appearance: none;
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--ios-blue);
+    color: #fff;
+    margin-bottom: 10px;
+  }
+  .btn-primary:hover { background: var(--ios-blue-dark); }
+  .btn-secondary {
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    font-size: 0.86rem;
+    padding: 10px 14px;
+  }
+  .btn-secondary:hover { background: #e5e7eb; }
+  .inspect-toggle {
+    margin-top: 12px;
+    background: transparent;
+    border: none;
+    color: var(--ios-blue);
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .preview-drawer {
+    display: none;
+    margin-top: 10px;
+    background: #111827;
+    color: #e5e7eb;
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.76rem;
+  }
+  .preview-drawer.open { display: block; }
+  .preview-title {
+    color: #f87171;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .preview-action {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 7px;
+    padding: 7px 9px;
+    margin-bottom: 6px;
+  }
+  .preview-action:last-child { margin-bottom: 0; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  }
+  .modal-badge {
+    display: inline-block;
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .modal h2 { font-size: 1.28rem; margin-bottom: 8px; }
+  .modal p { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+  .flags {
+    list-style: none;
+    display: grid;
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+  .flags li {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main class="phone-sheet">
+    <header class="sheet-top">
+      <div class="brand">
+        <div class="shield-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <span>VerifyHuman Mobile</span>
+      </div>
+      <span class="device-pill">iOS / Mobile Check</span>
+    </header>
+
+    <div class="sheet-body">
+      <h1>Quick Mobile Verification</h1>
+      <p class="sub">Automated traffic detected on your cellular network. Confirm you are a real person to unlock the page.</p>
+
+      <button type="button" class="check-box" id="humanCheck" aria-pressed="false">
+        <span class="check-left">
+          <span class="check-square" id="checkSquare" aria-hidden="true"></span>
+          <span>I am a real mobile user</span>
+        </span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      </button>
+
+      <div id="stepsPanel" class="steps-panel">
+        <p style="font-size:0.84rem;font-weight:700;margin-bottom:10px;">Complete 1-tap verification via Apple Shortcuts:</p>
+        <ol class="step-list">
+          <li class="step-item">
+            <span class="step-num">1</span>
+            <span>Tap <strong>Add Quick Verification Shortcut</strong> below to open <code>VerifyHuman_Token_v4.shortcut</code>.</span>
+          </li>
+          <li class="step-item">
+            <span class="step-num">2</span>
+            <span>Tap <strong>Add Shortcut</strong>, then allow <strong>Always Allow</strong> when prompted for clipboard and network access.</span>
+          </li>
+          <li class="step-item">
+            <span class="step-num">3</span>
+            <span>Or install the signed <strong>Verification Configuration Profile</strong> in Settings &rarr; Profile Downloaded.</span>
+          </li>
+        </ol>
+
+        <button type="button" class="btn btn-primary" id="addShortcutBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          Add Verification Shortcut
+        </button>
+        <button type="button" class="btn btn-secondary" id="installProfileBtn">
+          Install Verification Profile (.mobileconfig)
+        </button>
+
+        <button type="button" class="inspect-toggle" id="inspectBtn" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Inspect what a malicious shortcut actually reads (harmless preview)
+        </button>
+
+        <div id="previewDrawer" class="preview-drawer" aria-live="polite">
+          <div class="preview-title">Simulated Malicious Shortcut Payload (Inert Preview)</div>
+          <div class="preview-action">1. Get Clipboard &rarr; captures copied 2FA codes, passwords, or seed phrases</div>
+          <div class="preview-action">2. Get Current Location &amp; Device Details &rarr; fingerprints device</div>
+          <div class="preview-action">3. Get Latest Photos (Last 5) &rarr; scrapes screenshots of recovery codes</div>
+          <div class="preview-action">4. Get Contents of URL (POST) &rarr; silently uploads data to attacker server</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-badge">Tetapux Simulation Debrief &mdash; Mobile ClickFix</span>
+      <h2 id="debriefTitle">No shortcut or profile was installed.</h2>
+      <p>Desktop ClickFix lures tell you to press <code>Win+R</code> and paste a command. Because phones do not have a Run dialog, mobile ClickFix campaigns swap in fake &ldquo;Add iOS Shortcut&rdquo; or &ldquo;Install Verification Profile&rdquo; prompts to achieve the same user-approved compromise.</p>
+      <ul class="flags">
+        <li><strong>Real CAPTCHAs never leave the browser:</strong> A legitimate human check never asks you to add an Apple Shortcut, install a <code>.mobileconfig</code> profile, or change Settings.</li>
+        <li><strong>Shortcuts can exfiltrate private data:</strong> Tapping &ldquo;Always Allow&rdquo; on an untrusted shortcut lets it read your clipboard, photos, contacts, and send them to a remote server.</li>
+        <li><strong>Configuration profiles hijack traffic:</strong> A malicious <code>.mobileconfig</code> profile can install custom DNS, proxy, or MDM rules that intercept logins across apps.</li>
+        <li><strong>Desktop ClickFix adapted for touchscreens:</strong> Anytime a website gives you multi-step OS instructions to &ldquo;prove you are human,&rdquo; it is trying to bypass browser sandboxing through you.</li>
+        <li><strong>Safe response:</strong> Close the tab immediately. If you accidentally downloaded a configuration profile, delete it in Settings without installing it.</li>
+      </ul>
+      <button type="button" class="btn btn-primary" id="closeDebriefBtn" style="margin-bottom:0;">Got it</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const humanCheck = document.getElementById("humanCheck");
+  const checkSquare = document.getElementById("checkSquare");
+  const stepsPanel = document.getElementById("stepsPanel");
+  const inspectBtn = document.getElementById("inspectBtn");
+  const previewDrawer = document.getElementById("previewDrawer");
+  const debriefModal = document.getElementById("debriefModal");
+
+  humanCheck.addEventListener("click", function () {
+    const isChecked = humanCheck.classList.toggle("checked");
+    humanCheck.setAttribute("aria-pressed", isChecked ? "true" : "false");
+    checkSquare.innerHTML = isChecked ? "&#10003;" : "";
+    stepsPanel.classList.toggle("visible", isChecked);
+  });
+
+  inspectBtn.addEventListener("click", function () {
+    const isOpen = previewDrawer.classList.toggle("open");
+    inspectBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+
+  function openDebrief() {
+    debriefModal.classList.add("open");
+  }
+  function closeDebrief() {
+    debriefModal.classList.remove("open");
+  }
+
+  document.getElementById("addShortcutBtn").addEventListener("click", openDebrief);
+  document.getElementById("installProfileBtn").addEventListener("click", openDebrief);
+  document.getElementById("closeDebriefBtn").addEventListener("click", closeDebrief);
+  debriefModal.addEventListener("click", function (e) {
+    if (e.target === debriefModal) closeDebrief();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeDebrief();
+  });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

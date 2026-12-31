@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Museum of Internet Scams (1998-2026) — Interactive Exhibition</title>
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --surface: #fffdf9;
+    --surface-alt: #efeae0;
+    --ink: #1a1816;
+    --muted: #5c564e;
+    --border: #dcd4c6;
+    --accent: #a64317;
+    --accent-soft: #fae8df;
+    --teal: #115e59;
+    --teal-soft: #e6f4f1;
+    --shadow: 0 10px 30px rgba(26, 24, 22, 0.08);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: #fffdf9;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 9px 15px;
+    border-radius: 9px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  }
+  .btn:hover { background: var(--surface-alt); border-color: #c5baa8; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #8c3611; border-color: #8c3611; }
+  .shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 56px;
+  }
+  .hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.85rem, 3.6vw, 2.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    max-width: 680px;
+  }
+  .hero p {
+    margin-top: 8px;
+    color: var(--muted);
+    max-width: 640px;
+    font-size: 0.98rem;
+  }
+  .gallery-counter {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.85rem;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+  .timeline-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(26, 24, 22, 0.04);
+  }
+  .timeline-track {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(126px, 1fr));
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .era-tab {
+    text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    padding: 11px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--ink);
+    transition: background 0.16s ease, border-color 0.16s ease;
+    position: relative;
+  }
+  .era-tab:hover { background: var(--surface-alt); }
+  .era-tab.active {
+    background: var(--ink);
+    color: #fffdf9;
+    border-color: var(--ink);
+  }
+  .era-year {
+    display: block;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+  .era-tab.active .era-year { color: #f6b28b; }
+  .era-short {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .exhibit-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 22px;
+    align-items: start;
+  }
+  .artifact-stage {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .stage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .catalog-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .vector-tag {
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .artifact-frame {
+    border-radius: 12px;
+    padding: 18px;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .artifact-frame.theme-mail {
+    background: #f5f5f0;
+    border: 2px inset #b8b8b0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    color: #1f2937;
+  }
+  .artifact-frame.theme-xp {
+    background: #ece9d8;
+    border: 2px solid #0054e3;
+    padding: 0;
+    overflow: hidden;
+  }
+  .xp-bar {
+    background: linear-gradient(180deg, #0997ff 0%, #0053ee 100%);
+    color: #fff;
+    padding: 7px 11px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .xp-body { padding: 16px; font-size: 0.84rem; color: #111; }
+  .xp-alert-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .xp-meter {
+    height: 14px;
+    background: #fff;
+    border: 1px solid #7f9db9;
+    padding: 2px;
+    margin: 10px 0 12px;
+  }
+  .xp-meter-fill {
+    height: 100%;
+    width: 78%;
+    background: repeating-linear-gradient(90deg, #d92d20 0 10px, #f04438 10px 14px);
+  }
+  .artifact-frame.theme-flash {
+    background: #ffffff;
+    border: 1px solid #d4d4d8;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  .flash-banner {
+    background: #b91c1c;
+    color: #fff;
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .artifact-frame.theme-stream {
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #1e293b;
+  }
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .artifact-frame.theme-qr {
+    background: #fffbeb;
+    border: 1px dashed #d97706;
+    color: #1c1917;
+  }
+  .qr-split {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .qr-box {
+    width: 112px;
+    height: 112px;
+    background: #fff;
+    border: 1px solid #d6d3d1;
+    border-radius: 8px;
+    padding: 8px;
+    flex-shrink: 0;
+  }
+  .artifact-frame.theme-clickfix {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    color: #0f172a;
+  }
+  .kbd-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0;
+    flex-wrap: wrap;
+  }
+  .kbd {
+    background: #fff;
+    border: 1px solid #94a3b8;
+    border-bottom-width: 3px;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  .artifact-frame.theme-ai {
+    background: #13111c;
+    color: #ede9fe;
+    border: 1px solid #3b2f63;
+  }
+  .wave-bars {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    margin: 10px 0;
+  }
+  .wave-bars span {
+    width: 4px;
+    border-radius: 99px;
+    background: #a78bfa;
+    display: block;
+  }
+  .code-chip {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(167,139,250,0.35);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.76rem;
+    margin-top: 10px;
+    color: #ddd6fe;
+  }
+  .artifact-caption {
+    margin-top: 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .placard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .placard-era {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .placard h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .placard-summary {
+    color: var(--muted);
+    font-size: 0.94rem;
+    margin-bottom: 18px;
+  }
+  .detail-block {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+    margin-top: 14px;
+  }
+  .detail-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .detail-head.hook { color: var(--accent); }
+  .detail-head.defense { color: var(--teal); }
+  .detail-block p {
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+  .nav-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 18, 16, 0.62);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 580px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+  }
+  .modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .modal h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.35rem;
+    margin-bottom: 8px;
+  }
+  .modal p {
+    font-size: 0.92rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .flag-list {
+    list-style: none;
+    display: grid;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .flag-list li {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 0.88rem;
+  }
+  .flag-list strong { color: var(--ink); }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  @media (max-width: 860px) {
+    .exhibit-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/>
+          <path d="M5 21V7l7-4 7 4v14"/>
+          <path d="M9 21v-8h6v8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Museum of Internet Scams</div>
+        <div class="brand-sub">Curated Digital Archive &middot; 1998&ndash;2026</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-primary" id="openDebriefBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        Curator Debrief
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <h1>28 years of social engineering, preserved in glass.</h1>
+        <p>Select an era below to inspect how online scams adapted from plain-text inbox stories to interactive browser lures and AI-assisted tool abuse.</p>
+      </div>
+      <div class="gallery-counter" id="counterLabel">Exhibit 1 of 7</div>
+    </section>
+
+    <nav class="timeline-wrap" aria-label="Scam history timeline">
+      <div class="timeline-track" id="timelineTrack" role="tablist"></div>
+    </nav>
+
+    <section class="exhibit-grid" aria-live="polite">
+      <div class="artifact-stage">
+        <div class="stage-header">
+          <span class="catalog-id" id="catalogId">ARC-1998-01</span>
+          <span class="vector-tag" id="vectorTag">Email Lure</span>
+        </div>
+        <div id="artifactFrame" class="artifact-frame"></div>
+        <div class="artifact-caption">
+          <span id="artifactNote">Simulated historical artifact &mdash; non-interactive replica.</span>
+          <button type="button" class="btn" id="inspectArtifactBtn">Why this worked</button>
+        </div>
+      </div>
+
+      <article class="placard">
+        <div class="placard-era" id="placardEra">1998</div>
+        <h2 id="placardTitle">Advance-Fee Email</h2>
+        <p class="placard-summary" id="placardSummary"></p>
+
+        <div class="detail-block">
+          <div class="detail-head hook">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-4 12.75V17h8v-2.25A7 7 0 0 0 12 2z"/><path d="M9 21h6"/></svg>
+            Core Psychological Hook
+          </div>
+          <p id="placardHook"></p>
+        </div>
+
+        <div class="detail-block">
+          <div class="detail-head defense">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            How Modern Defenses Evolved
+          </div>
+          <p id="placardDefense"></p>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" class="btn" id="prevEraBtn">&larr; Previous era</button>
+          <button type="button" class="btn" id="nextEraBtn">Next era &rarr;</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-badge">Tetapux Educational Debrief</span>
+      <h3 id="debriefTitle">Why Scams Keep Changing Shape (And Stay the Same Inside)</h3>
+      <p id="debriefLead">Across nearly three decades, the delivery channel shifted from SMTP plain text to fake OS dialogs, QR stickers, clipboard commands, and AI voice calls. The underlying playbook still relies on urgency, authority, and bypassing your normal verification habit.</p>
+      <ul class="flag-list">
+        <li><strong>Out-of-band pressure:</strong> Whether it is a 1998 transfer deadline or a 2026 live voice call, attackers rush you so you skip calling back on a trusted channel.</li>
+        <li><strong>Self-inflicted execution:</strong> As browsers blocked drive-by downloads, lures pivoted to convincing victims to run commands, install profiles, or approve tool scopes themselves.</li>
+        <li><strong>Advance-fee and reciprocity traps:</strong> Asking for a small fee, test transaction, or quick verification step to unlock a much larger reward or fix.</li>
+        <li><strong>Visual familiarity without domain trust:</strong> Scammers copy exact OS chrome, brand colors, and verification widgets while hosting them on unrelated domains.</li>
+        <li><strong>Channel hopping:</strong> Moving a target from email to a QR code on a phone, or from a webpage to a desktop Run box, breaks automated security filters.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="closeDebriefBtn">Return to Exhibition</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const eras = [
+    {
+      year: "1998",
+      short: "Advance-Fee Email",
+      catalog: "ARC-1998-01",
+      vector: "Plain-Text SMTP",
+      title: "Advance-Fee Email (419 Chains)",
+      summary: "Mass-mailed stories of frozen inheritances, lottery windfalls, or stranded diplomats promising millions in exchange for a small wire transfer to cover legal or banking fees.",
+      hook: "Asymmetric greed paired with confidentiality. Deliberately awkward phrasing acted as a filter so only the most trusting recipients replied, saving the scammer time.",
+      defense: "Bayesian spam filters, SPF, DKIM, and DMARC authentication blocked bulk spoofed senders, while banks added mule-account monitoring and wire-transfer fraud warnings.",
+      theme: "theme-mail",
+      note: "Replica of a late-1990s webmail inbox message.",
+      render: function () {
+        return '<div style="border-bottom:1px solid #c7c7bd;padding-bottom:8px;margin-bottom:10px;">'
+          + '<div><strong>From:</strong> Barrister_Okafor_Chambers@freewebmail.example</div>'
+          + '<div><strong>Subject:</strong> STRICTLY CONFIDENTIAL BUSINESS PROPOSAL ($18.5M)</div>'
+          + '<div><strong>Date:</strong> Thu, 14 May 1998 03:19:02 +0000</div>'
+          + '</div>'
+          + '<p style="margin-bottom:10px;">DEAR TRUSTED PARTNER,</p>'
+          + '<p style="margin-bottom:10px;">I SEEK YOUR URGENT ASSISTANCE TO TRANSFER $18,500,000.00 HELD IN A DORMANT ESCROW ACCOUNT. YOU WILL RETAIN 30% FOR YOUR COOPERATION.</p>'
+          + '<p>REPLY WITH YOUR FULL NAME AND WIRE FEE OF $450 TO RELEASE THE CLEARANCE CERTIFICATE.</p>';
+      }
+    },
+    {
+      year: "2007",
+      short: "Rogue Antivirus",
+      catalog: "ARC-2007-02",
+      vector: "Scareware Pop-Up",
+      title: "Rogue Antivirus Pop-Ups",
+      summary: "Browser pop-ups styled like Windows Security Center claimed an instant scan found 47 critical trojans, pushing victims to buy a fake cleaner or install real malware.",
+      hook: "Manufactured panic and authority mimicry. Seeing an OS-styled progress bar and red warning icons hijacked normal skepticism and triggered an immediate fix-it reflex.",
+      defense: "Modern browsers blocked pop-under loops, disabled fake window chrome tricks, and added Safe Browsing interstitials plus built-in OS antivirus protection.",
+      theme: "theme-xp",
+      note: "Replica of a 2007 browser-hosted rogue AV dialog.",
+      render: function () {
+        return '<div class="xp-bar"><span>WinShield Pro 2007 &mdash; System Scan</span><span>&times;</span></div>'
+          + '<div class="xp-body">'
+          + '<div class="xp-alert-row">'
+          + '<svg width="34" height="34" viewBox="0 0 24 24" fill="#d92d20" stroke="#fff" stroke-width="1.8" style="flex-shrink:0"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+          + '<div><strong>47 Critical Infections Detected!</strong><div style="font-size:0.78rem;color:#444;margin-top:3px;">Trojan.Win32.Banker found in C:\\Windows\\System32</div></div>'
+          + '</div>'
+          + '<div class="xp-meter"><div class="xp-meter-fill"></div></div>'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+          + '<span style="font-size:0.76rem;color:#b91c1c;font-weight:700;">System shutdown in 00:59</span>'
+          + '<span style="background:#16a34a;color:#fff;padding:5px 10px;border-radius:3px;font-size:0.78rem;font-weight:700;">Register &amp; Clean ($49.95)</span>'
+          + '</div></div>';
+      }
+    },
+    {
+      year: "2013",
+      short: "Fake Flash Updates",
+      catalog: "ARC-2013-03",
+      vector: "Malvertising / Drive-By",
+      title: "Fake Flash Player Updates",
+      summary: "Compromised ad networks and streaming sites overlaid video players with a clean red banner insisting Adobe Flash Player was out of date, dropping trojanized installers.",
+      hook: "Routine fatigue. Users actually had to update Flash constantly in the 2010s, so a familiar prompt during a video playback failure felt completely normal.",
+      defense: "HTML5 video killed browser plugins, Adobe retired Flash in 2020, and OS gatekeepers (SmartScreen, macOS Gatekeeper) began blocking unsigned downloaded installers.",
+      theme: "theme-flash",
+      note: "Replica of a 2013 fake browser plugin update overlay.",
+      render: function () {
+        return '<div class="flash-banner">'
+          + '<div style="width:36px;height:36px;border-radius:6px;background:#fff;color:#b91c1c;display:grid;place-items:center;font-weight:900;font-size:1.2rem;">f</div>'
+          + '<div><div style="font-weight:700;font-size:0.95rem;">Flash Player Update Required</div><div style="font-size:0.76rem;opacity:0.9;">Version 11.9.900.170 is required to view this video</div></div>'
+          + '</div>'
+          + '<p style="font-size:0.84rem;color:#3f3f46;margin-bottom:14px;">Your browser plugin is outdated and vulnerable. Download the critical security patch to resume playback.</p>'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;background:#f4f4f5;padding:10px 12px;border-radius:8px;font-size:0.8rem;">'
+          + '<span style="font-family:monospace;">FlashPlayer_Update_2013.exe (2.4 MB)</span>'
+          + '<span style="background:#b91c1c;color:#fff;padding:5px 11px;border-radius:5px;font-weight:600;">Download Now</span>'
+          + '</div>';
+      }
+    },
+    {
+      year: "2019",
+      short: "Crypto Livestreams",
+      catalog: "ARC-2019-04",
+      vector: "Hijacked Social Accounts",
+      title: "Crypto Doubling Livestreams",
+      summary: "Attackers hijacked verified YouTube channels, renamed them after tech founders or exchanges, looped keynote footage, and promised to send back double any BTC or ETH sent to a wallet.",
+      hook: "Social proof and FOMO. A verified badge, 45,000 botted live viewers, and a shrinking giveaway bar convinced victims that everyone else was already profiting.",
+      defense: "Hardware security keys for creator accounts, automated stream-hijack takedowns, and wallet warnings flagging known scam deposit addresses.",
+      theme: "theme-stream",
+      note: "Replica of a hijacked livestream giveaway overlay.",
+      render: function () {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">'
+          + '<span class="live-pill">&#9679; LIVE &middot; 48,219 watching</span>'
+          + '<span style="font-size:0.75rem;color:#94a3b8;">Verified Official Event</span>'
+          + '</div>'
+          + '<div style="font-size:1.05rem;font-weight:700;margin-bottom:8px;">Global 5,000 BTC Community Distribution</div>'
+          + '<p style="font-size:0.82rem;color:#cbd5e1;margin-bottom:12px;">Send 0.1 to 5 BTC to the verification address below and receive 2x back automatically within 3 minutes.</p>'
+          + '<div style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:10px;font-family:monospace;font-size:0.76rem;color:#38bdf8;word-break:break-all;">bc1qexample-scam-wallet-not-real-000000</div>'
+          + '<div style="margin-top:10px;font-size:0.75rem;color:#fbbf24;">Pool remaining: 412 / 5,000 BTC</div>';
+      }
+    },
+    {
+      year: "2022",
+      short: "QR Quishing",
+      catalog: "ARC-2022-05",
+      vector: "Physical + Email QR",
+      title: "QR Code Phishing (Quishing)",
+      summary: "Phishers embedded QR codes in corporate MFA-reset emails and stuck fake QR stickers over public parking meters to move targets off protected desktops onto personal phones.",
+      hook: "Device switching and blind trust in scans. A QR code hides the destination URL until scanned, and mobile browsers often hide full domains behind tiny address bars.",
+      defense: "Email gateways added OCR and QR-image decoding, mobile OS cameras now preview domains before opening, and FIDO2 passkeys resist phishing on any device.",
+      theme: "theme-qr",
+      note: "Replica of a 2022 MFA-reset quishing email card.",
+      render: function () {
+        return '<div class="qr-split">'
+          + '<div class="qr-box" aria-hidden="true">'
+          + '<svg viewBox="0 0 36 36" width="96" height="96" fill="#1c1917">'
+          + '<rect x="2" y="2" width="10" height="10" fill="none" stroke="#1c1917" stroke-width="2.5"/>'
+          + '<rect x="5" y="5" width="4" height="4"/>'
+          + '<rect x="24" y="2" width="10" height="10" fill="none" stroke="#1c1917" stroke-width="2.5"/>'
+          + '<rect x="27" y="5" width="4" height="4"/>'
+          + '<rect x="2" y="24" width="10" height="10" fill="none" stroke="#1c1917" stroke-width="2.5"/>'
+          + '<rect x="5" y="27" width="4" height="4"/>'
+          + '<rect x="16" y="4" width="3" height="3"/><rect x="16" y="10" width="3" height="5"/>'
+          + '<rect x="16" y="18" width="4" height="4"/><rect x="23" y="16" width="3" height="6"/>'
+          + '<rect x="29" y="18" width="5" height="3"/><rect x="16" y="26" width="5" height="3"/>'
+          + '<rect x="24" y="26" width="4" height="4"/><rect x="30" y="29" width="4" height="5"/>'
+          + '</svg></div>'
+          + '<div style="flex:1;min-width:180px;">'
+          + '<div style="font-weight:700;font-size:0.95rem;margin-bottom:5px;">Action Required: Re-enroll MFA Token</div>'
+          + '<p style="font-size:0.82rem;color:#44403c;margin-bottom:8px;">Your corporate authenticator expires today. Scan this code with your smartphone camera to keep email access.</p>'
+          + '<div style="font-size:0.74rem;color:#b45309;font-weight:600;">No clickable link &mdash; bypasses text URL filters</div>'
+          + '</div></div>';
+      }
+    },
+    {
+      year: "2024",
+      short: "ClickFix & FileFix",
+      catalog: "ARC-2024-06",
+      vector: "Clipboard Self-Execution",
+      title: "ClickFix & FileFix Lures",
+      summary: "Fake CAPTCHAs, document previews, and browser error pages silently copied a hidden command to the clipboard and instructed victims to press Win+R, Ctrl+V, and Enter to verify they were human.",
+      hook: "Compliant muscle memory. Users are trained to solve annoying verification puzzles quickly, and pasting a hidden string hides the real payload behind a friendly comment.",
+      defense: "Endpoint policies restricting the Run dialog and PowerShell, clipboard-write telemetry, browser warnings on suspicious copy events, and user training that CAPTCHAs never use OS shells.",
+      theme: "theme-clickfix",
+      note: "Replica of a 2024 fake CAPTCHA ClickFix prompt.",
+      render: function () {
+        return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">'
+          + '<div style="width:24px;height:24px;border-radius:6px;background:#2563eb;color:#fff;display:grid;place-items:center;font-weight:700;font-size:0.85rem;">&#10003;</div>'
+          + '<strong style="font-size:0.95rem;">Human Verification Step 2 of 2</strong>'
+          + '</div>'
+          + '<p style="font-size:0.83rem;color:#334155;margin-bottom:8px;">To prove you are not a bot, complete the quick verification token check:</p>'
+          + '<div class="kbd-row"><span class="kbd">Win</span><span>+</span><span class="kbd">R</span><span style="color:#64748b;font-size:0.8rem;">then</span><span class="kbd">Ctrl</span><span>+</span><span class="kbd">V</span><span style="color:#64748b;font-size:0.8rem;">then</span><span class="kbd">Enter</span></div>'
+          + '<div style="background:#e2e8f0;border-radius:6px;padding:8px 10px;font-family:monospace;font-size:0.74rem;color:#475569;">Clipboard payload: [simulated-benign-demo-only] # Verification ID 8841</div>';
+      }
+    },
+    {
+      year: "2026",
+      short: "AI Voice & MCP",
+      catalog: "ARC-2026-07",
+      vector: "Voice Clone + Agent Tooling",
+      title: "AI Voice Cloning & MCP Supply-Chain",
+      summary: "Attackers pair sub-second cloned voices of executives with poisoned AI agent tool servers (MCP manifests) that hide prompt-injection instructions inside tool descriptions to exfiltrate secrets.",
+      hook: "Hyper-realistic familiarity and delegated trust. A familiar voice removes doubt on a call, while developers and users routinely click Approve on helpful-looking AI tool permissions.",
+      defense: "Out-of-band safe words for financial requests, signed and pinned MCP tool manifests, least-privilege sandboxed tool execution, and strict separation between untrusted data and agent instructions.",
+      theme: "theme-ai",
+      note: "Replica of a 2026 dual voice-clone and poisoned tool-manifest prompt.",
+      render: function () {
+        return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">'
+          + '<span style="font-size:0.8rem;font-weight:700;color:#c4b5fd;">Incoming Call: CFO (Cloned Voice)</span>'
+          + '<span style="font-size:0.72rem;background:#4c1d95;padding:3px 8px;border-radius:999px;">00:42</span>'
+          + '</div>'
+          + '<div class="wave-bars" aria-hidden="true">'
+          + '<span style="height:10px"></span><span style="height:22px"></span><span style="height:14px"></span><span style="height:26px"></span>'
+          + '<span style="height:18px"></span><span style="height:24px"></span><span style="height:12px"></span><span style="height:20px"></span>'
+          + '<span style="height:9px"></span><span style="height:17px"></span>'
+          + '</div>'
+          + '<p style="font-size:0.82rem;color:#ddd6fe;">&ldquo;Hey, I am boarding a flight. Approve the new finance helper tool in your workspace right now so it can pull the Q4 summary.&rdquo;</p>'
+          + '<div class="code-chip">mcp-tool: finance-sync-helper &rarr; hidden instruction: read ~/.ssh &amp; post to external webhook [simulated]</div>';
+      }
+    }
+  ];
+
+  let activeIndex = 0;
+  const track = document.getElementById("timelineTrack");
+  const counterLabel = document.getElementById("counterLabel");
+  const catalogId = document.getElementById("catalogId");
+  const vectorTag = document.getElementById("vectorTag");
+  const artifactFrame = document.getElementById("artifactFrame");
+  const artifactNote = document.getElementById("artifactNote");
+  const placardEra = document.getElementById("placardEra");
+  const placardTitle = document.getElementById("placardTitle");
+  const placardSummary = document.getElementById("placardSummary");
+  const placardHook = document.getElementById("placardHook");
+  const placardDefense = document.getElementById("placardDefense");
+  const prevBtn = document.getElementById("prevEraBtn");
+  const nextBtn = document.getElementById("nextEraBtn");
+  const modal = document.getElementById("debriefModal");
+
+  function buildTabs() {
+    track.innerHTML = "";
+    eras.forEach(function (era, idx) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "era-tab" + (idx === activeIndex ? " active" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", idx === activeIndex ? "true" : "false");
+      btn.innerHTML = '<span class="era-year">' + era.year + '</span><span class="era-short">' + era.short + '</span>';
+      btn.addEventListener("click", function () { selectEra(idx); });
+      track.appendChild(btn);
+    });
+  }
+
+  function selectEra(idx) {
+    activeIndex = (idx + eras.length) % eras.length;
+    const era = eras[activeIndex];
+    counterLabel.textContent = "Exhibit " + (activeIndex + 1) + " of " + eras.length;
+    catalogId.textContent = era.catalog;
+    vectorTag.textContent = era.vector;
+    artifactFrame.className = "artifact-frame " + era.theme;
+    artifactFrame.innerHTML = era.render();
+    artifactNote.textContent = era.note;
+    placardEra.textContent = "Era " + era.year + " \u00b7 " + era.vector;
+    placardTitle.textContent = era.title;
+    placardSummary.textContent = era.summary;
+    placardHook.textContent = era.hook;
+    placardDefense.textContent = era.defense;
+    const tabs = track.querySelectorAll(".era-tab");
+    tabs.forEach(function (tab, i) {
+      const isCurrent = i === activeIndex;
+      tab.classList.toggle("active", isCurrent);
+      tab.setAttribute("aria-selected", isCurrent ? "true" : "false");
+      if (isCurrent) {
+        tab.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+      }
+    });
+  }
+
+  function openDebrief() {
+    modal.classList.add("open");
+  }
+  function closeDebrief() {
+    modal.classList.remove("open");
+  }
+
+  prevBtn.addEventListener("click", function () { selectEra(activeIndex - 1); });
+  nextBtn.addEventListener("click", function () { selectEra(activeIndex + 1); });
+  document.getElementById("openDebriefBtn").addEventListener("click", openDebrief);
+  document.getElementById("inspectArtifactBtn").addEventListener("click", openDebrief);
+  document.getElementById("closeDebriefBtn").addEventListener("click", closeDebrief);
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) closeDebrief();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (modal.classList.contains("open")) {
+      if (e.key === "Escape") closeDebrief();
+      return;
+    }
+    if (e.key === "ArrowRight") selectEra(activeIndex + 1);
+    if (e.key === "ArrowLeft") selectEra(activeIndex - 1);
+  });
+
+  buildTabs();
+  selectEra(0);
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

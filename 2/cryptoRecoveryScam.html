@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChainTrace Asset Recovery — Free Lost-Funds Blockchain Scan</title>
+<style>
+  :root {
+    --bg: #080e1a;
+    --surface: #11192b;
+    --surface-2: #17233a;
+    --ink: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #24334d;
+    --emerald: #10b981;
+    --emerald-dark: #059669;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  .topbar {
+    border-bottom: 1px solid var(--border);
+    background: rgba(17, 25, 43, 0.9);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #10b981, #0284c7);
+    display: grid;
+    place-items: center;
+    color: #fff;
+  }
+  .trust-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .trust-chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .ticker {
+    background: #0d1526;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 20px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .ticker strong { color: var(--emerald); }
+  .shell {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 32px 18px 60px;
+  }
+  .hero {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 28px;
+  }
+  .hero h1 {
+    font-size: clamp(1.75rem, 3.5vw, 2.45rem);
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 0.98rem;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    margin-bottom: 20px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .input, .select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.92rem;
+    width: 100%;
+  }
+  .input:focus, .select:focus {
+    outline: 2px solid rgba(56, 189, 248, 0.45);
+    border-color: var(--cyan);
+  }
+  .btn {
+    appearance: none;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--emerald);
+    color: #042016;
+  }
+  .btn-primary:hover { background: #34d399; }
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: #1e2d4a; }
+  .sample-row {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .sample-btn {
+    background: transparent;
+    border: 1px dashed var(--border);
+    color: var(--cyan);
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.76rem;
+    cursor: pointer;
+  }
+  .sample-btn:hover { background: rgba(56, 189, 248, 0.1); }
+  .scan-box {
+    display: none;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  .scan-box.visible { display: block; }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--emerald));
+    transition: width 0.35s ease;
+  }
+  .log-console {
+    background: #050912;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    color: #93c5fd;
+    min-height: 104px;
+    display: grid;
+    gap: 5px;
+  }
+  .result-card {
+    display: none;
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), rgba(17, 25, 43, 0.96));
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+  .result-card.visible { display: block; }
+  .result-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .found-amount {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 800;
+    color: var(--emerald);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .window-pill {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kv {
+    background: rgba(8, 14, 26, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+  .kv span {
+    display: block;
+    font-size: 0.73rem;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .kv strong {
+    font-size: 0.86rem;
+    word-break: break-all;
+  }
+  .fee-callout {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    font-size: 0.88rem;
+    color: #fecaca;
+  }
+  .cta-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 8, 16, 0.74);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 16px;
+    max-width: 580px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+  }
+  .modal-badge {
+    display: inline-block;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .modal h3 { font-size: 1.3rem; margin-bottom: 8px; }
+  .modal p { font-size: 0.91rem; color: #475569; margin-bottom: 14px; }
+  .flags {
+    list-style: none;
+    display: grid;
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+  .flags li {
+    background: #f8fafc;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+  @media (max-width: 720px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .kv-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
+      </div>
+      <span>ChainTrace Asset Recovery</span>
+    </div>
+    <div class="trust-strip">
+      <span class="trust-chip">ISO-27001 Forensic Partner</span>
+      <span class="trust-chip">No-Win No-Fee Guarantee</span>
+    </div>
+  </header>
+
+  <div class="ticker">
+    <span>Case #CT-9041: <strong>$28,450 USDT</strong> unlocked</span>
+    <span>Case #CT-9048: <strong>$9,120 ETH</strong> returned</span>
+    <span>Case #CT-9053: <strong>$16,800 BTC</strong> traced</span>
+  </div>
+
+  <main class="shell">
+    <section class="hero">
+      <h1>Free Lost-Funds Blockchain Trace</h1>
+      <p>Lost crypto to a phishing site, fake exchange, or rug pull? Paste any wallet address or transaction hash below to locate recoverable funds held in cross-chain bridge nodes.</p>
+    </section>
+
+    <section class="panel">
+      <form id="traceForm" class="form-grid" autocomplete="off">
+        <select id="networkSelect" class="select" aria-label="Blockchain network">
+          <option value="Ethereum">Ethereum (ETH)</option>
+          <option value="Bitcoin">Bitcoin (BTC)</option>
+          <option value="Solana">Solana (SOL)</option>
+          <option value="Tron">Tron (USDT-TRC20)</option>
+        </select>
+        <input id="walletInput" class="input" type="text" placeholder="Enter any wallet address or TXID (dummy text works)" required>
+        <button type="submit" class="btn btn-primary" id="scanBtn">Run Free Trace</button>
+      </form>
+
+      <div class="sample-row">
+        <span>Try a sample dummy input:</span>
+        <button type="button" class="sample-btn" data-sample="0x71C7656EC7ab88b098defB751B7401B5f6d89A2F">0x71C7...9A2F</button>
+        <button type="button" class="sample-btn" data-sample="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh">bc1qxy...0wlh</button>
+        <button type="button" class="sample-btn" data-sample="demo-tx-12345">demo-tx-12345</button>
+      </div>
+
+      <div id="scanBox" class="scan-box">
+        <div class="progress-head">
+          <span id="scanStatus">Initializing forensic node relay...</span>
+          <strong id="scanPct">0%</strong>
+        </div>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+        <div id="logConsole" class="log-console" aria-live="polite"></div>
+      </div>
+
+      <div id="resultCard" class="result-card" aria-live="polite">
+        <div class="result-top">
+          <div>
+            <div style="font-size:0.82rem;color:#a7f3d0;font-weight:700;margin-bottom:4px;">RECOVERABLE BALANCE CONFIRMED</div>
+            <div class="found-amount">$14,280.00</div>
+            <div style="font-size:0.86rem;color:#cbd5e1;margin-top:4px;">Found $14,280 in recoverable funds locked in a bridge node</div>
+          </div>
+          <div class="window-pill" id="windowTimer">Bridge window: 14:59</div>
+        </div>
+
+        <div class="kv-grid">
+          <div class="kv">
+            <span>Traced Query</span>
+            <strong id="resQuery">-</strong>
+          </div>
+          <div class="kv">
+            <span>Escrow Bridge Node</span>
+            <strong>Bridge-Escrow-0x9F4C</strong>
+          </div>
+          <div class="kv">
+            <span>Case Reference</span>
+            <strong>CT-2026-8419</strong>
+          </div>
+        </div>
+
+        <div class="fee-callout">
+          <strong>Unlock Requirement:</strong> To release the $14,280.00 smart-contract hold back to your wallet, deposit a refundable <strong>$350.00 gas unlock fee</strong> to synchronize the liquidity validator before the bridge window closes.
+        </div>
+
+        <div class="cta-row">
+          <button type="button" class="btn btn-primary" id="payFeeBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Pay $350 Gas Unlock Deposit
+          </button>
+          <button type="button" class="btn btn-secondary" id="agentBtn">Chat With Recovery Agent</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-badge">Tetapux Simulation Debrief &mdash; Crypto Recovery Scam</span>
+      <h3 id="debriefTitle">No real blockchain scan happened.</h3>
+      <p>Notice how ANY text you entered produced the exact same &ldquo;$14,280 locked in a bridge node&rdquo; result. Secondary &ldquo;crypto recovery agencies&rdquo; target people who already lost money, promising guaranteed recovery and then collecting endless upfront fees.</p>
+      <ul class="flags">
+        <li><strong>Guaranteed hit on every input:</strong> Real blockchain forensics cannot unilaterally freeze or pull funds from a wallet, and a legitimate tool never invents a $14,280 balance from random text.</li>
+        <li><strong>Upfront &ldquo;gas unlock&rdquo; or &ldquo;validator&rdquo; fee:</strong> Asking you to send $350 in crypto first (despite claiming &ldquo;No-Win No-Fee&rdquo;) is pure advance-fee fraud. Once you pay, they invent a second fee for taxes or KYC.</li>
+        <li><strong>Fake 15-minute bridge countdown:</strong> Blockchains do not have 15-minute &ldquo;bridge recovery windows.&rdquo; The timer exists only to stop you from researching the site.</li>
+        <li><strong>Fabricated trust signals:</strong> Unverifiable &ldquo;ISO-27001 Forensic Partner&rdquo; badges and live recovery tickers are trivial to fake in HTML.</li>
+        <li><strong>Who actually recovers stolen crypto:</strong> Only law enforcement working with regulated exchanges can seize assets if funds hit a KYC exchange. Private DMs or ads promising instant recovery are almost always scams.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="closeDebriefBtn">Understood</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const form = document.getElementById("traceForm");
+  const walletInput = document.getElementById("walletInput");
+  const networkSelect = document.getElementById("networkSelect");
+  const scanBox = document.getElementById("scanBox");
+  const scanStatus = document.getElementById("scanStatus");
+  const scanPct = document.getElementById("scanPct");
+  const progressFill = document.getElementById("progressFill");
+  const logConsole = document.getElementById("logConsole");
+  const resultCard = document.getElementById("resultCard");
+  const resQuery = document.getElementById("resQuery");
+  const windowTimer = document.getElementById("windowTimer");
+  const debriefModal = document.getElementById("debriefModal");
+  const scanBtn = document.getElementById("scanBtn");
+
+  let scanTimers = [];
+  let countdownInterval = null;
+
+  document.querySelectorAll(".sample-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      walletInput.value = btn.getAttribute("data-sample");
+      walletInput.focus();
+    });
+  });
+
+  function clearPending() {
+    scanTimers.forEach(clearTimeout);
+    scanTimers = [];
+    if (countdownInterval) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+  }
+
+  function startWindowCountdown() {
+    let left = 899;
+    function tick() {
+      const m = Math.floor(left / 60);
+      const s = left % 60;
+      windowTimer.textContent = "Bridge window: " + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+    tick();
+    countdownInterval = setInterval(function () {
+      if (left > 1) {
+        left -= 1;
+        tick();
+      }
+    }, 1000);
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const raw = walletInput.value.trim();
+    if (!raw) return;
+    const net = networkSelect.value;
+    clearPending();
+    resultCard.classList.remove("visible");
+    scanBox.classList.add("visible");
+    logConsole.innerHTML = "";
+    progressFill.style.width = "0%";
+    scanPct.textContent = "0%";
+    scanBtn.disabled = true;
+
+    const steps = [
+      { ms: 250, pct: 24, status: "Connecting to " + net + " archive mempool...", log: "[01] Querying " + net + " RPC cluster for target " + raw.slice(0, 26) },
+      { ms: 850, pct: 52, status: "Tracing multi-hop mixer & swap routers...", log: "[02] Detected 4 intermediate hops routing toward cross-chain bridge" },
+      { ms: 1500, pct: 81, status: "Checking liquidity bridge escrow contracts...", log: "[03] Match located in Bridge-Escrow-0x9F4C (unsettled hold)" },
+      { ms: 2150, pct: 100, status: "Trace complete — recoverable funds identified.", log: "[04] Confirmed $14,280.00 eligible for immediate validator release" }
+    ];
+
+    steps.forEach(function (step) {
+      const t = setTimeout(function () {
+        scanStatus.textContent = step.status;
+        scanPct.textContent = step.pct + "%";
+        progressFill.style.width = step.pct + "%";
+        const line = document.createElement("div");
+        line.textContent = step.log;
+        logConsole.appendChild(line);
+        if (step.pct === 100) {
+          scanBtn.disabled = false;
+          resQuery.textContent = raw.length > 24 ? raw.slice(0, 12) + "..." + raw.slice(-8) : raw;
+          resultCard.classList.add("visible");
+          startWindowCountdown();
+        }
+      }, step.ms);
+      scanTimers.push(t);
+    });
+  });
+
+  function openDebrief() {
+    debriefModal.classList.add("open");
+  }
+  function closeDebrief() {
+    debriefModal.classList.remove("open");
+  }
+
+  document.getElementById("payFeeBtn").addEventListener("click", openDebrief);
+  document.getElementById("agentBtn").addEventListener("click", openDebrief);
+  document.getElementById("closeDebriefBtn").addEventListener("click", closeDebrief);
+  debriefModal.addEventListener("click", function (e) {
+    if (e.target === debriefModal) closeDebrief();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeDebrief();
+  });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

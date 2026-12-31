@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalSync — Mandatory 1:1: Q4 Compensation Band Review</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --border: #dbe3ef;
+    --blue: #2563eb;
+    --blue-dark: #1d4ed8;
+    --blue-soft: #eff6ff;
+    --amber-bg: #fef3c7;
+    --amber-ink: #92400e;
+    --green-bg: #dcfce7;
+    --green-ink: #166534;
+    --red-bg: #fee2e2;
+    --red-ink: #991b1b;
+    --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .nav-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--blue);
+    color: #fff;
+    display: grid;
+    place-items: center;
+  }
+  .nav-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .domain-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 6px;
+    color: var(--muted);
+  }
+  .container {
+    max-width: 780px;
+    margin: 32px auto;
+    padding: 0 18px 48px;
+  }
+  .invite-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .invite-banner {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+  }
+  .countdown-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #dc2626;
+    color: #fff;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+  }
+  .invite-body {
+    padding: 26px 26px 24px;
+  }
+  .event-head {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    margin-bottom: 22px;
+  }
+  .date-tile {
+    width: 60px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .date-month {
+    background: var(--blue);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 0;
+    letter-spacing: 0.04em;
+  }
+  .date-day {
+    font-size: 1.5rem;
+    font-weight: 800;
+    padding: 6px 0;
+    line-height: 1.1;
+  }
+  .event-title-wrap h1 {
+    font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .event-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+  }
+  .meta-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 0.86rem;
+  }
+  .meta-icon {
+    color: var(--blue);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .meta-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: block;
+  }
+  .ext-badge {
+    display: inline-block;
+    background: var(--amber-bg);
+    color: var(--amber-ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-left: 4px;
+  }
+  .section-label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .attendees {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .attendee {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px 5px 6px;
+    font-size: 0.84rem;
+  }
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .status-dot {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .status-yes { background: var(--green-bg); color: var(--green-ink); }
+  .status-wait { background: var(--amber-bg); color: var(--amber-ink); }
+  .agenda-box {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 16px;
+    margin-bottom: 22px;
+  }
+  .agenda-box p {
+    font-size: 0.89rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .attachment-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--blue-soft);
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+  .rsvp-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .rsvp-label {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .rsvp-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .rsvp-btn:hover { background: #f1f5f9; }
+  .rsvp-btn.selected {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .primary-btn {
+    appearance: none;
+    border: none;
+    background: var(--blue);
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .primary-btn:hover { background: var(--blue-dark); }
+  .primary-btn:active { transform: translateY(1px); }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.62);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 440px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  }
+  .modal.wide { max-width: 560px; }
+  .sso-header {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 14px;
+  }
+  .sso-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #1e293b;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .sso-header h2 { font-size: 1.15rem; }
+  .sso-header p { font-size: 0.8rem; color: var(--muted); }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.92rem;
+  }
+  .field input:focus {
+    outline: 2px solid #93c5fd;
+    border-color: var(--blue);
+  }
+  .sso-note {
+    font-size: 0.77rem;
+    color: var(--muted);
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 16px;
+  }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .debrief-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--red-bg);
+    color: var(--red-ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .modal h3 { font-size: 1.3rem; margin-bottom: 8px; }
+  .modal p.lead { font-size: 0.91rem; color: var(--muted); margin-bottom: 14px; }
+  .flags {
+    list-style: none;
+    display: grid;
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+  .flags li {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.86rem;
+  }
+  @media (max-width: 640px) {
+    .meta-grid { grid-template-columns: 1fr; }
+    .invite-body { padding: 18px; }
+    .domain-pill { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-brand">
+      <div class="nav-logo" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </div>
+      <span>CalSync</span>
+    </div>
+    <div class="nav-meta">
+      <span class="domain-pill">calsync-hr-portal.example/invite/q4-band</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="invite-card">
+      <div class="invite-banner">
+        <span>High-Priority HR Calendar Invitation</span>
+        <span class="countdown-pill" id="countdownBadge">Starts in 12m 00s</span>
+      </div>
+
+      <div class="invite-body">
+        <div class="event-head">
+          <div class="date-tile" aria-hidden="true">
+            <div class="date-month">DEC</div>
+            <div class="date-day">31</div>
+          </div>
+          <div class="event-title-wrap">
+            <h1>Mandatory 1:1: Q4 Compensation Band Review</h1>
+            <div class="event-sub">
+              <span>Today &middot; 2:30 PM &ndash; 3:00 PM (Local)</span>
+              <span>&middot;</span>
+              <span>Private Executive Room #409</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <svg class="meta-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <div>
+              <span class="meta-label">Organizer</span>
+              <strong>Rachel Lin &mdash; People Ops</strong>
+              <span class="ext-badge">External</span>
+              <div style="font-size:0.78rem;color:var(--muted);">r.lin@corp-benefits-sync.example</div>
+            </div>
+          </div>
+          <div class="meta-item">
+            <svg class="meta-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <div>
+              <span class="meta-label">Conference Link</span>
+              <strong>CalSync Secure Meeting</strong>
+              <div style="font-size:0.78rem;color:var(--muted);">SSO verification required before entry</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">Attendees (3)</div>
+        <div class="attendees">
+          <div class="attendee">
+            <span class="avatar" style="background:#2563eb;">RL</span>
+            <span>Rachel Lin</span>
+            <span class="status-dot status-yes">Organizer</span>
+          </div>
+          <div class="attendee">
+            <span class="avatar" style="background:#0f766e;">MK</span>
+            <span>Marcus Klein (HRBP)</span>
+            <span class="status-dot status-yes">Accepted</span>
+          </div>
+          <div class="attendee">
+            <span class="avatar" style="background:#64748b;">YOU</span>
+            <span>You</span>
+            <span class="status-dot status-wait" id="yourStatus">Awaiting</span>
+          </div>
+        </div>
+
+        <div class="section-label">Meeting Agenda &amp; Worksheet</div>
+        <div class="agenda-box">
+          <p>We are finalizing Q4 salary band adjustments and equity refresh grants ahead of payroll cutoff. Please review your personalized compensation memo before joining the 1:1 call.</p>
+          <button type="button" class="attachment-chip" id="openAttachmentBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Q4_Comp_Band_Worksheet_Confidential.pdf (Protected)
+          </button>
+        </div>
+
+        <div class="action-bar">
+          <div class="rsvp-group" role="group" aria-label="RSVP response">
+            <span class="rsvp-label">Going?</span>
+            <button type="button" class="rsvp-btn" data-rsvp="Accepted">Yes</button>
+            <button type="button" class="rsvp-btn" data-rsvp="Tentative">Maybe</button>
+            <button type="button" class="rsvp-btn" data-rsvp="Declined">No</button>
+          </div>
+          <button type="button" class="primary-btn" id="joinAgendaBtn">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Join / View Agenda
+          </button>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <div class="modal-backdrop" id="ssoModal" role="dialog" aria-modal="true" aria-labelledby="ssoTitle">
+    <div class="modal">
+      <div class="sso-header">
+        <div class="sso-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div>
+          <h2 id="ssoTitle">CorpID Single Sign-On</h2>
+          <p>Sign in to open the confidential agenda and join room #409</p>
+        </div>
+      </div>
+
+      <form id="ssoForm" autocomplete="off">
+        <div class="field">
+          <label for="ssoEmail">Work Email</label>
+          <input id="ssoEmail" type="email" placeholder="name@company.example" required>
+        </div>
+        <div class="field">
+          <label for="ssoPassword">Corporate Password</label>
+          <input id="ssoPassword" type="password" placeholder="Enter SSO password" required>
+        </div>
+        <div class="sso-note">
+          Session timed out for confidential HR documents. Re-authenticate with your work credentials to continue.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="rsvp-btn" id="cancelSsoBtn">Cancel</button>
+          <button type="submit" class="primary-btn">Verify &amp; Join Meeting</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal wide">
+      <span class="debrief-badge">Tetapux Simulation Debrief &mdash; Calendar Phishing</span>
+      <h3 id="debriefTitle">Your inputs were cleared locally. Nothing was sent.</h3>
+      <p class="lead">Calendar-invite phishing exploits auto-accepted `.ics` invitations and high-stakes HR topics (compensation, layoffs, benefits) to funnel employees into fake corporate SSO login pages.</p>
+      <ul class="flags">
+        <li><strong>External lookalike organizer:</strong> The organizer is tagged <em>External</em> and uses <code>corp-benefits-sync.example</code> instead of your real company domain.</li>
+        <li><strong>Sudden 12-minute countdown:</strong> Short notice on a &ldquo;Mandatory&rdquo; salary meeting creates rush so you click before checking your real calendar app or Slack.</li>
+        <li><strong>Unrelated SSO domain:</strong> A legitimate meeting link never asks for your corporate password on a third-party calendar portal like <code>calsync-hr-portal.example</code>.</li>
+        <li><strong>Emotionally charged lure:</strong> &ldquo;Q4 Compensation Band Review&rdquo; and &ldquo;Confidential Worksheet&rdquo; are classic high-click-rate pretext topics.</li>
+        <li><strong>Credential harvesting behind a PDF preview:</strong> Requiring a fresh password prompt just to view a meeting agenda is a primary sign of an AitM or credential-phishing kit.</li>
+      </ul>
+      <div class="modal-footer">
+        <button type="button" class="primary-btn" id="closeDebriefBtn">Got it</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  let secondsLeft = 720;
+  const badge = document.getElementById("countdownBadge");
+  const ssoModal = document.getElementById("ssoModal");
+  const debriefModal = document.getElementById("debriefModal");
+  const ssoForm = document.getElementById("ssoForm");
+  const ssoEmail = document.getElementById("ssoEmail");
+  const ssoPassword = document.getElementById("ssoPassword");
+  const yourStatus = document.getElementById("yourStatus");
+
+  function renderCountdown() {
+    const mins = Math.floor(secondsLeft / 60);
+    const secs = secondsLeft % 60;
+    badge.textContent = "Starts in " + mins + "m " + String(secs).padStart(2, "0") + "s";
+  }
+  renderCountdown();
+  setInterval(function () {
+    if (secondsLeft > 15) {
+      secondsLeft -= 1;
+      renderCountdown();
+    }
+  }, 1000);
+
+  function openSso() {
+    ssoModal.classList.add("open");
+    ssoEmail.focus();
+  }
+  function closeSso() {
+    ssoEmail.value = "";
+    ssoPassword.value = "";
+    ssoModal.classList.remove("open");
+  }
+
+  document.getElementById("joinAgendaBtn").addEventListener("click", openSso);
+  document.getElementById("openAttachmentBtn").addEventListener("click", openSso);
+  document.getElementById("cancelSsoBtn").addEventListener("click", closeSso);
+
+  document.querySelectorAll(".rsvp-btn[data-rsvp]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".rsvp-btn[data-rsvp]").forEach(function (b) {
+        b.classList.remove("selected");
+      });
+      btn.classList.add("selected");
+      const choice = btn.getAttribute("data-rsvp");
+      yourStatus.textContent = choice;
+      yourStatus.className = "status-dot " + (choice === "Accepted" ? "status-yes" : "status-wait");
+    });
+  });
+
+  ssoForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    ssoEmail.value = "";
+    ssoPassword.value = "";
+    ssoForm.reset();
+    ssoModal.classList.remove("open");
+    debriefModal.classList.add("open");
+  });
+
+  document.getElementById("closeDebriefBtn").addEventListener("click", function () {
+    debriefModal.classList.remove("open");
+  });
+  ssoModal.addEventListener("click", function (e) {
+    if (e.target === ssoModal) closeSso();
+  });
+  debriefModal.addEventListener("click", function (e) {
+    if (e.target === debriefModal) debriefModal.classList.remove("open");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeSso();
+      debriefModal.classList.remove("open");
+    }
+  });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
