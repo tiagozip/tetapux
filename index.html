@@ -10,7 +10,7 @@
       :root {
         --color-bg: #ffffff;
         --color-surface: rgba(0, 0, 0, 0.025);
-        --color-surface-hover: rgba(0, 0, 0, 0.065);
+        --color-surface-hover: rgba(0, 0, 0, 0.055);
         --color-border: rgba(0, 0, 0, 0.08);
         --color-border-strong: rgba(0, 0, 0, 0.16);
         --color-text: #121212;
@@ -18,8 +18,7 @@
         --color-accent: #121212;
         --color-accent-hover: #2c2c2c;
         --color-accent-text: #ffffff;
-        --color-blind-bg: #f4f4f5;
-        --color-blind-border: #d4d4d8;
+        --color-thumb-bg: #f4f4f5;
       }
 
       * {
@@ -51,8 +50,8 @@
           "Segoe UI Emoji",
           "Segoe UI Symbol";
         margin: 0 auto;
-        max-width: 940px;
-        padding: 20px 16px 48px;
+        max-width: 1120px;
+        padding: 20px 20px 48px;
         background-color: var(--color-bg);
         color: var(--color-text);
       }
@@ -149,6 +148,58 @@
         align-items: center;
       }
 
+      .view-switch {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 10px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        gap: 2px;
+      }
+
+      .view-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 11px 6px 9px;
+        min-height: 32px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--color-text-secondary);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition:
+          background-color 140ms ease-out,
+          color 140ms ease-out,
+          scale 160ms ease-out;
+      }
+
+      .view-btn svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      .view-btn:active {
+        scale: 0.97;
+      }
+
+      .view-btn:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 1px;
+      }
+
+      .view-btn[aria-pressed="true"] {
+        background: var(--color-bg);
+        color: var(--color-text);
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.08),
+          0 0 0 1px rgba(0, 0, 0, 0.05);
+      }
+
       .btn {
         padding: 10px 15px;
         border-radius: 10px;
@@ -185,63 +236,17 @@
         font-weight: 600;
       }
 
-      .blind-btn {
+      .secondary-btn {
         background: var(--color-bg);
         color: var(--color-text);
         border: 1px solid var(--color-border-strong);
-      }
-
-      .blind-btn[aria-pressed="true"] {
-        background: var(--color-accent);
-        color: var(--color-accent-text);
-        border-color: var(--color-accent);
-      }
-
-      .blind-banner {
-        display: none;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 14px;
-        margin-bottom: 16px;
-        border-radius: 10px;
-        background: var(--color-blind-bg);
-        border: 1px solid var(--color-blind-border);
-        font-size: 13px;
-        color: var(--color-text);
-        line-height: 1.45;
-      }
-
-      .blind-banner.active {
-        display: flex;
-      }
-
-      .blind-banner-text strong {
-        font-weight: 600;
-      }
-
-      .blind-banner-actions {
-        display: flex;
-        gap: 8px;
-        flex-shrink: 0;
-      }
-
-      .blind-banner .btn {
-        padding: 6px 12px;
-        min-height: 32px;
-        font-size: 13px;
-        border-radius: 8px;
       }
 
       .filters {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        margin-bottom: 16px;
-      }
-
-      .filters[hidden] {
-        display: none;
+        margin-bottom: 18px;
       }
 
       .filter-chip {
@@ -294,7 +299,7 @@
       .results-status {
         font-size: 12px;
         color: var(--color-text-secondary);
-        margin-bottom: 8px;
+        margin-bottom: 10px;
         min-height: 18px;
         font-variant-numeric: tabular-nums;
       }
@@ -305,15 +310,15 @@
 
       .pages {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
       }
 
       .pages h2 {
-        font-size: 13px;
+        font-size: 14px;
         margin: 0;
-        margin-top: 20px;
-        margin-bottom: 4px;
+        margin-top: 24px;
+        margin-bottom: 2px;
         font-weight: 600;
         color: var(--color-text-secondary);
         grid-column: 1 / -1;
@@ -327,22 +332,21 @@
       .pages a {
         color: var(--color-text);
         width: 100%;
-        padding: 11px 14px;
-        border: 1px solid rgba(0, 0, 0, 0.06);
-        background-color: var(--color-surface);
-        border-radius: 10px;
+        padding: 6px;
+        border: 1px solid var(--color-border);
+        background-color: var(--color-bg);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        text-decoration: none;
         transition:
           background-color 140ms ease-out,
           border-color 140ms ease-out,
-          transform 140ms ease-out;
-        text-decoration: none;
-        font-size: 14px;
-        line-height: 1.35;
-        overflow-wrap: break-word;
+          box-shadow 160ms ease-out;
       }
 
-      .pages.blind-mode a {
-        font-variant-numeric: tabular-nums;
+      .pages a[hidden] {
+        display: none;
       }
 
       .pages a:focus-visible {
@@ -350,14 +354,64 @@
         box-shadow: 0 0 0 2px var(--color-accent);
       }
 
+      .thumb-wrap {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border-radius: 6px;
+        overflow: hidden;
+        background-color: var(--color-thumb-bg);
+        outline: 1px solid rgba(0, 0, 0, 0.08);
+        outline-offset: -1px;
+      }
+
+      .thumb-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+        display: block;
+        transition: transform 220ms ease-out;
+      }
+
+      .card-title {
+        display: block;
+        padding: 8px 6px 4px;
+        font-size: 13.5px;
+        font-weight: 500;
+        line-height: 1.35;
+        overflow-wrap: break-word;
+      }
+
+      .pages.list-view {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .pages.list-view a {
+        padding: 11px 14px;
+        border-radius: 10px;
+        background-color: var(--color-surface);
+        border-color: rgba(0, 0, 0, 0.06);
+      }
+
+      .pages.list-view .thumb-wrap {
+        display: none;
+      }
+
+      .pages.list-view .card-title {
+        padding: 0;
+        font-size: 14px;
+        font-weight: 400;
+      }
+
       .empty-state {
-        grid-column: 1 / -1;
         text-align: center;
         padding: 40px 20px;
         border: 1px dashed var(--color-border-strong);
         border-radius: 12px;
         background: var(--color-surface);
-        margin-top: 8px;
+        margin-top: 12px;
       }
 
       .empty-state[hidden] {
@@ -433,12 +487,12 @@
           border-color: var(--color-accent-hover);
         }
 
-        .blind-btn:hover {
+        .secondary-btn:hover {
           background: var(--color-surface-hover);
         }
 
-        .blind-btn[aria-pressed="true"]:hover {
-          background: var(--color-accent-hover);
+        .view-btn:not([aria-pressed="true"]):hover {
+          color: var(--color-text);
         }
 
         .filter-chip:hover {
@@ -452,9 +506,19 @@
         }
 
         .pages a:hover {
-          background-color: var(--color-surface-hover);
           border-color: var(--color-border-strong);
-          transform: translateY(-1px);
+          box-shadow:
+            0 1px 2px rgba(0, 0, 0, 0.04),
+            0 6px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .pages a:hover .thumb-img {
+          transform: scale(1.025);
+        }
+
+        .pages.list-view a:hover {
+          background-color: var(--color-surface-hover);
+          box-shadow: none;
         }
 
         .footer a:hover {
@@ -463,8 +527,15 @@
         }
       }
 
-      @media (max-width: 640px) {
+      @media (max-width: 860px) {
         .pages {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 580px) {
+        .pages,
+        .pages.list-view {
           grid-template-columns: 1fr;
         }
 
@@ -486,17 +557,7 @@
         }
 
         .toolbar-actions {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-        }
-
-        .blind-banner {
-          flex-direction: column;
-          align-items: stretch;
-        }
-
-        .blind-banner-actions {
-          justify-content: flex-end;
+          justify-content: space-between;
         }
 
         .search-kbd {
@@ -507,14 +568,17 @@
       @media (prefers-reduced-motion: reduce) {
         .search,
         .btn,
+        .view-btn,
         .filter-chip,
-        .pages a {
+        .pages a,
+        .thumb-img {
           transition: none;
         }
 
         .btn:active,
+        .view-btn:active,
         .filter-chip:active,
-        .pages a:hover {
+        .pages a:hover .thumb-img {
           scale: none;
           transform: none;
         }
@@ -544,20 +608,24 @@
         <span class="search-kbd" aria-hidden="true">/</span>
       </div>
       <div class="toolbar-actions">
-        <button type="button" class="btn blind-btn" id="blindToggle" aria-pressed="false">
-          Blind test mode
-        </button>
+        <div class="view-switch" role="group" aria-label="Layout view">
+          <button type="button" class="view-btn" id="viewGridBtn" aria-pressed="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="2" y="2" width="5" height="5" rx="1" />
+              <rect x="9" y="2" width="5" height="5" rx="1" />
+              <rect x="2" y="9" width="5" height="5" rx="1" />
+              <rect x="9" y="9" width="5" height="5" rx="1" />
+            </svg>
+            Grid
+          </button>
+          <button type="button" class="view-btn" id="viewListBtn" aria-pressed="false">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
+            </svg>
+            List
+          </button>
+        </div>
         <button type="button" class="btn random-btn" id="randomBtn">Random page</button>
-      </div>
-    </div>
-
-    <div class="blind-banner" id="blindBanner" role="status">
-      <div class="blind-banner-text">
-        <strong>Blind test mode active.</strong> Category headings and page titles are hidden so you
-        can practice spotting red flags without hints.
-      </div>
-      <div class="blind-banner-actions">
-        <button type="button" class="btn random-btn" id="randomBlindBtn">Random blind test</button>
       </div>
     </div>
 
@@ -565,7 +633,7 @@
     <div class="results-status" id="resultsStatus" role="status" hidden></div>
 
     <div class="pages" id="pagesGrid">
-      <h2>Fake CAPTCHAS (Clickfix)</h2>
+<h2>Fake CAPTCHAS (Clickfix)</h2>
       <a href="/tetapux/heta/gemini-refake.html"> Fake Turnstile (windows, macOS and linux) </a>
       <a href="/tetapux/pages/winr-captcha.html">Fake reCAPTCHA (run dialog)</a>
       <a href="/tetapux/heta/heta-challenge.html"> Fake Turnstile 2 (run dialog) </a>
@@ -881,11 +949,7 @@
       <a href="/tetapux/2/keygenPro.html">Software license key generator</a>
       <a href="/tetapux/2/cryptoExchange.html">NovaDEX fake crypto exchange</a>
       <a href="/tetapux/2/resumeBuilder.html">ResumeAI resume builder paywall</a>
-      <div class="empty-state" id="emptyState" hidden>
-        <h3>No matching pages</h3>
-        <p>Try a different search term or clear your active filters to see every simulation.</p>
-        <button type="button" class="btn blind-btn" id="clearFiltersBtn">Clear filters</button>
-      <a href="/tetapux/2/aiVoiceCloneScam.html">AI Voice-Clone Executive Wire Memo</a>
+<a href="/tetapux/2/aiVoiceCloneScam.html">AI Voice-Clone Executive Wire Memo</a>
       <a href="/tetapux/2/clipboardCryptoSwap.html">Clipboard Crypto Address Swap</a>
       <a href="/tetapux/2/promptInjectionResume.html">TalentFlow AI Resume Screener (Prompt Injection)</a>
       <a href="/tetapux/2/safeAccountFraudChat.html">Safe Account Bank Fraud Chat</a>
@@ -900,8 +964,12 @@
       <a href="/tetapux/2/vishingCallSimulator.html">Bank Fraud Vishing Call Simulator</a>
       <a href="/tetapux/2/inspectElementRefundScam.html">Inspect Element Refund Scam Sim</a>
       <a href="/tetapux/2/helpdeskDefenseGame.html">IT Helpdesk Defender Game</a>
+    </div>
 
-      </div>
+    <div class="empty-state" id="emptyState" hidden>
+      <h3>No matching pages</h3>
+      <p>Try a different search term or clear your active filters to see every simulation.</p>
+      <button type="button" class="btn secondary-btn" id="clearFiltersBtn">Clear filters</button>
     </div>
 
     <tetapux-ads width="100%" style="margin-top: 24px; display: block"></tetapux-ads>
@@ -922,10 +990,9 @@
         const pagesGrid = document.getElementById("pagesGrid");
         const searchInput = document.getElementById("searchInput");
         const filtersContainer = document.getElementById("categoryFilters");
-        const blindToggle = document.getElementById("blindToggle");
-        const blindBanner = document.getElementById("blindBanner");
         const randomBtn = document.getElementById("randomBtn");
-        const randomBlindBtn = document.getElementById("randomBlindBtn");
+        const viewGridBtn = document.getElementById("viewGridBtn");
+        const viewListBtn = document.getElementById("viewListBtn");
         const emptyState = document.getElementById("emptyState");
         const clearFiltersBtn = document.getElementById("clearFiltersBtn");
         const resultsStatus = document.getElementById("resultsStatus");
@@ -933,6 +1000,14 @@
         const sections = [];
         let currentSection = null;
         const allLinks = [];
+
+        function thumbUrlFor(href) {
+          const slug = href
+            .replace(/^\/tetapux\//, "")
+            .replace(/\.html$/i, "")
+            .replace(/\//g, "__");
+          return `/tetapux/thumbs/${slug}.webp`;
+        }
 
         Array.from(pagesGrid.children).forEach((el) => {
           if (el.tagName === "H2") {
@@ -945,10 +1020,30 @@
             sections.push(currentSection);
           } else if (el.tagName === "A") {
             const originalTitle = el.textContent.trim();
+            const href = el.getAttribute("href") || "";
             el.dataset.originalTitle = originalTitle;
             el.dataset.searchText = originalTitle.toLowerCase();
             el.dataset.category = currentSection ? currentSection.id : "uncategorized";
-            el.dataset.index = String(allLinks.length + 1);
+
+            const thumbWrap = document.createElement("span");
+            thumbWrap.className = "thumb-wrap";
+            const img = document.createElement("img");
+            img.className = "thumb-img";
+            img.src = thumbUrlFor(href);
+            img.alt = "";
+            img.loading = "lazy";
+            img.decoding = "async";
+            img.width = 480;
+            img.height = 300;
+            thumbWrap.appendChild(img);
+
+            const titleSpan = document.createElement("span");
+            titleSpan.className = "card-title";
+            titleSpan.textContent = originalTitle;
+
+            el.textContent = "";
+            el.append(thumbWrap, titleSpan);
+
             allLinks.push(el);
             if (currentSection) {
               currentSection.links.push(el);
@@ -960,7 +1055,7 @@
           (a) => !a.closest("h2") && a.href.includes(".html") && !a.dataset.originalTitle.includes("Tetapux"),
         );
 
-        document.getElementById("pageCount").textContent = String(pageLinks.length);
+        document.getElementById("pageCount").textContent = String(allLinks.length);
 
         if (new URLSearchParams(location.search).has("random")) {
           const link = pageLinks[Math.floor(Math.random() * pageLinks.length)];
@@ -968,8 +1063,23 @@
         }
 
         let activeCategory = "all";
-        let blindMode = false;
-        let blindOrder = [];
+
+        function setView(mode) {
+          const isList = mode === "list";
+          pagesGrid.classList.toggle("list-view", isList);
+          viewGridBtn.setAttribute("aria-pressed", isList ? "false" : "true");
+          viewListBtn.setAttribute("aria-pressed", isList ? "true" : "false");
+          try {
+            localStorage.setItem("tetapux-view", isList ? "list" : "grid");
+          } catch {}
+        }
+
+        try {
+          if (localStorage.getItem("tetapux-view") === "list") setView("list");
+        } catch {}
+
+        viewGridBtn.addEventListener("click", () => setView("grid"));
+        viewListBtn.addEventListener("click", () => setView("list"));
 
         function buildFilterChip(id, label, count) {
           const btn = document.createElement("button");
@@ -1020,35 +1130,23 @@
           const query = searchInput.value.trim().toLowerCase();
           let visibleCount = 0;
 
-          if (blindMode) {
-            sections.forEach((sec) => {
-              sec.heading.hidden = true;
-            });
-            allLinks.forEach((link) => {
-              const code = link.dataset.blindCode || "";
-              const matches = !query || code.toLowerCase().includes(query);
+          sections.forEach((sec) => {
+            let sectionVisible = 0;
+            const categoryMatches = activeCategory === "all" || activeCategory === sec.id;
+            sec.links.forEach((link) => {
+              const matches = categoryMatches && (!query || link.dataset.searchText.includes(query));
               link.hidden = !matches;
-              if (matches) visibleCount++;
+              if (matches) {
+                sectionVisible++;
+                visibleCount++;
+              }
             });
-          } else {
-            sections.forEach((sec) => {
-              let sectionVisible = 0;
-              const categoryMatches = activeCategory === "all" || activeCategory === sec.id;
-              sec.links.forEach((link) => {
-                const matches = categoryMatches && (!query || link.dataset.searchText.includes(query));
-                link.hidden = !matches;
-                if (matches) {
-                  sectionVisible++;
-                  visibleCount++;
-                }
-              });
-              sec.heading.hidden = sectionVisible === 0;
-            });
-          }
+            sec.heading.hidden = sectionVisible === 0;
+          });
 
           emptyState.hidden = visibleCount > 0;
 
-          if (query || (!blindMode && activeCategory !== "all")) {
+          if (query || activeCategory !== "all") {
             resultsStatus.hidden = false;
             resultsStatus.textContent = `Showing ${visibleCount} of ${allLinks.length} pages`;
           } else {
@@ -1057,56 +1155,13 @@
           }
         }
 
-        function setBlindMode(enabled) {
-          blindMode = enabled;
-          blindToggle.setAttribute("aria-pressed", enabled ? "true" : "false");
-          blindBanner.classList.toggle("active", enabled);
-          pagesGrid.classList.toggle("blind-mode", enabled);
-          filtersContainer.hidden = enabled;
-          randomBtn.textContent = enabled ? "Random blind test" : "Random page";
-          searchInput.placeholder = enabled ? "Filter by simulation code..." : "Search pages...";
-
-          if (enabled) {
-            blindOrder = allLinks.map((_, idx) => idx);
-            for (let i = blindOrder.length - 1; i > 0; i--) {
-              const j = Math.floor(Math.random() * (i + 1));
-              const tmp = blindOrder[i];
-              blindOrder[i] = blindOrder[j];
-              blindOrder[j] = tmp;
-            }
-            allLinks.forEach((link, idx) => {
-              const codeNum = String(blindOrder[idx] + 1).padStart(3, "0");
-              const code = `Simulation #${codeNum}`;
-              link.dataset.blindCode = code;
-              link.textContent = code;
-              link.style.order = String(blindOrder[idx]);
-            });
-          } else {
-            allLinks.forEach((link) => {
-              link.textContent = link.dataset.originalTitle;
-              link.style.order = "";
-            });
-          }
-
-          applyFilters();
-        }
-
-        blindToggle.addEventListener("click", () => {
-          setBlindMode(!blindMode);
-        });
-
         randomBtn.addEventListener("click", goRandom);
-        randomBlindBtn.addEventListener("click", goRandom);
 
         clearFiltersBtn.addEventListener("click", () => {
           searchInput.value = "";
           activeCategory = "all";
-          if (blindMode) {
-            setBlindMode(false);
-          } else {
-            updateFilterButtons();
-            applyFilters();
-          }
+          updateFilterButtons();
+          applyFilters();
           searchInput.focus();
         });
 
