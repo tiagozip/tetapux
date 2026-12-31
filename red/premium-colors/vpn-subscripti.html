@@ -1,93 +1,280 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>UltraV VPN - Subscription Expired</title>
-    <style>
-      :root {
-        --primary: #5cb85c; /* Button green */
-        --primary-dark: #4cae4c; /* Button hover */
-        --danger: #d9534f; /* Header red */
-        --text: #333; /* Main text */
-        --muted: #777; /* Footer text */
-        --bg: #f4f4f4; /* Body background */
-        --card: #fff; /* Container background */
-        --space: 20px; /* Consistent spacing */
-        --radius: 8px; /* Border radius */
-      }
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UltraV VPN - Subscription Expired</title>
+  <style>
+    :root {
+      --primary: #2e8b57;
+      --primary-dark: #246f45;
+      --danger: #c9302c;
+      --text: #2c2c2c;
+      --muted: #666666;
+      --bg: #f1f3f5;
+      --card: #ffffff;
+      --border: #e2e6ea;
+      --space: 24px;
+      --radius: 10px;
+    }
 
-      body {
-        font-family: Arial, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        line-height: 1.6;
-        padding: var(--space);
-        margin: 0;
-      }
+    * {
+      box-sizing: border-box;
+    }
 
-      /* Container */
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 24px 16px 64px;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 620px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: var(--space);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    .mail-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+
+    .mail-header p {
+      margin: 0 0 6px;
+    }
+
+    .mail-header p:last-child {
+      margin-bottom: 0;
+    }
+
+    .sender-address {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85em;
+      color: #555555;
+    }
+
+    h1 {
+      color: var(--danger);
+      font-size: clamp(1.35rem, 3.6vw, 1.65rem);
+      margin: 0 0 16px;
+      line-height: 1.3;
+    }
+
+    p {
+      margin: 0 0 1rem;
+    }
+
+    ul {
+      margin: 0 0 1.25rem 1.35rem;
+      padding: 0;
+    }
+
+    li {
+      margin-bottom: 0.55rem;
+    }
+
+    .cta-row {
+      margin: 18px 0 22px;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .button:hover {
+      background: var(--primary-dark);
+    }
+
+    .inline-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .inline-link:hover {
+      color: var(--primary-dark);
+    }
+
+    .button:focus-visible,
+    .inline-link:focus-visible,
+    .debrief-close:focus-visible,
+    .debrief-primary:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .footer {
+      margin-top: var(--space);
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .footer p {
+      margin: 0;
+    }
+
+    .debrief-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .debrief-overlay.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #166534;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .debrief-card h2 {
+      font-size: 20px;
+      line-height: 1.3;
+      margin: 0 0 8px;
+      color: #0f172a;
+    }
+
+    .debrief-lead {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+
+    .debrief-list {
+      list-style: none;
+      margin: 0 0 20px;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .debrief-list li {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .debrief-list strong {
+      color: #0f172a;
+    }
+
+    .debrief-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .debrief-close,
+    .debrief-primary {
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+    }
+
+    .debrief-close {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .debrief-close:hover {
+      background: #cbd5e1;
+    }
+
+    .debrief-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .debrief-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    @media (max-width: 520px) {
       .container {
-        max-width: 600px;
-        margin: 0 auto;
-        background: var(--card);
-        padding: var(--space);
-        border-radius: var(--radius);
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        padding: 18px;
       }
+    }
 
-      /* Headings */
-      h1 {
-        color: var(--danger);
-        font-size: 1.5rem;
-        margin-bottom: var(--space);
-      }
-
-      /* Paragraphs and Lists */
-      p {
-        margin-bottom: 1rem;
-      }
-
-      ul {
-        margin: 0 0 1rem 1.5rem;
-      }
-
-      /* Button */
+    @media (prefers-reduced-motion: reduce) {
       .button {
-        display: inline-block;
-        padding: 0.625rem 1.25rem;
-        background: var(--primary);
-        color: #fff;
-        text-decoration: none;
-        border-radius: 5px;
-        transition: background 0.2s;
+        transition: none;
       }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>UltraV VPN Subscription Expired</h1>
 
-      .button:hover {
-        background: var(--primary-dark);
-      }
-
-      /* Links */
-      a {
-        color: var(--primary);
-      }
-
-      a:hover {
-        text-decoration: underline;
-      }
-
-      /* Footer */
-      .footer {
-        margin-top: var(--space);
-        font-size: 0.75rem;
-        color: var(--muted);
-        text-align: center;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <h1>UltraV VPN Subscription Expired</h1>
+    <div class="mail-header">
+      <p>
+        <strong>From:</strong>
+        UltraV Billing <span class="sender-address">&lt;billing@ultrav-renew-alerts.invalid&gt;</span>
+      </p>
       <p>
         <strong>Date:</strong>
         <span id="current-date"></span>
@@ -96,108 +283,163 @@
         <strong>Subject:</strong>
         Your UltraV VPN Subscription Needs Your Immediate Attention!
       </p>
-
-      <p>Hello there, esteemed UltraV VPN subscriber!</p>
-
-      <p>
-        We’re reaching out to inform you that, as of today, your UltraV VPN
-        subscription has officially reached its expiration date. This means that
-        your online journey might now be traversing some rather risky and
-        unprotected territories of the vast digital landscape. But fear not!
-        Renewing your subscription is a breeze, and we’re excited to continue
-        offering you the best in online security and privacy. With UltraV VPN,
-        you’ll enjoy unparalleled encryption, blazing-fast connection speeds,
-        and unrestricted access to servers located in more than 120 countries
-        across the globe. We’re here to ensure your internet experience remains
-        seamless, secure, and utterly enjoyable.
-      </p>
-
-      <p><strong>Why You Should Renew Your Subscription Today</strong></p>
-      <p>
-        Renewing your UltraV VPN subscription isn’t just about keeping things
-        running—it’s about elevating your entire online experience to new
-        heights. Imagine a world where your personal data is shielded from
-        hackers, advertisers, and nosy internet service providers. Picture
-        yourself streaming your favorite shows and movies from anywhere in the
-        world, without those pesky geographic restrictions holding you back.
-        Think about the peace of mind you’ll have knowing that your sensitive
-        information is safe, even when you’re sipping a latte and using the
-        Wi-Fi at your local coffee shop. That’s the UltraV promise, and it’s one
-        we’ve been proud to deliver to users like you for years.
-      </p>
-
-      <ul>
-        <li>
-          Remain completely invisible to those who might want to track your
-          every move online.
-        </li>
-        <li>
-          Break free from regional content locks and enjoy a truly global
-          entertainment experience—think of it as your passport to intergalactic
-          streaming!
-        </li>
-        <li>
-          Safeguard your personal details on public Wi-Fi networks, because no
-          one should be able to peek into your digital life, whether you’re at a
-          café, airport, or anywhere else.
-        </li>
-        <li>
-          Experience uninterrupted browsing with our optimized servers, designed
-          to keep your connection swift and reliable, no matter where you are.
-        </li>
-      </ul>
-
-      <p><strong>Action Required: Don’t Delay!</strong></p>
-      <p>
-        We urge you to take a moment right now to renew your UltraV VPN
-        subscription. It’s a simple process that ensures you’ll continue
-        enjoying all the benefits you’ve come to love. Simply click the button
-        below to get started and keep your online presence protected and
-        thriving:
-      </p>
-      <a href="#" class="button">Renew Now</a>
-
-      <p>
-        Here’s a friendly heads-up: if you don’t renew within the next 7 days,
-        your account will automatically shift into what we call “Unprotected
-        Explorer” mode. In plain terms, that means you’ll lose access to all the
-        fantastic VPN features that have kept you secure so far. We’d hate to
-        see you miss out on the protection and freedom UltraV provides, so let’s
-        make sure that doesn’t happen. Renew today, and keep exploring the
-        internet with confidence and security!
-      </p>
-
-      <p>
-        Have questions or need a little assistance? Our dedicated support team
-        is standing by to help you every step of the way. Feel free to reach out
-        via email at
-        <a href="mailto:support@ultravpn.com">support@ultravpn.com</a>
-        or connect with us on social media at
-        <a href="https://x.com/UltraVSupport">@UltraVSupport</a>
-        . We’re always happy to assist and ensure your experience with UltraV
-        remains top-notch.
-      </p>
-
-      <p>
-        Wishing you safe and secure browsing adventures ahead,
-        <br />
-        The UltraV VPN Team
-      </p>
-
-      <div class="footer">
-        <p>© 2025 UltraV VPN. All rights reserved.</p>
-      </div>
     </div>
 
-    <!-- JavaScript for dynamic date -->
-    <script>
-      document.getElementById("current-date").textContent =
-        new Date().toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        });
-    </script>
-  </body>
+    <p>Hello there, esteemed UltraV VPN subscriber!</p>
+
+    <p>
+      We’re reaching out to inform you that, as of today, your UltraV VPN
+      subscription has officially reached its expiration date. This means that
+      your online journey might now be traversing some rather risky and
+      unprotected territories of the vast digital landscape. But fear not!
+      Renewing your subscription is a breeze, and we’re excited to continue
+      offering you the best in online security and privacy. With UltraV VPN,
+      you’ll enjoy unparalleled encryption, blazing-fast connection speeds,
+      and unrestricted access to servers located in more than 120 countries
+      across the globe. We’re here to ensure your internet experience remains
+      seamless, secure, and utterly enjoyable.
+    </p>
+
+    <p><strong>Why You Should Renew Your Subscription Today</strong></p>
+    <p>
+      Renewing your UltraV VPN subscription isn’t just about keeping things
+      running—it’s about elevating your entire online experience to new
+      heights. Imagine a world where your personal data is shielded from
+      hackers, advertisers, and nosy internet service providers. Picture
+      yourself streaming your favorite shows and movies from anywhere in the
+      world, without those pesky geographic restrictions holding you back.
+      Think about the peace of mind you’ll have knowing that your sensitive
+      information is safe, even when you’re sipping a latte and using the
+      Wi-Fi at your local coffee shop. That’s the UltraV promise, and it’s one
+      we’ve been proud to deliver to users like you for years.
+    </p>
+
+    <ul>
+      <li>
+        Remain completely invisible to those who might want to track your
+        every move online.
+      </li>
+      <li>
+        Break free from regional content locks and enjoy a truly global
+        entertainment experience—think of it as your passport to intergalactic
+        streaming!
+      </li>
+      <li>
+        Safeguard your personal details on public Wi-Fi networks, because no
+        one should be able to peek into your digital life, whether you’re at a
+        café, airport, or anywhere else.
+      </li>
+      <li>
+        Experience uninterrupted browsing with our optimized servers, designed
+        to keep your connection swift and reliable, no matter where you are.
+      </li>
+    </ul>
+
+    <p><strong>Action Required: Don’t Delay!</strong></p>
+    <p>
+      We urge you to take a moment right now to renew your UltraV VPN
+      subscription. It’s a simple process that ensures you’ll continue
+      enjoying all the benefits you’ve come to love. Simply click the button
+      below to get started and keep your online presence protected and
+      thriving:
+    </p>
+
+    <div class="cta-row">
+      <button type="button" class="button" id="renewBtn">Renew Now</button>
+    </div>
+
+    <p>
+      Here’s a friendly heads-up: if you don’t renew within the next 7 days,
+      your account will automatically shift into what we call “Unprotected
+      Explorer” mode. In plain terms, that means you’ll lose access to all the
+      fantastic VPN features that have kept you secure so far. We’d hate to
+      see you miss out on the protection and freedom UltraV provides, so let’s
+      make sure that doesn’t happen. Renew today, and keep exploring the
+      internet with confidence and security!
+    </p>
+
+    <p>
+      Have questions or need a little assistance? Our dedicated support team
+      is standing by to help you every step of the way. Feel free to reach out
+      via email at
+      <button type="button" class="inline-link" data-action="support email">support@ultravpn.com</button>
+      or connect with us on social media at
+      <button type="button" class="inline-link" data-action="social handle">@UltraVSupport</button>.
+      We’re always happy to assist and ensure your experience with UltraV
+      remains top-notch.
+    </p>
+
+    <p>
+      Wishing you safe and secure browsing adventures ahead,
+      <br>
+      The UltraV VPN Team
+    </p>
+
+    <div class="footer">
+      <p>&copy; <span id="footer-year">2025</span> UltraV VPN. All rights reserved.</p>
+    </div>
+  </main>
+
+  <div class="debrief-overlay" id="debriefOverlay" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-card">
+      <span class="debrief-badge">Tetapux Educational Debrief</span>
+      <h2 id="debriefTitle">Subscription-Renewal Phishing Red Flags</h2>
+      <p class="debrief-lead">Nothing was charged or submitted. Fake subscription-expiration emails are one of the most common ways scammers harvest logins and credit card numbers.</p>
+      <ul class="debrief-list">
+        <li><strong>Generic greeting:</strong> "Hello there, esteemed UltraV VPN subscriber!" never mentions your name, username, or plan details.</li>
+        <li><strong>Lookalike sender domain:</strong> The header uses an unrelated domain (<code>ultrav-renew-alerts.invalid</code>) rather than an official company domain.</li>
+        <li><strong>Countdown pressure:</strong> Threatening a 7-day downgrade to "Unprotected Explorer" mode creates urgency so you click before checking whether you even have an account.</li>
+        <li><strong>Verify independently:</strong> Always check subscription status by opening the official app or typing the provider's site yourself, never through an email button.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-close" id="closeDebriefBtn">Back to Demo</button>
+        <a class="debrief-primary" href="/tetapux/">Tetapux Index</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const now = new Date();
+    document.getElementById("current-date").textContent = now.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+    document.getElementById("footer-year").textContent = String(now.getFullYear());
+
+    const renewBtn = document.getElementById("renewBtn");
+    const inlineLinks = document.querySelectorAll(".inline-link");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+    let lastTrigger = renewBtn;
+
+    function openDebrief(trigger) {
+      lastTrigger = trigger;
+      debriefOverlay.classList.add("open");
+      closeDebriefBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefOverlay.classList.remove("open");
+      lastTrigger.focus();
+    }
+
+    renewBtn.addEventListener("click", () => openDebrief(renewBtn));
+    inlineLinks.forEach((btn) => {
+      btn.addEventListener("click", () => openDebrief(btn));
+    });
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefOverlay.classList.contains("open")) {
+        closeDebrief();
+      }
+    });
+  </script>
   <script src="/tetapux/disclaimer.js" async></script>
+</body>
 </html>

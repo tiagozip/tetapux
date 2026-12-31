@@ -1,144 +1,376 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Block Ads with Adblocker</title>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block Ads with Adblocker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 0;
-        padding: 0;
-        background-color: #f4f4f4;
-        color: #333;
-        overflow: hidden;
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f4;
+      color: #333333;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: #333333;
+      color: #ffffff;
+      padding: 1.25rem 1rem;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+    }
+
+    main {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3.5rem;
+      flex: 1;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+
+    ul {
+      line-height: 1.7;
+      padding-left: 1.35rem;
+    }
+
+    .marquee-stage {
+      position: relative;
+      height: 136px;
+      margin: 1.5rem 0;
+      background: #ececec;
+      border: 1px dashed #c8c8c8;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .moving-element {
+      position: absolute;
+      left: 0;
+      white-space: nowrap;
+      font-size: 0.98rem;
+      font-weight: 600;
+      pointer-events: none;
+      will-change: transform;
+      animation: moveElement 9s ease-in-out infinite alternate;
+    }
+
+    .moving-element.row-1 {
+      top: 16px;
+      animation-duration: 10s;
+    }
+
+    .moving-element.row-2 {
+      top: 56px;
+      animation-duration: 8s;
+    }
+
+    .moving-element.row-3 {
+      top: 96px;
+      animation-duration: 12s;
+    }
+
+    @keyframes moveElement {
+      0% {
+        transform: translateX(12px);
       }
-
-      header {
-        background-color: #333;
-        color: #fff;
-        padding: 1em;
-        text-align: center;
+      100% {
+        transform: translateX(calc(min(768px, 92vw) - 100% - 16px));
       }
+    }
 
-      main {
-        max-width: 800px;
-        margin: 0 auto;
-        padding: 1em;
-        position: relative;
-      }
+    .year {
+      color: #ff1493;
+      font-weight: 700;
+    }
 
-      footer {
-        background-color: #333;
-        color: #fff;
-        text-align: center;
-        padding: 1em;
-        position: fixed;
-        bottom: 0;
-        width: 100%;
-      }
+    .cta-btn {
+      background-color: #333333;
+      color: #ffffff;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
 
+    .cta-btn:hover {
+      background-color: #1f1f1f;
+    }
+
+    .cta-btn:focus-visible,
+    .debrief-close:focus-visible,
+    .debrief-primary:focus-visible {
+      outline: 2px solid #ff1493;
+      outline-offset: 2px;
+    }
+
+    footer {
+      background-color: #333333;
+      color: #ffffff;
+      text-align: center;
+      padding: 1rem 1rem 2.75rem;
+      width: 100%;
+    }
+
+    footer p {
+      margin: 0;
+      font-size: 0.9rem;
+    }
+
+    .debrief-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .debrief-overlay.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #9d174d;
+      background: #fce7f3;
+      border: 1px solid #f9a8d4;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .debrief-card h2 {
+      font-size: 20px;
+      line-height: 1.3;
+      margin: 0 0 8px;
+      color: #111827;
+    }
+
+    .debrief-lead {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #4b5563;
+      margin: 0 0 14px;
+    }
+
+    .fake-prompt {
+      background: #f9fafb;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #374151;
+    }
+
+    .fake-prompt-title {
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .debrief-list {
+      list-style: none;
+      margin: 0 0 20px;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .debrief-list li {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #374151;
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .debrief-list strong {
+      color: #111827;
+    }
+
+    .debrief-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .debrief-close,
+    .debrief-primary {
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+    }
+
+    .debrief-close {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .debrief-close:hover {
+      background: #d1d5db;
+    }
+
+    .debrief-primary {
+      background: #333333;
+      color: #ffffff;
+    }
+
+    .debrief-primary:hover {
+      background: #1f1f1f;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
       .moving-element {
-        position: absolute;
-        animation: moveElement 10s infinite alternate;
-        white-space: nowrap;
-        transform-origin: 0% 0%;
-        pointer-events: none;
-        margin-top: 2em;
+        animation: none;
+        transform: translateX(12px);
       }
 
-      @keyframes moveElement {
-        0% {
-          left: 0;
-        }
-        100% {
-          left: 100%;
-        }
+      .cta-btn {
+        transition: none;
       }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Block Ads with Adblocker</h1>
+  </header>
 
-      .moving-element:nth-child(2) {
-        animation-duration: 8s;
-      }
+  <main>
+    <p>
+      Are you tired of annoying ads cluttering your browsing experience? Say
+      no more! Install an ad blocker and enjoy an ad-free internet browsing
+      experience.
+    </p>
 
-      .moving-element:nth-child(3) {
-        animation-duration: 12s;
-      }
+    <h2>Why Use an Adblocker?</h2>
+    <ul>
+      <li>Block intrusive ads that disrupt your browsing</li>
+      <li>Improve page loading times by blocking ads</li>
+      <li>Enhance your online privacy and security</li>
+    </ul>
 
-      .year {
-        color: #ff1493;
-        font-weight: bold;
-      }
-
-      button {
-        background-color: #333;
-        color: white;
-        padding: 10px 20px;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-      }
-    </style>
-  </head>
-
-  <body>
-    <header>
-      <h1>Block Ads with Adblocker</h1>
-    </header>
-
-    <main>
-      <p>
-        Are you tired of annoying ads cluttering your browsing experience? Say
-        no more! Install an ad blocker and enjoy an ad-free internet browsing
-        experience.
-      </p>
-
-      <h2>Why Use an Adblocker?</h2>
-      <ul>
-        <li>Block intrusive ads that disrupt your browsing</li>
-        <li>Improve page loading times by blocking ads</li>
-        <li>Enhance your online privacy and security</li>
-      </ul>
-
-      <div class="moving-element" style="top: 50px">
-        🚀 Welcome to the Future
-        <span class="year">2025</span>
-        🚀
+    <div class="marquee-stage" aria-hidden="true">
+      <div class="moving-element row-1">
+        Welcome to the Future <span class="year" id="futureYear">2025</span>
       </div>
-      <div class="moving-element" style="top: 100px">
+      <div class="moving-element row-2">
         Experience Ad-Free Browsing
       </div>
-      <div class="moving-element" style="top: 150px">
+      <div class="moving-element row-3">
         Enhance Your Privacy and Security
       </div>
+    </div>
 
-      <button onclick="requestNotification()">Get Adblock Upgrade Now</button>
-    </main>
+    <button type="button" class="cta-btn" id="upgradeBtn">Get Adblock Upgrade Now</button>
+  </main>
 
-    <footer>
-      <p>
-        &copy;
-        <span id="currentYear"></span>
-        Block Ads with Adblocker. All rights reserved.
-      </p>
-    </footer>
+  <footer>
+    <p>
+      &copy; <span id="currentYear"></span> Block Ads with Adblocker. All rights reserved.
+    </p>
+  </footer>
 
-    <script>
-      document.getElementById("currentYear").textContent =
-        new Date().getFullYear();
+  <div class="debrief-overlay" id="debriefOverlay" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-card">
+      <span class="debrief-badge">Tetapux Educational Debrief</span>
+      <h2 id="debriefTitle">Notification-Spam Trap Blocked</h2>
+      <p class="debrief-lead">No notification permission was requested and no service worker was registered. On a real scam site, clicking that button triggers a browser permission prompt like this:</p>
+      <div class="fake-prompt">
+        <div class="fake-prompt-title">Simulated browser prompt: "Allow notifications?"</div>
+        <div>Scam "adblocker" and "download" pages abuse browser notifications to push fake virus warnings and adware straight to your desktop.</div>
+      </div>
+      <ul class="debrief-list">
+        <li><strong>Notifications do not install ad blockers:</strong> Legitimate extensions are installed only from your browser's official extension store.</li>
+        <li><strong>Background persistence:</strong> Approving notifications lets a site register a service worker that sends spam alerts even after you close the tab.</li>
+        <li><strong>Generic, flashy pitch:</strong> Vague claims ("Block Ads with Adblocker") with bouncing banners and no real publisher name are classic adware lures.</li>
+        <li><strong>How to stay safe:</strong> Click "Block" on unexpected notification prompts, and revoke unwanted sites in your browser's Site Settings.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-close" id="closeDebriefBtn">Back to Demo</button>
+        <a class="debrief-primary" href="/tetapux/">Tetapux Index</a>
+      </div>
+    </div>
+  </div>
 
-      function requestNotification() {
-        Notification.requestPermission().then((permission) => {
-          if (permission === "granted") {
-            if ("serviceWorker" in navigator) {
-              navigator.serviceWorker.register("/sw.js");
-            }
-            alert("You have enabled notifications for Adblock Upgrade!");
-          }
-        });
+  <script>
+    const year = String(new Date().getFullYear());
+    document.getElementById("currentYear").textContent = year;
+    document.getElementById("futureYear").textContent = year;
+
+    const upgradeBtn = document.getElementById("upgradeBtn");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+      closeDebriefBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefOverlay.classList.remove("open");
+      upgradeBtn.focus();
+    }
+
+    upgradeBtn.addEventListener("click", openDebrief);
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefOverlay.classList.contains("open")) {
+        closeDebrief();
       }
-    </script>
-  </body>
+    });
+  </script>
   <script src="/tetapux/disclaimer.js" async></script>
+</body>
 </html>

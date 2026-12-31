@@ -1,219 +1,411 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CRITICAL ALERT - Phone Unhappy!</title>
-    <style>
-      * {
-        box-sizing: border-box;
-      }
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRITICAL ALERT - Phone Unhappy!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-      body {
-        font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        background-color: #1e1e1e;
-        color: #e0e0e0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
-        margin: 0;
-        padding: 20px;
-        text-align: center;
-      }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #18181b;
+      color: #e4e4e7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 24px 16px 56px;
+      text-align: center;
+    }
 
-      .alert-container {
-        background-color: #2d2d2d;
-        border: 2px solid #ff4d4d;
-        border-radius: 15px;
-        padding: 30px;
-        max-width: 500px;
-        box-shadow: 0 0 25px rgba(255, 77, 77, 0.4);
-        animation: pulse-border 2s infinite;
-      }
+    .alert-container {
+      background-color: #27272a;
+      border: 2px solid #ff4d4d;
+      border-radius: 16px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 0 25px rgba(255, 77, 77, 0.35);
+      animation: pulse-border 2s infinite;
+    }
 
-      h1 {
-        color: #ff4d4d;
-        font-size: 1.8em;
-        margin-bottom: 15px;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-      }
+    .alert-heading {
+      color: #ff5c5c;
+      font-size: clamp(1.35rem, 4vw, 1.75rem);
+      margin-bottom: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      line-height: 1.25;
+    }
 
-      h1::before {
-        content: "⚠️";
-        font-size: 1.2em;
-      }
+    .alert-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
 
-      p {
-        font-size: 1.1em;
-        line-height: 1.6;
-        margin-bottom: 20px;
-      }
+    p {
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
 
-      .status {
-        background-color: #444;
-        padding: 10px;
-        border-radius: 8px;
-        margin-bottom: 20px;
-        border-left: 5px solid #ffcc00;
-      }
+    .status {
+      background-color: #36363c;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      border-left: 5px solid #ffcc00;
+      text-align: left;
+    }
 
-      .status strong {
-        color: #ffcc00;
-      }
+    .status p:last-child {
+      margin-bottom: 0;
+    }
 
-      .warning {
-        color: #ffcc00;
-        font-weight: bold;
-      }
+    .status strong {
+      color: #ffd43b;
+    }
 
-      .ascii-art {
-        font-family: monospace;
-        white-space: pre;
-        font-size: 0.9em;
-        color: #aaa;
-        margin-bottom: 25px;
-        line-height: 1.1;
+    .code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #ffd43b;
+      background: rgba(255, 212, 59, 0.12);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .warning {
+      color: #ffd43b;
+      font-weight: 700;
+    }
+
+    .ascii-art {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: clamp(0.72rem, 2.4vw, 0.88rem);
+      color: #a1a1aa;
+      background: #1c1c20;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 14px 12px;
+      margin: 0 auto 22px;
+      line-height: 1.25;
+      text-align: left;
+      display: inline-block;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .update-button {
+      background-color: #ef4444;
+      color: #ffffff;
+      border: none;
+      padding: 14px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      width: 100%;
+      max-width: 390px;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      animation: pulse-button 1.6s infinite;
+    }
+
+    .update-button:hover {
+      background-color: #dc2626;
+    }
+
+    .update-button:active {
+      transform: scale(0.98);
+    }
+
+    .update-button:focus-visible,
+    .footer-link:focus-visible,
+    .debrief-close:focus-visible,
+    .debrief-primary:focus-visible {
+      outline: 2px solid #ffd43b;
+      outline-offset: 2px;
+    }
+
+    .footer {
+      margin-top: 24px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #a1a1aa;
+    }
+
+    .footer-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: #ff6b6b;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .footer-link:hover {
+      color: #ff8787;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(255, 77, 77, 0.28);
+      }
+      50% {
+        box-shadow: 0 0 28px rgba(255, 77, 77, 0.58);
+      }
+    }
+
+    @keyframes pulse-button {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.03);
+      }
+    }
+
+    .debrief-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 9, 11, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      text-align: left;
+    }
+
+    .debrief-overlay.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #18181b;
+      color: #f4f4f5;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .debrief-card h2 {
+      font-size: 20px;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .debrief-lead {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #d4d4d8;
+      margin-bottom: 16px;
+    }
+
+    .debrief-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .debrief-list li {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #e4e4e7;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .debrief-list strong {
+      color: #ffffff;
+    }
+
+    .debrief-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .debrief-close,
+    .debrief-primary {
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+    }
+
+    .debrief-close {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f4f4f5;
+    }
+
+    .debrief-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .debrief-primary {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .debrief-primary:hover {
+      background: #dc2626;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .alert-container,
+      .update-button {
+        animation: none;
       }
 
       .update-button {
-        background-color: #ff4d4d;
-        color: #ffffff;
-        border: none;
-        padding: 15px 30px;
-        font-size: 1.2em;
-        font-weight: bold;
-        border-radius: 8px;
-        cursor: pointer;
-        transition: background-color 0.3s ease, transform 0.1s ease;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-        animation: pulse-button 1.5s infinite;
+        transition: none;
       }
+    }
+  </style>
+</head>
+<body>
+  <main class="alert-container">
+    <h1 class="alert-heading">
+      <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="#ff5c5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </svg>
+      <span>CRITICAL ALERT: Your Phone is Unhappy!</span>
+    </h1>
 
-      .update-button:hover {
-        background-color: #e60000;
-      }
-
-      .update-button:active {
-        transform: scale(0.98);
-      }
-
-      .footer {
-        margin-top: 30px;
-        font-size: 0.8em;
-        color: #888;
-      }
-
-      a {
-        color: #ff4d4d; /* Match alert color */
-        text-decoration: none;
-      }
-
-      a:hover {
-        text-decoration: underline;
-      }
-
-      @keyframes pulse-border {
-        0% {
-          box-shadow: 0 0 15px rgba(255, 77, 77, 0.3);
-        }
-        50% {
-          box-shadow: 0 0 30px rgba(255, 77, 77, 0.6);
-        }
-        100% {
-          box-shadow: 0 0 15px rgba(255, 77, 77, 0.3);
-        }
-      }
-
-      @keyframes pulse-button {
-        0% {
-          transform: scale(1);
-          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-        }
-        50% {
-          transform: scale(1.05);
-          box-shadow: 0 6px 12px rgba(255, 77, 77, 0.5);
-        }
-        100% {
-          transform: scale(1);
-          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="alert-container">
-      <h1>CRITICAL ALERT: Your Phone is Unhappy!</h1>
-
-      <div class="status">
-        <p>
-          <strong>Current Status:</strong>
-          Happiness Level Critical Low
-        </p>
-        <p>
-          <strong>Diagnosis:</strong>
-          Severe Malware Infection Detected (Code:
-          <span style="font-family: monospace; color: #ffcc00">
-            SAD_PHONE_3000
-          </span>
-          ). Standard security protocols failed.
-        </p>
-      </div>
-
-      <p class="warning">
-        Your phone is too unhappy to accept regular updates or protect itself!
-      </p>
-
+    <div class="status">
       <p>
-        Hackers are exploiting this unhappiness. Your photos, messages, and
-        banking details are EXPOSED. Immediate action required.
+        <strong>Current Status:</strong>
+        Happiness Level Critical Low
       </p>
-
-      <div class="ascii-art">
-        .-------------------. | :( Unhappy Phone :( | |---------------------| |
-        [ T T ] | | (Leak! ^ ) | | \ ___ / | <-- Frown Detected | (ERROR) | |
-        [___________] | | VULNERABLE | '---------------------'
-      </div>
-
       <p>
-        Only the special
-        <strong>Tetapux Happiness Restoration Update™</strong>
-        can fix this. It removes malware AND restores essential phone happiness.
+        <strong>Diagnosis:</strong>
+        Severe Malware Infection Detected (Code:
+        <span class="code-tag">SAD_PHONE_3000</span>). Standard security protocols failed.
       </p>
-
-      <button class="update-button" onclick="startUpdate()">
-        Initiate Happiness Restoration Protocol NOW
-      </button>
-
-      <div class="footer">
-        Failure to update will result in permanent unhappiness, data loss, and
-        maybe worse. Tetapux is not responsible for perpetually unhappy phones.
-        Click
-        <a href="/tetapux/pages/happyphone.html">here</a>
-        to learn why happiness is important (when possible).
-      </div>
     </div>
 
-    <script>
-      function startUpdate() {
-        // Redirects to another fake page - choose one that fits the flow
-        // Option 1: Fake download/install page
-        // window.location.href = '/pages/update-chrome.html'; // Example
+    <p class="warning">
+      Your phone is too unhappy to accept regular updates or protect itself!
+    </p>
 
-        // Option 2: Fake verification/CAPTCHA
-        // window.location.href = '/pages/winr-captcha.html'; // Example
+    <p>
+      Hackers are exploiting this unhappiness. Your photos, messages, and banking details are EXPOSED. Immediate action required.
+    </p>
 
-        // Option 3: Fake security scan
-        window.location.href = "/tetapux/nnm-ae/1000/gb20-aderror.html"; // Example
+    <pre class="ascii-art" aria-label="ASCII drawing of an unhappy phone">.---------------------.
+|  :( Unhappy Phone :(|
+|---------------------|
+|      [ T   T ]      |
+|     (Leak!  ^ )     |
+|       \ ___ /       |  &lt;-- Frown Detected
+|       (ERROR)       |
+|   [_____________]   |
+|     VULNERABLE      |
+'---------------------'</pre>
 
-        // Option 4: Back to the "make it happy" loop
-        // window.location.href = '/pages/makeithappy.html';
+    <p>
+      Only the special <strong>Tetapux Happiness Restoration Update™</strong> can fix this. It removes malware AND restores essential phone happiness.
+    </p>
+
+    <button type="button" class="update-button" id="restoreBtn">
+      Initiate Happiness Restoration Protocol NOW
+    </button>
+
+    <div class="footer">
+      Failure to update will result in permanent unhappiness, data loss, and maybe worse. Tetapux is not responsible for perpetually unhappy phones. Click
+      <button type="button" class="footer-link" id="learnMoreBtn">here</button>
+      to learn why happiness is important (when possible).
+    </div>
+  </main>
+
+  <div class="debrief-overlay" id="debriefOverlay" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-card">
+      <span class="debrief-badge">Tetapux Educational Debrief</span>
+      <h2 id="debriefTitle">Your Phone Is Fine (Scareware Satire)</h2>
+      <p class="debrief-lead">No update was launched and no scan happened. This parody exaggerates the exact psychological playbook real mobile scareware uses.</p>
+      <ul class="debrief-list">
+        <li><strong>Manufactured panic:</strong> Flashing red borders, pulsing buttons, and urgent claims try to make you tap before checking the address bar.</li>
+        <li><strong>Impossible browser scans:</strong> A normal web page cannot inspect your device for malware or read OS diagnostics; codes like <code>SAD_PHONE_3000</code> are pure theater.</li>
+        <li><strong>Data-exposure threats:</strong> Claiming your photos, messages, and banking details are "EXPOSED" is a pressure tactic to push shady downloads or paid cleaner apps.</li>
+        <li><strong>Official updates only:</strong> Real security updates arrive through your phone's Settings app or official app store, never through a web alert.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-close" id="closeDebriefBtn">Back to Demo</button>
+        <a class="debrief-primary" href="/tetapux/">Tetapux Index</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const restoreBtn = document.getElementById("restoreBtn");
+    const learnMoreBtn = document.getElementById("learnMoreBtn");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+      closeDebriefBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefOverlay.classList.remove("open");
+      restoreBtn.focus();
+    }
+
+    restoreBtn.addEventListener("click", openDebrief);
+    learnMoreBtn.addEventListener("click", openDebrief);
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefOverlay.classList.contains("open")) {
+        closeDebrief();
       }
-    </script>
-  </body>
+    });
+  </script>
   <script src="/tetapux/disclaimer.js" async></script>
+</body>
 </html>

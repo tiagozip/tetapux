@@ -1,59 +1,90 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Video Player Clone</title>
+  <title>Video Player - Attention</title>
   <style>
     :root {
       --primary-blue: #3ea6ff;
       --opera-red: #fa1e4e;
-      /* Just in case needed */
-      --install-teal: #409d9d;
-      --install-teal-hover: #2f7a7a;
-      --bg-overlay: rgba(0, 0, 0, 0.7);
-      --control-bg: rgba(0, 0, 0, 0.6);
+      --install-teal: #0f766e;
+      --install-teal-hover: #115e59;
       --text-white: #ffffff;
-      --text-grey: #aaaaaa;
-      --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --text-grey: #bbbbbb;
+      --font-main: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      user-select: none;
-      /* Prevent text selection like a real app */
     }
 
     body {
-      background-color: #000;
+      background-color: #050507;
       color: var(--text-white);
       font-family: var(--font-main);
-      height: 100vh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
       overflow: hidden;
     }
 
-    /* Main Video Container */
     .video-container {
       width: 100%;
       height: 100%;
       position: relative;
-      background: #000;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(62, 166, 255, 0.14), transparent 52%),
+        radial-gradient(circle at 20% 80%, rgba(250, 30, 78, 0.1), transparent 45%),
+        #070709;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      user-select: none;
     }
 
-    /* --- Top Controls --- */
-    .top-bar {
-      padding: 20px;
+    .video-backdrop {
+      position: absolute;
+      inset: 0;
       display: flex;
-      gap: 15px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .buffering-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.16);
+      border-top-color: rgba(255, 255, 255, 0.72);
+      animation: spin 1.1s linear infinite;
+    }
+
+    .video-backdrop-label {
+      font-size: 13px;
+      color: var(--text-grey);
+      letter-spacing: 0.02em;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .top-bar {
+      padding: 18px 20px;
+      display: flex;
+      gap: 14px;
       z-index: 10;
     }
 
@@ -66,68 +97,75 @@
       align-items: center;
       cursor: pointer;
       border: none;
-      transition: transform 0.1s ease;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .circle-btn:hover {
+      opacity: 0.92;
     }
 
     .circle-btn:active {
       transform: scale(0.95);
     }
 
+    .circle-btn:focus-visible,
+    .icon-btn:focus-visible,
+    .btn-install:focus-visible,
+    .debrief-close:focus-visible,
+    .debrief-primary:focus-visible {
+      outline: 2px solid var(--primary-blue);
+      outline-offset: 2px;
+    }
+
     .btn-close {
       background-color: rgba(255, 255, 255, 0.2);
-      /* Greyish glass */
       backdrop-filter: blur(4px);
     }
 
     .btn-close svg {
-      stroke: white;
+      stroke: #ffffff;
       width: 20px;
       height: 20px;
     }
 
     .btn-like {
       background-color: #1877f2;
-      /* FB Blue */
     }
 
     .btn-like svg {
-      fill: white;
+      fill: #ffffff;
       width: 20px;
       height: 20px;
     }
 
-    /* --- Center Modal --- */
     .modal-overlay {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      inset: 0;
       display: flex;
       justify-content: center;
       align-items: center;
-      background: rgba(0, 0, 0, 0.5);
-      /* Dimming the video behind */
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.56);
       z-index: 20;
     }
 
     .modal {
-      background: white;
-      color: #333;
-      width: 400px;
-      max-width: 90%;
+      background: #ffffff;
+      color: #222222;
+      width: 100%;
+      max-width: 400px;
       padding: 24px;
-      border-radius: 4px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: text;
     }
 
     @keyframes popIn {
       from {
         opacity: 0;
-        transform: scale(0.9);
+        transform: scale(0.94);
       }
-
       to {
         opacity: 1;
         transform: scale(1);
@@ -135,21 +173,17 @@
     }
 
     .modal h2 {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 700;
       margin-bottom: 12px;
-      color: #000;
+      color: #111111;
     }
 
     .modal p {
       font-size: 15px;
-      line-height: 1.4;
-      color: #333;
-      margin-bottom: 25px;
-    }
-
-    .modal p strong {
-      font-weight: 700;
+      line-height: 1.5;
+      color: #333333;
+      margin-bottom: 24px;
     }
 
     .modal-actions {
@@ -163,31 +197,27 @@
       color: var(--install-teal);
       font-weight: 700;
       font-size: 14px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.04em;
       cursor: pointer;
-      padding: 8px 16px;
+      padding: 9px 16px;
       border-radius: 4px;
-      transition: background 0.2s, color 0.2s;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .btn-install:hover {
-      background: rgba(64, 157, 157, 0.1);
+      background: rgba(15, 118, 110, 0.1);
       color: var(--install-teal-hover);
     }
 
-    /* --- Bottom Controls --- */
     .bottom-bar {
-      padding: 0 20px 15px 20px;
-      /* Left/Right padding, bottom padding */
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+      padding: 0 20px 28px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92), transparent);
       z-index: 10;
     }
 
-    /* Progress Bar Area */
     .progress-container {
       width: 100%;
-      height: 15px;
-      /* Hit area height */
+      height: 18px;
       display: flex;
       align-items: center;
       cursor: pointer;
@@ -198,6 +228,7 @@
       width: 100%;
       height: 3px;
       background: rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
       position: relative;
     }
 
@@ -205,59 +236,54 @@
       height: 100%;
       background: var(--primary-blue);
       width: 1.8%;
-      /* Matches 00:02 / 1:52:46 roughly */
+      border-radius: 999px;
       position: relative;
     }
 
-    /* The little dot at the end of the blue line */
     .progress-fill::after {
-      content: '';
+      content: "";
       position: absolute;
-      right: -6px;
+      right: -5px;
       top: -3.5px;
-      /* Center vertically relative to 3px height */
       width: 10px;
       height: 10px;
       background: var(--primary-blue);
       border-radius: 50%;
       opacity: 0;
-      /* Hidden unless hovered usually, but let's mimic image */
-      transition: opacity 0.2s;
+      transition: opacity 0.2s ease;
     }
 
     .progress-container:hover .progress-fill::after {
       opacity: 1;
     }
 
-    /* Controls Row */
     .controls-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 5px;
+      gap: 12px;
+      margin-top: 6px;
     }
 
-    .left-controls {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-
+    .left-controls,
     .right-controls {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
     }
 
     .icon-btn {
       background: none;
       border: none;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      opacity: 0.9;
-      transition: opacity 0.2s;
-      color: white;
+      justify-content: center;
+      padding: 4px;
+      border-radius: 4px;
+      opacity: 0.88;
+      transition: opacity 0.2s ease;
+      color: #ffffff;
     }
 
     .icon-btn:hover {
@@ -265,115 +291,247 @@
     }
 
     .icon-btn svg {
-      width: 24px;
-      height: 24px;
-      fill: white;
+      width: 22px;
+      height: 22px;
+      fill: #ffffff;
+    }
+
+    .icon-btn.stroke-only svg {
+      fill: none;
+      stroke: #ffffff;
     }
 
     .time-display {
       font-size: 13px;
-      font-weight: 400;
-      color: #ddd;
+      font-variant-numeric: tabular-nums;
+      color: #dddddd;
+      white-space: nowrap;
     }
 
-    /* Utility for hiding elements on very small screens if needed */
-    @media (max-width: 500px) {
+    .debrief-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      user-select: text;
+    }
+
+    .debrief-overlay.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #121722;
+      color: #f1f5f9;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .debrief-card h2 {
+      font-size: 20px;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .debrief-lead {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .debrief-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .debrief-list li {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .debrief-list strong {
+      color: #ffffff;
+    }
+
+    .debrief-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .debrief-close,
+    .debrief-primary {
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+    }
+
+    .debrief-close {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+    }
+
+    .debrief-close:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .debrief-primary {
+      background: #3ea6ff;
+      color: #06131f;
+    }
+
+    .debrief-primary:hover {
+      background: #67b9ff;
+    }
+
+    @media (max-width: 520px) {
+      .top-bar {
+        padding: 14px;
+      }
+
+      .bottom-bar {
+        padding: 0 14px 36px;
+      }
+
+      .left-controls,
+      .right-controls {
+        gap: 10px;
+      }
+
       .time-display {
-        font-size: 11px;
+        font-size: 11.5px;
       }
 
       .modal {
-        padding: 15px;
+        padding: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .buffering-ring,
+      .modal {
+        animation: none;
+      }
+
+      .circle-btn,
+      .btn-install,
+      .icon-btn,
+      .progress-fill::after {
+        transition: none;
       }
     }
   </style>
 </head>
-
 <body>
-
   <div class="video-container" id="videoContainer">
+    <div class="video-backdrop" aria-hidden="true">
+      <div class="buffering-ring"></div>
+      <div class="video-backdrop-label">Playback paused at 00:02</div>
+    </div>
 
-    <!-- Top Left Controls -->
     <div class="top-bar">
-      <button class="circle-btn btn-close" aria-label="Close">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round">
+      <button type="button" class="circle-btn btn-close" id="fakeCloseBtn" aria-label="Close player">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </button>
-      <button class="circle-btn btn-like" aria-label="Like">
-        <svg viewBox="0 0 24 24">
-          <path
-            d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3">
-          </path>
+      <button type="button" class="circle-btn btn-like" id="fakeLikeBtn" aria-label="Like video">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
         </svg>
       </button>
     </div>
 
-    <!-- Center Modal -->
-    <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="lureTitle">
       <div class="modal">
-        <h2>Attention</h2>
+        <h2 id="lureTitle">Attention</h2>
         <p>We recommended to install the latest <strong>Opera GX</strong> app and continue watching...</p>
         <div class="modal-actions">
-          <button class="btn-install" onclick="closeModal()">INSTALL</button>
+          <button type="button" class="btn-install" id="installBtn">INSTALL</button>
         </div>
       </div>
     </div>
 
-    <!-- Bottom Controls -->
     <div class="bottom-bar">
-      <!-- Progress Bar -->
-      <div class="progress-container" id="progressBar">
+      <div class="progress-container" id="progressBar" role="slider" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="2" tabindex="0">
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
 
-      <!-- Icons Row -->
       <div class="controls-row">
         <div class="left-controls">
-          <button class="icon-btn" id="playPauseBtn">
-            <svg viewBox="0 0 24 24" id="playIcon">
+          <button type="button" class="icon-btn" id="playPauseBtn" aria-label="Play or pause">
+            <svg viewBox="0 0 24 24" id="playIcon" aria-hidden="true">
               <polygon points="5 3 19 12 5 21 5 3"></polygon>
             </svg>
           </button>
-          <span class="time-display">00:02 / 1:52:46</span>
+          <span class="time-display" id="timeDisplay">00:02 / 1:52:46</span>
         </div>
 
         <div class="right-controls">
-          <!-- Settings Gear -->
-          <button class="icon-btn">
-            <svg viewBox="0 0 24 24">
+          <button type="button" class="icon-btn" aria-label="Settings">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="3"></circle>
-              <path
-                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
-              </path>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
-          <!-- Mini Player / PiP -->
-          <button class="icon-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-              <rect x="2" y="2" width="20" height="20" rx="2" ry="2" stroke-width="2"></rect>
-              <rect x="12" y="12" width="7" height="7" fill="white"></rect>
+          <button type="button" class="icon-btn stroke-only" aria-label="Mini player">
+            <svg viewBox="0 0 24 24" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+              <rect x="12" y="12" width="7" height="7" fill="#ffffff" stroke="none"></rect>
             </svg>
           </button>
-          <!-- Expand -->
-          <button class="icon-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-              stroke-linejoin="round">
+          <button type="button" class="icon-btn stroke-only" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="15 3 21 3 21 9"></polyline>
               <polyline points="9 21 3 21 3 15"></polyline>
               <line x1="21" y1="3" x2="14" y2="10"></line>
               <line x1="3" y1="21" x2="10" y2="14"></line>
             </svg>
           </button>
-          <!-- Volume -->
-          <button class="icon-btn">
-            <svg viewBox="0 0 24 24">
+          <button type="button" class="icon-btn" aria-label="Volume">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"></path>
             </svg>
           </button>
         </div>
@@ -381,67 +539,95 @@
     </div>
   </div>
 
+  <div class="debrief-overlay" id="debriefOverlay" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-card">
+      <span class="debrief-badge">Tetapux Educational Debrief</span>
+      <h2 id="debriefTitle">Fake Video Player Install Gate</h2>
+      <p class="debrief-lead">Nothing was downloaded or installed. Pages like this mimic a paused video player to trick visitors into installing adware, affiliate bundles, or malware.</p>
+      <ul class="debrief-list">
+        <li><strong>Paused-at-00:02 trick:</strong> Fake buffering and a frozen progress bar pressure you to click through so the video will keep playing.</li>
+        <li><strong>Forced single action:</strong> The dialog looks like a native mobile system alert but omits any Cancel or Dismiss button.</li>
+        <li><strong>Brand piggybacking and grammar slips:</strong> Pairing a familiar browser name with awkward phrasing ("We recommended to install") is a common red flag in malvertising redirects.</li>
+        <li><strong>Fake player chrome:</strong> Non-functional close, like, and playback icons are drawn in HTML to make the trap feel like a real app.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-close" id="closeDebriefBtn">Back to Demo</button>
+        <a class="debrief-primary" href="/tetapux/">Tetapux Index</a>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // --- Interactive Logic ---
+    const installBtn = document.getElementById("installBtn");
+    const fakeCloseBtn = document.getElementById("fakeCloseBtn");
+    const fakeLikeBtn = document.getElementById("fakeLikeBtn");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+    const playBtn = document.getElementById("playPauseBtn");
+    const playIcon = document.getElementById("playIcon");
+    const progressBar = document.getElementById("progressBar");
+    const progressFill = document.getElementById("progressFill");
+    const timeDisplay = document.getElementById("timeDisplay");
 
-    // 1. Install Button Mock Action
-    function closeModal() {
-      const modal = document.getElementById('modalOverlay');
-      // Animate out
-      modal.style.transition = 'opacity 0.3s ease';
-      modal.style.opacity = '0';
-      setTimeout(() => {
-        modal.style.display = 'none';
-        // Auto play video for effect
-        togglePlay(true);
-      }, 300);
-    }
-
-    // 2. Play/Pause Toggle
-    const playBtn = document.getElementById('playPauseBtn');
-    const playIcon = document.getElementById('playIcon');
     let isPlaying = false;
-
+    const totalSeconds = 6766;
     const iconPathPlay = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
     const iconPathPause = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
 
-    function togglePlay(forcePlay = false) {
-      if (forcePlay) isPlaying = false; // flip logic below
-
-      if (isPlaying) {
-        // Switch to Play
-        playIcon.innerHTML = iconPathPlay;
-        isPlaying = false;
-      } else {
-        // Switch to Pause
-        playIcon.innerHTML = iconPathPause;
-        isPlaying = true;
-      }
+    function formatTime(seconds) {
+      const hrs = Math.floor(seconds / 3600);
+      const mins = Math.floor((seconds % 3600) / 60);
+      const secs = Math.floor(seconds % 60);
+      const pad = (n) => String(n).padStart(2, "0");
+      return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
     }
 
-    playBtn.addEventListener('click', () => togglePlay());
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+      closeDebriefBtn.focus();
+    }
 
-    // 3. Progress Bar Interaction
-    const progressBar = document.getElementById('progressBar');
-    const progressFill = document.getElementById('progressFill');
+    function closeDebrief() {
+      debriefOverlay.classList.remove("open");
+      installBtn.focus();
+    }
 
-    progressBar.addEventListener('click', (e) => {
-      const rect = progressBar.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const width = rect.width;
-      const percentage = Math.min(Math.max((clickX / width) * 100, 0), 100);
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      playIcon.innerHTML = isPlaying ? iconPathPause : iconPathPlay;
+    }
 
-      progressFill.style.width = percentage + '%';
+    installBtn.addEventListener("click", openDebrief);
+    fakeCloseBtn.addEventListener("click", openDebrief);
+    fakeLikeBtn.addEventListener("click", openDebrief);
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) closeDebrief();
     });
 
-    // 4. Keyboard shortcuts (Space to play/pause)
-    document.addEventListener('keydown', (e) => {
-      if (e.code === 'Space') {
+    playBtn.addEventListener("click", togglePlay);
+
+    progressBar.addEventListener("click", (e) => {
+      const rect = progressBar.getBoundingClientRect();
+      const percentage = Math.min(Math.max(((e.clientX - rect.left) / rect.width) * 100, 0), 100);
+      progressFill.style.width = `${percentage}%`;
+      progressBar.setAttribute("aria-valuenow", String(Math.round(percentage)));
+      const current = Math.round((percentage / 100) * totalSeconds);
+      timeDisplay.textContent = `${formatTime(current)} / 1:52:46`;
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefOverlay.classList.contains("open")) {
+        closeDebrief();
+        return;
+      }
+      if (e.code === "Space" && !debriefOverlay.classList.contains("open")) {
         e.preventDefault();
         togglePlay();
       }
     });
   </script>
+  <script src="/tetapux/disclaimer.js" async></script>
 </body>
-
 </html>
