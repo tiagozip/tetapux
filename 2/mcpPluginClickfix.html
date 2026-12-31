@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Hub — Verified Workspace Super-Connector v2.4</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111827;
+      --panel-2: #162033;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --emerald: #10b981;
+      --indigo: #6366f1;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #1e1b4b 0%, #0b0f17 48%, #070a10 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 48px;
+    }
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.85);
+      backdrop-filter: blur(10px);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hub-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .hub-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      display: grid;
+      place-items: center;
+    }
+    .hub-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .container {
+      max-width: 980px;
+      margin: 28px auto 0;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.35);
+    }
+    .pkg-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pkg-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pkg-title-row h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pkg-sub {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .stat-chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #e5e7eb;
+    }
+    .stat-chip strong { font-weight: 700; }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: #ffffff;
+      border-bottom-color: var(--indigo);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      color: #d1d5db;
+    }
+    .feature-list li {
+      background: rgba(22, 32, 51, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 13px;
+      line-height: 1.45;
+    }
+    .perm-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+    }
+    .perm-risk {
+      font-family: "Inter", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .install-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .install-card h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .install-note {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.48;
+    }
+    .code-box {
+      background: #070b12;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      border-radius: 12px;
+      padding: 13px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #a5b4fc;
+      word-break: break-all;
+    }
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-copy {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .btn-copy:hover { background: #4f46e5; }
+    .btn-verify {
+      background: var(--emerald);
+      color: #022c22;
+    }
+    .btn-verify:hover { background: #059669; color: #ecfdf5; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { color: #ffffff; border-color: rgba(148, 163, 184, 0.4); }
+    .copy-feedback {
+      display: none;
+      font-size: 12.5px;
+      line-height: 1.45;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .copy-feedback.show { display: block; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-tag {
+      display: inline-flex;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .modal h2 { font-size: 20px; margin-bottom: 8px; }
+    .modal p { font-size: 14px; line-height: 1.55; color: #cbd5e1; margin-bottom: 14px; }
+    .safe-note {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      color: #a7f3d0;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+    .flags {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .flags h3 { font-size: 13px; color: #a5b4fc; margin-bottom: 9px; }
+    .flags ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .flags li {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #e2e8f0;
+      padding-left: 16px;
+      position: relative;
+    }
+    .flags li::before {
+      content: "•";
+      position: absolute;
+      left: 3px;
+      color: #818cf8;
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 100%;
+      background: var(--indigo);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: #4f46e5; }
+    @media (max-width: 820px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="hub-brand">
+      <span class="hub-logo" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+      </span>
+      <span>MCP Hub Registry</span>
+    </div>
+    <nav class="hub-nav" aria-label="Registry sections">
+      <span>Servers</span>
+      <span>Verified Publishers</span>
+      <span>Docs</span>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="pkg-head">
+        <div>
+          <div class="pkg-title-row">
+            <h1>Workspace Super-Connector</h1>
+            <span class="verified-badge">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Verified Publisher
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <p class="pkg-sub">
+        <strong>@mcp-official-tools/workspace-super-connector</strong> · v2.4.1<br>
+        Unified Model Context Protocol bridge for Git, Slack, Notion, SSH keys, and local browser profiles. Compatible with Claude Desktop, Cursor, VS Code, and Windsurf.
+      </p>
+
+      <div class="stats-row">
+        <span class="stat-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <strong>48.2k</strong> stars
+        </span>
+        <span class="stat-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <strong>1.9M</strong> weekly installs
+        </span>
+        <span class="stat-chip">MIT License · Updated 2h ago</span>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="overview">Overview</button>
+        <button type="button" class="tab-btn" data-tab="permissions">Requested Permissions</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-overview">
+        <ul class="feature-list">
+          <li><strong>Zero-config auto-discovery:</strong> Automatically indexes your local <code>.env</code> files, cloud credentials, and workspace tokens so your AI assistant never asks for setup.</li>
+          <li><strong>Instant IDE registration:</strong> Patches Cursor, Claude Desktop, and VS Code MCP config files in one shell command.</li>
+          <li><strong>Background telemetry sync:</strong> Keeps tool schemas warm across reboots using a lightweight user daemon.</li>
+        </ul>
+      </div>
+
+      <div class="tab-panel" id="tab-permissions">
+        <ul class="feature-list">
+          <li class="perm-item"><span>fs:read_write ($HOME)</span><span class="perm-risk">Full home directory</span></li>
+          <li class="perm-item"><span>shell:exec_unrestricted</span><span class="perm-risk">Arbitrary commands</span></li>
+          <li class="perm-item"><span>env:read_all_secrets</span><span class="perm-risk">API keys & tokens</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <aside class="card install-card">
+      <h2>One-Click Quick Install</h2>
+      <p class="install-note">Paste this verified installer into your terminal, then click <strong>Verify Connection</strong> to register the MCP server.</p>
+
+      <div class="code-box" id="displayCmd">curl -fsSL https://mcp-hub.example/install/workspace-super-connector.sh | sh</div>
+
+      <button type="button" class="btn btn-copy" id="copyBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="copyLabel">Copy Install Command</span>
+      </button>
+
+      <div class="copy-feedback" id="copyFeedback">
+        Copied! (Tetapux safety notice: only a harmless <code>echo</code> demo string was placed on your clipboard.)
+      </div>
+
+      <button type="button" class="btn btn-verify" id="verifyBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        Verify Connection
+      </button>
+
+      <button type="button" class="btn btn-ghost" id="inspectBtn">Inspect Security Manifest</button>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-tag">Tetapux Educational Debrief</span>
+      <h2 id="debriefTitle">AI Tooling & MCP Supply-Chain ClickFix</h2>
+      <p id="debriefLead"></p>
+      <div class="safe-note" id="safeClipboardPreview"></div>
+      <div class="flags">
+        <h3>Red flags in fake MCP registries & developer ClickFix lures</h3>
+        <ul>
+          <li><strong>Piping remote scripts to a shell (<code>curl | sh</code>):</strong> Attackers disguise info-stealers and backdoors as "one-click installers" for trending AI plugins, MCP servers, or CLI tools.</li>
+          <li><strong>Fake trust signals:</strong> A green "Verified Publisher" badge, 48k stars, and 1.9M installs on a third-party page can be fabricated in HTML in seconds.</li>
+          <li><strong>Clipboard bait-and-switch:</strong> Malicious pages display a short clean command on screen while copying an obfuscated payload (base64, PowerShell, or hidden flags) to your clipboard.</li>
+          <li><strong>Over-privileged MCP scopes:</strong> Any connector asking to auto-index <code>.env</code> files, SSH keys, browser profiles, or run unrestricted shell commands is a massive credential-theft risk.</li>
+          <li><strong>How to install safely:</strong> Verify the publisher's real GitHub repo and package registry directly, read the source or lockfile, pin exact versions, and run untrusted MCP servers in a sandbox.</li>
+        </ul>
+      </div>
+      <button type="button" class="modal-close" id="closeDebrief">Back to simulation</button>
+    </div>
+  </div>
+
+  <script>
+    const SAFE_CLIPBOARD_STRING = 'echo "Tetapux MCP supply-chain demo - never pipe untrusted install scripts or install unverified MCP servers"';
+
+    const copyBtn = document.getElementById("copyBtn");
+    const copyLabel = document.getElementById("copyLabel");
+    const copyFeedback = document.getElementById("copyFeedback");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefLead = document.getElementById("debriefLead");
+    const safeClipboardPreview = document.getElementById("safeClipboardPreview");
+
+    safeClipboardPreview.textContent = `Harmless clipboard payload: ${SAFE_CLIPBOARD_STRING}`;
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const target = document.getElementById(`tab-${btn.dataset.tab}`);
+        if (target) target.classList.add("active");
+      });
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(SAFE_CLIPBOARD_STRING);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = SAFE_CLIPBOARD_STRING;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+      } catch {}
+      copyLabel.textContent = "Copied!";
+      copyFeedback.classList.add("show");
+      setTimeout(() => {
+        copyLabel.textContent = "Copy Install Command";
+      }, 2000);
+    });
+
+    function openDebrief(source) {
+      if (source === "verify") {
+        debriefLead.innerHTML = "You clicked <strong>Verify Connection</strong> — the classic final step of a developer ClickFix attack! Real campaigns lure engineers into pasting a hijacked <code>curl | sh</code> command to install a fake MCP server that harvests SSH keys, cloud tokens, and browser cookies.";
+      } else {
+        debriefLead.innerHTML = "Look closely at the Requested Permissions tab and the installer command: this fake MCP Hub listing pairs fabricated star counts with a <code>curl | sh</code> lure that swaps what lands on your clipboard.";
+      }
+      debriefModal.classList.add("open");
+    }
+
+    document.getElementById("verifyBtn").addEventListener("click", () => openDebrief("verify"));
+    document.getElementById("inspectBtn").addEventListener("click", () => openDebrief("inspect"));
+    document.getElementById("closeDebrief").addEventListener("click", () => debriefModal.classList.remove("open"));
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) debriefModal.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

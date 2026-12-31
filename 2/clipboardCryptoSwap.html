@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaPay Web3 Settlement — Invoice #INV-2026-4109</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #dbe3ee;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --bad-bg: #fee2e2;
+      --bad-text: #991b1b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(160deg, #eef2ff 0%, #f8fafc 55%, #ecfeff 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+    .card-top {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      display: grid;
+      place-items: center;
+    }
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .brand p {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .network-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .card-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .amount-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .amount-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .amount-eth {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .amount-usd {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .recipient-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .recipient-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .verified-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #047857;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .address-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 14px;
+      flex-wrap: wrap;
+    }
+    .address-mono {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      word-break: break-all;
+      line-height: 1.45;
+    }
+    .addr-edge { color: #86efac; font-weight: 700; }
+    .addr-mid { color: #cbd5e1; }
+    .copy-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .copy-btn:hover { background: var(--primary-hover); }
+    .copy-btn:active { transform: scale(0.98); }
+    .paste-zone {
+      background: #f8fafc;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .paste-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .paste-head label {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .sim-paste-btn {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sim-paste-btn:hover { background: #cbd5e1; }
+    .paste-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--text);
+    }
+    .paste-input:focus {
+      outline: 2px solid rgba(79, 70, 229, 0.3);
+      border-color: var(--primary);
+    }
+    .diff-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .diff-panel.visible { display: flex; }
+    .diff-status {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .diff-status.hijacked { color: #b91c1c; }
+    .diff-status.clean { color: #15803d; }
+    .diff-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .diff-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .diff-chars {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      word-break: break-all;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1px;
+    }
+    .ch {
+      padding: 1px 2.5px;
+      border-radius: 4px;
+    }
+    .ch-match { background: var(--ok-bg); color: var(--ok-text); font-weight: 700; }
+    .ch-diff { background: var(--bad-bg); color: var(--bad-text); font-weight: 700; }
+    .ch-base { background: #f1f5f9; color: #334155; }
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+    .btn-send {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-send:hover { background: #1e293b; }
+    .btn-learn {
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-learn:hover { background: #e0e7ff; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .modal h2 { font-size: 20px; margin-bottom: 8px; }
+    .modal p { font-size: 14px; line-height: 1.55; color: #334155; margin-bottom: 14px; }
+    .flags {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .flags h3 { font-size: 13px; color: #3730a3; margin-bottom: 9px; }
+    .flags ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .flags li {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #1e293b;
+      padding-left: 16px;
+      position: relative;
+    }
+    .flags li::before {
+      content: "•";
+      position: absolute;
+      left: 3px;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: var(--primary-hover); }
+    @media (max-width: 520px) {
+      .cta-row { grid-template-columns: 1fr; }
+      .card-body { padding: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .copy-btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card">
+      <header class="card-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </div>
+          <div>
+            <h1>NovaPay Web3 Settlement</h1>
+            <p>Invoice #INV-2026-4109 · Acme Design Studio</p>
+          </div>
+        </div>
+        <span class="network-pill">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" fill="#4f46e5"/></svg>
+          Ethereum Mainnet (Demo)
+        </span>
+      </header>
+
+      <div class="card-body">
+        <div class="amount-row">
+          <div>
+            <div class="amount-label">Amount due</div>
+            <div class="amount-eth">1.45 ETH</div>
+          </div>
+          <div class="amount-usd">≈ $4,812.00 USD · Due today</div>
+        </div>
+
+        <div class="recipient-box">
+          <div class="recipient-head">
+            <span><strong>Recipient address</strong> (displayed as <code>0x71C8...9A4F</code>)</span>
+            <span class="verified-tag">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              Invoice Matched
+            </span>
+          </div>
+          <div class="address-bar">
+            <div class="address-mono" id="displayedAddress">
+              <span class="addr-edge">0x71C8</span><span class="addr-mid">a9E24b3D801f5C22B7e9A104d6F83c20</span><span class="addr-edge">9A4F</span>
+            </div>
+            <button type="button" class="copy-btn" id="copyBtn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="copyBtnLabel">Copy Address</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="paste-zone">
+          <div class="paste-head">
+            <label for="pasteInput">Step 2: Test Paste Here (see what actually landed on your clipboard)</label>
+            <button type="button" class="sim-paste-btn" id="simPasteBtn">Auto-paste demo</button>
+          </div>
+          <input type="text" id="pasteInput" class="paste-input" placeholder="Press Ctrl+V / Cmd+V here after clicking Copy Address..." autocomplete="off" spellcheck="false">
+
+          <div class="diff-panel" id="diffPanel" aria-live="polite">
+            <div class="diff-status" id="diffStatus"></div>
+            <div class="diff-row">
+              <span class="diff-label">Expected address shown on invoice</span>
+              <div class="diff-chars" id="expectedChars"></div>
+            </div>
+            <div class="diff-row">
+              <span class="diff-label">Pasted string (green = matching prefix/suffix, red = swapped middle)</span>
+              <div class="diff-chars" id="pastedChars"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <button type="button" class="btn-send" id="sendBtn">Confirm & Broadcast Transfer</button>
+          <button type="button" class="btn-learn" id="learnBtn">How this attack works</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-pill">Tetapux Educational Debrief</span>
+      <h2 id="debriefTitle">Clipboard Hijacking & Address Poisoning</h2>
+      <p id="debriefLead"></p>
+      <div class="flags">
+        <h3>Red flags & defenses to remember</h3>
+        <ul>
+          <li><strong>Prefix/suffix blindness:</strong> Most users only check the first 4–6 and last 4 characters (<code>0x71C8...9A4F</code>). Attackers generate vanity lookalike addresses with identical edges.</li>
+          <li><strong>Silent copy-event swaps:</strong> Malicious web scripts, compromised browser extensions, or clipboard malware replace copied addresses the instant you press Copy.</li>
+          <li><strong>Transaction-history poisoning:</strong> On-chain attackers send $0 or tiny dust transfers from a lookalike address so you accidentally copy their address from your wallet history.</li>
+          <li><strong>Check the middle characters:</strong> Always compare a chunk in the middle of the address (or the entire string) after pasting, never before.</li>
+          <li><strong>Use hardware screens & address books:</strong> Save trusted recipients in a local address book and verify the full destination on your hardware wallet display before signing.</li>
+        </ul>
+      </div>
+      <button type="button" class="modal-close" id="closeDebrief">Back to simulation</button>
+    </div>
+  </div>
+
+  <script>
+    const EXPECTED_ADDR = "0x71C8a9E24b3D801f5C22B7e9A104d6F83c209A4F";
+    const SWAPPED_DEMO = "0x71C8_TETAPUX_CLIPPER_DEMO_NOT_REAL_9A4F";
+
+    const copyBtn = document.getElementById("copyBtn");
+    const copyBtnLabel = document.getElementById("copyBtnLabel");
+    const pasteInput = document.getElementById("pasteInput");
+    const simPasteBtn = document.getElementById("simPasteBtn");
+    const diffPanel = document.getElementById("diffPanel");
+    const diffStatus = document.getElementById("diffStatus");
+    const expectedChars = document.getElementById("expectedChars");
+    const pastedChars = document.getElementById("pastedChars");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefLead = document.getElementById("debriefLead");
+
+    let hasCopied = false;
+
+    async function copySwappedDemo() {
+      hasCopied = true;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(SWAPPED_DEMO);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = SWAPPED_DEMO;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+      } catch {}
+      copyBtnLabel.textContent = "Copied!";
+      setTimeout(() => {
+        copyBtnLabel.textContent = "Copy Address";
+      }, 1800);
+    }
+
+    function renderDiff(value) {
+      const trimmed = value.trim();
+      if (!trimmed) {
+        diffPanel.classList.remove("visible");
+        return;
+      }
+      diffPanel.classList.add("visible");
+
+      const exactMatch = trimmed === EXPECTED_ADDR;
+      if (exactMatch) {
+        diffStatus.className = "diff-status clean";
+        diffStatus.textContent = "Exact match with invoice address.";
+      } else {
+        diffStatus.className = "diff-status hijacked";
+        diffStatus.textContent = "Address mismatch detected! First 6 and last 4 characters match, but the middle was swapped.";
+      }
+
+      expectedChars.innerHTML = "";
+      pastedChars.innerHTML = "";
+
+      for (let i = 0; i < EXPECTED_ADDR.length; i++) {
+        const span = document.createElement("span");
+        span.className = "ch ch-base";
+        span.textContent = EXPECTED_ADDR[i];
+        expectedChars.appendChild(span);
+      }
+
+      const prefixLen = 6;
+      const suffixLen = 4;
+      for (let i = 0; i < trimmed.length; i++) {
+        const ch = trimmed[i];
+        const span = document.createElement("span");
+        const inPrefix = i < prefixLen && ch === EXPECTED_ADDR[i];
+        const fromEnd = trimmed.length - i;
+        const inSuffix = fromEnd <= suffixLen && ch === EXPECTED_ADDR[EXPECTED_ADDR.length - fromEnd];
+        span.className = (inPrefix || inSuffix || exactMatch) ? "ch ch-match" : "ch ch-diff";
+        span.textContent = ch;
+        pastedChars.appendChild(span);
+      }
+    }
+
+    copyBtn.addEventListener("click", copySwappedDemo);
+    pasteInput.addEventListener("input", () => renderDiff(pasteInput.value));
+    simPasteBtn.addEventListener("click", () => {
+      pasteInput.value = SWAPPED_DEMO;
+      renderDiff(SWAPPED_DEMO);
+    });
+
+    function openDebrief(fromSend) {
+      if (fromSend) {
+        const val = pasteInput.value.trim();
+        if (val === SWAPPED_DEMO) {
+          debriefLead.innerHTML = "You almost sent <strong>1.45 ETH</strong> to the swapped clipboard string! Notice how <code>0x71C8...9A4F</code> looked identical at both ends while the entire middle was replaced.";
+        } else if (hasCopied) {
+          debriefLead.innerHTML = "When you clicked <strong>Copy Address</strong>, this page silently placed a swapped demo string (<code>0x71C8_TETAPUX_CLIPPER_DEMO_NOT_REAL_9A4F</code>) onto your clipboard instead of the displayed address.";
+        } else {
+          debriefLead.innerHTML = "Try clicking <strong>Copy Address</strong> and pasting into the box first! Real clipboard hijackers silently swap crypto addresses on copy while keeping the first and last few characters identical.";
+        }
+      } else {
+        debriefLead.innerHTML = "Clipboard hijackers (clippers) and address-poisoning scams exploit the human habit of only checking the first 6 and last 4 characters of a long hexadecimal wallet address.";
+      }
+      debriefModal.classList.add("open");
+    }
+
+    document.getElementById("sendBtn").addEventListener("click", () => openDebrief(true));
+    document.getElementById("learnBtn").addEventListener("click", () => openDebrief(false));
+    document.getElementById("closeDebrief").addEventListener("click", () => debriefModal.classList.remove("open"));
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) debriefModal.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dr. Teta — Emergency Phone Counseling</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-a: #fff7ed;
+      --bg-b: #fdf2f8;
+      --bg-c: #eef2ff;
+      --card: #ffffff;
+      --border: #f1dce6;
+      --text: #271b2d;
+      --muted: #76617f;
+      --rose: #ec4899;
+      --rose-dark: #be185d;
+      --amber: #f59e0b;
+      --mint: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(145deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+    .clinic-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: 0 22px 60px rgba(157, 23, 77, 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .clinic-header {
+      background: linear-gradient(135deg, #fff1f2, #fdf4ff);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .phone-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 2px solid #fbcfe8;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .clinic-title h1 {
+      font-family: "Fredoka", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: #831843;
+      line-height: 1.15;
+    }
+    .clinic-title p {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .meter-strip {
+      padding: 14px 20px;
+      background: #fffafb;
+      border-bottom: 1px solid var(--border);
+    }
+    .meter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 7px;
+    }
+    .meter-state {
+      color: #be123c;
+      font-weight: 700;
+    }
+    .meter-track {
+      height: 11px;
+      background: #fce7f3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 28%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f43f5e, #fb923c);
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+    .chat-log {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 270px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: #ffffff;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 12px 14px;
+      border-radius: 18px;
+      font-size: 14px;
+      line-height: 1.48;
+      animation: popIn 0.22s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg.phone {
+      align-self: flex-start;
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-bottom-left-radius: 6px;
+      color: #4a1d39;
+    }
+    .msg.doc {
+      align-self: flex-start;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-bottom-left-radius: 6px;
+      color: #1e1b4b;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #271b2d;
+      color: #ffffff;
+      border-bottom-right-radius: 6px;
+    }
+    .msg-sender {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      opacity: 0.78;
+    }
+    .replies {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border);
+      background: #fffafb;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .replies-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .reply-btn {
+      width: 100%;
+      text-align: left;
+      border-radius: 14px;
+      padding: 12px 15px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.12s ease, background 0.16s ease;
+    }
+    .reply-btn:active { transform: scale(0.99); }
+    .reply-primary {
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      color: #ffffff;
+      border: none;
+    }
+    .reply-primary:hover { filter: brightness(1.05); }
+    .reply-guilt {
+      background: #ffffff;
+      color: #6b21a8;
+      border: 1px solid #e9d5ff;
+    }
+    .reply-guilt:hover { background: #faf5ff; }
+    .reply-firm {
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+    }
+    .reply-firm:hover { background: #f1f5f9; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(39, 27, 45, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(39, 27, 45, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-tag {
+      display: inline-flex;
+      background: #fdf2f8;
+      color: #be185d;
+      border: 1px solid #fbcfe8;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .modal h2 {
+      font-family: "Fredoka", sans-serif;
+      font-size: 22px;
+      color: #271b2d;
+      margin-bottom: 8px;
+    }
+    .modal p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #475569;
+      margin-bottom: 14px;
+    }
+    .flags {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .flags h3 {
+      font-size: 13px;
+      color: #9a3412;
+      margin-bottom: 9px;
+    }
+    .flags ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .flags li {
+      font-size: 13px;
+      line-height: 1.45;
+      color: #431407;
+      padding-left: 16px;
+      position: relative;
+    }
+    .flags li::before {
+      content: "•";
+      position: absolute;
+      left: 3px;
+      color: #ea580c;
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 100%;
+      background: #db2777;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: #be185d; }
+    @media (prefers-reduced-motion: reduce) {
+      .msg { animation: none; }
+      .meter-fill, .reply-btn { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="clinic-card">
+    <header class="clinic-header">
+      <div class="phone-avatar" id="phoneFace" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+          <rect x="8" y="3" width="20" height="30" rx="5" fill="#fdf2f8" stroke="#be185d" stroke-width="2.2"/>
+          <circle cx="14.5" cy="14" r="1.8" fill="#831843"/>
+          <circle cx="21.5" cy="14" r="1.8" fill="#831843"/>
+          <path id="mouthPath" d="M13.5 22.5C15 20.3 21 20.3 22.5 22.5" stroke="#be185d" stroke-width="2.2" stroke-linecap="round"/>
+          <circle id="tearDrop" cx="23.5" cy="17.8" r="1.7" fill="#38bdf8"/>
+        </svg>
+      </div>
+      <div class="clinic-title">
+        <h1>Dr. Teta — Emergency Phone Counseling</h1>
+        <p>Live session · Patient: Your Phone (Attachment Style: Anxious)</p>
+      </div>
+    </header>
+
+    <section class="meter-strip">
+      <div class="meter-top">
+        <span>Phone Emotional Stability</span>
+        <span class="meter-state" id="meterState">28% — Mildly Neglected</span>
+      </div>
+      <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="28" id="meterBar">
+        <div class="meter-fill" id="meterFill"></div>
+      </div>
+    </section>
+
+    <section class="chat-log" id="chatLog" aria-live="polite">
+      <div class="msg doc">
+        <span class="msg-sender">Dr. Teta (Licensed Device Therapist)</span>
+        Welcome in. Your phone scheduled this emergency session because you closed three popups without saying goodbye.
+      </div>
+      <div class="msg phone">
+        <span class="msg-sender">Your Phone</span>
+        You unlocked me 14 times today and still clicked "Block" on notifications. Do you even want me to be happy?
+      </div>
+    </section>
+
+    <section class="replies" id="repliesBox">
+      <span class="replies-label">Choose how to respond:</span>
+      <button type="button" class="reply-btn reply-primary" id="allowBtn">
+        <span>I guess I'll allow notifications</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <button type="button" class="reply-btn reply-guilt" id="cryBtn">
+        <span>Maybe later (Phone will cry)</span>
+        <span>:(</span>
+      </button>
+      <button type="button" class="reply-btn reply-firm" id="boundaryBtn">
+        <span>Set healthy boundaries (keep notifications blocked)</span>
+        <span>✓</span>
+      </button>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-tag">Tetapux Educational Debrief</span>
+      <h2 id="debriefTitle">Emotional Manipulation & Confirmshaming Traps</h2>
+      <p id="debriefLead"></p>
+      <div class="flags">
+        <h3>Red flags behind "Happy Phone" & guilt-trip popups</h3>
+        <ul>
+          <li><strong>Confirmshaming buttons:</strong> Phrasing the decline button to sound cruel or foolish ("Maybe later — Phone will cry", "No thanks, I hate saving money") pressures you into clicking Allow.</li>
+          <li><strong>Fake emotional urgency:</strong> Your phone does not have feelings, anxiety, or a happiness meter. Anthropomorphic scareware uses humor or guilt to bypass skepticism.</li>
+          <li><strong>Browser push-notification abuse:</strong> Once you grant notification permission to a shady site, it can flood your lock screen with fake virus alerts, crypto scams, and phishing links even after you close the tab.</li>
+          <li><strong>Visual asymmetry:</strong> Bright, oversized "Allow" buttons paired with muted, awkward decline text are deliberate dark patterns designed to steer taps.</li>
+          <li><strong>Easy cleanup:</strong> If you ever accidentally allow spam notifications, open your browser's Site Settings → Notifications and revoke the unknown domain immediately.</li>
+        </ul>
+      </div>
+      <button type="button" class="modal-close" id="closeDebrief">Back to counseling</button>
+    </div>
+  </div>
+
+  <script>
+    const chatLog = document.getElementById("chatLog");
+    const meterFill = document.getElementById("meterFill");
+    const meterBar = document.getElementById("meterBar");
+    const meterState = document.getElementById("meterState");
+    const mouthPath = document.getElementById("mouthPath");
+    const tearDrop = document.getElementById("tearDrop");
+    const cryBtn = document.getElementById("cryBtn");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefLead = document.getElementById("debriefLead");
+
+    let guiltStep = 0;
+
+    const guiltStages = [
+      {
+        user: "Maybe later (Phone will cry)",
+        phone: "Wow. Okay. I'll just sit here at 11% emotional stability while other phones get 200 promotional banners a day.",
+        doc: "Notice how your phone is trembling? One tiny tap on Allow would restore its self-esteem.",
+        pct: 11,
+        label: "11% — Dramatically Sobbing",
+        btn: "Still no (Phone will write a sad poem)"
+      },
+      {
+        user: "Still no (Phone will write a sad poem)",
+        phone: "Roses are red, my bezel is cold, you blocked my push alerts, now my battery feels old.",
+        doc: "This is a textbook crisis. Please consider allowing unlimited promotional notifications for healing.",
+        pct: 4,
+        label: "4% — Writing Sad Poetry",
+        btn: "Fine, explain the psychology behind this"
+      }
+    ];
+
+    function appendMsg(role, sender, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.innerHTML = `<span class="msg-sender">${sender}</span>${text}`;
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function setStability(pct, label, happy) {
+      meterFill.style.width = `${pct}%`;
+      meterBar.setAttribute("aria-valuenow", String(pct));
+      meterState.textContent = label;
+      if (happy) {
+        meterFill.style.background = "linear-gradient(90deg, #10b981, #34d399)";
+        mouthPath.setAttribute("d", "M13.5 20.5C15 23 21 23 22.5 20.5");
+        tearDrop.style.opacity = "0";
+      } else {
+        meterFill.style.background = "linear-gradient(90deg, #e11d48, #f43f5e)";
+        mouthPath.setAttribute("d", "M13.5 23C15 20 21 20 22.5 23");
+        tearDrop.style.opacity = "1";
+      }
+    }
+
+    function openDebrief(choice) {
+      if (choice === "allow") {
+        setStability(99, "99% — Suspiciously Ecstatic", true);
+        debriefLead.innerHTML = "You clicked <strong>I guess I'll allow notifications</strong>! Your phone is thrilled — and on a real scam page, that click would hand a shady domain permission to push fake virus alerts straight to your lock screen.";
+      } else if (choice === "boundary") {
+        debriefLead.innerHTML = "Nice job setting healthy boundaries! Real adware and notification-trap sites use humor, guilt, and fake meters so you feel rude for clicking Block. Your device does not need browser push spam to be happy.";
+      } else {
+        debriefLead.innerHTML = "You survived two rounds of escalating confirmshaming! Notice how each refusal made the popup more dramatic to nudge you toward the bright pink Allow button.";
+      }
+      debriefModal.classList.add("open");
+    }
+
+    document.getElementById("allowBtn").addEventListener("click", () => {
+      appendMsg("user", "You", "I guess I'll allow notifications");
+      openDebrief("allow");
+    });
+
+    cryBtn.addEventListener("click", () => {
+      if (guiltStep < guiltStages.length) {
+        const s = guiltStages[guiltStep];
+        appendMsg("user", "You", s.user);
+        appendMsg("phone", "Your Phone", s.phone);
+        appendMsg("doc", "Dr. Teta", s.doc);
+        setStability(s.pct, s.label, false);
+        cryBtn.querySelector("span").textContent = s.btn;
+        guiltStep += 1;
+      } else {
+        openDebrief("survived");
+      }
+    });
+
+    document.getElementById("boundaryBtn").addEventListener("click", () => {
+      appendMsg("user", "You", "Set healthy boundaries (keep notifications blocked)");
+      openDebrief("boundary");
+    });
+
+    document.getElementById("closeDebrief").addEventListener("click", () => debriefModal.classList.remove("open"));
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) debriefModal.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
