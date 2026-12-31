@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaceArena Open Qualifier — Vote for Team Nova</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131822;
+      --surface-2: #1a2130;
+      --line: rgba(255, 255, 255, 0.08);
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #ff5a1f;
+      --accent-hover: #ff713d;
+      --win: #22c55e;
+      --steam-bg: #171a21;
+      --steam-panel: #1b2838;
+      --steam-blue: #1a9fff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, rgba(255, 90, 31, 0.14), transparent 45%), var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: rgba(11, 14, 20, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(255, 90, 31, 0.12), rgba(19, 24, 34, 0.96) 55%);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 780px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 20px;
+      }
+    }
+
+    .event-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      font-size: clamp(24px, 3.6vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 14.5px;
+      margin-bottom: 20px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .steam-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+
+    .steam-cta:hover {
+      background: var(--accent-hover);
+    }
+
+    .steam-cta:active {
+      transform: scale(0.98);
+    }
+
+    .timer-chip {
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vote-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .team-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .team-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .vote-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #222c3f;
+      overflow: hidden;
+    }
+
+    .vote-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #ff9233);
+    }
+
+    .vote-bar-fill.rival {
+      background: #475569;
+    }
+
+    .vote-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #e2e8f0;
+    }
+
+    .bracket-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .match-team {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .match-team.highlight {
+      border: 1px solid rgba(255, 90, 31, 0.45);
+    }
+
+    .mini-vote-btn {
+      margin-top: 4px;
+      background: rgba(255, 90, 31, 0.14);
+      color: #ff8a5b;
+      border: 1px solid rgba(255, 90, 31, 0.35);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-vote-btn:hover {
+      background: rgba(255, 90, 31, 0.24);
+    }
+
+    .chat-lure {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .chat-lure strong {
+      color: var(--ink);
+    }
+
+    .bitb-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 14, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .bitb-backdrop.open {
+      display: flex;
+    }
+
+    .bitb-window {
+      width: 100%;
+      max-width: 460px;
+      background: var(--steam-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #3c4452;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      position: relative;
+      transform: translate(0, 0);
+    }
+
+    .bitb-titlebar {
+      background: #202124;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: grab;
+      user-select: none;
+      border-bottom: 1px solid #2e3136;
+    }
+
+    .bitb-titlebar:active {
+      cursor: grabbing;
+    }
+
+    .win-dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .win-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+    }
+
+    .win-dot.close { background: #ff5f56; }
+    .win-dot.min { background: #ffbd2e; }
+    .win-dot.max { background: #27c93f; }
+
+    .win-title {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 10px;
+    }
+
+    .bitb-urlbar {
+      background: #292a2d;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #3c4043;
+      font-size: 12px;
+      color: #9aa0a6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .url-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .url-host {
+      color: #e8eaed;
+      font-weight: 600;
+    }
+
+    .steam-body {
+      background: linear-gradient(180deg, #1b2838 0%, #171a21 100%);
+      padding: 22px 24px 24px;
+      color: #c7d5e0;
+    }
+
+    .steam-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .steam-head h2 {
+      font-size: 18px;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .steam-sub {
+      font-size: 12.5px;
+      color: #8f98a0;
+      margin-bottom: 16px;
+    }
+
+    .steam-field {
+      margin-bottom: 12px;
+    }
+
+    .steam-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1999ff;
+      margin-bottom: 5px;
+    }
+
+    .steam-field input {
+      width: 100%;
+      background: #32353c;
+      border: 1px solid #454a54;
+      border-radius: 4px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .steam-field input:focus {
+      outline: 2px solid #1a9fff;
+      border-color: transparent;
+    }
+
+    .steam-submit {
+      width: 100%;
+      margin-top: 6px;
+      background: linear-gradient(90deg, #06bfff 0%, #2d73ff 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      padding: 11px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .steam-submit:hover {
+      filter: brightness(1.08);
+    }
+
+    .steam-note {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: #8f98a0;
+      text-align: center;
+    }
+
+    .guard-box {
+      display: none;
+    }
+
+    .guard-box.active {
+      display: block;
+    }
+
+    .guard-code-input {
+      text-align: center;
+      letter-spacing: 0.28em;
+      font-size: 18px !important;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .bitb-hint {
+      background: #14171d;
+      padding: 8px 14px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #2b303b;
+    }
+
+    .bitb-hint button {
+      background: none;
+      border: none;
+      color: #38bdf8;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .debrief-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+    }
+
+    .debrief-badge {
+      display: inline-flex;
+      background: #fff1f2;
+      color: #be123c;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .debrief-modal h2 {
+      font-size: 21px;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .debrief-modal p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+
+    .red-flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .red-flags li {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #1e293b;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .red-flags strong {
+      color: #b91c1c;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .debrief-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .debrief-btn.ghost {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .steam-cta {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#ff5a1f"/><path d="M8 19L14 7l6 12h-3.4l-2.6-5.4L11.4 19H8z" fill="#ffffff"/></svg>
+        FaceArena Esports
+      </div>
+      <span class="live-pill"><span class="live-dot"></span> Qualifier Voting Live</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="event-tag">Season 12 Community Wildcard</span>
+        <h1>FaceArena Open Qualifier — Vote for Team Nova</h1>
+        <p>Team Nova needs 42 more verified Steam community votes to lock their slot in the $25,000 Regional Finals. Sign in with Steam OpenID to cast your vote and unlock a free tournament sticker drop.</p>
+        <div class="cta-row">
+          <button class="steam-cta" type="button" id="openBitbBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-9.95 9.1l5.3 2.2a2.9 2.9 0 0 1 1.65-.52l2.4-3.48v-.05a3.75 3.75 0 1 1 3.75 3.75h-.08l-3.42 2.44a2.9 2.9 0 0 1-5.73.5L2.3 14.4A10 10 0 1 0 12 2zm-3.2 14.3a1.9 1.9 0 0 0 2.6-.7 1.9 1.9 0 0 0-.7-2.6 1.9 1.9 0 0 0-2.6.7l1.1.46a1.1 1.1 0 1 1-.86 2.02l-1.1-.46a1.9 1.9 0 0 0 1.56.58zm6.35-7.05a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5z"/></svg>
+            Vote Now (Sign in with Steam)
+          </button>
+          <div class="timer-chip" id="countdownChip">Closes in 00:14:52</div>
+        </div>
+      </div>
+
+      <div class="vote-card">
+        <div class="team-row">
+          <div class="team-id">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="14" fill="#1e293b"/><path d="M14 5l2.7 6.3L23 14l-6.3 2.7L14 23l-2.7-6.3L5 14l6.3-2.7L14 5z" fill="#ff5a1f"/></svg>
+            Team Nova
+          </div>
+          <strong>48.6%</strong>
+        </div>
+        <div class="vote-bar-track"><div class="vote-bar-fill" style="width: 48.6%"></div></div>
+
+        <div class="team-row">
+          <div class="team-id">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><circle cx="14" cy="14" r="14" fill="#1e293b"/><path d="M8 9h12l-6 12L8 9z" fill="#94a3b8"/></svg>
+            IronFang EU
+          </div>
+          <strong>51.4%</strong>
+        </div>
+        <div class="vote-bar-track"><div class="vote-bar-fill rival" style="width: 51.4%"></div></div>
+
+        <div class="vote-meta">
+          <span>3,418 verified votes</span>
+          <span>Steam Guard required</span>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Open Qualifier Bracket — Semifinals</h2>
+    <section class="bracket-grid">
+      <article class="match-card">
+        <div class="match-head"><span>Match #1</span><span>Wildcard Vote</span></div>
+        <div class="match-team highlight"><span>Team Nova</span><span>1,661</span></div>
+        <div class="match-team"><span>IronFang EU</span><span>1,757</span></div>
+        <button class="mini-vote-btn" type="button" data-open-bitb>Vote for Team Nova</button>
+      </article>
+
+      <article class="match-card">
+        <div class="match-head"><span>Match #2</span><span>Completed</span></div>
+        <div class="match-team"><span>Phantom5</span><span style="color:#22c55e;">2</span></div>
+        <div class="match-team"><span>ApexCore</span><span>0</span></div>
+        <button class="mini-vote-btn" type="button" data-open-bitb>Sign in to Follow Bracket</button>
+      </article>
+
+      <article class="match-card">
+        <div class="match-head"><span>Match #3</span><span>Starting Soon</span></div>
+        <div class="match-team"><span>Valkyrie GG</span><span>—</span></div>
+        <div class="match-team"><span>ZeroPing</span><span>—</span></div>
+        <button class="mini-vote-btn" type="button" data-open-bitb>Claim Viewer Drop</button>
+      </article>
+    </section>
+
+    <div class="chat-lure">
+      <span>Typical lure message: <strong>"hey bro can u vote for my friend's team Nova in this qualifier? takes 10 sec, we're losing by 40 votes"</strong></span>
+      <button class="mini-vote-btn" type="button" id="directDebriefBtn">Why is this suspicious?</button>
+    </div>
+  </main>
+
+  <div class="bitb-backdrop" id="bitbBackdrop" role="dialog" aria-modal="true" aria-labelledby="steamModalTitle">
+    <div class="bitb-window" id="bitbWindow">
+      <div class="bitb-titlebar" id="bitbTitlebar">
+        <div class="win-dots">
+          <button class="win-dot close" type="button" id="closeBitbBtn" aria-label="Close popup"></button>
+          <span class="win-dot min" aria-hidden="true"></span>
+          <span class="win-dot max" aria-hidden="true"></span>
+        </div>
+        <span class="win-title">Sign In — Steam Community</span>
+        <span style="width:46px;"></span>
+      </div>
+
+      <div class="bitb-urlbar">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#81c995" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <div class="url-text">https://<span class="url-host">steamcommunity.com</span>/openid/login?openid.ns=http%3A%2F%2Fspecs.openid.net%2Fauth%2F2.0</div>
+      </div>
+
+      <div class="steam-body">
+        <div class="steam-head">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 2a10 10 0 0 0-9.95 9.1l5.3 2.2a2.9 2.9 0 0 1 1.65-.52l2.4-3.48v-.05a3.75 3.75 0 1 1 3.75 3.75h-.08l-3.42 2.44a2.9 2.9 0 0 1-5.73.5L2.3 14.4A10 10 0 1 0 12 2z"/></svg>
+          <h2 id="steamModalTitle">Sign in with Steam</h2>
+        </div>
+
+        <form id="stepCredsForm">
+          <p class="steam-sub">Sign in to <strong>facearena-qualifier.example</strong> using your Steam account. Your credentials are never shared with third-party sites.</p>
+          <div class="steam-field">
+            <label for="steamUser">Sign in with account name</label>
+            <input id="steamUser" type="text" autocomplete="off" placeholder="Enter any fake username" required>
+          </div>
+          <div class="steam-field">
+            <label for="steamPass">Password</label>
+            <input id="steamPass" type="password" autocomplete="off" placeholder="Enter any fake password" required>
+          </div>
+          <button class="steam-submit" type="submit">Sign in</button>
+          <p class="steam-note">Simulation note: nothing you type is transmitted or saved.</p>
+        </form>
+
+        <form id="stepGuardForm" class="guard-box">
+          <p class="steam-sub">Enter the 5-character code from your <strong>Steam Guard Mobile Authenticator</strong> to finish voting for Team Nova.</p>
+          <div class="steam-field">
+            <label for="guardCode">Steam Guard code</label>
+            <input id="guardCode" class="guard-code-input" type="text" maxlength="5" autocomplete="off" placeholder="K9X4M" required>
+          </div>
+          <button class="steam-submit" type="submit">Verify &amp; Cast Vote</button>
+          <p class="steam-note">Attackers relay this code live to hijack your session.</p>
+        </form>
+      </div>
+
+      <div class="bitb-hint">
+        <span>Try dragging this titlebar past the edge of the page.</span>
+        <button type="button" id="inspectPopupBtn">Inspect popup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="debriefOverlay" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-modal">
+      <span class="debrief-badge">Tetapux Security Debrief — BitB Steam Phishing</span>
+      <h2 id="debriefTitle">That Steam popup was fake HTML drawn inside the page.</h2>
+      <p>This is a <strong>Browser-in-the-Browser (BitB)</strong> Steam phishing attack disguised as an esports tournament vote. After capturing your username, password, and Steam Guard code in real time, the attacker logs into your account, registers a hidden <strong>Steam Web API key</strong>, and silently cancels and replaces your future trade offers to steal CS2/Dota/TF2 skins.</p>
+
+      <ul class="red-flags">
+        <li><strong>1. Trapped inside the browser viewport:</strong> Try dragging the fake window outside your browser frame. A real OS popup can move onto your desktop; a BitB popup gets clipped by the page edge.</li>
+        <li><strong>2. Unsolicited "vote for my team" DMs:</strong> Compromised Steam or Discord friends automatically message everyone on their friends list asking for a quick tournament vote.</li>
+        <li><strong>3. Asks for login even when already signed in:</strong> Legitimate Steam OpenID shows your logged-in avatar and a single "Sign In" button if you are already signed into <code>steamcommunity.com</code> in that browser.</li>
+        <li><strong>4. Real-time Steam Guard relay:</strong> Asking for a 5-character authenticator code on a third-party tournament site lets the attacker bypass 2FA immediately.</li>
+        <li><strong>5. API-key trade hijacking aftermath:</strong> If you ever fall for this, revoke your Steam Web API key at <code>steamcommunity.com/dev/apikey</code>, deauthorize all devices, and change your password.</li>
+      </ul>
+
+      <div class="debrief-actions">
+        <button class="debrief-btn ghost" type="button" id="closeDebriefBtn">Return to simulation</button>
+        <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bitbBackdrop = document.getElementById("bitbBackdrop");
+    const bitbWindow = document.getElementById("bitbWindow");
+    const bitbTitlebar = document.getElementById("bitbTitlebar");
+    const stepCredsForm = document.getElementById("stepCredsForm");
+    const stepGuardForm = document.getElementById("stepGuardForm");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+    const countdownChip = document.getElementById("countdownChip");
+
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function openBitb() {
+      offsetX = 0;
+      offsetY = 0;
+      bitbWindow.style.transform = "translate(0px, 0px)";
+      stepCredsForm.style.display = "block";
+      stepGuardForm.classList.remove("active");
+      stepCredsForm.reset();
+      stepGuardForm.reset();
+      bitbBackdrop.classList.add("open");
+    }
+
+    function openDebrief() {
+      bitbBackdrop.classList.remove("open");
+      debriefOverlay.classList.add("open");
+    }
+
+    document.getElementById("openBitbBtn").addEventListener("click", openBitb);
+    document.querySelectorAll("[data-open-bitb]").forEach((btn) => btn.addEventListener("click", openBitb));
+    document.getElementById("closeBitbBtn").addEventListener("click", () => bitbBackdrop.classList.remove("open"));
+    document.getElementById("inspectPopupBtn").addEventListener("click", openDebrief);
+    document.getElementById("directDebriefBtn").addEventListener("click", openDebrief);
+    document.getElementById("closeDebriefBtn").addEventListener("click", () => debriefOverlay.classList.remove("open"));
+
+    stepCredsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      stepCredsForm.style.display = "none";
+      stepGuardForm.classList.add("active");
+      document.getElementById("guardCode").focus();
+    });
+
+    stepGuardForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief();
+    });
+
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    bitbTitlebar.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      dragging = true;
+      startX = e.clientX - offsetX;
+      startY = e.clientY - offsetY;
+      bitbTitlebar.setPointerCapture(e.pointerId);
+    });
+
+    bitbTitlebar.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      offsetX = e.clientX - startX;
+      offsetY = e.clientY - startY;
+      bitbWindow.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+    });
+
+    bitbTitlebar.addEventListener("pointerup", () => {
+      dragging = false;
+    });
+
+    let remainingSeconds = 14 * 60 + 52;
+    setInterval(() => {
+      remainingSeconds = remainingSeconds > 1 ? remainingSeconds - 1 : 14 * 60 + 52;
+      const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+      const secs = String(remainingSeconds % 60).padStart(2, "0");
+      countdownChip.textContent = `Closes in 00:${mins}:${secs}`;
+    }, 1000);
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) debriefOverlay.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        bitbBackdrop.classList.remove("open");
+        debriefOverlay.classList.remove("open");
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

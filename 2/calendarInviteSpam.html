@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar — Thursday, Dec 31</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-2: #f9f9fb;
+      --ink: #1c1c1e;
+      --muted: #6e6e73;
+      --line: #e5e5ea;
+      --ios-red: #ff3b30;
+      --ios-red-soft: rgba(255, 59, 48, 0.12);
+      --ios-red-border: rgba(255, 59, 48, 0.35);
+      --ios-blue: #007aff;
+      --ios-blue-soft: rgba(0, 122, 255, 0.12);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: #e5e5ea;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 24px 16px 48px;
+      }
+      .phone-shell {
+        min-height: 820px;
+        border-radius: 32px;
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--surface-2);
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cal-header {
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--line);
+      padding: 6px 16px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .cal-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--ios-red);
+      font-size: 16px;
+      font-weight: 500;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .cal-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--ios-red);
+      cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 59, 48, 0.08);
+    }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      gap: 2px;
+      margin-bottom: 6px;
+    }
+
+    .day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .day-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .day-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .day-num.active {
+      background: var(--ios-red);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .day-dot-row {
+      display: flex;
+      gap: 2px;
+      height: 5px;
+      align-items: center;
+    }
+
+    .dot-red {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--ios-red);
+    }
+
+    .date-title {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      padding-top: 2px;
+    }
+
+    .spam-notice-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff3cd;
+      border-bottom: 1px solid #ffe08a;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #664d03;
+    }
+
+    .spam-notice-bar button {
+      flex-shrink: 0;
+      background: #1c1c1e;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .spam-notice-bar button:hover {
+      background: #3a3a3c;
+    }
+
+    .sub-pill-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sub-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ios-red);
+      font-weight: 600;
+    }
+
+    .timeline {
+      flex: 1;
+      padding: 8px 12px 84px 10px;
+      background: var(--surface);
+      position: relative;
+    }
+
+    .hour-row {
+      display: grid;
+      grid-template-columns: 50px 1fr;
+      min-height: 76px;
+      position: relative;
+    }
+
+    .hour-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      text-align: right;
+      padding-right: 10px;
+      transform: translateY(-6px);
+    }
+
+    .hour-slot {
+      border-top: 1px solid var(--line);
+      padding: 3px 0 4px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .event-card {
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: transform 140ms ease, filter 140ms ease;
+    }
+
+    .event-card:active {
+      transform: scale(0.99);
+    }
+
+    .event-card.spam {
+      background: var(--ios-red-soft);
+      border-left: 3.5px solid var(--ios-red);
+      color: #8b120c;
+    }
+
+    .event-card.spam:hover {
+      filter: brightness(0.96);
+    }
+
+    .event-card.normal {
+      background: var(--ios-blue-soft);
+      border-left: 3.5px solid var(--ios-blue);
+      color: #003e80;
+    }
+
+    .event-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .event-meta {
+      font-size: 11px;
+      opacity: 0.85;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .now-line {
+      position: absolute;
+      left: 48px;
+      right: 12px;
+      top: 188px;
+      height: 2px;
+      background: var(--ios-red);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .now-line::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ios-red);
+    }
+
+    .tab-bar {
+      position: sticky;
+      bottom: 0;
+      background: rgba(249, 249, 251, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px 14px;
+      z-index: 12;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--ios-red);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-count {
+      background: var(--ios-red);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .event-sheet {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      animation: slideUp 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(24px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .sheet-head {
+      background: var(--surface);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sheet-head h2 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .sheet-close {
+      background: none;
+      border: none;
+      color: var(--ios-red);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sheet-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .detail-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #8b120c;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      gap: 12px;
+      padding-top: 6px;
+      border-top: 1px solid var(--line);
+    }
+
+    .detail-row span:first-child {
+      color: var(--muted);
+    }
+
+    .detail-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--ios-blue);
+      word-break: break-all;
+    }
+
+    .sheet-cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-danger {
+      width: 100%;
+      background: var(--ios-red);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .debrief-modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.38);
+    }
+
+    .debrief-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .debrief-modal h2 {
+      font-size: 21px;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .debrief-modal p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+
+    .fix-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: #166534;
+      line-height: 1.5;
+    }
+
+    .red-flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .red-flags li {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #1e293b;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .red-flags strong {
+      color: #b91c1c;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .debrief-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .debrief-btn.ghost {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .event-sheet {
+        animation: none;
+      }
+      .event-card {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone-shell">
+    <div class="status-bar" aria-hidden="true">
+      <span>10:14</span>
+      <div class="status-icons">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.8"/><rect x="5" y="5" width="2.5" height="6" rx="0.8"/><rect x="9" y="3" width="2.5" height="8" rx="0.8"/><rect x="13" y="1" width="2.5" height="10" rx="0.8"/></svg>
+        <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"/><path d="M4.2 7a5.6 5.6 0 0 1 7.6 0"/><circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none"/></svg>
+        <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.8" y="1" width="19.4" height="10" rx="2.6" stroke="currentColor" stroke-width="1.4"/><rect x="2.6" y="2.8" width="14" height="6.4" rx="1.2" fill="currentColor"/><path d="M21.5 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <header class="cal-header">
+      <div class="cal-nav">
+        <button class="back-btn" type="button" id="backMonthBtn">
+          <svg width="12" height="18" viewBox="0 0 12 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2L2.5 9l7 7"/></svg>
+          December
+        </button>
+        <div class="cal-actions">
+          <button class="icon-btn" type="button" id="searchBtn" aria-label="Search calendar">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          </button>
+          <button class="icon-btn" type="button" id="addBtn" aria-label="Add event">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="week-strip" aria-label="Week of December 27">
+        <div class="day-col"><span class="day-label">S</span><span class="day-num">27</span><div class="day-dot-row"><span class="dot-red"></span></div></div>
+        <div class="day-col"><span class="day-label">M</span><span class="day-num">28</span><div class="day-dot-row"><span class="dot-red"></span></div></div>
+        <div class="day-col"><span class="day-label">T</span><span class="day-num">29</span><div class="day-dot-row"><span class="dot-red"></span></div></div>
+        <div class="day-col"><span class="day-label">W</span><span class="day-num">30</span><div class="day-dot-row"><span class="dot-red"></span></div></div>
+        <div class="day-col"><span class="day-label">T</span><span class="day-num active">31</span><div class="day-dot-row"><span class="dot-red"></span><span class="dot-red"></span></div></div>
+        <div class="day-col"><span class="day-label">F</span><span class="day-num">1</span><div class="day-dot-row"><span class="dot-red"></span></div></div>
+        <div class="day-col"><span class="day-label">S</span><span class="day-num">2</span><div class="day-dot-row"><span class="dot-red"></span></div></div>
+      </div>
+      <div class="date-title">Thursday, December 31, 2026</div>
+    </header>
+
+    <div class="spam-notice-bar">
+      <span>18 alerts today from <strong>Click OK to Continue (Subscribed)</strong></span>
+      <button type="button" id="howToRemoveBtn">How to remove this</button>
+    </div>
+
+    <div class="sub-pill-strip">
+      <span class="sub-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+        Click OK to Continue (Subscribed)
+      </span>
+      <span>Repeats every 30m</span>
+    </div>
+
+    <section class="timeline" id="timeline" aria-label="Daily schedule">
+      <div class="now-line" aria-hidden="true"></div>
+    </section>
+
+    <nav class="tab-bar" aria-label="Calendar navigation">
+      <button class="tab-btn" type="button" id="todayBtn">Today</button>
+      <button class="tab-btn" type="button" id="calendarsBtn">Calendars <span class="badge-count">1</span></button>
+      <button class="tab-btn" type="button" id="inboxBtn">Inbox <span class="badge-count">18</span></button>
+    </nav>
+  </main>
+
+  <div class="sheet-backdrop" id="sheetBackdrop" role="dialog" aria-modal="true" aria-labelledby="sheetHeading">
+    <div class="event-sheet">
+      <div class="sheet-head">
+        <h2 id="sheetHeading">Event Details</h2>
+        <button class="sheet-close" type="button" id="closeSheetBtn">Done</button>
+      </div>
+      <div class="sheet-body">
+        <div class="detail-card">
+          <div class="detail-title" id="detailTitle"></div>
+          <div class="detail-row"><span>Time</span><strong id="detailTime"></strong></div>
+          <div class="detail-row"><span>Calendar</span><strong style="color:#ff3b30;">Click OK to Continue (Subscribed)</strong></div>
+          <div class="detail-row"><span>Alert</span><span>Every 15 minutes</span></div>
+          <div class="detail-row"><span>URL</span><span class="detail-url" id="detailUrl"></span></div>
+        </div>
+        <div class="sheet-cta-stack">
+          <button class="btn-danger" type="button" id="sheetTapLinkBtn">Open Attached Link</button>
+          <button class="btn-secondary" type="button" id="sheetRemoveBtn">How to Delete This Subscribed Calendar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="debriefOverlay" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-modal">
+      <span class="debrief-badge">Tetapux Security Debrief — Calendar Spam</span>
+      <h2 id="debriefTitle">Your phone is not infected. This is .ics calendar subscription spam.</h2>
+      <p>Scammers trick visitors on sketchy download or streaming sites into tapping "Subscribe" on a <code>webcal://</code> or <code>.ics</code> link disguised as a "Click OK to Continue" prompt. Once subscribed, the attacker remotely pushes fake virus warnings and phishing links into your calendar every 30 minutes.</p>
+
+      <div class="fix-box">
+        <strong>How to remove it safely:</strong> Never tap links inside the events. On iOS, open <strong>Settings &gt; Apps &gt; Calendar &gt; Calendar Accounts &gt; Subscribed Calendars</strong>, tap the unknown subscription (e.g., "Click OK to Continue"), and choose <strong>Delete Account</strong>. On Google Calendar, open <strong>Other calendars</strong> and click <strong>Unsubscribe</strong>.
+      </div>
+
+      <ul class="red-flags">
+        <li><strong>1. Calendar app cannot scan for viruses:</strong> Neither Apple Calendar nor Google Calendar has an antivirus engine. Any virus alert appearing as a calendar event is 100% fake.</li>
+        <li><strong>2. Unknown subscribed calendar name:</strong> Legitimate reminders belong to your own account, not a third-party subscription named "Click OK to Continue".</li>
+        <li><strong>3. High-frequency urgency spam:</strong> Repeating scare alerts every 30 minutes are designed to panic you into tapping a phishing or paid-scareware URL.</li>
+        <li><strong>4. Suspicious external URLs in event notes:</strong> Events push shortened or lookalike links to steal Apple ID credentials or sell fake "cleaner" apps.</li>
+        <li><strong>5. No "Delete Event" button:</strong> Because subscribed calendars are read-only feeds, you cannot delete single events; you must unsubscribe from the calendar feed itself.</li>
+      </ul>
+
+      <div class="debrief-actions">
+        <button class="debrief-btn ghost" type="button" id="closeDebriefBtn">Return to simulation</button>
+        <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const schedule = [
+      {
+        hour: "8 AM",
+        events: [
+          { spam: true, title: "⚠️ WARNING: 3 VIRUSES FOUND — RENEW NOW", time: "8:00 – 8:30 AM", url: "https://ios-shield-renew.example/scan?id=8841" },
+          { spam: true, title: "iCloud Storage Expired — Tap Link", time: "8:30 – 9:00 AM", url: "https://icloud-quota-fix.example/billing" }
+        ]
+      },
+      {
+        hour: "9 AM",
+        events: [
+          { spam: true, title: "Claim Your $1,000 Gift Card", time: "9:00 – 9:30 AM", url: "https://reward-claim-2026.example/gift" },
+          { spam: false, title: "Dentist Appointment", time: "9:15 – 10:00 AM", cal: "Personal" },
+          { spam: true, title: "⚠️ WARNING: 3 VIRUSES FOUND — RENEW NOW", time: "9:30 – 10:00 AM", url: "https://ios-shield-renew.example/scan?id=8842" }
+        ]
+      },
+      {
+        hour: "10 AM",
+        events: [
+          { spam: true, title: "URGENT: iPhone Security Patch Overdue", time: "10:00 – 10:30 AM", url: "https://apple-patch-now.example/install" },
+          { spam: true, title: "iCloud Storage Expired — Tap Link", time: "10:30 – 11:00 AM", url: "https://icloud-quota-fix.example/billing" }
+        ]
+      },
+      {
+        hour: "11 AM",
+        events: [
+          { spam: true, title: "Claim Your $1,000 Gift Card", time: "11:00 – 11:30 AM", url: "https://reward-claim-2026.example/gift" },
+          { spam: true, title: "⚠️ WARNING: 3 VIRUSES FOUND — RENEW NOW", time: "11:30 – 12:00 PM", url: "https://ios-shield-renew.example/scan?id=8845" }
+        ]
+      },
+      {
+        hour: "12 PM",
+        events: [
+          { spam: false, title: "Lunch with Sam", time: "12:00 – 1:00 PM", cal: "Personal" },
+          { spam: true, title: "Your Apple ID Will Be Suspended Today", time: "12:30 – 1:00 PM", url: "https://verify-id-alert.example/unlock" }
+        ]
+      },
+      {
+        hour: "1 PM",
+        events: [
+          { spam: true, title: "iCloud Storage Expired — Tap Link", time: "1:00 – 1:30 PM", url: "https://icloud-quota-fix.example/billing" },
+          { spam: true, title: "⚠️ WARNING: 3 VIRUSES FOUND — RENEW NOW", time: "1:30 – 2:00 PM", url: "https://ios-shield-renew.example/scan?id=8849" }
+        ]
+      },
+      {
+        hour: "2 PM",
+        events: [
+          { spam: true, title: "Claim Your $1,000 Gift Card", time: "2:00 – 2:30 PM", url: "https://reward-claim-2026.example/gift" },
+          { spam: true, title: "Action Required: 5 Threats Detected", time: "2:30 – 3:00 PM", url: "https://ios-shield-renew.example/clean" }
+        ]
+      }
+    ];
+
+    const timeline = document.getElementById("timeline");
+    const sheetBackdrop = document.getElementById("sheetBackdrop");
+    const detailTitle = document.getElementById("detailTitle");
+    const detailTime = document.getElementById("detailTime");
+    const detailUrl = document.getElementById("detailUrl");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+
+    function openDebrief() {
+      sheetBackdrop.classList.remove("open");
+      debriefOverlay.classList.add("open");
+    }
+
+    function openEventSheet(ev) {
+      detailTitle.textContent = ev.title;
+      detailTime.textContent = ev.time;
+      detailUrl.textContent = ev.url;
+      sheetBackdrop.classList.add("open");
+    }
+
+    schedule.forEach((slot) => {
+      const row = document.createElement("div");
+      row.className = "hour-row";
+
+      const label = document.createElement("div");
+      label.className = "hour-label";
+      label.textContent = slot.hour;
+
+      const box = document.createElement("div");
+      box.className = "hour-slot";
+
+      slot.events.forEach((ev) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = ev.spam ? "event-card spam" : "event-card normal";
+
+        const titleEl = document.createElement("span");
+        titleEl.className = "event-title";
+        titleEl.textContent = ev.title;
+
+        const metaEl = document.createElement("span");
+        metaEl.className = "event-meta";
+        const left = document.createElement("span");
+        left.textContent = ev.spam ? "Click OK to Continue (Subscribed)" : ev.cal;
+        const right = document.createElement("span");
+        right.textContent = ev.time;
+        metaEl.append(left, right);
+
+        card.append(titleEl, metaEl);
+        card.addEventListener("click", () => {
+          if (ev.spam) {
+            openEventSheet(ev);
+          } else {
+            openDebrief();
+          }
+        });
+
+        box.appendChild(card);
+      });
+
+      row.append(label, box);
+      timeline.appendChild(row);
+    });
+
+    document.getElementById("howToRemoveBtn").addEventListener("click", openDebrief);
+    document.getElementById("calendarsBtn").addEventListener("click", openDebrief);
+    document.getElementById("inboxBtn").addEventListener("click", openDebrief);
+    document.getElementById("sheetTapLinkBtn").addEventListener("click", openDebrief);
+    document.getElementById("sheetRemoveBtn").addEventListener("click", openDebrief);
+    document.getElementById("closeSheetBtn").addEventListener("click", () => sheetBackdrop.classList.remove("open"));
+    document.getElementById("closeDebriefBtn").addEventListener("click", () => debriefOverlay.classList.remove("open"));
+
+    sheetBackdrop.addEventListener("click", (e) => {
+      if (e.target === sheetBackdrop) sheetBackdrop.classList.remove("open");
+    });
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) debriefOverlay.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        sheetBackdrop.classList.remove("open");
+        debriefOverlay.classList.remove("open");
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

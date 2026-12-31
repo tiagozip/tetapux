@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HappyOS 19.0 — Mandatory Joy Calibration</title>
+  <style>
+    :root {
+      --bg-top: #fef9ef;
+      --bg-bot: #e8f4ff;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --sun: #f59e0b;
+      --pink: #ec4899;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 14px 56px;
+    }
+
+    .os-phone {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border-radius: 32px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 24px 60px rgba(37, 99, 235, 0.14);
+      overflow: hidden;
+    }
+
+    .os-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 22px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .os-body {
+      padding: 16px 24px 26px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .face-stage {
+      width: 168px;
+      height: 168px;
+      border-radius: 36px;
+      background: linear-gradient(180deg, #fff7ed 0%, #fef3c7 100%);
+      border: 2px solid #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2), background 220ms ease;
+    }
+
+    .face-stage.happy {
+      background: linear-gradient(180deg, #fdf2f8 0%, #fce7f3 100%);
+      border-color: #fbcfe8;
+      transform: scale(1.04);
+    }
+
+    .face-stage.sulk {
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-color: #cbd5e1;
+      transform: translateY(3px);
+    }
+
+    .speech-bubble {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      color: #334155;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      text-align: left;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 99.4%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #ec4899);
+      transition: width 260ms ease;
+    }
+
+    .progress-sub {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .btn-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 4px;
+    }
+
+    .btn-pat {
+      width: 100%;
+      background: #fff1f2;
+      color: #be123c;
+      border: 1.5px solid #fecdd3;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, background 150ms ease;
+    }
+
+    .btn-pat:hover {
+      background: #ffe4e6;
+    }
+
+    .btn-pat:active {
+      transform: scale(0.98);
+    }
+
+    .btn-enable {
+      width: 100%;
+      background: var(--blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-enable:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-sulk {
+      width: 100%;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-sulk:hover {
+      background: #f8fafc;
+      color: var(--ink);
+    }
+
+    .btn-heartless {
+      display: none;
+      width: 100%;
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-heartless.visible {
+      display: block;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .debrief-modal {
+      width: 100%;
+      max-width: 550px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.42);
+      text-align: left;
+    }
+
+    .debrief-badge {
+      display: inline-flex;
+      background: #fdf2f8;
+      color: #be185d;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .debrief-modal h2 {
+      font-size: 21px;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .debrief-modal p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+
+    .red-flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .red-flags li {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #1e293b;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .red-flags strong {
+      color: #be185d;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .debrief-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .debrief-btn.ghost {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .face-stage,
+      .progress-fill,
+      .btn-pat {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="os-phone">
+    <div class="os-status" aria-hidden="true">
+      <span>HappyOS 19.0</span>
+      <span>Joy Battery: 99%</span>
+    </div>
+
+    <div class="os-body">
+      <span class="version-pill">System Update • Mandatory Joy Calibration</span>
+      <h1>Almost done! Your phone needs a little love.</h1>
+
+      <div class="face-stage" id="faceStage" aria-label="Expressive Happy Phone face">
+        <svg id="phoneFaceSvg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+          <rect x="18" y="10" width="92" height="108" rx="22" fill="#ffffff" stroke="#1e293b" stroke-width="4"/>
+          <rect x="48" y="18" width="32" height="5" rx="2.5" fill="#cbd5e1"/>
+          <circle id="cheekL" cx="38" cy="68" r="7" fill="#fda4af" opacity="0.55"/>
+          <circle id="cheekR" cx="90" cy="68" r="7" fill="#fda4af" opacity="0.55"/>
+          <g id="eyesGroup">
+            <circle cx="48" cy="56" r="6" fill="#1e293b"/>
+            <circle cx="80" cy="56" r="6" fill="#1e293b"/>
+            <circle cx="50" cy="54" r="2" fill="#ffffff"/>
+            <circle cx="82" cy="54" r="2" fill="#ffffff"/>
+          </g>
+          <path id="mouthPath" d="M54 76 Q64 81 74 76" stroke="#1e293b" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <g id="moodProp"></g>
+        </svg>
+      </div>
+
+      <div class="speech-bubble" id="speechBubble">
+        "Update paused at 99.4%. Please pat my screen or enable all 47 notification channels so I feel appreciated."
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span>Installing HappyOS 19.0</span>
+          <span id="pctLabel">99.4%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-sub" id="statusSub">99.4% — Waiting for User Affection</div>
+      </div>
+
+      <div class="btn-stack">
+        <button class="btn-pat" type="button" id="patBtn">Pat Phone (0 / 5)</button>
+        <button class="btn-enable" type="button" id="enableNotifBtn">Enable All 47 Notification Channels</button>
+        <button class="btn-sulk" type="button" id="skipBtn">Skip (Phone Will Sulk)</button>
+        <button class="btn-heartless" type="button" id="heartlessBtn">I am heartless, finish without joy</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="debriefOverlay" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-modal">
+      <span class="debrief-badge">Tetapux Debrief — Happy Phone &amp; Dark Patterns</span>
+      <h2 id="debriefTitle">Your phone has no feelings, but manipulative UI loves pretending it does.</h2>
+      <p>HappyOS 19.0 is a parody of real <strong>deceptive design (dark patterns)</strong> used across mobile apps, onboarding flows, and fake system-update prompts. By combining cute guilt-tripping with a stalled progress bar, apps nudge people into granting excessive notification, tracking, or marketing permissions just to make the screen go away.</p>
+
+      <ul class="red-flags">
+        <li><strong>1. Confirmshaming:</strong> Making the opt-out button read like a personal insult ("Skip — Phone Will Sulk" or "No thanks, I hate saving money") uses guilt to override rational choices.</li>
+        <li><strong>2. Fake stalled progress bars:</strong> Stopping at 99.4% creates a Zeigarnik-effect itch to "finish" setup by clicking the big highlighted permission button.</li>
+        <li><strong>3. Bundled permission grabs:</strong> Asking to "Enable All 47 Notification Channels" in one tap hides promotional spam inside a single consent action.</li>
+        <li><strong>4. False urgency in OS lookalikes:</strong> Scammers also mimic real OS update screens inside web pages to trick users into installing profiles, extensions, or push-notification spam.</li>
+        <li><strong>5. Real OS updates never bargain:</strong> Legitimate iOS and Android updates never require notification opt-ins, reviews, or emotional validation to complete.</li>
+      </ul>
+
+      <div class="debrief-actions">
+        <button class="debrief-btn ghost" type="button" id="closeDebriefBtn">Keep patting phone</button>
+        <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const faceStage = document.getElementById("faceStage");
+    const eyesGroup = document.getElementById("eyesGroup");
+    const mouthPath = document.getElementById("mouthPath");
+    const moodProp = document.getElementById("moodProp");
+    const speechBubble = document.getElementById("speechBubble");
+    const pctLabel = document.getElementById("pctLabel");
+    const progressFill = document.getElementById("progressFill");
+    const statusSub = document.getElementById("statusSub");
+    const patBtn = document.getElementById("patBtn");
+    const heartlessBtn = document.getElementById("heartlessBtn");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+
+    let pats = 0;
+
+    function setMood(mood) {
+      faceStage.classList.remove("happy", "sulk");
+      if (mood === "happy") {
+        faceStage.classList.add("happy");
+        eyesGroup.innerHTML = `
+          <path d="M42 58 Q48 50 54 58" stroke="#1e293b" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+          <path d="M74 58 Q80 50 86 58" stroke="#1e293b" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+        `;
+        mouthPath.setAttribute("d", "M50 74 Q64 90 78 74");
+        moodProp.innerHTML = `<path d="M98 28 c0-4 6-6 8-1 c2-5 8-3 8 1 c0 5-8 10-8 10 s-8-5-8-10z" fill="#ec4899"/>`;
+      } else if (mood === "sulk") {
+        faceStage.classList.add("sulk");
+        eyesGroup.innerHTML = `
+          <line x1="42" y1="53" x2="54" y2="57" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round"/>
+          <line x1="86" y1="53" x2="74" y2="57" stroke="#1e293b" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="48" cy="60" r="4.5" fill="#1e293b"/>
+          <circle cx="80" cy="60" r="4.5" fill="#1e293b"/>
+        `;
+        mouthPath.setAttribute("d", "M52 84 Q64 74 76 84");
+        moodProp.innerHTML = `<path d="M94 26 Q98 18 106 20 Q114 18 116 26 Q120 32 112 34 L94 34 Q88 32 94 26Z" fill="#94a3b8"/>`;
+      }
+    }
+
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+    }
+
+    patBtn.addEventListener("click", () => {
+      pats += 1;
+      setMood("happy");
+      const pct = Math.min(99.9, 99.4 + pats * 0.09);
+      pctLabel.textContent = `${pct.toFixed(2)}%`;
+      progressFill.style.width = `${pct}%`;
+      patBtn.textContent = `Pat Phone (${pats} / 5)`;
+
+      if (pats < 5) {
+        statusSub.textContent = `${pct.toFixed(2)}% — Still Waiting for More Affection`;
+        speechBubble.textContent = `"Aww, thank you! Only ${5 - pats} more pats... or just enable all 47 notification channels!"`;
+      } else {
+        statusSub.textContent = "99.90% — Affection Full, Still Wants Notifications";
+        speechBubble.textContent = `"Okay I am super happy now! Please enable all 47 notification channels to reach 100%!"`;
+        openDebrief();
+      }
+    });
+
+    document.getElementById("enableNotifBtn").addEventListener("click", () => {
+      setMood("happy");
+      pctLabel.textContent = "100%";
+      progressFill.style.width = "100%";
+      statusSub.textContent = "100% — 47 Promotional Channels Armed";
+      speechBubble.textContent = `"YAY!! Sending you 14 daily reminders about deals you never asked for!"`;
+      openDebrief();
+    });
+
+    document.getElementById("skipBtn").addEventListener("click", () => {
+      setMood("sulk");
+      statusSub.textContent = "99.4% — Sulking Quietly in the Corner";
+      speechBubble.textContent = `"Wow. Okay. I guess I will just sit here at 99.4% forever while you ignore my feelings."`;
+      heartlessBtn.classList.add("visible");
+    });
+
+    heartlessBtn.addEventListener("click", openDebrief);
+    document.getElementById("closeDebriefBtn").addEventListener("click", () => debriefOverlay.classList.remove("open"));
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) debriefOverlay.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") debriefOverlay.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

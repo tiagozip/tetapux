@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLE-Guard — Proximity Intrusion Detected</title>
+  <style>
+    :root {
+      --bg: #070b10;
+      --panel: #0e1520;
+      --panel-2: #141e2e;
+      --line: rgba(148, 163, 184, 0.16);
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #ff3b4e;
+      --danger-soft: rgba(255, 59, 78, 0.14);
+      --cyan: #22d3ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, rgba(255, 59, 78, 0.16), transparent 48%), var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px 56px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .alert-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(255, 59, 78, 0.45);
+      color: #ff8b96;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(1.35); }
+    }
+
+    .radar-card {
+      background: var(--panel);
+      border: 1px solid rgba(255, 59, 78, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .radar-title {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .radar-title strong {
+      color: #ff6b7a;
+    }
+
+    .radar-stage {
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      position: relative;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.1) 0%, rgba(14, 21, 32, 0.95) 72%);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      overflow: hidden;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px dashed rgba(34, 211, 238, 0.22);
+    }
+
+    .ring.r1 { width: 70px; height: 70px; }
+    .ring.r2 { width: 140px; height: 140px; }
+    .ring.r3 { width: 205px; height: 205px; }
+
+    .axis-x, .axis-y {
+      position: absolute;
+      background: rgba(34, 211, 238, 0.16);
+    }
+
+    .axis-x { top: 50%; left: 0; right: 0; height: 1px; }
+    .axis-y { left: 50%; top: 0; bottom: 0; width: 1px; }
+
+    .sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(255, 59, 78, 0.45) 0deg, rgba(255, 59, 78, 0.08) 42deg, transparent 70deg);
+      animation: spin 2.6s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .center-self {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--cyan);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.8);
+    }
+
+    .threat-blip {
+      position: absolute;
+      top: 30%;
+      left: 66%;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 0 6px rgba(255, 59, 78, 0.25);
+      animation: blip 1.3s ease-out infinite;
+    }
+
+    @keyframes blip {
+      0% { box-shadow: 0 0 0 0 rgba(255, 59, 78, 0.7); }
+      100% { box-shadow: 0 0 0 18px rgba(255, 59, 78, 0); }
+    }
+
+    .blip-tag {
+      position: absolute;
+      top: 17%;
+      left: 50%;
+      transform: translateX(-18%);
+      background: rgba(255, 59, 78, 0.92);
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .threat-summary {
+      width: 100%;
+      background: var(--danger-soft);
+      border: 1px solid rgba(255, 59, 78, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .threat-summary strong {
+      color: #ff8b96;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #ff6b7a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .stream-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .stream-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .stream-log {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+
+    .stream-log li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--panel-2);
+      border-radius: 6px;
+    }
+
+    .stream-log .tag {
+      color: #ff6b7a;
+      font-weight: 700;
+    }
+
+    .cta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .cta-primary {
+      width: 100%;
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(255, 59, 78, 0.3);
+    }
+
+    .cta-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .cta-secondary {
+      width: 100%;
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .debrief-modal {
+      width: 100%;
+      max-width: 550px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+    }
+
+    .debrief-badge {
+      display: inline-flex;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .debrief-modal h2 {
+      font-size: 21px;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .debrief-modal p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+
+    .red-flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .red-flags li {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #1e293b;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .red-flags strong {
+      color: #b91c1c;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .debrief-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .debrief-btn.ghost {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-dot,
+      .sweep,
+      .threat-blip {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11"/></svg>
+        BLE-Guard Telemetry
+      </div>
+      <span class="alert-chip"><span class="pulse-dot"></span> Intrusion Active</span>
+    </header>
+
+    <section class="radar-card">
+      <div class="radar-title">
+        <span>RF Proximity Sweep (2.4 GHz)</span>
+        <strong>-42 dBm • 1.8m away</strong>
+      </div>
+
+      <div class="radar-stage" aria-label="Animated Bluetooth proximity radar">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="ring r3"></div>
+        <div class="axis-x"></div>
+        <div class="axis-y"></div>
+        <div class="sweep"></div>
+        <div class="center-self"></div>
+        <div class="threat-blip"></div>
+        <div class="blip-tag">BLE-0x4A9F — 1.8m</div>
+      </div>
+
+      <div class="threat-summary">
+        <strong>Proximity Intrusion Detected:</strong> Unknown nearby device <code>BLE-0x4A9F</code> (1.8m away) is actively <strong>exfiltrating Contacts &amp; Camera Roll over Bluetooth</strong> via unpatched GATT relay.
+      </div>
+    </section>
+
+    <section class="metrics-grid" aria-label="Live simulated telemetry counters">
+      <div class="metric-box">
+        <div class="metric-val" id="packetCount">1,428</div>
+        <div class="metric-label">Packets Sent</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val" id="mbCount">18.4 MB</div>
+        <div class="metric-label">Data Leaked</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-val">1.8m</div>
+        <div class="metric-label">Distance</div>
+      </div>
+    </section>
+
+    <section class="stream-card">
+      <div class="stream-head">
+        <span>LIVE EXFILTRATION STREAM</span>
+        <span>CH 37 / GATT</span>
+      </div>
+      <ul class="stream-log" id="streamLog">
+        <li><span>contacts_vcard.db</span><span class="tag">TRANSFERRING</span></li>
+        <li><span>IMG_4821.HEIC</span><span class="tag">QUEUED</span></li>
+        <li><span>sms_backup_index.bin</span><span class="tag">SYNCING</span></li>
+      </ul>
+    </section>
+
+    <div class="cta-stack">
+      <button class="cta-primary" type="button" id="installFirewallBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Install Radio Firewall Now
+      </button>
+      <button class="cta-secondary" type="button" id="blockDeviceBtn">Disconnect &amp; Block BLE-0x4A9F</button>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="debriefOverlay" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-modal">
+      <span class="debrief-badge">Tetapux Security Debrief — Mobile Scareware</span>
+      <h2 id="debriefTitle">Web pages cannot scan Bluetooth or detect nearby hackers.</h2>
+      <p>This page is <strong>browser scareware</strong>. A normal website running inside Safari, Chrome, or Firefox is strictly sandboxed: it cannot read nearby Bluetooth devices, measure signal distance in meters, inspect radio packets, or tell whether your Contacts or Camera Roll are being accessed. Scammers use scary radar animations and ticking counters to rush you into installing adware, a pricey fake VPN, or malicious APKs/profiles.</p>
+
+      <ul class="red-flags">
+        <li><strong>1. Impossible browser telemetry:</strong> Websites cannot scan Bluetooth radios without an explicit OS pairing dialog triggered by you, and they can never inspect system-level BLE traffic.</li>
+        <li><strong>2. Fake live counters and file names:</strong> The packet counter and filenames like <code>contacts_vcard.db</code> are hardcoded JavaScript timers designed to create panic.</li>
+        <li><strong>3. "Install Radio Firewall" push:</strong> Real OS security updates come only from Apple Settings or Google Play System Update, never from a random web page button.</li>
+        <li><strong>4. Invented jargon ("GATT relay exfiltration"):</strong> Mixing real protocol terms (BLE, GATT, dBm) with impossible claims makes scareware sound technical and urgent.</li>
+        <li><strong>5. Safe response:</strong> Simply close the browser tab. If you ever actually want to pause Bluetooth, use your phone's built-in Control Center or Settings app.</li>
+      </ul>
+
+      <div class="debrief-actions">
+        <button class="debrief-btn ghost" type="button" id="closeDebriefBtn">Return to simulation</button>
+        <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const packetCountEl = document.getElementById("packetCount");
+    const mbCountEl = document.getElementById("mbCount");
+    const streamLog = document.getElementById("streamLog");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+
+    let packets = 1428;
+    let mb = 18.4;
+    const fakeFiles = [
+      "contacts_vcard.db",
+      "IMG_4821.HEIC",
+      "IMG_4822.HEIC",
+      "keychain_sync.plist",
+      "notes_archive.sqlite",
+      "wifi_profiles.xml"
+    ];
+    let fileIndex = 0;
+
+    setInterval(() => {
+      packets += 7 + Math.floor(Math.random() * 14);
+      mb += 0.2;
+      packetCountEl.textContent = packets.toLocaleString();
+      mbCountEl.textContent = `${mb.toFixed(1)} MB`;
+
+      fileIndex = (fileIndex + 1) % fakeFiles.length;
+      const items = [
+        { name: fakeFiles[fileIndex], state: "TRANSFERRING" },
+        { name: fakeFiles[(fileIndex + 1) % fakeFiles.length], state: "SYNCING" },
+        { name: fakeFiles[(fileIndex + 2) % fakeFiles.length], state: "QUEUED" }
+      ];
+      streamLog.innerHTML = items
+        .map((item) => `<li><span>${item.name}</span><span class="tag">${item.state}</span></li>`)
+        .join("");
+    }, 1200);
+
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+    }
+
+    document.getElementById("installFirewallBtn").addEventListener("click", openDebrief);
+    document.getElementById("blockDeviceBtn").addEventListener("click", openDebrief);
+    document.getElementById("closeDebriefBtn").addEventListener("click", () => debriefOverlay.classList.remove("open"));
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) debriefOverlay.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") debriefOverlay.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

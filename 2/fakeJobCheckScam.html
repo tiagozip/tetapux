@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexRemote Talent — Offer Accepted: $38/hr Data Entry</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --brand: #0d9488;
+      --brand-dark: #0f766e;
+      --brand-soft: #f0fdfa;
+      --warn-bg: #fff7ed;
+      --warn-border: #fed7aa;
+      --warn-ink: #9a3412;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--ink);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .welcome-banner {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .welcome-banner h1 {
+      font-size: clamp(20px, 2.8vw, 26px);
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .rate-box {
+      background: var(--brand-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 12px 16px;
+      text-align: right;
+    }
+
+    .rate-box strong {
+      display: block;
+      font-size: 20px;
+      color: var(--brand-dark);
+    }
+
+    .rate-box span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 840px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      font-size: 13.5px;
+    }
+
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .step-badge.done {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .step-badge.active {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .echeck {
+      background: linear-gradient(135deg, #f8fafc 0%, #eef6f9 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px;
+      position: relative;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-bottom: 14px;
+    }
+
+    .echeck-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    .echeck-issuer {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: #0f172a;
+    }
+
+    .echeck-payee {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #94a3b8;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .echeck-amount {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      padding: 4px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .echeck-words {
+      font-size: 12px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      color: #1e293b;
+    }
+
+    .echeck-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      font-size: 11px;
+      color: #475569;
+      flex-wrap: wrap;
+    }
+
+    .micr-line {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: #334155;
+    }
+
+    .urgent-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 13.5px;
+      color: var(--warn-ink);
+      margin-bottom: 14px;
+    }
+
+    .pay-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pay-tab {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pay-tab.active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .vendor-box {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .vendor-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vendor-row code {
+      font-size: 12px;
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 4px;
+      word-break: break-all;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-dark);
+    }
+
+    .btn-outline {
+      width: 100%;
+      margin-top: 8px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .debrief-modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.4);
+    }
+
+    .debrief-badge {
+      display: inline-flex;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .debrief-modal h2 {
+      font-size: 21px;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .debrief-modal p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #334155;
+      margin-bottom: 14px;
+    }
+
+    .red-flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .red-flags li {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #1e293b;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .red-flags strong {
+      color: #b91c1c;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .debrief-btn {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .debrief-btn.ghost {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none"><rect width="28" height="28" rx="7" fill="#0d9488"/><path d="M8 19l6-11 6 11h-3.2L14 13.6 11.2 19H8z" fill="#ffffff"/></svg>
+        ApexRemote Talent Portal
+      </div>
+      <span class="status-pill">Offer Accepted — New Hire #AR-4910</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="welcome-banner">
+      <div>
+        <h1>Welcome aboard! Remote Data Entry Specialist</h1>
+        <p>Fast-track onboarding approved via Telegram HR Desk. Complete your home office setup before 5:00 PM today to lock in your Monday start date.</p>
+      </div>
+      <div class="rate-box">
+        <strong>$38.00 / hr</strong>
+        <span>Full-time remote • Weekly pay</span>
+      </div>
+    </section>
+
+    <div class="layout-grid">
+      <div>
+        <section class="card">
+          <h2>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Onboarding Checklist
+          </h2>
+          <ul class="checklist">
+            <li>
+              <span class="step-badge done">1</span>
+              <div><strong>Offer Letter Signed</strong> — Remote Data Entry ($38/hr, no prior experience required).</div>
+            </li>
+            <li>
+              <span class="step-badge active">2</span>
+              <div><strong>Mobile Deposit Equipment e-Check ($2,850.00)</strong> — Print or display below and deposit with your banking app.</div>
+            </li>
+            <li>
+              <span class="step-badge active">3</span>
+              <div><strong>Pay Approved Laptop Vendor ($2,400.00)</strong> — Keep $450 as your sign-on bonus and wire $2,400 immediately so IT can ship your pre-configured MacBook Pro.</div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Home Office Equipment e-Check Preview</h2>
+          <div class="echeck" aria-label="Simulated fake check">
+            <div class="echeck-top">
+              <div>
+                <div class="echeck-issuer">APEXREMOTE PAYROLL HOLDINGS LLC</div>
+                <div>400 Corporate Plaza, Suite 1200</div>
+              </div>
+              <div style="text-align:right;">
+                <div>Check #008492</div>
+                <div>Date: Dec 31, 2026</div>
+              </div>
+            </div>
+
+            <div class="echeck-payee">
+              <span>PAY TO THE ORDER OF: <strong>NEW HIRE (YOU)</strong></span>
+              <span class="echeck-amount">$2,850.00</span>
+            </div>
+
+            <div class="echeck-words">Two Thousand Eight Hundred Fifty and 00/100 Dollars</div>
+
+            <div class="echeck-bottom">
+              <span>MEMO: Home Office Setup — MacBook Pro + Desk</span>
+              <span>AUTHORIZED SIGNATURE: <em>M. Vance, HR</em></span>
+            </div>
+
+            <div class="micr-line">⑆021000021⑆ ⑈0009482716⑈ 008492</div>
+          </div>
+          <button class="btn-outline" type="button" id="downloadCheckBtn">Download Printable e-Check PDF</button>
+        </section>
+      </div>
+
+      <aside class="card">
+        <h2>Step 3: Pay Approved Laptop Vendor</h2>
+        <div class="urgent-box">
+          <strong>Same-day requirement:</strong> Once your bank shows the $2,850 check as available, send <strong>$2,400.00</strong> to our Approved Laptop Vendor below. Do not buy the laptop from a retail store.
+        </div>
+
+        <div class="pay-tabs" role="tablist">
+          <button class="pay-tab active" type="button" id="tabZelle">Zelle Transfer</button>
+          <button class="pay-tab" type="button" id="tabCrypto">Bitcoin / USDT</button>
+        </div>
+
+        <div class="vendor-box" id="vendorBox">
+          <div class="vendor-row"><span>Vendor Name</span><strong>Apex Supply Logistics</strong></div>
+          <div class="vendor-row"><span>Amount Due</span><strong>$2,400.00</strong></div>
+          <div class="vendor-row"><span>Zelle Email</span><code>zelle@apex-vendor-pay.example</code></div>
+          <div class="vendor-row"><span>Memo Note</span><code>Equipment Order #AR-4910</code></div>
+        </div>
+
+        <form id="confirmPayForm">
+          <div class="field">
+            <label for="refCode">Transfer confirmation / receipt ID</label>
+            <input id="refCode" type="text" placeholder="e.g. ZEL-992841 (simulation only)">
+          </div>
+          <button class="btn-primary" type="submit">Confirm Deposit &amp; Pay Vendor</button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <div class="modal-overlay" id="debriefOverlay" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-modal">
+      <span class="debrief-badge">Tetapux Security Debrief — Fake Check Job Scam</span>
+      <h2 id="debriefTitle">That $2,850 check will bounce weeks later, and you will owe $2,400.</h2>
+      <p>In a <strong>fake-check employment scam</strong>, scammers offer an unusually high wage for simple remote work, then email a counterfeit check for "home office equipment." By banking law, your bank makes deposited check funds appear "available" within 1–2 days before the check actually clears. After you wire $2,400 via irreversible Zelle or crypto to the scammer's fake "vendor", the check bounces and the bank claws back the full $2,850 from your account.</p>
+
+      <ul class="red-flags">
+        <li><strong>1. "Deposit our check and forward part of it":</strong> No legitimate employer ever sends a new hire a check and asks them to wire money to a third-party equipment vendor. Real companies ship hardware directly.</li>
+        <li><strong>2. Irreversible payment rails:</strong> Requiring Zelle, Cash App, wire transfer, gift cards, or crypto ensures you cannot recover the money once the check bounces.</li>
+        <li><strong>3. Too-good-to-be-true pay with minimal screening:</strong> "$38/hr remote data entry" hired over text/Telegram without a real video interview is a textbook job-scam lure.</li>
+        <li><strong>4. "Available" does not mean "cleared":</strong> Seeing $2,850 in your balance only means your bank provisionally credited you; fraudulent checks can take 1–3 weeks to be returned unpaid.</li>
+        <li><strong>5. Artificial same-day deadline:</strong> Pushing you to pay "before 5:00 PM today" prevents you from calling the issuing bank or waiting for the check to truly clear.</li>
+      </ul>
+
+      <div class="debrief-actions">
+        <button class="debrief-btn ghost" type="button" id="closeDebriefBtn">Return to simulation</button>
+        <a class="debrief-btn" href="/tetapux/">Back to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabZelle = document.getElementById("tabZelle");
+    const tabCrypto = document.getElementById("tabCrypto");
+    const vendorBox = document.getElementById("vendorBox");
+    const debriefOverlay = document.getElementById("debriefOverlay");
+
+    function renderVendor(mode) {
+      if (mode === "zelle") {
+        vendorBox.innerHTML = `
+          <div class="vendor-row"><span>Vendor Name</span><strong>Apex Supply Logistics</strong></div>
+          <div class="vendor-row"><span>Amount Due</span><strong>$2,400.00</strong></div>
+          <div class="vendor-row"><span>Zelle Email</span><code>zelle@apex-vendor-pay.example</code></div>
+          <div class="vendor-row"><span>Memo Note</span><code>Equipment Order #AR-4910</code></div>
+        `;
+      } else {
+        vendorBox.innerHTML = `
+          <div class="vendor-row"><span>Vendor Name</span><strong>Apex Supply Logistics</strong></div>
+          <div class="vendor-row"><span>Amount Due</span><strong>2,400.00 USDT (TRC-20)</strong></div>
+          <div class="vendor-row"><span>Wallet Address</span><code>T9SimFakeWallet00000000000000000</code></div>
+          <div class="vendor-row"><span>Network</span><code>TRON / BTC Instant</code></div>
+        `;
+      }
+    }
+
+    tabZelle.addEventListener("click", () => {
+      tabZelle.classList.add("active");
+      tabCrypto.classList.remove("active");
+      renderVendor("zelle");
+    });
+
+    tabCrypto.addEventListener("click", () => {
+      tabCrypto.classList.add("active");
+      tabZelle.classList.remove("active");
+      renderVendor("crypto");
+    });
+
+    function openDebrief() {
+      debriefOverlay.classList.add("open");
+    }
+
+    document.getElementById("confirmPayForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief();
+    });
+
+    document.getElementById("downloadCheckBtn").addEventListener("click", openDebrief);
+    document.getElementById("closeDebriefBtn").addEventListener("click", () => debriefOverlay.classList.remove("open"));
+
+    debriefOverlay.addEventListener("click", (e) => {
+      if (e.target === debriefOverlay) debriefOverlay.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") debriefOverlay.classList.remove("open");
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
