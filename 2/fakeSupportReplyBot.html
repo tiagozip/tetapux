@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChirpFeed — @SkyLineAir Support Thread</title>
+<style>
+:root {
+  --bg: #f3f6f9;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #0284c7;
+  --accent-dark: #0369a1;
+  --green: #16a34a;
+  --danger: #dc2626;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--accent);
+}
+.step-pill {
+  font-size: 12px;
+  font-weight: 600;
+  background: #e0f2fe;
+  color: #0369a1;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.container {
+  max-width: 660px;
+  margin: 24px auto 48px;
+  padding: 0 16px;
+}
+.view {
+  display: none;
+}
+.view.active {
+  display: block;
+}
+.post-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+}
+.post {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.post:last-child {
+  border-bottom: 0;
+}
+.post-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+}
+.avatar-user {
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+.avatar-air {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+}
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.display-name {
+  font-weight: 700;
+  font-size: 15px;
+}
+.handle {
+  color: var(--muted);
+  font-size: 13px;
+}
+.post-body {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.mention {
+  color: var(--accent);
+  font-weight: 500;
+}
+.post-meta {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  gap: 16px;
+}
+.reply-banner {
+  background: #f8fafc;
+  padding: 8px 20px;
+  font-size: 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.instant-badge {
+  color: var(--green);
+  font-weight: 600;
+}
+.link-card {
+  border: 1px solid #bae6fd;
+  background: #f0f9ff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.link-card:hover {
+  border-color: var(--accent);
+  background: #e0f2fe;
+}
+.link-card h3 {
+  font-size: 15px;
+  color: #0c4a6e;
+}
+.link-card p {
+  font-size: 12px;
+  color: #0369a1;
+  margin-top: 2px;
+}
+.link-domain {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.btn-primary:hover {
+  background: var(--accent-dark);
+}
+.btn-outline {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-outline:hover {
+  background: #f8fafc;
+}
+.handle-clue {
+  margin-top: 12px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.browser-frame {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+}
+.browser-bar {
+  background: #f1f5f9;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.url-box {
+  flex: 1;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.refund-hero {
+  background: linear-gradient(135deg, #0369a1, #0284c7);
+  color: #fff;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.refund-hero h1 {
+  font-size: 19px;
+}
+.refund-hero p {
+  font-size: 13px;
+  opacity: 0.92;
+}
+.amount-pill {
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 800;
+  font-size: 18px;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+.form-wrap {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.section-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+.field input {
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+}
+.field input:focus {
+  border-color: var(--accent);
+}
+.bank-box {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bank-box p {
+  font-size: 12px;
+  color: #9a3412;
+}
+.form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+.modal-backdrop.open {
+  display: flex;
+}
+.modal {
+  background: #fff;
+  border-radius: 14px;
+  max-width: 580px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+.modal-tag {
+  display: inline-block;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.modal h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.modal p {
+  font-size: 14px;
+  color: #475569;
+  margin-bottom: 14px;
+}
+.flag-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 18px;
+}
+.flag-list li {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #1e293b;
+}
+.flag-list strong {
+  color: #b91c1c;
+}
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+@media (max-width: 600px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+  .link-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M21 5.5a8.4 8.4 0 0 1-2.4.7 4.2 4.2 0 0 0 1.8-2.3 8.3 8.3 0 0 1-2.6 1 4.1 4.1 0 0 0-7 3.8A11.7 11.7 0 0 1 2.4 4.4a4.1 4.1 0 0 0 1.3 5.5 4.1 4.1 0 0 1-1.9-.5v.1a4.1 4.1 0 0 0 3.3 4 4.2 4.2 0 0 1-1.9.1 4.1 4.1 0 0 0 3.9 2.9A8.3 8.3 0 0 1 2 18.2a11.7 11.7 0 0 0 6.3 1.8c7.6 0 11.8-6.3 11.8-11.8v-.5A8.4 8.4 0 0 0 21 5.5z"/>
+    </svg>
+    <span>ChirpFeed</span>
+  </div>
+  <span class="step-pill" id="stepIndicator">Step 1 of 2 · Social Feed</span>
+</header>
+
+<main class="container">
+  <section class="view active" id="feedView" aria-label="Social support thread">
+    <div class="post-card">
+      <article class="post">
+        <div class="post-head">
+          <div class="avatar avatar-user" aria-hidden="true">MC</div>
+          <div>
+            <div class="name-row">
+              <span class="display-name">Maya Chen</span>
+              <span class="handle">@traveler_maya · 1m</span>
+            </div>
+          </div>
+        </div>
+        <p class="post-body"><span class="mention">@SkyLineAir</span> my flight SL408 was canceled at the gate and nobody is at the counter! Been stuck for 5 hours with zero updates. How do I get my refund?</p>
+        <div class="post-meta">
+          <span>1 Reply</span>
+          <span>2 Reposts</span>
+          <span>4 Likes</span>
+        </div>
+      </article>
+
+      <div class="reply-banner">
+        <span>Replying to @traveler_maya</span>
+        <span class="instant-badge">Replied in 12s</span>
+      </div>
+
+      <article class="post">
+        <div class="post-head">
+          <div class="avatar avatar-air" aria-hidden="true">SL</div>
+          <div>
+            <div class="name-row">
+              <span class="display-name">SkyLineAir Care Desk</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#0284c7" aria-label="Verified badge">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M8.5 12.5l2.3 2.3 4.8-5.1" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="handle">@SkyLineAir_HelpDesk99 · 48s</span>
+            </div>
+          </div>
+        </div>
+        <p class="post-body">So sorry for the inconvenience Maya! Your flight SL408 qualifies for an <strong>Instant $600 EU261 Compensation Refund</strong>. Claim directly below before the gate payout window expires in 15 minutes:</p>
+
+        <div class="link-card" id="openRefundCard" role="button" tabindex="0">
+          <div>
+            <h3>Instant $600 EU261 Refund Form</h3>
+            <p>Flight SL408 · Pre-Approved Rapid Direct Deposit</p>
+            <div class="link-domain">skyline-eu261-fastclaim.help/refund-408</div>
+          </div>
+          <span class="btn-primary">Claim $600</span>
+        </div>
+
+        <div class="handle-clue">
+          <button type="button" class="btn-outline" id="peekDebriefFeed">Spot the Impersonator Red Flags</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="view" id="refundView" aria-label="Fake EU261 refund portal">
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <button type="button" class="btn-outline" id="backToFeed">Back</button>
+        <div class="url-box">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>https://skyline-eu261-fastclaim.help/refund-408</span>
+        </div>
+      </div>
+
+      <div class="refund-hero">
+        <div>
+          <h1>SkyLineAir Instant EU261 Refund</h1>
+          <p>Flight SL408 · Gate Cancellation Fast-Track</p>
+        </div>
+        <div class="amount-pill">$600.00 Approved</div>
+      </div>
+
+      <form class="form-wrap" id="refundForm" autocomplete="off">
+        <div class="section-label">1. Card Details (For Instant Refund Credit)</div>
+        <div class="field">
+          <label for="cardHolder">Cardholder Full Name</label>
+          <input id="cardHolder" type="text" placeholder="Maya Chen" required>
+        </div>
+        <div class="field">
+          <label for="cardNumber">Debit or Credit Card Number</label>
+          <input id="cardNumber" type="text" inputmode="numeric" maxlength="19" placeholder="4532 0192 8841 0021" required>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="cardExpiry">Expiry (MM/YY)</label>
+            <input id="cardExpiry" type="text" maxlength="5" placeholder="08/28" required>
+          </div>
+          <div class="field">
+            <label for="cardCvv">Security Code (CVV)</label>
+            <input id="cardCvv" type="password" maxlength="4" placeholder="123" required>
+          </div>
+        </div>
+
+        <div class="bank-box">
+          <div class="section-label">2. Online Banking Login (Required to Authorize $600 Wire)</div>
+          <p>To prevent duplicate EU261 payouts, sign in to your online banking account to verify deposit ownership.</p>
+          <div class="field">
+            <label for="bankName">Bank Name</label>
+            <input id="bankName" type="text" placeholder="e.g. Chase, Barclays, Revolut" required>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="bankUser">Online Banking Username</label>
+              <input id="bankUser" type="text" placeholder="Banking username" required>
+            </div>
+            <div class="field">
+              <label for="bankPass">Online Banking Password</label>
+              <input id="bankPass" type="password" placeholder="Banking password" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Deposit $600.00 Now</button>
+          <button type="button" class="btn-outline" id="skipRefundBtn">Why Is This a Scam?</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <span class="modal-tag">Tetapux Educational Debrief · Phishing</span>
+    <h2 id="debriefTitle">Fake Support Reply Bot Impersonation</h2>
+    <p>All form fields were cleared locally and never transmitted. Scammers run automated bots that monitor airline, bank, and crypto hashtags, replying within seconds from lookalike accounts to harvest payment cards and banking logins.</p>
+    <ul class="flag-list">
+      <li><strong>1. Lookalike handle with random numbers:</strong> The reply came from <code>@SkyLineAir_HelpDesk99</code> instead of the real <code>@SkyLineAir</code> account. Paid or forged checkmarks no longer prove identity.</li>
+      <li><strong>2. Instant bot response to frustration:</strong> Replying in 12 seconds with an "instant $600" promise exploits travel stress when people are least likely to double-check handles.</li>
+      <li><strong>3. Third-party lookalike domain:</strong> The link points to <code>skyline-eu261-fastclaim.help</code> instead of the airline's official website. A padlock (HTTPS) only means encrypted traffic, not trustworthiness.</li>
+      <li><strong>4. Asking for CVV and online banking login:</strong> No airline or merchant ever needs your card's CVV or your online banking password to send you a refund.</li>
+      <li><strong>5. Fake 15-minute deadline:</strong> Real EU261 flight compensation claims can be filed directly on the airline's site for months or years after a cancellation.</li>
+    </ul>
+    <div class="modal-footer">
+      <button type="button" class="btn-primary" id="closeModalBtn">Got It</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const feedView = document.getElementById("feedView");
+  const refundView = document.getElementById("refundView");
+  const stepIndicator = document.getElementById("stepIndicator");
+  const openRefundCard = document.getElementById("openRefundCard");
+  const backToFeed = document.getElementById("backToFeed");
+  const refundForm = document.getElementById("refundForm");
+  const modal = document.getElementById("debriefModal");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const peekDebriefFeed = document.getElementById("peekDebriefFeed");
+  const skipRefundBtn = document.getElementById("skipRefundBtn");
+  const cardNumber = document.getElementById("cardNumber");
+
+  function showRefundStep() {
+    feedView.classList.remove("active");
+    refundView.classList.add("active");
+    stepIndicator.textContent = "Step 2 of 2 · Fake Refund Form";
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function showFeedStep() {
+    refundView.classList.remove("active");
+    feedView.classList.add("active");
+    stepIndicator.textContent = "Step 1 of 2 · Social Feed";
+  }
+
+  function openDebrief() {
+    refundForm.reset();
+    modal.classList.add("open");
+    closeModalBtn.focus();
+  }
+
+  openRefundCard.addEventListener("click", showRefundStep);
+  openRefundCard.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      showRefundStep();
+    }
+  });
+  backToFeed.addEventListener("click", showFeedStep);
+
+  cardNumber.addEventListener("input", () => {
+    const digits = cardNumber.value.replace(/\D/g, "").slice(0, 16);
+    cardNumber.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+  });
+
+  refundForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    openDebrief();
+  });
+
+  peekDebriefFeed.addEventListener("click", openDebrief);
+  skipRefundBtn.addEventListener("click", openDebrief);
+  closeModalBtn.addEventListener("click", () => modal.classList.remove("open"));
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) modal.classList.remove("open");
+  });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

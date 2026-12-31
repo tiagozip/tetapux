@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CreatorStudio — Copyright Strikes (3 of 3)</title>
+<style>
+:root {
+  --bg: #0f0f0f;
+  --surface: #181818;
+  --surface-2: #212121;
+  --border: #2e2e2e;
+  --text: #f1f1f1;
+  --muted: #a3a3a3;
+  --red: #ff4e45;
+  --red-bg: rgba(255, 78, 69, 0.14);
+  --red-border: rgba(255, 78, 69, 0.42);
+  --amber: #f59e0b;
+  --blue: #3ea6ff;
+  --green: #2ba640;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+.topbar {
+  height: 60px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  gap: 16px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.search-wrap {
+  flex: 1;
+  max-width: 440px;
+  position: relative;
+}
+.search-wrap input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 8px 14px 8px 36px;
+  font-size: 14px;
+}
+.search-wrap svg {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+}
+.channel-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: #fff;
+  font-size: 13px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: calc(100vh - 60px);
+}
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.channel-card {
+  text-align: center;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.channel-card .big-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: #fff;
+}
+.channel-card h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.channel-card p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.nav {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav button {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.nav button:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.nav button.active {
+  background: var(--red-bg);
+  color: var(--red);
+  font-weight: 600;
+}
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.badge {
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.badge-muted {
+  background: var(--surface-2);
+  color: var(--amber);
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.main {
+  padding: 26px 32px 48px;
+  max-width: 1120px;
+  width: 100%;
+}
+.urgent-banner {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.urgent-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.urgent-left h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ff7b74;
+}
+.urgent-left p {
+  font-size: 13px;
+  color: #f4c7c4;
+  margin-top: 2px;
+}
+.countdown-box {
+  background: #140909;
+  border: 1px solid var(--red-border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  text-align: right;
+  min-width: 170px;
+}
+.countdown-label {
+  font-size: 11px;
+  color: #fca5a5;
+  display: block;
+}
+.countdown-time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-header h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.strike-dots {
+  display: flex;
+  gap: 6px;
+}
+.strike-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 8px rgba(255, 78, 69, 0.55);
+}
+.strike-list {
+  display: flex;
+  flex-direction: column;
+}
+.strike-item {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.strike-item:last-child {
+  border-bottom: 0;
+}
+.thumb {
+  width: 92px;
+  height: 54px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.thumb-tag {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.strike-info h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.strike-meta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.strike-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  background: var(--red-bg);
+  color: #ff8680;
+  border: 1px solid var(--red-border);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.claimant-box {
+  padding: 14px 20px;
+  background: #141414;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+.claimant-box strong {
+  color: var(--text);
+}
+.form-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.notice-strip {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #d4d4d4;
+}
+.field input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.field input:focus {
+  border-color: var(--blue);
+}
+.field small {
+  font-size: 11px;
+  color: var(--muted);
+}
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.check-row input {
+  margin-top: 3px;
+  accent-color: var(--red);
+}
+.btn-primary {
+  background: var(--red);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  padding: 11px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+}
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn-secondary:hover {
+  background: #2b2b2b;
+}
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 30;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+.modal-backdrop.open {
+  display: flex;
+}
+.modal {
+  background: #16181d;
+  border: 1px solid #303642;
+  border-radius: 14px;
+  max-width: 580px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.modal-tag {
+  display: inline-block;
+  background: rgba(62, 166, 255, 0.14);
+  color: var(--blue);
+  border: 1px solid rgba(62, 166, 255, 0.35);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+.modal h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.modal p {
+  font-size: 14px;
+  color: #cbd5e1;
+  margin-bottom: 14px;
+}
+.flag-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.flag-list li {
+  background: #1e222b;
+  border: 1px solid #2e3442;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #e2e8f0;
+}
+.flag-list strong {
+  color: #ff8680;
+}
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+@media (max-width: 920px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+  }
+  .channel-card {
+    display: none;
+  }
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .nav button {
+    white-space: nowrap;
+    width: auto;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .main {
+    padding: 18px 16px 40px;
+  }
+  .search-wrap {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect width="28" height="28" rx="7" fill="#ff4e45"/>
+      <polygon points="11,8 21,14 11,20" fill="#ffffff"/>
+    </svg>
+    <span>CreatorStudio</span>
+  </div>
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+    </svg>
+    <input type="text" placeholder="Search across your channel" aria-label="Search across your channel">
+  </div>
+  <div class="channel-pill">
+    <span>ApexVlogs · 148K subs</span>
+    <div class="avatar" aria-hidden="true">AV</div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Studio navigation">
+    <div class="channel-card">
+      <div class="big-avatar" aria-hidden="true">AV</div>
+      <h2>ApexVlogs</h2>
+      <p>148,420 subscribers</p>
+    </div>
+    <ul class="nav">
+      <li><button type="button" data-tab="Dashboard"><span class="nav-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</span></button></li>
+      <li><button type="button" data-tab="Content"><span class="nav-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Content</span></button></li>
+      <li><button type="button" data-tab="Analytics"><span class="nav-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Analytics</span></button></li>
+      <li><button type="button" class="active" data-tab="Copyright"><span class="nav-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M14.83 14.83a4 4 0 1 1 0-5.66"/></svg>Copyright</span><span class="badge">3</span></button></li>
+      <li><button type="button" data-tab="Monetization"><span class="nav-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Earn</span><span class="badge-muted">Paused</span></button></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <section class="urgent-banner" role="alert">
+      <div class="urgent-left">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff4e45" stroke-width="2.2" aria-hidden="true">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <div>
+          <h1>3 of 3 Copyright Strikes: Channel Termination Scheduled</h1>
+          <p>All uploads, live streaming, and AdSense payouts are frozen. Submit an urgent counter-notification before the timer expires to prevent permanent deletion.</p>
+        </div>
+      </div>
+      <div class="countdown-box">
+        <span class="countdown-label">Channel Termination In</span>
+        <span class="countdown-time" id="countdown">23:59:41</span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-label="Active copyright strikes">
+        <div class="card-header">
+          <h2>Active Copyright Strikes (3 / 3)</h2>
+          <div class="strike-dots" aria-hidden="true">
+            <span class="strike-dot"></span>
+            <span class="strike-dot"></span>
+            <span class="strike-dot"></span>
+          </div>
+        </div>
+        <div class="strike-list">
+          <article class="strike-item">
+            <div class="thumb">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#737373" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span class="thumb-tag">14:22</span>
+            </div>
+            <div class="strike-info">
+              <h3>Summer Tokyo Vlog (4K HDR)</h3>
+              <p class="strike-meta">Claimant: GlobalMedia Rights Licensing LLC · Ref #GM-88412</p>
+              <span class="strike-pill">Strike 1 · Audio Match (04:12 - 04:48)</span>
+            </div>
+          </article>
+          <article class="strike-item">
+            <div class="thumb">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#737373" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span class="thumb-tag">09:05</span>
+            </div>
+            <div class="strike-info">
+              <h3>2026 Minimalist Desk Setup Tour</h3>
+              <p class="strike-meta">Claimant: ApexSync Audio Holdings · Ref #AS-50199</p>
+              <span class="strike-pill">Strike 2 · Visual Clip Claim</span>
+            </div>
+          </article>
+          <article class="strike-item">
+            <div class="thumb">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#737373" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span class="thumb-tag">18:40</span>
+            </div>
+            <div class="strike-info">
+              <h3>How I Built My Home Studio</h3>
+              <p class="strike-meta">Claimant: OmniTrack Digital IP Enforcement · Ref #OT-99201</p>
+              <span class="strike-pill">Strike 3 · Final Strike (Suspension)</span>
+            </div>
+          </article>
+        </div>
+        <div class="claimant-box">
+          <strong>Dispute Gateway:</strong> claim-desk@rights-verify-portal.net · Case ID: CS-2026-TERM-331
+        </div>
+      </section>
+
+      <section class="card" aria-label="Urgent counter-notification form">
+        <div class="card-header">
+          <h2>File Urgent Counter-Notification</h2>
+        </div>
+        <form class="form-body" id="strikeForm" autocomplete="off">
+          <div class="notice-strip">
+            To pause automated channel deletion, confirm channel ownership and attach one 8-digit account backup code for instant dispute routing.
+          </div>
+          <div class="field">
+            <label for="creatorEmail">Creator Account Email</label>
+            <input id="creatorEmail" name="email" type="email" placeholder="you@channel-mail.com" required>
+          </div>
+          <div class="field">
+            <label for="creatorPassword">Account Password</label>
+            <input id="creatorPassword" name="password" type="password" placeholder="Enter password to verify ownership" required>
+          </div>
+          <div class="field">
+            <label for="backupCode">8-Digit Backup Code</label>
+            <input id="backupCode" name="backupCode" type="text" inputmode="numeric" maxlength="9" placeholder="1234 5678" required>
+            <small>Required by Rights Enforcement Desk to bypass 7-day hold.</small>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="agreeCheck" required>
+            <span>I confirm I am the authorized owner of ApexVlogs and request immediate strike suspension.</span>
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Submit Urgent Counter-Notification</button>
+            <button type="button" class="btn-secondary" id="inspectBtn">Inspect Red Flags (Skip Form)</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <span class="modal-tag">Tetapux Educational Debrief · Phishing</span>
+    <h2 id="debriefTitle">You just saw a Creator-Hijacking Phishing Attack</h2>
+    <p>Nothing you typed was sent anywhere and all form inputs have been cleared locally. Attackers send fake copyright-strike emails linking to dark studio clones to steal creator logins and 2FA backup codes, then hijack monetized channels to run crypto scams.</p>
+    <ul class="flag-list">
+      <li><strong>1. Panic-inducing 24-hour countdown:</strong> Real copyright strike systems give a 7-day grace period before termination and never force instant password re-entry under a ticking clock.</li>
+      <li><strong>2. Asking for an 8-digit backup code:</strong> Legitimate counter-notification forms never ask for your password or 2FA recovery codes. Sharing a backup code lets attackers bypass multi-factor authentication.</li>
+      <li><strong>3. Lookalike verification domain:</strong> The dispute gateway lists <code>rights-verify-portal.net</code> instead of the official video platform domain.</li>
+      <li><strong>4. Three simultaneous strikes out of nowhere:</strong> Stacking "3 of 3" strikes and pausing monetization is designed to trigger fear of losing your livelihood so you stop checking URLs.</li>
+      <li><strong>5. Always navigate directly:</strong> If you receive a strike alert, open your studio directly from your own bookmark instead of clicking a link in an email or message.</li>
+    </ul>
+    <div class="modal-footer">
+      <button type="button" class="btn-primary" id="closeModalBtn">Close Debrief</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  let remainingSeconds = 23 * 3600 + 59 * 60 + 41;
+  const countdownEl = document.getElementById("countdown");
+  const form = document.getElementById("strikeForm");
+  const modal = document.getElementById("debriefModal");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const inspectBtn = document.getElementById("inspectBtn");
+  const toastEl = document.getElementById("toast");
+  const backupInput = document.getElementById("backupCode");
+
+  function formatTime(total) {
+    const h = String(Math.floor(total / 3600)).padStart(2, "0");
+    const m = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+    const s = String(total % 60).padStart(2, "0");
+    return `${h}:${m}:${s}`;
+  }
+
+  setInterval(() => {
+    if (remainingSeconds > 0) {
+      remainingSeconds -= 1;
+      countdownEl.textContent = formatTime(remainingSeconds);
+    }
+  }, 1000);
+
+  backupInput.addEventListener("input", () => {
+    const digits = backupInput.value.replace(/\D/g, "").slice(0, 8);
+    backupInput.value = digits.length > 4 ? `${digits.slice(0, 4)} ${digits.slice(4)}` : digits;
+  });
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+  }
+
+  document.querySelectorAll(".nav button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.getAttribute("data-tab");
+      if (tab !== "Copyright") {
+        showToast(`${tab} is locked until your 3 copyright strikes are resolved.`);
+      }
+    });
+  });
+
+  function openDebrief() {
+    form.reset();
+    modal.classList.add("open");
+    closeModalBtn.focus();
+  }
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    openDebrief();
+  });
+
+  inspectBtn.addEventListener("click", openDebrief);
+  closeModalBtn.addEventListener("click", () => modal.classList.remove("open"));
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) modal.classList.remove("open");
+  });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
