@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalSwap &amp; ExpressCourier — Claim €420 Seller Payout</title>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --ink: #0f172a;
+    --muted: #526075;
+    --border: #e2e8f0;
+    --chat-blue: #2563eb;
+    --courier: #059669;
+    --courier-dark: #047857;
+    --courier-soft: #ecfdf5;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --radius: 20px;
+    --shadow: 0 18px 40px rgba(15, 23, 42, 0.09);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 18px 14px 56px;
+    line-height: 1.48;
+  }
+
+  .phone-shell {
+    max-width: 470px;
+    margin: 0 auto;
+  }
+
+  .stage-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 14px;
+    background: #dde4ee;
+    padding: 5px;
+    border-radius: 14px;
+  }
+
+  .stage-tab {
+    border: none;
+    background: transparent;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+
+  .stage-tab.active {
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  .screen {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  .chat-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+  }
+
+  .buyer-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+  }
+
+  .buyer-name {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .buyer-status {
+    font-size: 12px;
+    color: var(--courier);
+    font-weight: 600;
+  }
+
+  .item-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 18px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .item-thumb {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #1e293b;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .chat-body {
+    padding: 18px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f8fafc;
+  }
+
+  .bubble {
+    max-width: 86%;
+    padding: 11px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+  }
+
+  .bubble-in {
+    align-self: flex-start;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+
+  .bubble-out {
+    align-self: flex-end;
+    background: var(--chat-blue);
+    color: #ffffff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .bubble-time {
+    display: block;
+    font-size: 11px;
+    opacity: 0.7;
+    margin-top: 4px;
+    text-align: right;
+  }
+
+  .link-card {
+    align-self: flex-start;
+    width: 100%;
+    max-width: 94%;
+    background: #ffffff;
+    border: 1.5px solid #a7f3d0;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(5, 150, 105, 0.1);
+  }
+
+  .link-card-top {
+    background: var(--courier-soft);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .link-card-top strong {
+    display: block;
+    font-size: 14px;
+    color: #065f46;
+  }
+
+  .link-card-top span {
+    font-size: 12px;
+    color: #047857;
+  }
+
+  .link-card-body {
+    padding: 12px 14px;
+  }
+
+  .fake-url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    border-radius: 8px;
+    word-break: break-all;
+    margin-bottom: 10px;
+  }
+
+  .btn-courier {
+    width: 100%;
+    border: none;
+    background: var(--courier);
+    color: #ffffff;
+    font-size: 14.5px;
+    font-weight: 700;
+    padding: 12px 14px;
+    border-radius: 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s ease;
+  }
+
+  .btn-courier:hover {
+    background: var(--courier-dark);
+  }
+
+  .courier-head {
+    background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+    color: #ffffff;
+    padding: 20px 18px;
+  }
+
+  .courier-brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .courier-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 17px;
+  }
+
+  .escrow-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .payout-amount {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .payout-sub {
+    font-size: 13px;
+    opacity: 0.92;
+  }
+
+  .courier-body {
+    padding: 20px 18px 22px;
+  }
+
+  .order-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .order-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+  }
+
+  .order-row span:first-child {
+    color: var(--muted);
+  }
+
+  .order-row span:last-child {
+    font-weight: 600;
+  }
+
+  .field {
+    margin-bottom: 13px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--courier);
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+  }
+
+  .balance-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-top: 12px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.74);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: #ffffff;
+    border-radius: 18px;
+    max-width: 540px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    animation: slideUp 0.2s ease-out;
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .modal h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .modal-lead {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .cleared-box {
+    background: var(--courier-soft);
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
+  .flags {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+
+  .flags li {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+
+  .flags strong {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .modal,
+    .stage-tab,
+    .btn-courier {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="phone-shell">
+    <div class="stage-tabs" role="tablist" aria-label="Scam flow stages">
+      <button type="button" class="stage-tab active" id="tabChat" role="tab" aria-selected="true">1. Buyer Chat</button>
+      <button type="button" class="stage-tab" id="tabPayout" role="tab" aria-selected="false">2. Fake Courier Page</button>
+    </div>
+
+    <section class="screen active" id="chatScreen" aria-label="Simulated buyer chat">
+      <header class="chat-header">
+        <div class="buyer-info">
+          <div class="avatar">LM</div>
+          <div>
+            <div class="buyer-name">Lucas M.</div>
+            <div class="buyer-status">Online now · Verified Buyer</div>
+          </div>
+        </div>
+        <span style="font-size:12px;color:var(--muted);font-weight:600;">LocalSwap</span>
+      </header>
+
+      <div class="item-strip">
+        <div class="item-thumb" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="6" width="18" height="13" rx="3" stroke="#e2e8f0" stroke-width="1.8"/>
+            <circle cx="12" cy="12.5" r="3.5" stroke="#38bdf8" stroke-width="1.8"/>
+            <path d="M8 6l1.5-2h5L16 6" stroke="#e2e8f0" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-weight:700;">Fujifilm X100V Camera</div>
+          <div style="color:var(--muted);font-size:12px;">Your listing · €420.00</div>
+        </div>
+      </div>
+
+      <div class="chat-body">
+        <div class="bubble bubble-in">
+          Hey! Is the camera still available? I live two towns over so I'd love to use courier pickup.
+          <span class="bubble-time">14:02</span>
+        </div>
+
+        <div class="bubble bubble-out">
+          Yes, still available!
+          <span class="bubble-time">14:04</span>
+        </div>
+
+        <div class="bubble bubble-in">
+          Awesome, I already paid €420 via ExpressCourier! Click here to claim your payout and confirm the pickup time.
+          <span class="bubble-time">14:05</span>
+        </div>
+
+        <div class="link-card">
+          <div class="link-card-top">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="5" width="14" height="11" rx="2" fill="#059669"/>
+              <path d="M16 9h3.5l2.5 3v4h-6V9z" fill="#047857"/>
+              <circle cx="7" cy="17.5" r="2" fill="#0f172a"/>
+              <circle cx="18" cy="17.5" r="2" fill="#0f172a"/>
+            </svg>
+            <div>
+              <strong>ExpressCourier SafePay · €420.00 Held</strong>
+              <span>Tap to transfer funds to your card</span>
+            </div>
+          </div>
+          <div class="link-card-body">
+            <div class="fake-url">https://expresscourier-payout.safe-delivery.example/claim/420</div>
+            <button type="button" class="btn-courier" id="openLinkBtn">
+              Claim €420.00 Payout
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14m-6-6l6 6-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="payoutScreen" aria-label="Spoofed ExpressCourier payout page">
+      <div class="courier-head">
+        <div class="courier-brand">
+          <span class="courier-logo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="6" width="13" height="10" rx="2" fill="#fff"/>
+              <path d="M15 9h4l3 3.5V16h-7V9z" fill="#a7f3d0"/>
+              <circle cx="6.5" cy="17.5" r="2" fill="#064e3b"/>
+              <circle cx="18" cy="17.5" r="2" fill="#064e3b"/>
+            </svg>
+            ExpressCourier
+          </span>
+          <span class="escrow-pill">Seller Payout</span>
+        </div>
+        <div class="payout-amount">€420.00</div>
+        <div class="payout-sub">Paid by Lucas M. · Ready to credit your debit card</div>
+      </div>
+
+      <div class="courier-body">
+        <div class="order-box">
+          <div class="order-row">
+            <span>Item</span>
+            <span>Fujifilm X100V Camera</span>
+          </div>
+          <div class="order-row">
+            <span>Courier Pickup</span>
+            <span>Tomorrow, 10:00–13:00</span>
+          </div>
+          <div class="order-row">
+            <span>Order ID</span>
+            <span>#EC-994182</span>
+          </div>
+        </div>
+
+        <form id="payoutForm" autocomplete="off">
+          <div class="field">
+            <label for="sellerCard">Your Debit Card Number (to receive €420)</label>
+            <input id="sellerCard" type="text" inputmode="numeric" placeholder="5200 •••• •••• ••••" required>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="sellerExp">Expiry</label>
+              <input id="sellerExp" type="text" placeholder="MM / YY" required>
+            </div>
+            <div class="field">
+              <label for="sellerCvv">CVV Code</label>
+              <input id="sellerCvv" type="password" inputmode="numeric" maxlength="4" placeholder="•••" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="sellerBalance">Current Account Balance (€)</label>
+            <input id="sellerBalance" type="text" inputmode="decimal" placeholder="e.g. 1250.00" required>
+            <div class="balance-note">Required by ExpressCourier anti-fraud check to verify active card.</div>
+          </div>
+
+          <button type="submit" class="btn-courier">Receive €420.00 Now</button>
+        </form>
+
+        <button type="button" class="back-link" id="backChatBtn">&larr; Back to buyer chat</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="tag">Tetapux Educational Simulation</span>
+      <h2 id="debriefTitle">Marketplace Fake-Courier Reverse-Payment Scam</h2>
+      <p class="modal-lead">No card details were sent. Everything you typed was cleared locally in your browser.</p>
+
+      <div class="cleared-box">
+        <strong>How the scam drains sellers:</strong> Instead of sending you €420, attackers use the card number, CVV, and your exact current account balance to initiate an immediate charge for nearly everything in your account, then trick you into reading back the bank's 3D-Secure SMS code.
+      </div>
+
+      <ul class="flags">
+        <li>
+          <strong>1. Asking a seller for a CVV to "receive" money</strong>
+          You never need to enter a debit card CVV to be paid. A CVV is only used to charge your card.
+        </li>
+        <li>
+          <strong>2. Asking for your current account balance</strong>
+          Legitimate payment processors never ask how much money is in your bank account. Scammers ask so they know the maximum amount they can steal in one transaction.
+        </li>
+        <li>
+          <strong>3. Pushing you off the marketplace app via an external link</strong>
+          Buyers who claim "I already paid through a courier link" are steering you onto a phishing page outside the platform's protection.
+        </li>
+        <li>
+          <strong>4. Lookalike courier domain names</strong>
+          Notice the spoofed URL structure (<code>expresscourier-payout.safe-delivery.example</code>) pretending to be an official delivery company.
+        </li>
+        <li>
+          <strong>5. Rushing the sale with zero negotiation</strong>
+          Fake buyers agree immediately to the full price and claim payment is already waiting so you feel pressured to click before thinking.
+        </li>
+      </ul>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-courier" style="width:auto;padding:10px 18px;" id="closeModalBtn">Close Debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabChat = document.getElementById("tabChat");
+    const tabPayout = document.getElementById("tabPayout");
+    const chatScreen = document.getElementById("chatScreen");
+    const payoutScreen = document.getElementById("payoutScreen");
+    const openLinkBtn = document.getElementById("openLinkBtn");
+    const backChatBtn = document.getElementById("backChatBtn");
+    const payoutForm = document.getElementById("payoutForm");
+    const debriefModal = document.getElementById("debriefModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    const showStage = (stage) => {
+      const isPayout = stage === "payout";
+      chatScreen.classList.toggle("active", !isPayout);
+      payoutScreen.classList.toggle("active", isPayout);
+      tabChat.classList.toggle("active", !isPayout);
+      tabPayout.classList.toggle("active", isPayout);
+      tabChat.setAttribute("aria-selected", String(!isPayout));
+      tabPayout.setAttribute("aria-selected", String(isPayout));
+    };
+
+    tabChat.addEventListener("click", () => showStage("chat"));
+    tabPayout.addEventListener("click", () => showStage("payout"));
+    openLinkBtn.addEventListener("click", () => showStage("payout"));
+    backChatBtn.addEventListener("click", () => showStage("chat"));
+
+    const closeModal = () => {
+      debriefModal.classList.remove("open");
+    };
+
+    payoutForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      payoutForm.reset();
+      debriefModal.classList.add("open");
+      closeModalBtn.focus();
+    });
+
+    closeModalBtn.addEventListener("click", closeModal);
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefModal.classList.contains("open")) {
+        closeModal();
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

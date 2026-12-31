@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6 Psychological Triggers Scammers Exploit — Field Guide</title>
+<style>
+  :root {
+    --bg: #f7f6f2;
+    --surface: #ffffff;
+    --surface-soft: #f2f0ea;
+    --ink: #171717;
+    --muted: #52525b;
+    --border: #e4e2da;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --bait-bg: #fff5f5;
+    --bait-border: #fecaca;
+    --bait-ink: #991b1b;
+    --real-bg: #f0fdf4;
+    --real-border: #bbf7d0;
+    --real-ink: #166534;
+    --radius: 18px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+    padding: 28px 16px 64px;
+  }
+
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  .hero {
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(26px, 4vw, 36px);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    margin-bottom: 8px;
+  }
+
+  .hero p {
+    font-size: 15.5px;
+    color: var(--muted);
+    max-width: 640px;
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .tab-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    background: var(--surface-soft);
+  }
+
+  .tab-btn.active {
+    background: var(--ink);
+    color: #ffffff;
+    border-color: var(--ink);
+  }
+
+  .explorer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(23, 23, 23, 0.05);
+    margin-bottom: 28px;
+  }
+
+  .explorer-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .trigger-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .explorer-head h2 {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+
+  .explorer-head p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .mode-btn.active-bait {
+    background: var(--bait-ink);
+    color: #ffffff;
+  }
+
+  .mode-btn.active-real {
+    background: var(--real-ink);
+    color: #ffffff;
+  }
+
+  .compare-card {
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid var(--bait-border);
+    background: var(--bait-bg);
+    margin-bottom: 18px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .compare-card.reality {
+    border-color: var(--real-border);
+    background: var(--real-bg);
+  }
+
+  .card-label {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--bait-ink);
+  }
+
+  .compare-card.reality .card-label {
+    color: var(--real-ink);
+  }
+
+  .quote-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .card-detail {
+    font-size: 14px;
+    color: #3f3f46;
+  }
+
+  .habit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 640px) {
+    .habit-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .info-box {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+  }
+
+  .info-box strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .quiz-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: 0 12px 32px rgba(23, 23, 23, 0.05);
+  }
+
+  .quiz-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .quiz-head h2 {
+    font-size: 20px;
+  }
+
+  .score-pill {
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .q-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .q-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    background: #fcfcfb;
+  }
+
+  .q-prompt {
+    font-size: 14.5px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .q-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 13px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    background: var(--surface-soft);
+  }
+
+  .opt-btn.correct {
+    background: var(--real-bg);
+    border-color: #22c55e;
+    color: var(--real-ink);
+  }
+
+  .opt-btn.wrong {
+    background: var(--bait-bg);
+    border-color: #ef4444;
+    color: var(--bait-ink);
+  }
+
+  .q-feedback {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    min-height: 20px;
+  }
+
+  .quiz-foot {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    border: none;
+    background: var(--ink);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 11px 18px;
+    border-radius: 11px;
+    cursor: pointer;
+  }
+
+  .btn-primary:hover {
+    background: #27272a;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(23, 23, 23, 0.72);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: #ffffff;
+    border-radius: 18px;
+    max-width: 540px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  .modal-tag {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .modal h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+  }
+
+  .modal-lead {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .flags {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+
+  .flags li {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+
+  .flags strong {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab-btn,
+    .mode-btn,
+    .compare-card,
+    .opt-btn {
+      transition: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1>6 Psychological Triggers Scammers Exploit</h1>
+      <p>Social engineering rarely relies on technical hacks. Explore the six mental shortcuts attackers use to rush decisions, toggle between scam bait and reality, then test yourself below.</p>
+    </header>
+
+    <div class="tabs" id="triggerTabs" role="tablist" aria-label="Psychological triggers"></div>
+
+    <section class="explorer" aria-live="polite">
+      <div class="explorer-head">
+        <div class="trigger-title-wrap">
+          <div class="icon-box" id="triggerIcon" aria-hidden="true"></div>
+          <div>
+            <h2 id="triggerTitle"></h2>
+            <p id="triggerSubtitle"></p>
+          </div>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="Card view toggle">
+          <button type="button" class="mode-btn active-bait" id="btnBait">Scam Bait</button>
+          <button type="button" class="mode-btn" id="btnReality">Reality Check</button>
+        </div>
+      </div>
+
+      <div class="compare-card" id="compareCard">
+        <div class="card-label" id="cardLabel"></div>
+        <div class="quote-text" id="cardQuote"></div>
+        <div class="card-detail" id="cardDetail"></div>
+      </div>
+
+      <div class="habit-grid">
+        <div class="info-box">
+          <strong>Why it works on the brain</strong>
+          <span id="whyItWorks"></span>
+        </div>
+        <div class="info-box">
+          <strong>Your pause rule</strong>
+          <span id="pauseRule"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="quiz-panel">
+      <div class="quiz-head">
+        <h2>3-Question Quick Check</h2>
+        <span class="score-pill" id="scorePill">Score: 0 / 3</span>
+      </div>
+
+      <div class="q-list" id="quizList"></div>
+
+      <div class="quiz-foot">
+        <span style="font-size:13px;color:var(--muted);">Spot the trigger before you click, pay, or reply.</span>
+        <button type="button" class="btn-primary" id="openDebriefBtn">Open Defense Debrief</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <span class="modal-tag">Tetapux Field Guide Debrief</span>
+      <h2 id="debriefTitle">Breaking the Social-Engineering Loop</h2>
+      <p class="modal-lead">Scams succeed when emotion overrides verification. Recognising the trigger lets you step out of the script before sharing credentials or money.</p>
+
+      <ul class="flags">
+        <li>
+          <strong>1. Emotion is the real payload</strong>
+          If a message makes you feel panicked, thrilled, guilty, or rushed, treat that feeling itself as a security warning.
+        </li>
+        <li>
+          <strong>2. Never verify using the link or number inside the message</strong>
+          Close the message and go to the official app, bookmarked site, or phone number printed on the back of your card.
+        </li>
+        <li>
+          <strong>3. Separate legitimate deadlines from artificial countdowns</strong>
+          Real banks, tax offices, and cloud services do not erase accounts or issue arrest warrants in 10 minutes.
+        </li>
+        <li>
+          <strong>4. Walk away from sunk costs early</strong>
+          If a "prize", "investment", or "job" keeps asking for one more small fee to unlock your funds, stop paying immediately.
+        </li>
+        <li>
+          <strong>5. Ask one calm second person</strong>
+          Explaining a weird request out loud to a friend or colleague breaks the attacker's tunnel vision almost instantly.
+        </li>
+      </ul>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-primary" id="closeModalBtn">Close Debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const triggers = [
+      {
+        id: "urgency",
+        name: "Urgency",
+        subtitle: "Shrinking your decision window to zero",
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l2.5 2M9 3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        baitQuote: '"Your account will be permanently locked in 04:59 unless you verify your card now."',
+        baitDetail: "Countdown timers, 'final notice' banners, and 'act before midnight' threats force snap clicks before you notice a fake URL.",
+        realQuote: "Real institutions give written notice and never force instant payment via a ticking webpage.",
+        realDetail: "Time pressure is manufactured to block critical thinking. Closing the page and checking your account independently costs nothing.",
+        why: "Tight deadlines push your brain into fast, reactive mode where obvious red flags go unnoticed.",
+        rule: "Any countdown clock on a login, tax, or payment screen is an automatic signal to stop and verify elsewhere."
+      },
+      {
+        id: "authority",
+        name: "Authority",
+        subtitle: "Borrowing uniforms, badges, and executive titles",
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4.8-3 8.5-7 10-4-1.5-7-5.2-7-10V6l7-3z" stroke="currentColor" stroke-width="2"/></svg>',
+        baitQuote: '"This is the CEO. I am in a board meeting — buy 5 gift cards right now and send me the codes."',
+        baitDetail: "Impersonating tax agencies, police, IT admins, or executives exploits our habit of complying with authority figures.",
+        realQuote: "Real authority figures welcome verification through official channels.",
+        realDetail: "A legitimate boss, bank, or agency will never punish you for hanging up and calling back on an official directory number.",
+        why: "Social conditioning makes questioning a boss or government seal feel uncomfortable or risky.",
+        rule: "Verify unusual requests out-of-band: call the person on a known number or message them in your normal work chat."
+      },
+      {
+        id: "fear",
+        name: "Fear",
+        subtitle: "Threatening loss of money, freedom, or memories",
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 4L3 20h18L12 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4m0 3h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        baitQuote: '"3 Trojans detected! Your banking passwords and 18,412 photos are being encrypted right now."',
+        baitDetail: "Scareware popups, fake arrest warrants, and 'your photos will be erased' warnings trigger fight-or-flight panic.",
+        realQuote: "A random webpage cannot scan your hard drive or delete your cloud photo library.",
+        realDetail: "Web browsers run in a sandbox. Dramatic red alerts and fake scan bars are just HTML designed to get you to pay or install malware.",
+        why: "Fear narrows attention onto escaping the threat, making a shady 'fix' button feel like relief.",
+        rule: "Take a 30-second breath, close the tab, and inspect your device through its built-in security settings."
+      },
+      {
+        id: "greed",
+        name: "Greed",
+        subtitle: "Dangling windfalls, refunds, or guaranteed returns",
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M9.5 10c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 2-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        baitQuote: '"Claim your €1,140.50 unclaimed refund or double your crypto deposit in 24 hours!"',
+        baitDetail: "Unexpected tax rebates, free cracked premium apps, and high-yield trading groups use reward anticipation to lower skepticism.",
+        realQuote: "Guaranteed high returns and surprise payouts that ask for your card CVV are always traps.",
+        realDetail: "Nobody needs your security code or an upfront 'unlocking fee' to send you money you legitimately own.",
+        why: "Anticipating a windfall triggers dopamine and encourages rationalizing away suspicious details.",
+        rule: "If an unsolicited offer promises easy money or free paid software, assume the catch is your credentials or wallet."
+      },
+      {
+        id: "social-proof",
+        name: "Social Proof",
+        subtitle: "Faking crowds so a trap feels pre-vetted",
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/><path d="M4 19c0-2.8 2.2-5 5-5s5 2.2 5 5M14 19c.3-2 1.8-3.5 3.8-3.5 1.4 0 2.2.7 2.2 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        baitQuote: '"4.9 ★ from 148,000 users! Marcus T. just withdrew €2,400 two minutes ago."',
+        baitDetail: "Bot comments, fake live-payout toasts, and hardcoded 5-star reviews make a brand-new scam site look popular and safe.",
+        realQuote: "On an attacker-controlled page, every review, counter, and live ticker is just text they typed.",
+        realDetail: "Real reputation is checked outside the site itself — via independent forums, app stores, or domain age.",
+        why: "Humans rely on the crowd as a shortcut for safety when evaluating unfamiliar tools or offers.",
+        rule: "Ignore reviews hosted on the same page asking for your money or download. Search the brand name plus 'scam' independently."
+      },
+      {
+        id: "sunk-cost",
+        name: "Sunk Cost",
+        subtitle: "Trapping you into paying 'just one more fee'",
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        baitQuote: '"Your $8,000 payout is 95% complete — just pay the final $180 customs clearance fee to release it."',
+        baitDetail: "Task scams, fake crypto platforms, and advance-fee frauds let you invest time or small amounts first, then keep adding 'final' fees.",
+        realQuote: "The payout does not exist, and there is never a truly final fee.",
+        realDetail: "Every extra payment only increases your loss. Legitimate banks and employers deduct real fees from payouts rather than demanding separate transfers.",
+        why: "Once you have invested time or money, walking away feels like admitting defeat, so people pay more hoping to recover it.",
+        rule: "The moment a withdrawal requires an upfront fee, tax, or deposit, stop completely and cut contact."
+      }
+    ];
+
+    const quizQuestions = [
+      {
+        prompt: '1. A popup flashes "Your cloud drive is full — 18,000 family photos will be deleted in 03:59 unless you pay $1.99." Which trigger is primary?',
+        options: ["Fear", "Social Proof", "Sunk Cost"],
+        answer: "Fear",
+        explain: "Threatening permanent loss of irreplaceable personal memories relies primarily on Fear (amplified by Urgency)."
+      },
+      {
+        prompt: '2. After you already paid $150 in "processing fees" for a fake remote job, the recruiter says one last $90 "verification deposit" will unlock your $1,200 salary. Which trigger is this?',
+        options: ["Authority", "Sunk Cost", "Social Proof"],
+        answer: "Sunk Cost",
+        explain: "They exploit the $150 and time you already spent to pressure you into sending even more money."
+      },
+      {
+        prompt: '3. A sketchy crypto page displays a live ticker saying "Sarah from Berlin just earned €3,200!" alongside 500 five-star reviews. Which trigger is this?',
+        options: ["Authority", "Urgency", "Social Proof"],
+        answer: "Social Proof",
+        explain: "Fake testimonials and live payout popups manufacture crowd approval so the site feels trustworthy."
+      }
+    ];
+
+    const triggerTabs = document.getElementById("triggerTabs");
+    const triggerIcon = document.getElementById("triggerIcon");
+    const triggerTitle = document.getElementById("triggerTitle");
+    const triggerSubtitle = document.getElementById("triggerSubtitle");
+    const btnBait = document.getElementById("btnBait");
+    const btnReality = document.getElementById("btnReality");
+    const compareCard = document.getElementById("compareCard");
+    const cardLabel = document.getElementById("cardLabel");
+    const cardQuote = document.getElementById("cardQuote");
+    const cardDetail = document.getElementById("cardDetail");
+    const whyItWorks = document.getElementById("whyItWorks");
+    const pauseRule = document.getElementById("pauseRule");
+    const quizList = document.getElementById("quizList");
+    const scorePill = document.getElementById("scorePill");
+    const openDebriefBtn = document.getElementById("openDebriefBtn");
+    const debriefModal = document.getElementById("debriefModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    let activeIndex = 0;
+    let showReality = false;
+    let score = 0;
+    const answered = new Set();
+
+    const renderExplorer = () => {
+      const t = triggers[activeIndex];
+      triggerIcon.innerHTML = t.icon;
+      triggerTitle.textContent = t.name;
+      triggerSubtitle.textContent = t.subtitle;
+      whyItWorks.textContent = t.why;
+      pauseRule.textContent = t.rule;
+
+      compareCard.classList.toggle("reality", showReality);
+      btnBait.className = `mode-btn${showReality ? "" : " active-bait"}`;
+      btnReality.className = `mode-btn${showReality ? " active-real" : ""}`;
+
+      if (showReality) {
+        cardLabel.textContent = "REALITY CHECK";
+        cardQuote.textContent = t.realQuote;
+        cardDetail.textContent = t.realDetail;
+      } else {
+        cardLabel.textContent = "SCAM BAIT EXAMPLE";
+        cardQuote.textContent = t.baitQuote;
+        cardDetail.textContent = t.baitDetail;
+      }
+
+      [...triggerTabs.children].forEach((btn, idx) => {
+        const isActive = idx === activeIndex;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+    };
+
+    triggers.forEach((t, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab-btn";
+      btn.role = "tab";
+      btn.textContent = `${idx + 1}. ${t.name}`;
+      btn.addEventListener("click", () => {
+        activeIndex = idx;
+        showReality = false;
+        renderExplorer();
+      });
+      triggerTabs.appendChild(btn);
+    });
+
+    btnBait.addEventListener("click", () => {
+      showReality = false;
+      renderExplorer();
+    });
+
+    btnReality.addEventListener("click", () => {
+      showReality = true;
+      renderExplorer();
+    });
+
+    quizQuestions.forEach((q, qIdx) => {
+      const card = document.createElement("div");
+      card.className = "q-card";
+
+      const promptEl = document.createElement("div");
+      promptEl.className = "q-prompt";
+      promptEl.textContent = q.prompt;
+
+      const optsEl = document.createElement("div");
+      optsEl.className = "q-opts";
+
+      const fbEl = document.createElement("div");
+      fbEl.className = "q-feedback";
+
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (answered.has(qIdx)) return;
+          answered.add(qIdx);
+          const isCorrect = opt === q.answer;
+          if (isCorrect) score += 1;
+          scorePill.textContent = `Score: ${score} / ${quizQuestions.length}`;
+
+          [...optsEl.children].forEach((b) => {
+            b.disabled = true;
+            if (b.textContent === q.answer) {
+              b.classList.add("correct");
+            } else if (b === btn && !isCorrect) {
+              b.classList.add("wrong");
+            }
+          });
+          fbEl.textContent = `${isCorrect ? "Spot on." : `Close — the answer is ${q.answer}.`} ${q.explain}`;
+        });
+        optsEl.appendChild(btn);
+      });
+
+      card.append(promptEl, optsEl, fbEl);
+      quizList.appendChild(card);
+    });
+
+    const closeModal = () => {
+      debriefModal.classList.remove("open");
+    };
+
+    openDebriefBtn.addEventListener("click", () => {
+      debriefModal.classList.add("open");
+      closeModalBtn.focus();
+    });
+
+    closeModalBtn.addEventListener("click", closeModal);
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefModal.classList.contains("open")) {
+        closeModal();
+      }
+    });
+
+    renderExplorer();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
