@@ -1,197 +1,374 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Update Chrome</title>
-    <style>
-      body {
-        font-family: "Product Sans", sans-serif;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 100vh;
-        background-color: rgba(0, 0, 0, 0.6);
-        overflow: hidden;
-        background-image: url("https://i.ibb.co/qYG5VHbF/image.png");
-        background-size: cover;
-      }
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Update Chrome</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
 
+    body {
+      font-family: "Google Sans", "Product Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      background-color: #1f242c;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .fake-site-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: #f5f7fa;
+      filter: blur(5px);
+      transform: scale(1.04);
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .fake-site-nav {
+      height: 56px;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 20px;
+    }
+
+    .fake-pill {
+      height: 14px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    .fake-site-grid {
+      max-width: 960px;
+      margin: 36px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+    }
+
+    .fake-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 24px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .fake-hero {
+      height: 180px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+      margin-bottom: 18px;
+    }
+
+    .fake-line {
+      height: 12px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: rgba(0, 0, 0, 0.62);
+    }
+
+    .modal {
+      position: relative;
+      z-index: 2;
+      background-color: #ffffff;
+      border-radius: 12px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      text-align: center;
+      padding: 36px 32px;
+    }
+
+    .chrome-lockup {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .chrome-lockup svg {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .chrome-wordmark {
+      font-size: 24px;
+      font-weight: 500;
+      color: #5f6368;
+      letter-spacing: -0.02em;
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: 500;
+      margin: 16px 0 10px;
+      color: #202124;
+    }
+
+    .subtitle {
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: #5f6368;
+      margin: 0 0 24px;
+    }
+
+    .button {
+      background-color: #1a73e8;
+      color: #ffffff;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 100px;
+      font-size: 15.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      font-family: inherit;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .button:hover {
+      background-color: #1765cc;
+      box-shadow: 0 2px 6px rgba(26, 115, 232, 0.35);
+    }
+
+    .button:focus-visible {
+      outline: 2px solid #1a73e8;
+      outline-offset: 3px;
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .debrief-backdrop.open {
+      display: flex;
+    }
+
+    .debrief-modal {
+      background: #ffffff;
+      color: #111827;
+      max-width: 520px;
+      width: 100%;
+      max-height: 90dvh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      text-align: left;
+    }
+
+    .debrief-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .debrief-modal h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .debrief-modal p {
+      margin: 0 0 14px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #374151;
+    }
+
+    .debrief-list {
+      margin: 0 0 20px;
+      padding-left: 18px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #1f2937;
+    }
+
+    .debrief-list li {
+      margin-bottom: 8px;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .debrief-btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      transition: background-color 0.15s ease;
+    }
+
+    .debrief-btn:hover {
+      background: #f3f4f6;
+    }
+
+    .debrief-btn-primary {
+      background: #1a73e8;
+      border-color: #1a73e8;
+      color: #ffffff;
+    }
+
+    .debrief-btn-primary:hover {
+      background: #1765cc;
+    }
+
+    @media (max-width: 560px) {
       .modal {
-        background-color: #fff;
-        border-radius: 8px;
-        max-width: 500px;
-        width: 100%;
-        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        position: relative;
-        text-align: center;
-        padding: 40px;
-        box-sizing: border-box;
+        padding: 28px 20px;
       }
-
-      .modal img {
-        height: 60px;
+      .fake-site-grid {
+        grid-template-columns: 1fr;
       }
+    }
 
-      .title {
-        font-size: 24px;
-        font-weight: 400;
-        margin: 20px 0 10px;
-        color: #202124;
+    @media (prefers-reduced-motion: reduce) {
+      .button, .debrief-btn {
+        transition: none;
       }
-
-      .subtitle {
-        font-size: 16px;
-        line-height: 1.5;
-        color: #202124;
-        margin: 0 0 20px;
-      }
-
-      .button {
-        background-color: #1a73e8;
-        color: white;
-        padding: 12px 24px;
-        border: none;
-        border-radius: 100px;
-        font-size: 16px;
-        cursor: pointer;
-        text-decoration: none;
-        display: inline-block;
-        font-weight: 500;
-        transition: background-color 0.2s;
-        margin-top: 10px;
-      }
-
-      .button:hover {
-        background-color: #1b66c9;
-      }
-
-      @font-face {
-        font-family: "Product Sans";
-        font-style: normal;
-        font-weight: 400;
-        src: local("Product Sans"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-Regular.woff")
-            format("woff");
-      }
-
-      @font-face {
-        font-family: "Product Sans";
-        font-style: italic;
-        font-weight: 400;
-        src: local("Product Sans"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-Italic.woff")
-            format("woff");
-      }
-
-      @font-face {
-        font-family: "Product Sans Thin";
-        font-style: normal;
-        font-weight: 250;
-        src: local("Product Sans Thin"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-Thin.woff")
-            format("woff");
-      }
-
-      @font-face {
-        font-family: "Product Sans Light";
-        font-style: normal;
-        font-weight: 300;
-        src: local("Product Sans Light"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-Light.woff")
-            format("woff");
-      }
-
-      @font-face {
-        font-family: "Product Sans Medium";
-        font-style: normal;
-        font-weight: 500;
-        src: local("Product Sans Medium"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-Medium.woff")
-            format("woff");
-      }
-
-      @font-face {
-        font-family: "Product Sans Black";
-        font-style: normal;
-        font-weight: 900;
-        src: local("Product Sans Black"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-Black.woff")
-            format("woff");
-      }
-
-      @font-face {
-        font-family: "Product Sans Thin";
-        font-style: italic;
-        font-weight: 250;
-        src: local("Product Sans Thin"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-ThinItalic.woff")
-            format("woff");
-      }
-
-      @font-face {
-        font-family: "Product Sans Light";
-        font-style: italic;
-        font-weight: 300;
-        src: local("Product Sans Light"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-LightItalic.woff")
-            format("woff");
-      }
-
-      @font-face {
-        font-family: "Product Sans Medium";
-        font-style: italic;
-        font-weight: 500;
-        src: local("Product Sans Medium"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-MediumItalic.woff")
-            format("woff");
-      }
-
-      @font-face {
-        font-family: "Product Sans";
-        font-style: normal;
-        font-weight: 700;
-        src: local("Product Sans"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-Bold.woff")
-            format("woff");
-      }
-
-      @font-face {
-        /* Cursor is stuck again :( */
-        font-family: "Product Sans";
-        font-style: italic;
-        font-weight: 700;
-        src: local("Product Sans"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-BoldItalic.woff")
-            format("woff");
-      }
-
-      @font-face {
-        font-family: "Product Sans Black";
-        font-style: italic;
-        font-weight: 900;
-        src: local("Product Sans Black"),
-          url("https://fonts.cdnfonts.com/s/14955/ProductSans-BlackItalic.woff")
-            format("woff");
-      }
-    </style>
-  </head>
-
-  <body>
-    <div class="modal">
-      <img
-        src="https://www.google.com/chrome/static/images/chrome-logo-landscape.svg"
-        alt="Chrome Logo"
-      />
-      <h1 class="title">Chrome update required</h1>
-      <p class="subtitle">
-        Your browser is out of date. Please update to the latest version of
-        Chrome to use this website.
-      </p>
-      <a class="button" href="https://www.google.com/chrome/">Update Chrome</a>
+    }
+  </style>
+</head>
+<body>
+  <div class="fake-site-bg" aria-hidden="true">
+    <div class="fake-site-nav">
+      <div class="fake-pill" style="width: 110px; background: #94a3b8;"></div>
+      <div class="fake-pill" style="width: 64px;"></div>
+      <div class="fake-pill" style="width: 72px;"></div>
+      <div class="fake-pill" style="width: 58px;"></div>
     </div>
-  </body>
+    <div class="fake-site-grid">
+      <div class="fake-card">
+        <div class="fake-hero"></div>
+        <div class="fake-line" style="width: 70%; height: 18px; background: #cbd5e1;"></div>
+        <div class="fake-line" style="width: 95%;"></div>
+        <div class="fake-line" style="width: 88%;"></div>
+        <div class="fake-line" style="width: 60%;"></div>
+      </div>
+      <div class="fake-card">
+        <div class="fake-line" style="width: 55%; height: 16px; background: #cbd5e1;"></div>
+        <div class="fake-line" style="width: 90%;"></div>
+        <div class="fake-line" style="width: 80%;"></div>
+        <div class="fake-line" style="width: 85%;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" aria-hidden="true"></div>
+
+  <main class="modal">
+    <div class="chrome-lockup">
+      <svg viewBox="0 0 48 48" role="img" aria-label="Chrome logo">
+        <circle cx="24" cy="24" r="22" fill="#fbbc04"/>
+        <path d="M24 2A22 22 0 0 0 4.95 13l9.53 16.5L24 13h20.17A22 22 0 0 0 24 2z" fill="#ea4335"/>
+        <path d="M4.95 13A22 22 0 0 0 24 46l9.53-16.5L24 35A11 11 0 0 1 14.48 29.5z" fill="#34a853"/>
+        <path d="M24 13h20.17a22 22 0 0 1-20.17 33l9.53-16.5A11 11 0 0 0 24 13z" fill="#fbbc04"/>
+        <circle cx="24" cy="24" r="10.5" fill="#ffffff"/>
+        <circle cx="24" cy="24" r="8.2" fill="#1a73e8"/>
+      </svg>
+      <span class="chrome-wordmark">Google Chrome</span>
+    </div>
+    <h1 class="title">Chrome update required</h1>
+    <p class="subtitle">
+      Your browser is out of date. Please update to the latest version of Chrome to use this website.
+    </p>
+    <button type="button" class="button" id="updateBtn">Update Chrome</button>
+  </main>
+
+  <div class="debrief-backdrop" id="debriefBackdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-modal">
+      <span class="debrief-tag">Tetapux educational debrief</span>
+      <h2 id="debriefTitle">Compromised-site fake update overlay</h2>
+      <p>
+        This simulates an injected overlay attack where criminals hack an ordinary website and cover it with a fake "Chrome update required" modal to distribute malware.
+      </p>
+      <ul class="debrief-list">
+        <li><strong>Websites cannot force browser updates:</strong> a dimmed modal blocking a single page is HTML from that site, not a real Chrome system prompt.</li>
+        <li><strong>Real updates happen inside Chrome:</strong> check the top-right browser menu or open <code>chrome://settings/help</code> instead of clicking page overlays.</li>
+        <li><strong>Trusted site, untrusted popup:</strong> even legitimate small-business or blog domains can be compromised to show this lure.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-btn" id="closeDebrief">Back to simulation</button>
+        <a class="debrief-btn debrief-btn-primary" href="/tetapux/">Return to Tetapux</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const updateBtn = document.getElementById("updateBtn");
+    const debriefBackdrop = document.getElementById("debriefBackdrop");
+    const closeDebrief = document.getElementById("closeDebrief");
+
+    function openDebrief() {
+      debriefBackdrop.classList.add("open");
+      closeDebrief.focus();
+    }
+
+    function hideDebrief() {
+      debriefBackdrop.classList.remove("open");
+      updateBtn.focus();
+    }
+
+    updateBtn.addEventListener("click", openDebrief);
+    closeDebrief.addEventListener("click", hideDebrief);
+    debriefBackdrop.addEventListener("click", (event) => {
+      if (event.target === debriefBackdrop) {
+        hideDebrief();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && debriefBackdrop.classList.contains("open")) {
+        hideDebrief();
+      }
+    });
+  </script>
   <script src="/tetapux/disclaimer.js" async></script>
+</body>
 </html>
