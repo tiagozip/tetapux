@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeanHouse_FREE_5G — Guest Wi-Fi Sign In</title>
+<style>
+  :root {
+    --bg: #f6f1ea;
+    --card: #ffffff;
+    --ink: #241914;
+    --muted: #6e5c52;
+    --border: #e7ddd2;
+    --coffee: #5c341e;
+    --coffee-dark: #3f2213;
+    --accent: #c46a2b;
+    --accent-soft: #fdf2e9;
+    --ok: #1f7a4c;
+    --warn: #b45309;
+    --danger: #b91c1c;
+    --shadow: 0 2px 6px rgba(36, 25, 20, 0.05), 0 18px 40px rgba(36, 25, 20, 0.09);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .cna-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .cna-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .cna-cancel {
+    color: #1d4ed8;
+    background: none;
+    border: none;
+    padding: 4px 6px;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  .cna-cancel:hover { background: rgba(29, 78, 216, 0.08); }
+  .cna-title {
+    text-align: center;
+    flex: 1;
+    min-width: 0;
+  }
+  .cna-title strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cna-title span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .cna-signal {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ok);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .wrap {
+    max-width: 440px;
+    margin: 24px auto 72px;
+    padding: 0 16px;
+  }
+  .portal-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .hero {
+    background: linear-gradient(160deg, #3a2013 0%, #5c341e 60%, #774325 100%);
+    color: #fffaf5;
+    padding: 26px 24px 22px;
+    position: relative;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgba(255, 250, 245, 0.14);
+    border: 1px solid rgba(255, 250, 245, 0.22);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: rgba(255, 245, 235, 0.78);
+  }
+  .ssid-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .signal-bars rect {
+    transition: opacity 0.3s ease;
+  }
+  .status-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(20, 10, 5, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fbbf24;
+    display: inline-block;
+    margin-right: 6px;
+    animation: pulse 1.8s infinite ease-in-out;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+  .body {
+    padding: 20px 22px 24px;
+  }
+  .intro {
+    margin: 0 0 16px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #f5eee6;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 6px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    line-height: 1.2;
+  }
+  .tab-btn[aria-selected="true"] {
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(36, 25, 20, 0.12);
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .google-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .field {
+    margin-bottom: 13px;
+  }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .field-hint {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .input-wrap {
+    position: relative;
+  }
+  input[type="text"],
+  input[type="email"],
+  input[type="password"] {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #d8cabd;
+    border-radius: 11px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: #fffdfb;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(196, 106, 43, 0.16);
+  }
+  .toggle-pw {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+  .toggle-pw:hover { background: rgba(0, 0, 0, 0.05); }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .notice-box {
+    background: var(--accent-soft);
+    border: 1px solid #f5d5bc;
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #7c3a14;
+    line-height: 1.45;
+    margin-bottom: 14px;
+  }
+  .terms {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 14px 0 16px;
+    line-height: 1.4;
+  }
+  .terms input { margin-top: 2px; accent-color: var(--coffee); }
+  .submit-btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 13px 16px;
+    background: var(--coffee);
+    color: #fff;
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.18s ease, transform 0.12s ease;
+  }
+  .submit-btn:hover { background: var(--coffee-dark); }
+  .submit-btn:active { transform: scale(0.99); }
+  .submit-btn:disabled { opacity: 0.72; cursor: wait; }
+  .spinner {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .footer-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 13, 10, 0.68);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #ffffff;
+    color: #18181b;
+    max-width: 540px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    border: 1px solid #e4e4e7;
+    padding: 24px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .modal-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #b91c1c;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .modal h2 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+  .modal-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #52525b;
+  }
+  .modal p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #27272a;
+    margin: 0 0 14px;
+  }
+  .flag-list {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 9px;
+  }
+  .flag-list li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: #fafafa;
+    border: 1px solid #e4e4e7;
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .flag-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #991b1b;
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .btn-secondary {
+    border: 1px solid #d4d4d8;
+    background: #fff;
+    color: #18181b;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-primary {
+    border: none;
+    background: #18181b;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .status-dot, .spinner { animation: none; }
+    * { transition: none !important; }
+  }
+  @media (max-width: 420px) {
+    .hero { padding: 20px 18px 18px; }
+    .body { padding: 18px 16px 20px; }
+    .row-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="cna-bar" aria-label="Captive portal sheet header">
+    <button type="button" class="cna-cancel" id="cancelBtn">Cancel</button>
+    <div class="cna-title">
+      <strong>Log In</strong>
+      <span>captive.beanhouse-wifi.net</span>
+    </div>
+    <div class="cna-signal" aria-label="Strong 5GHz signal">
+      <svg class="signal-bars" width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true">
+        <rect x="1" y="10" width="3" height="4" rx="1" fill="#1f7a4c"/>
+        <rect x="6" y="7" width="3" height="7" rx="1" fill="#1f7a4c"/>
+        <rect x="11" y="4" width="3" height="10" rx="1" fill="#1f7a4c"/>
+        <rect x="15" y="1" width="3" height="13" rx="1" fill="#1f7a4c"/>
+      </svg>
+      <span>5G</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="portal-card" aria-label="BeanHouse Guest Wi-Fi Portal">
+      <div class="hero">
+        <div class="hero-top">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5v-4Z" stroke="#fffaf5" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M16 11h1.8a2.2 2.2 0 1 1 0 4.4H16" stroke="#fffaf5" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M8.5 6.8c0-1 .8-1.4.8-2.3M12 6.8c0-1 .8-1.4.8-2.3" stroke="#f5cfa8" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h1>BeanHouse_FREE_5G</h1>
+              <p>High-Speed Guest Wi-Fi · Roastery #14</p>
+            </div>
+          </div>
+          <span class="ssid-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M2.5 8.5a15 15 0 0 1 19 0M5.8 12a10.5 10.5 0 0 1 12.4 0M9.2 15.5a6 6 0 0 1 5.6 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="12" cy="19" r="1.4" fill="currentColor"/>
+            </svg>
+            Open
+          </span>
+        </div>
+        <div class="status-strip">
+          <span><span class="status-dot"></span>Internet access paused until verification</span>
+          <strong>320 Mbps</strong>
+        </div>
+      </div>
+
+      <div class="body">
+        <p class="intro">Choose one quick verification option to unlock 4 hours of complimentary BeanHouse fiber Wi-Fi.</p>
+
+        <div class="tabs" role="tablist" aria-label="Authentication methods">
+          <button type="button" class="tab-btn" role="tab" id="tab-google" aria-selected="true" aria-controls="panel-google" data-tab="google">Sign in with Google</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-loyalty" aria-selected="false" aria-controls="panel-loyalty" data-tab="loyalty">Loyalty Account</button>
+          <button type="button" class="tab-btn" role="tab" id="tab-card" aria-selected="false" aria-controls="panel-card" data-tab="card">$0.01 Card Check</button>
+        </div>
+
+        <form id="portalForm" novalidate>
+          <div class="panel active" id="panel-google" role="tabpanel" aria-labelledby="tab-google">
+            <div class="google-banner">
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M22.5 12.2c0-.8-.1-1.5-.2-2.2H12v4.3h5.9c-.3 1.4-1.1 2.6-2.3 3.4v2.8h3.7c2.2-2 3.2-5 3.2-8.3Z"/>
+                <path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.5l-3.7-2.8c-1 .7-2.2 1.1-3.6 1.1-2.8 0-5.1-1.9-6-4.4H2.2v2.9C4 20.8 7.7 23 12 23Z"/>
+                <path fill="#FBBC05" d="M6 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.7.4-2.4V6.7H2.2C1.4 8.3 1 10.1 1 12s.4 3.7 1.2 5.3L6 14.4Z"/>
+                <path fill="#EA4335" d="M12 5.2c1.6 0 3.1.6 4.2 1.7l3.1-3.1C17.5 2 15 1 12 1 7.7 1 4 3.2 2.2 6.7L6 9.6c.9-2.5 3.2-4.4 6-4.4Z"/>
+              </svg>
+              <span>Fast guest sign-in with your Google account</span>
+            </div>
+            <div class="field">
+              <label for="gEmail">Google email</label>
+              <input id="gEmail" type="email" autocomplete="off" placeholder="you@gmail.com">
+            </div>
+            <div class="field">
+              <label for="gPass">Google password <span class="field-hint">Required for Wi-Fi session</span></label>
+              <div class="input-wrap">
+                <input id="gPass" type="password" autocomplete="off" placeholder="Enter password">
+                <button type="button" class="toggle-pw" data-target="gPass">Show</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-loyalty" role="tabpanel" aria-labelledby="tab-loyalty">
+            <div class="notice-box">Earn 25 bonus espresso points while you browse. Sign in with your BeanHouse Rewards credentials.</div>
+            <div class="field">
+              <label for="lEmail">Member email or phone</label>
+              <input id="lEmail" type="email" autocomplete="off" placeholder="member@example.com">
+            </div>
+            <div class="field">
+              <label for="lPass">Account password</label>
+              <div class="input-wrap">
+                <input id="lPass" type="password" autocomplete="off" placeholder="Your BeanHouse password">
+                <button type="button" class="toggle-pw" data-target="lPass">Show</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-card" role="tabpanel" aria-labelledby="tab-card">
+            <div class="notice-box"><strong>$0.01 Anti-Bot Card Check:</strong> A temporary $0.01 hold verifies you are a real guest and is voided immediately.</div>
+            <div class="field">
+              <label for="cNum">Card number</label>
+              <input id="cNum" type="text" inputmode="numeric" autocomplete="off" maxlength="19" placeholder="4532 0199 8821 0042">
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="cExp">Expiry</label>
+                <input id="cExp" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="09/29">
+              </div>
+              <div class="field">
+                <label for="cCvc">Security code</label>
+                <input id="cCvc" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="123">
+              </div>
+            </div>
+            <div class="field">
+              <label for="cZip">Billing ZIP / Postal code</label>
+              <input id="cZip" type="text" autocomplete="off" maxlength="10" placeholder="94107">
+            </div>
+          </div>
+
+          <label class="terms">
+            <input type="checkbox" id="termsBox" checked>
+            <span>I agree to the BeanHouse Guest Wi-Fi Acceptable Use Policy and automatic device session renewal.</span>
+          </label>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span id="submitLabel">Connect to BeanHouse_FREE_5G</span>
+          </button>
+        </form>
+
+        <div class="footer-meta">
+          <span>AP-BHS-04 · 5 GHz</span>
+          <span>Session ID: 9F4C-218A</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-badge" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3 2.5 19.5h19L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 9.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="17" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="debriefTitle">Tetapux Debrief: Evil Twin Captive Portal</h2>
+          <p class="modal-sub" id="debriefContext">Simulated Wi-Fi credential harvesting — nothing was sent or stored.</p>
+        </div>
+      </div>
+      <p>An <strong>Evil Twin</strong> attack broadcasts a rogue Wi-Fi hotspot with a familiar coffee-shop or airport name. When your device connects, a fake captive portal pops up and tricks you into typing your Google password, reused loyalty credentials, or credit card details.</p>
+      <ul class="flag-list">
+        <li><span class="flag-num">1</span><span><strong>Embedded Google password form:</strong> Real "Sign in with Google" flows redirect to <code>accounts.google.com</code> over HTTPS, never ask for your password inside a Wi-Fi portal form.</span></li>
+        <li><span class="flag-num">2</span><span><strong>"$0.01 Anti-Bot Card Check":</strong> Free venue Wi-Fi never requires a credit card to block bots. Small verification charges are a classic card-harvesting pretext.</span></li>
+        <li><span class="flag-num">3</span><span><strong>Hidden address bar:</strong> Captive portal login sheets hide full TLS certificate details, making spoofed domains like <code>captive.beanhouse-wifi.net</code> easy to overlook.</span></li>
+        <li><span class="flag-num">4</span><span><strong>Open network with urgent gating:</strong> Attackers clone open SSIDs with strong signal power so nearby phones and laptops auto-join without warning.</span></li>
+        <li><span class="flag-num">5</span><span><strong>How to stay safe:</strong> Prefer cellular data or a trusted VPN on public Wi-Fi, turn off auto-join for open networks, and never enter primary email or card details into a captive portal.</span></li>
+      </ul>
+      <div class="modal-actions">
+        <a class="btn-secondary" href="/tetapux/">Back to Tetapux</a>
+        <button type="button" class="btn-primary" id="closeModalBtn">Close debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const tabs = Array.from(document.querySelectorAll(".tab-btn"));
+      const panels = {
+        google: document.getElementById("panel-google"),
+        loyalty: document.getElementById("panel-loyalty"),
+        card: document.getElementById("panel-card")
+      };
+      const form = document.getElementById("portalForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const submitLabel = document.getElementById("submitLabel");
+      const modal = document.getElementById("debriefModal");
+      const debriefContext = document.getElementById("debriefContext");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const cancelBtn = document.getElementById("cancelBtn");
+      const cNum = document.getElementById("cNum");
+      const cExp = document.getElementById("cExp");
+      let activeTab = "google";
+
+      const tabLabels = {
+        google: "Sign in with Google tab (credential phishing)",
+        loyalty: "Loyalty Account tab (password reuse harvesting)",
+        card: "$0.01 Card Check tab (payment card harvesting)"
+      };
+
+      const setTab = (name) => {
+        activeTab = name;
+        tabs.forEach((btn) => {
+          const on = btn.dataset.tab === name;
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        Object.entries(panels).forEach(([key, el]) => {
+          el.classList.toggle("active", key === name);
+        });
+      };
+
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => setTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll(".toggle-pw").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (!target) return;
+          const hidden = target.type === "password";
+          target.type = hidden ? "text" : "password";
+          btn.textContent = hidden ? "Hide" : "Show";
+        });
+      });
+
+      cNum.addEventListener("input", () => {
+        const digits = cNum.value.replace(/\D/g, "").slice(0, 16);
+        cNum.value = digits.replace(/(.{4})/g, "$1 ").trim();
+      });
+
+      cExp.addEventListener("input", () => {
+        const digits = cExp.value.replace(/\D/g, "").slice(0, 4);
+        cExp.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+      });
+
+      const openDebrief = (reason) => {
+        debriefContext.textContent = reason;
+        modal.classList.add("open");
+        closeModalBtn.focus();
+      };
+
+      const closeDebrief = () => {
+        modal.classList.remove("open");
+      };
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitLabel.innerHTML = '<span class="spinner" aria-hidden="true"></span> Authenticating with BeanHouse_FREE_5G...';
+        window.setTimeout(() => {
+          submitBtn.disabled = false;
+          submitLabel.textContent = "Connect to BeanHouse_FREE_5G";
+          openDebrief(`Triggered via ${tabLabels[activeTab]}. No form values were transmitted.`);
+        }, 420);
+      });
+
+      cancelBtn.addEventListener("click", () => {
+        openDebrief("Good instinct! Backing out of a suspicious captive portal avoids exposing credentials.");
+      });
+
+      closeModalBtn.addEventListener("click", closeDebrief);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeDebrief();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closeDebrief();
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

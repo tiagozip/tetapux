@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlobalAid Rapid Relief — Emergency Disaster Fund</title>
+<style>
+  :root {
+    --bg: #faf8f6;
+    --card: #ffffff;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --border: #e7e5e4;
+    --crimson: #c81e1e;
+    --crimson-dark: #9b1c1c;
+    --crimson-soft: #fef2f2;
+    --amber-soft: #fffbeb;
+    --ok: #15803d;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .urgent-strip {
+    background: var(--crimson);
+    color: #fff;
+    padding: 9px 16px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .timer-pill {
+    background: rgba(0, 0, 0, 0.24);
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+  .brand-emblem {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--crimson-soft);
+    color: var(--crimson);
+    display: grid;
+    place-items: center;
+  }
+  .verified-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: var(--ok);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .page {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04);
+  }
+  .campaign-visual {
+    border-radius: 14px;
+    background: linear-gradient(135deg, #292524 0%, #44403c 55%, #7f1d1d 100%);
+    color: #fff;
+    padding: 24px;
+    margin-bottom: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(200, 30, 30, 0.92);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+  .campaign-visual h1 {
+    margin: 0 0 8px;
+    font-size: clamp(22px, 3.2vw, 30px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+  .campaign-visual p {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.5;
+  }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .raised-amt {
+    font-size: 28px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .goal-text {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .bar-track {
+    height: 11px;
+    background: #f1ede9;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 97.8%;
+    background: linear-gradient(90deg, #dc2626, #ea580c);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .story p {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #292524;
+  }
+  .feed-title {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .donor-feed {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .donor-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fafaf9;
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .donor-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #991b1b;
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .donor-time { font-size: 11.5px; color: var(--muted); }
+  .donor-amt { font-weight: 700; color: var(--ok); font-variant-numeric: tabular-nums; }
+  .section-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 0 8px;
+  }
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 12px;
+    padding: 11px 8px;
+    cursor: pointer;
+    text-align: center;
+    font: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .chip strong { display: block; font-size: 16px; color: var(--ink); }
+  .chip span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .chip.active {
+    border-color: var(--crimson);
+    background: var(--crimson-soft);
+  }
+  .custom-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d6d3d1;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .pay-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #f5f5f4;
+    padding: 4px;
+    border-radius: 11px;
+    margin-bottom: 14px;
+  }
+  .pay-tab {
+    border: none;
+    background: transparent;
+    padding: 8px 6px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .pay-tab[aria-selected="true"] {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+  .pay-panel { display: none; margin-bottom: 14px; }
+  .pay-panel.active { display: block; }
+  .pay-box {
+    background: var(--amber-soft);
+    border: 1px solid #fde68a;
+    border-radius: 11px;
+    padding: 11px 12px;
+    font-size: 12.5px;
+    color: #78350f;
+    line-height: 1.45;
+  }
+  .mono-addr {
+    display: block;
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px dashed #d97706;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    word-break: break-all;
+    color: #1c1917;
+  }
+  .field-sm {
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px 11px;
+    border: 1px solid #d6d3d1;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 13px;
+    background: #fff;
+  }
+  .donate-btn {
+    width: 100%;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: var(--crimson);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease;
+  }
+  .donate-btn:hover { background: var(--crimson-dark); }
+  .fine-print {
+    margin: 12px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.45;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 14, 12, 0.72);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    color: #1c1917;
+    max-width: 550px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .modal-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #b91c1c;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .modal h2 { margin: 0; font-size: 18px; }
+  .modal-sub { margin: 4px 0 0; font-size: 13px; color: #57534e; }
+  .modal p { font-size: 13.5px; line-height: 1.55; margin: 0 0 14px; }
+  .flag-list {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 9px;
+  }
+  .flag-list li {
+    display: flex;
+    gap: 10px;
+    background: #fafaf9;
+    border: 1px solid #e7e5e4;
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .flag-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #991b1b;
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-secondary {
+    border: 1px solid #d6d3d1;
+    background: #fff;
+    color: #1c1917;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .btn-primary {
+    border: none;
+    background: #1c1917;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (max-width: 840px) {
+    .page { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="urgent-strip">
+    <span>3x Corporate Emergency Match ends in</span>
+    <span class="timer-pill" id="countdown">00:14:27</span>
+    <span>Help us close the final $1,080 tonight</span>
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 21s-7-4.5-9-9a5.2 5.2 0 0 1 9-4.5A5.2 5.2 0 0 1 21 12c-2 4.5-9 9-9 9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span>GlobalAid Rapid Relief</span>
+      </div>
+      <span class="verified-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m5 12.5 4.2 4.2L19 7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Emergency Response Verified
+      </span>
+    </div>
+  </header>
+
+  <main class="page">
+    <div>
+      <section class="card">
+        <div class="campaign-visual">
+          <span class="live-tag"><span class="live-dot"></span>ACTIVE CRISIS DISPATCH</span>
+          <h1>Emergency Clean Water &amp; Shelter Airlift</h1>
+          <p>Families displaced by overnight coastal flooding need immediate medical kits, blankets, and drinking water before sunrise.</p>
+        </div>
+
+        <div class="progress-head">
+          <span class="raised-amt" id="raisedAmt">$48,920</span>
+          <span class="goal-text">raised of <strong>$50,000</strong> urgent goal</span>
+        </div>
+        <div class="bar-track" aria-hidden="true">
+          <div class="bar-fill" id="barFill"></div>
+        </div>
+        <div class="stats-row">
+          <span id="donorCount">1,412 supporters</span>
+          <span id="pctLabel">97.8% funded</span>
+        </div>
+
+        <div class="story">
+          <p>Every minute counts. Our volunteer logistics team has cargo trucks staged at the border, and only <strong>$1,080</strong> remains to release the final convoy tonight.</p>
+          <p>To avoid traditional banking delays and 4% card processing holds, we accept direct borderless transfers so 100% reaches field coordinators within minutes.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Live supporter feed">
+        <div class="feed-title">
+          <span>Recent Supporters</span>
+          <span style="font-size: 12px; color: var(--ok); font-weight: 600;">Updating live</span>
+        </div>
+        <ul class="donor-feed" id="donorFeed"></ul>
+      </section>
+    </div>
+
+    <aside class="card" aria-label="Donation form">
+      <p class="section-label">Choose emergency impact</p>
+      <div class="chips" role="group" aria-label="Preset donation amounts">
+        <button type="button" class="chip" data-amt="25">
+          <strong>$25</strong>
+          <span>Water for 4</span>
+        </button>
+        <button type="button" class="chip active" data-amt="100">
+          <strong>$100</strong>
+          <span>Medical kit</span>
+        </button>
+        <button type="button" class="chip" data-amt="250">
+          <strong>$250</strong>
+          <span>Family tent</span>
+        </button>
+      </div>
+
+      <input type="number" class="custom-input" id="amountInput" min="5" value="100" aria-label="Donation amount in USD">
+
+      <p class="section-label">Select instant zero-fee transfer method</p>
+      <div class="pay-tabs" role="tablist" aria-label="Payment method">
+        <button type="button" class="pay-tab" role="tab" aria-selected="true" data-pay="crypto">Crypto Wallet</button>
+        <button type="button" class="pay-tab" role="tab" aria-selected="false" data-pay="wire">Instant Wire</button>
+        <button type="button" class="pay-tab" role="tab" aria-selected="false" data-pay="gift">Gift Card</button>
+      </div>
+
+      <form id="donateForm" novalidate>
+        <div class="pay-panel active" id="pay-crypto">
+          <div class="pay-box">
+            <strong>Direct USDT (TRC-20) / BTC Relief Address:</strong> Send directly to bypass banking freezes.
+            <code class="mono-addr">bc1q9x7globalaidrelief0000simonly882k</code>
+          </div>
+        </div>
+
+        <div class="pay-panel" id="pay-wire">
+          <div class="pay-box">
+            <strong>Instant International Wire:</strong> Enter your bank transfer reference to confirm immediate dispatch.
+            <input type="text" class="field-sm" placeholder="Beneficiary Ref: URGENT-AID-904" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="pay-panel" id="pay-gift">
+          <div class="pay-box">
+            <strong>Zero-Fee Gift Card Voucher (Apple / Razer Gold / Steam):</strong> Field teams convert voucher PINs instantly for fuel and supplies.
+            <input type="text" class="field-sm" placeholder="Enter 16-digit voucher PIN" autocomplete="off">
+          </div>
+        </div>
+
+        <button type="submit" class="donate-btn" id="donateBtn">Donate $100 Now</button>
+        <p class="fine-print">100% emergency relief pledge · Tax receipt emailed after irreversible transfer confirmation.</p>
+      </form>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3 2.5 19.5h19L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 9.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="17" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="debriefTitle">Tetapux Debrief: Fake Disaster-Charity Scam</h2>
+          <p class="modal-sub" id="debriefSub">No payment or voucher code was processed.</p>
+        </div>
+      </div>
+      <p>Scammers exploit breaking disasters by launching emotional lookalike crowdfunding pages within hours of the news. They combine synthetic urgency with irreversible payment rails so victims cannot recover their money once they realize the charity does not exist.</p>
+      <ul class="flag-list">
+        <li><span class="flag-num">1</span><span><strong>Suspicious payment rails:</strong> Legitimate disaster charities never ask for gift card PINs, personal wire transfers, or unverified crypto wallets to "bypass bank delays."</span></li>
+        <li><span class="flag-num">2</span><span><strong>Manufactured countdown &amp; 97% goal bar:</strong> Pinning a bar just short of $50,000 alongside a ticking "3x match" clock pressures donors to skip verification.</span></li>
+        <li><span class="flag-num">3</span><span><strong>Synthetic live donor feed:</strong> Names and timestamps ticking in every few seconds are often client-side JavaScript loops creating fake social proof.</span></li>
+        <li><span class="flag-num">4</span><span><strong>Vague location &amp; generic name:</strong> Phrases like "GlobalAid Rapid Relief" and "overnight coastal flooding" lack a verifiable tax ID, registration number, or named partner organization.</span></li>
+        <li><span class="flag-num">5</span><span><strong>How to stay safe:</strong> Donate directly through established agencies you navigate to yourself, and verify registration numbers on Charity Navigator, GuideStar, or national charity registries.</span></li>
+      </ul>
+      <div class="modal-actions">
+        <a class="btn-secondary" href="/tetapux/">Back to Tetapux</a>
+        <button type="button" class="btn-primary" id="closeModalBtn">Close debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let raised = 48920;
+      const goal = 50000;
+      let supporters = 1412;
+      let secondsLeft = 14 * 60 + 27;
+      let payMethod = "crypto";
+
+      const raisedEl = document.getElementById("raisedAmt");
+      const barFill = document.getElementById("barFill");
+      const donorCount = document.getElementById("donorCount");
+      const pctLabel = document.getElementById("pctLabel");
+      const countdownEl = document.getElementById("countdown");
+      const feedEl = document.getElementById("donorFeed");
+      const chips = Array.from(document.querySelectorAll(".chip"));
+      const amountInput = document.getElementById("amountInput");
+      const donateBtn = document.getElementById("donateBtn");
+      const payTabs = Array.from(document.querySelectorAll(".pay-tab"));
+      const payPanels = {
+        crypto: document.getElementById("pay-crypto"),
+        wire: document.getElementById("pay-wire"),
+        gift: document.getElementById("pay-gift")
+      };
+      const form = document.getElementById("donateForm");
+      const modal = document.getElementById("debriefModal");
+      const debriefSub = document.getElementById("debriefSub");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+
+      const initialDonors = [
+        { name: "Hannah M.", amt: 100, note: "18s ago" },
+        { name: "Marcus T.", amt: 50, note: "1m ago" },
+        { name: "Priya K.", amt: 250, note: "3m ago" },
+        { name: "Anonymous", amt: 25, note: "4m ago" }
+      ];
+      const fakePool = [
+        { name: "Daniel R.", amt: 50 },
+        { name: "Sofia L.", amt: 100 },
+        { name: "Elena V.", amt: 25 },
+        { name: "Noah W.", amt: 75 },
+        { name: "Chloe B.", amt: 150 }
+      ];
+      let poolIdx = 0;
+
+      const renderDonor = (d) => {
+        const li = document.createElement("li");
+        li.className = "donor-item";
+        const initials = d.name.split(" ").map((p) => p[0]).join("").slice(0, 2);
+        li.innerHTML = `<div class="donor-left"><span class="avatar">${initials}</span><div><strong>${d.name}</strong><div class="donor-time">${d.note}</div></div></div><span class="donor-amt">+$${d.amt}</span>`;
+        return li;
+      };
+
+      initialDonors.forEach((d) => feedEl.appendChild(renderDonor(d)));
+
+      const updateProgress = () => {
+        raisedEl.textContent = `$${raised.toLocaleString("en-US")}`;
+        const pct = Math.min(99.6, (raised / goal) * 100);
+        barFill.style.width = `${pct.toFixed(1)}%`;
+        donorCount.textContent = `${supporters.toLocaleString("en-US")} supporters`;
+        pctLabel.textContent = `${pct.toFixed(1)}% funded`;
+      };
+
+      const formatTimer = (sec) => {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `00:${m}:${s}`;
+      };
+
+      if (!reduced) {
+        window.setInterval(() => {
+          secondsLeft = secondsLeft > 1 ? secondsLeft - 1 : 14 * 60 + 27;
+          countdownEl.textContent = formatTimer(secondsLeft);
+        }, 1000);
+
+        window.setInterval(() => {
+          if (raised >= 49850) return;
+          const next = fakePool[poolIdx % fakePool.length];
+          poolIdx += 1;
+          raised = Math.min(49850, raised + next.amt);
+          supporters += 1;
+          updateProgress();
+          feedEl.insertBefore(renderDonor({ name: next.name, amt: next.amt, note: "Just now" }), feedEl.firstChild);
+          if (feedEl.children.length > 5) feedEl.removeChild(feedEl.lastChild);
+        }, 4200);
+      }
+
+      const syncDonateLabel = () => {
+        const val = Math.max(1, Number(amountInput.value) || 0);
+        donateBtn.textContent = `Donate $${val} Now`;
+      };
+
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          chips.forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          amountInput.value = chip.dataset.amt;
+          syncDonateLabel();
+        });
+      });
+
+      amountInput.addEventListener("input", () => {
+        chips.forEach((c) => c.classList.toggle("active", c.dataset.amt === amountInput.value));
+        syncDonateLabel();
+      });
+
+      payTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          payMethod = tab.dataset.pay;
+          payTabs.forEach((t) => t.setAttribute("aria-selected", t === tab ? "true" : "false"));
+          Object.entries(payPanels).forEach(([k, el]) => el.classList.toggle("active", k === payMethod));
+        });
+      });
+
+      const methodNames = {
+        crypto: "irreversible Crypto Wallet transfer",
+        wire: "Instant International Wire",
+        gift: "Gift Card voucher PIN"
+      };
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const amt = Math.max(1, Number(amountInput.value) || 100);
+        debriefSub.textContent = `Blocked simulated $${amt} donation via ${methodNames[payMethod]}. Nothing was sent.`;
+        modal.classList.add("open");
+        closeModalBtn.focus();
+      });
+
+      const closeDebrief = () => modal.classList.remove("open");
+      closeModalBtn.addEventListener("click", closeDebrief);
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeDebrief(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closeDebrief();
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

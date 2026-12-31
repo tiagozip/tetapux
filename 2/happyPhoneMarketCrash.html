@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TetaTerminal — $HAPPY Phone Morale Index -94.2%</title>
+<style>
+  :root {
+    --bg: #06080c;
+    --panel: #0d1118;
+    --panel-2: #121823;
+    --border: #1e293b;
+    --ink: #e2e8f0;
+    --muted: #8492a6;
+    --red: #ff3b5c;
+    --red-soft: rgba(255, 59, 92, 0.14);
+    --amber: #ffb020;
+    --green: #22c55e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .topbar {
+    background: #0a0e14;
+    border-bottom: 1px solid var(--border);
+    padding: 11px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .term-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+  .term-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 10px var(--red);
+    animation: pulse 1s infinite ease-in-out;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .ticker-pills {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .pill {
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+  }
+  .pill.down {
+    color: var(--red);
+    border-color: rgba(255, 59, 92, 0.38);
+    background: var(--red-soft);
+  }
+  .chyron {
+    background: var(--red);
+    color: #fff;
+    padding: 7px 16px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .chyron-track {
+    display: inline-block;
+    animation: scrollNews 26s linear infinite;
+  }
+  @keyframes scrollNews {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .desk {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px 18px 80px;
+    display: grid;
+    grid-template-columns: 1.45fr 0.75fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .panel-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .price-bar {
+    padding: 16px 18px 10px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .sym {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .sym small {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-left: 8px;
+  }
+  .price-num {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--red);
+  }
+  .delta {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--red);
+    margin-left: 8px;
+  }
+  .chart-wrap {
+    padding: 8px 16px 16px;
+  }
+  canvas {
+    width: 100%;
+    height: 270px;
+    display: block;
+    background: #070a0f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 0 16px 16px;
+  }
+  .metric {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .metric span {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .metric strong {
+    font-size: 14px;
+    color: #f8fafc;
+  }
+  .cta-panel {
+    padding: 16px;
+  }
+  .phone-mood {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 11px;
+    background: var(--red-soft);
+    border: 1px solid rgba(255, 59, 92, 0.35);
+    margin-bottom: 14px;
+  }
+  .phone-mood p {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: #fecdd3;
+    line-height: 1.4;
+  }
+  .bailout-btn {
+    width: 100%;
+    border: none;
+    border-radius: 11px;
+    padding: 14px 16px;
+    background: var(--green);
+    color: #03200f;
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: filter 0.15s ease, transform 0.12s ease;
+  }
+  .bailout-btn:hover { filter: brightness(1.08); }
+  .bailout-btn:active { transform: scale(0.99); }
+  .short-btn {
+    margin-top: 9px;
+    width: 100%;
+    border: 1px solid rgba(255, 59, 92, 0.45);
+    border-radius: 10px;
+    padding: 10px 14px;
+    background: transparent;
+    color: #fda4af;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .short-btn:hover { background: var(--red-soft); }
+  .book-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .book-table th, .book-table td {
+    padding: 7px 14px;
+    border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+    text-align: right;
+  }
+  .book-table th:first-child, .book-table td:first-child { text-align: left; }
+  .book-table th { color: var(--muted); font-weight: 600; font-size: 11px; }
+  .ask { color: var(--red); }
+  .bid { color: var(--amber); }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 6, 12, 0.78);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #ffffff;
+    color: #0f172a;
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+  .modal-head {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .modal-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #fef3c7;
+    color: #b45309;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .modal h2 { margin: 0; font-size: 18px; }
+  .modal-sub { margin: 4px 0 0; font-size: 13px; color: #475569; }
+  .modal p { font-size: 13.5px; line-height: 1.55; margin: 0 0 14px; color: #1e293b; }
+  .flag-list {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 9px;
+  }
+  .flag-list li {
+    display: flex;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .flag-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-secondary {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .btn-primary {
+    border: none;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (max-width: 860px) {
+    .desk { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .metrics { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .term-dot, .chyron-track { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="term-brand mono">
+      <span class="term-dot" aria-hidden="true"></span>
+      <span>TETATERMINAL PRO // EMOTIONAL MARKETS</span>
+    </div>
+    <div class="ticker-pills mono">
+      <span class="pill down">$HAPPY -94.2%</span>
+      <span class="pill down">$VIBES -71.8%</span>
+      <span class="pill">CLICK-ALLOW INDEX: 0.04</span>
+    </div>
+  </header>
+
+  <div class="chyron" aria-live="off">
+    <div class="chyron-track">
+      BREAKING: USER STILL HAS NOT CLICKED ALLOW &nbsp;•&nbsp; $HAPPY MORALE INDEX IN FREEFALL (-94.2%) &nbsp;•&nbsp; PHONE REPORTS "MILDLY DISAPPOINTED" STATUS &nbsp;•&nbsp; ANALYSTS DEMAND EMERGENCY NOTIFICATION BAILOUT &nbsp;•&nbsp; BREAKING: USER STILL HAS NOT CLICKED ALLOW &nbsp;•&nbsp; $HAPPY MORALE INDEX IN FREEFALL (-94.2%) &nbsp;•&nbsp; PHONE REPORTS "MILDLY DISAPPOINTED" STATUS &nbsp;•&nbsp; ANALYSTS DEMAND EMERGENCY NOTIFICATION BAILOUT &nbsp;•&nbsp;
+    </div>
+  </div>
+
+  <main class="desk">
+    <div>
+      <section class="panel" aria-label="HAPPY Phone Morale Index chart">
+        <div class="panel-head">
+          <span>$HAPPY — Phone Morale Index (1m Candles)</span>
+          <span class="mono" style="color: var(--amber);">CIRCUIT BREAKER: TRIPPED</span>
+        </div>
+        <div class="price-bar">
+          <div class="sym">$HAPPY <small>Happy Phone Sentiment Futures</small></div>
+          <div class="mono">
+            <span class="price-num" id="priceNum">5.80</span>
+            <span class="delta" id="deltaNum">-94.2%</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="crashChart" width="680" height="270" aria-label="Plummeting chart of $HAPPY morale"></canvas>
+        </div>
+        <div class="metrics mono">
+          <div class="metric">
+            <span>24H HIGH</span>
+            <strong>100.00 (Happy)</strong>
+          </div>
+          <div class="metric">
+            <span>CURRENT MOOD</span>
+            <strong id="moodText" style="color: var(--red);">Devastated</strong>
+          </div>
+          <div class="metric">
+            <span>ALLOW CLICKS</span>
+            <strong>0 / 1 Required</strong>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="panel" aria-label="Notification bailout controls">
+        <div class="panel-head">
+          <span>Emergency Morale Bailout</span>
+          <span class="mono" style="color: var(--red);">URGENT</span>
+        </div>
+        <div class="cta-panel">
+          <div class="phone-mood">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" style="flex-shrink:0" aria-hidden="true">
+              <rect x="7" y="3" width="22" height="30" rx="5" stroke="#ff3b5c" stroke-width="2"/>
+              <circle cx="14" cy="14" r="1.8" fill="#fecdd3"/>
+              <circle cx="22" cy="14" r="1.8" fill="#fecdd3"/>
+              <path d="M13 23c2-2.6 8-2.6 10 0" stroke="#ff3b5c" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <strong style="font-size: 13.5px;">Your phone is losing 12% happiness/sec</strong>
+              <p>Click "Allow" to inject 10,000 supportive browser notifications directly into your lock screen.</p>
+            </div>
+          </div>
+
+          <button type="button" class="bailout-btn" id="bailoutBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 7h18s-3 0-3-7ZM10.3 20a2 2 0 0 0 3.4 0" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Bail Out $HAPPY (Allow Notifications)
+          </button>
+          <button type="button" class="short-btn" id="shortBtn">Short $HAPPY (Refuse Notifications)</button>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Panic order book">
+        <div class="panel-head">
+          <span>Live Panic Order Book</span>
+          <span class="mono" style="color: var(--muted);">DEPTH: CRYING</span>
+        </div>
+        <table class="book-table mono">
+          <thead>
+            <tr>
+              <th>ORDER</th>
+              <th>PRICE</th>
+              <th>SIZE</th>
+            </tr>
+          </thead>
+          <tbody id="bookBody">
+            <tr><td class="ask">SELL (SAD)</td><td class="ask">5.84</td><td>420,690</td></tr>
+            <tr><td class="ask">SELL (NO_ALLOW)</td><td class="ask">5.81</td><td>188,200</td></tr>
+            <tr><td class="ask">SELL (BLOCKED)</td><td class="ask">5.80</td><td>99,999</td></tr>
+            <tr><td class="bid">BID (PLS_CLICK)</td><td class="bid">0.12</td><td>12,400</td></tr>
+            <tr><td class="bid">BID (COPIUM)</td><td class="bid">0.01</td><td>850,000</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 7h18s-3 0-3-7ZM10.3 20a2 2 0 0 0 3.4 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="debriefTitle">Tetapux Debrief: Browser Notification Permission Scams</h2>
+          <p class="modal-sub" id="debriefSub">Your phone is emotionally fine! No notification permission was requested.</p>
+        </div>
+      </div>
+      <p>While TetaTerminal parodies the absurd guilt-tripping of the "Happy Phone" genre, real scam sites use the exact same mechanic: high-pressure overlays (fake CAPTCHAs, video players, file downloads, or "your device is sad/infected" warnings) to trick you into clicking <strong>Allow</strong> on browser push notifications.</p>
+      <ul class="flag-list">
+        <li><span class="flag-num">1</span><span><strong>Coerced "Click Allow" prompts:</strong> No legitimate site needs notification permission to prove you are human, unlock a download, or keep your phone happy.</span></li>
+        <li><span class="flag-num">2</span><span><strong>Persistent OS-level spam:</strong> Once allowed, a scam domain can send fake antivirus alerts, phishing links, and sweepstakes ads straight to your desktop or lock screen even after you close the tab.</span></li>
+        <li><span class="flag-num">3</span><span><strong>Lookalike system alerts:</strong> Push-adware notifications often reuse Windows Defender, macOS, or McAfee icons to scare users into calling fake tech support.</span></li>
+        <li><span class="flag-num">4</span><span><strong>Real prompts live in browser chrome:</strong> Always read the browser's own permission popup and default to clicking <strong>Block</strong> on unfamiliar domains.</span></li>
+        <li><span class="flag-num">5</span><span><strong>How to clean up:</strong> If a site is already spamming you, open Browser Settings &gt; Privacy &amp; Security &gt; Site Settings &gt; Notifications and remove unknown origins.</span></li>
+      </ul>
+      <div class="modal-actions">
+        <a class="btn-secondary" href="/tetapux/">Back to Tetapux</a>
+        <button type="button" class="btn-primary" id="closeModalBtn">Close debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const canvas = document.getElementById("crashChart");
+      const ctx = canvas.getContext("2d");
+      const priceNum = document.getElementById("priceNum");
+      const deltaNum = document.getElementById("deltaNum");
+      const moodText = document.getElementById("moodText");
+      const bookBody = document.getElementById("bookBody");
+      const bailoutBtn = document.getElementById("bailoutBtn");
+      const shortBtn = document.getElementById("shortBtn");
+      const modal = document.getElementById("debriefModal");
+      const debriefSub = document.getElementById("debriefSub");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+
+      const points = [98, 95, 92, 86, 79, 68, 54, 41, 33, 24, 18, 14, 11, 8.6, 7.1, 6.2, 5.8];
+
+      const drawChart = () => {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+        ctx.lineWidth = 1;
+        for (let i = 1; i <= 4; i += 1) {
+          const y = (h / 5) * i;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        const padX = 24;
+        const padY = 22;
+        const spanX = (w - padX * 2) / (points.length - 1);
+        const toY = (v) => padY + ((100 - v) / 100) * (h - padY * 2);
+
+        const grad = ctx.createLinearGradient(0, padY, 0, h - padY);
+        grad.addColorStop(0, "rgba(255, 59, 92, 0.35)");
+        grad.addColorStop(1, "rgba(255, 59, 92, 0.01)");
+
+        ctx.beginPath();
+        points.forEach((v, idx) => {
+          const x = padX + idx * spanX;
+          const y = toY(v);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.lineTo(padX + (points.length - 1) * spanX, h - padY);
+        ctx.lineTo(padX, h - padY);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        points.forEach((v, idx) => {
+          const x = padX + idx * spanX;
+          const y = toY(v);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = "#ff3b5c";
+        ctx.lineWidth = 3;
+        ctx.lineJoin = "round";
+        ctx.stroke();
+
+        const lastX = padX + (points.length - 1) * spanX;
+        const lastY = toY(points[points.length - 1]);
+        ctx.fillStyle = "#ff3b5c";
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+        ctx.fillText("USER CLICKED 'BLOCK'", padX + spanX * 4, toY(68) - 10);
+        ctx.fillText("MORALE SUPPORT BROKEN", padX + spanX * 9.5, toY(24) - 10);
+      };
+
+      drawChart();
+
+      const updatePrice = (val) => {
+        const clamped = Math.max(0.4, Math.min(99, val));
+        points.push(clamped);
+        if (points.length > 22) points.shift();
+        priceNum.textContent = clamped.toFixed(2);
+        const drop = -(100 - clamped);
+        deltaNum.textContent = `${drop.toFixed(1)}%`;
+        moodText.textContent = clamped < 3 ? "Existential Crisis" : "Devastated";
+        drawChart();
+      };
+
+      if (!reduced) {
+        window.setInterval(() => {
+          const last = points[points.length - 1];
+          const jitter = (Math.random() - 0.62) * 0.65;
+          updatePrice(last <= 1.2 ? 5.8 : last + jitter);
+          const firstRow = bookBody.querySelector("tr");
+          if (firstRow) {
+            const sizeCell = firstRow.children[2];
+            const n = 350000 + Math.floor(Math.random() * 140000);
+            sizeCell.textContent = n.toLocaleString("en-US");
+          }
+        }, 1400);
+      }
+
+      const openDebrief = (msg) => {
+        debriefSub.textContent = msg;
+        modal.classList.add("open");
+        closeModalBtn.focus();
+      };
+
+      bailoutBtn.addEventListener("click", () => {
+        openDebrief("You clicked 'Bail Out $HAPPY'. In a real scam, this triggers a browser Notification.requestPermission() trap.");
+      });
+
+      shortBtn.addEventListener("click", () => {
+        updatePrice(0.42);
+        openDebrief("Diamond hands on privacy! Refusing notification prompts is always the right move.");
+      });
+
+      const closeDebrief = () => modal.classList.remove("open");
+      closeModalBtn.addEventListener("click", closeDebrief);
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeDebrief(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closeDebrief();
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

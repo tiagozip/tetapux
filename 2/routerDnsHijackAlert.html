@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetWave AX6000 Gateway — 192.168.1.1 — Security Alert</title>
+<style>
+  :root {
+    --navy: #0f1b2d;
+    --navy-2: #16263f;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --border: #d5dde7;
+    --ink: #111827;
+    --muted: #4b5563;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --amber: #d97706;
+    --blue: #1d4ed8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .gw-header {
+    background: var(--navy);
+    color: #f8fafc;
+    border-bottom: 3px solid var(--red);
+  }
+  .gw-header-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .gw-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .gw-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: var(--navy-2);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    display: grid;
+    place-items: center;
+    color: #60a5fa;
+  }
+  .gw-brand h1 {
+    margin: 0;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .gw-brand span {
+    display: block;
+    font-size: 12px;
+    color: #93c5fd;
+    font-family: var(--mono);
+  }
+  .wan-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(220, 38, 38, 0.2);
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    color: #fecaca;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .wan-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ef4444;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
+    animation: wanBlink 1.1s infinite ease-in-out;
+  }
+  @keyframes wanBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
+  }
+  .alert-banner {
+    background: var(--red-soft);
+    border-bottom: 1px solid #fecaca;
+  }
+  .alert-banner-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 13px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #991b1b;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 3px rgba(15, 27, 45, 0.05);
+  }
+  .panel-head {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .panel-body { padding: 16px; }
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .kv {
+    padding: 11px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: #fbfcfd;
+  }
+  .kv-label {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .kv-val {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .kv-val.bad { color: var(--red); }
+  .kv-val.warn { color: var(--amber); }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+  }
+  th {
+    font-size: 11.5px;
+    color: var(--muted);
+    background: #f9fafb;
+    font-weight: 600;
+  }
+  tr:last-child td { border-bottom: none; }
+  .mono { font-family: var(--mono); }
+  .risk-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--red-soft);
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+  .field { margin-bottom: 13px; }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #1f2937;
+  }
+  .field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13.5px;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+  }
+  .check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 12px 0 15px;
+    line-height: 1.4;
+  }
+  .check-row input { margin-top: 2px; }
+  .patch-btn {
+    width: 100%;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 15px;
+    background: var(--red);
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .patch-btn:hover { background: #b91c1c; }
+  .diag-btn {
+    margin-top: 9px;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 12px;
+    background: #f8fafc;
+    color: #1f2937;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .diag-btn:hover { background: #f1f5f9; }
+  .log-box {
+    margin-top: 12px;
+    background: #0b1220;
+    color: #cbd5e1;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .log-err { color: #fca5a5; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 18, 30, 0.74);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    color: #111827;
+    max-width: 560px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+  }
+  .modal-head {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .modal-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #fef2f2;
+    color: #dc2626;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .modal h2 { margin: 0; font-size: 18px; }
+  .modal-sub { margin: 4px 0 0; font-size: 13px; color: #4b5563; }
+  .modal p { font-size: 13.5px; line-height: 1.55; margin: 0 0 14px; }
+  .flag-list {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 9px;
+  }
+  .flag-list li {
+    display: flex;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .flag-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #991b1b;
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-secondary {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #111827;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .btn-primary {
+    border: none;
+    background: #0f1b2d;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (max-width: 860px) {
+    .main { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .kv-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wan-dot { animation: none; }
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="gw-header">
+    <div class="gw-header-inner">
+      <div class="gw-brand">
+        <div class="gw-logo" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="13" width="18" height="7" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M7 13V7m10 6V7M7 16.5h.01M11 16.5h.01M15 16.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>NetWave AX6000 Gateway</h1>
+          <span>Gateway Admin · 192.168.1.1 · Firmware v3.4.18</span>
+        </div>
+      </div>
+      <div class="wan-pill" role="status">
+        <span class="wan-dot" aria-hidden="true"></span>
+        <span>WAN: DNS COMPROMISED</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="alert-banner">
+    <div class="alert-banner-inner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex-shrink:0" aria-hidden="true">
+        <path d="M12 3 2.5 19.5h19L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M12 9.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="12" cy="17" r="1" fill="currentColor"/>
+      </svg>
+      <span><strong>Critical DNS Hijack Detected:</strong> Unauthorized upstream resolver <code class="mono">185.220.101.4</code> is intercepting local banking and login lookups across 4 LAN clients. Verify your gateway administrator password to flash security patch <code class="mono">v3.4.19-hotfix</code>.</span>
+    </div>
+  </div>
+
+  <main class="main">
+    <div>
+      <section class="panel" aria-label="Gateway diagnostics">
+        <div class="panel-head">
+          <span>WAN &amp; DNS Integrity Telemetry</span>
+          <span class="mono" style="color: var(--red); font-size: 12px;">CVE-2026-8841</span>
+        </div>
+        <div class="panel-body">
+          <div class="kv-grid">
+            <div class="kv">
+              <div class="kv-label">Primary DNS Resolver</div>
+              <div class="kv-val bad">185.220.101.4 (Rogue)</div>
+            </div>
+            <div class="kv">
+              <div class="kv-label">Local Gateway IP</div>
+              <div class="kv-val">192.168.1.1 /24</div>
+            </div>
+            <div class="kv">
+              <div class="kv-label">DNSSEC Validation</div>
+              <div class="kv-val bad">DISABLED (Tampered)</div>
+            </div>
+            <div class="kv">
+              <div class="kv-label">Firmware Signature</div>
+              <div class="kv-val warn">Outdated · Patch Pending</div>
+            </div>
+          </div>
+          <div class="log-box" id="logBox">
+            <div>[14:02:11] dhcpd: assigned lease 192.168.1.14 -&gt; MacBook-Pro</div>
+            <div class="log-err">[14:02:19] dnsmasq: WARN upstream override 185.220.101.4 accepted</div>
+            <div class="log-err">[14:02:23] secmon: 4 LAN clients routing queries through untrusted resolver</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Exposed LAN devices">
+        <div class="panel-head">
+          <span>4 Exposed LAN Devices</span>
+          <span style="font-size: 12px; color: var(--muted);">Active DHCP Leases</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Device Name</th>
+                <th>Local IP</th>
+                <th>MAC Address</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>MacBook Pro</strong></td>
+                <td class="mono">192.168.1.14</td>
+                <td class="mono">A4:83:E7:21:9C:04</td>
+                <td><span class="risk-pill">DNS Intercepted</span></td>
+              </tr>
+              <tr>
+                <td><strong>iPhone 16</strong></td>
+                <td class="mono">192.168.1.22</td>
+                <td class="mono">6C:96:CF:88:1A:5B</td>
+                <td><span class="risk-pill">DNS Intercepted</span></td>
+              </tr>
+              <tr>
+                <td><strong>Living Room Smart TV</strong></td>
+                <td class="mono">192.168.1.31</td>
+                <td class="mono">D8:31:34:40:F2:19</td>
+                <td><span class="risk-pill">Traffic Exposed</span></td>
+              </tr>
+              <tr>
+                <td><strong>Home Office PC</strong></td>
+                <td class="mono">192.168.1.47</td>
+                <td class="mono">00:1B:63:84:45:E6</td>
+                <td><span class="risk-pill">DNS Intercepted</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel" aria-label="Verify router admin password and flash patch">
+      <div class="panel-head">
+        <span>Verify Router Admin Password &amp; Flash Patch</span>
+      </div>
+      <div class="panel-body">
+        <form id="routerForm" novalidate>
+          <div class="field">
+            <label for="adminUser">Admin Username</label>
+            <input id="adminUser" type="text" value="admin" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="adminPass">Router Admin Password</label>
+            <input id="adminPass" type="password" placeholder="Enter gateway password" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="wifiPass">Wi-Fi WPA3 Passphrase (Optional Backup)</label>
+            <input id="wifiPass" type="password" placeholder="Preserve current SSID after reboot" autocomplete="off">
+          </div>
+          <label class="check-row">
+            <input type="checkbox" checked>
+            <span>Force-flush rogue DNS cache and reboot NetWave AX6000 immediately after patching.</span>
+          </label>
+          <button type="submit" class="patch-btn" id="patchBtn">Verify Password &amp; Flash Patch</button>
+          <button type="button" class="diag-btn" id="rescanBtn">Re-scan LAN Devices</button>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3 2.5 19.5h19L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 9.5v4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="12" cy="17" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="debriefTitle">Tetapux Debrief: Fake Router / DNS Hijack Scareware</h2>
+          <p class="modal-sub" id="debriefSub">No router password was transmitted and your network was never scanned.</p>
+        </div>
+      </div>
+      <p>Browser security boundaries prevent public websites from inspecting your local router firmware, reading your DNS resolver, or listing devices on your private LAN. Scareware pages imitate router dashboards like <code>192.168.1.1</code> to steal admin passwords or trick you into installing malicious "firmware patches."</p>
+      <ul class="flag-list">
+        <li><span class="flag-num">1</span><span><strong>Web pages cannot inspect your router:</strong> A regular webpage has zero visibility into your gateway model, firmware version, DHCP leases, or local MAC addresses.</span></li>
+        <li><span class="flag-num">2</span><span><strong><code>192.168.1.1</code> in the header is just text:</strong> Always check the browser's real address bar. If the URL is not your local gateway IP, it is not your router.</span></li>
+        <li><span class="flag-num">3</span><span><strong>Generic household device list:</strong> Listing "MacBook Pro," "iPhone," "Smart TV," and "Home Office PC" is a cold-reading trick that matches almost every home network.</span></li>
+        <li><span class="flag-num">4</span><span><strong>Asking for your Wi-Fi passphrase too:</strong> A legitimate firmware update never asks you to type your WPA3 Wi-Fi password into an unauthenticated alert page.</span></li>
+        <li><span class="flag-num">5</span><span><strong>How to stay safe:</strong> Close the tab, and if you genuinely want to check router updates, open a fresh tab and type your router's IP manually or use the manufacturer's official local app.</span></li>
+      </ul>
+      <div class="modal-actions">
+        <a class="btn-secondary" href="/tetapux/">Back to Tetapux</a>
+        <button type="button" class="btn-primary" id="closeModalBtn">Close debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const form = document.getElementById("routerForm");
+      const rescanBtn = document.getElementById("rescanBtn");
+      const logBox = document.getElementById("logBox");
+      const modal = document.getElementById("debriefModal");
+      const debriefSub = document.getElementById("debriefSub");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+
+      const openDebrief = (msg) => {
+        debriefSub.textContent = msg;
+        modal.classList.add("open");
+        closeModalBtn.focus();
+      };
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        openDebrief("Simulated router admin credential submission blocked. Nothing was sent or stored.");
+      });
+
+      rescanBtn.addEventListener("click", () => {
+        const line = document.createElement("div");
+        line.className = "log-err";
+        const now = new Date();
+        const ts = now.toTimeString().slice(0, 8);
+        line.textContent = `[${ts}] secmon: simulated probe — public pages cannot actually scan your LAN`;
+        logBox.appendChild(line);
+        while (logBox.children.length > 5) logBox.removeChild(logBox.firstChild);
+        openDebrief("Even clicking 'Re-scan LAN Devices' is fake: websites cannot enumerate devices on your home network.");
+      });
+
+      const closeDebrief = () => modal.classList.remove("open");
+      closeModalBtn.addEventListener("click", closeDebrief);
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeDebrief(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closeDebrief();
+      });
+    })();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
