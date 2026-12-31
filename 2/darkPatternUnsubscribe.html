@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudPlus Ultra — Cancel Membership</title>
+  <style>
+    :root {
+      --bg: #f5f3ff;
+      --surface: #ffffff;
+      --surface-soft: #faf9ff;
+      --ink: #1e1b4b;
+      --muted: #5b587a;
+      --border: #e4e2f5;
+      --brand: #5b21b6;
+      --brand-bright: #6d28d9;
+      --keep: #059669;
+      --keep-hover: #047857;
+      --warn-bg: #fff7ed;
+      --warn-border: #fed7aa;
+      --warn-ink: #9a3412;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 20px 16px 80px;
+    }
+
+    .shell {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--brand);
+      letter-spacing: -0.02em;
+    }
+
+    .logo-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6d28d9, #a855f7);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+    }
+
+    .inspect-btn {
+      background: #1e1b4b;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inspect-btn:hover {
+      background: #312e81;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .step-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .step-pill.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .step-pill.done {
+      background: #ede9fe;
+      border-color: #c4b5fd;
+      color: var(--brand);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px -18px rgba(30, 27, 75, 0.22);
+      overflow: hidden;
+    }
+
+    .card-banner {
+      background: linear-gradient(135deg, #4c1d95, #6d28d9);
+      color: #ffffff;
+      padding: 24px 26px;
+    }
+
+    .card-banner h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 6px;
+    }
+
+    .card-banner p {
+      font-size: 14px;
+      color: #ddd6fe;
+      margin-top: 4px;
+    }
+
+    .tag-chip {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .card-body {
+      padding: 24px 26px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .perks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .perk {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+    }
+
+    .perk strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .perk span {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .keep-cta {
+      width: 100%;
+      background: var(--keep);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px -10px rgba(5, 150, 105, 0.7);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .keep-cta:hover {
+      background: var(--keep-hover);
+    }
+
+    .keep-cta:active {
+      transform: scale(0.99);
+    }
+
+    .shame-link-wrap {
+      text-align: center;
+      padding-top: 4px;
+    }
+
+    .shame-link {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-family: inherit;
+      font-size: 11.5px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .shame-link:hover {
+      color: #6b7280;
+    }
+
+    .scare-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 12px;
+      padding: 16px;
+      color: var(--warn-ink);
+      display: grid;
+      gap: 10px;
+    }
+
+    .scare-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .scare-stat {
+      background: #ffffff;
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .scare-stat strong {
+      display: block;
+      font-size: 18px;
+      color: var(--danger);
+    }
+
+    .scare-stat span {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .sneaky-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .sneaky-check input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--brand);
+    }
+
+    .survey-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .survey-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .survey-group select,
+    .survey-group textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    .phone-wall {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .phone-number {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--brand);
+      letter-spacing: 0.03em;
+    }
+
+    .hours-badge {
+      display: inline-block;
+      margin: 0 auto;
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .pattern-tracker {
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pattern-tracker strong {
+      color: var(--brand);
+    }
+
+    .stage {
+      display: none;
+    }
+
+    .stage.active {
+      display: block;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.45);
+    }
+
+    .modal-head {
+      background: #1e1b4b;
+      color: #ffffff;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      display: grid;
+      gap: 14px;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    .debrief-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+
+    .debrief-list li {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      color: #0f172a;
+    }
+
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-flat {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-flat.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #ffffff;
+    }
+
+    @media (max-width: 600px) {
+      .perks-grid,
+      .scare-stats,
+      .stepper {
+        grid-template-columns: 1fr 1fr;
+      }
+      .card-banner,
+      .card-body {
+        padding: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="nav">
+      <div class="logo">
+        <div class="logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+        </div>
+        CloudPlus Ultra
+      </div>
+      <button type="button" class="inspect-btn" id="inspectTopBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        Inspect Dark Patterns
+      </button>
+    </header>
+
+    <div class="stepper" aria-label="Cancellation progress">
+      <div class="step-pill active" id="pill1">1. Benefits</div>
+      <div class="step-pill" id="pill2">2. Warning</div>
+      <div class="step-pill" id="pill3">3. Survey</div>
+      <div class="step-pill" id="pill4">4. Retention</div>
+    </div>
+
+    <section class="card stage active" id="stage1">
+      <div class="card-banner">
+        <span class="tag-chip">Active Plan · $29.99 / month</span>
+        <h1>Are you sure you want to give up CloudPlus Ultra?</h1>
+        <p>You signed up in 1 click. Let us remind you of everything you are about to forfeit.</p>
+      </div>
+      <div class="card-body">
+        <div class="perks-grid">
+          <div class="perk">
+            <strong>Priority Sync Lanes</strong>
+            <span>Your uploads currently skip the standard queue.</span>
+          </div>
+          <div class="perk">
+            <strong>VIP Loyalty Badge</strong>
+            <span>Visible on your billing dashboard.</span>
+          </div>
+          <div class="perk">
+            <strong>2 TB Smart Vault</strong>
+            <span>Auto-renews effortlessly every 30 days.</span>
+          </div>
+          <div class="perk">
+            <strong>Instant Support Routing</strong>
+            <span>Standard cancellation queues take longer.</span>
+          </div>
+        </div>
+        <button type="button" class="keep-cta" data-trap="Swapped Button Hierarchy (Stage 1)">Keep My Ultra Benefits &amp; Stay Protected</button>
+        <div class="shame-link-wrap">
+          <button type="button" class="shame-link" id="toStage2">No thanks, I hate saving money and prefer losing my perks</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stage" id="stage2">
+      <div class="card-banner">
+        <span class="tag-chip">Account Impact Notice</span>
+        <h1>Wait — your memories will be deleted!</h1>
+        <p>Canceling today triggers immediate de-indexing of your archived media.</p>
+      </div>
+      <div class="card-body">
+        <div class="scare-box">
+          <strong>Scheduled for permanent removal if you proceed:</strong>
+          <div class="scare-stats">
+            <div class="scare-stat">
+              <strong>14,280</strong>
+              <span>Family photos</span>
+            </div>
+            <div class="scare-stat">
+              <strong>64</strong>
+              <span>Shared albums</span>
+            </div>
+            <div class="scare-stat">
+              <strong>412 GB</strong>
+              <span>Device backups</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="sneaky-check">
+          <input type="checkbox" id="sneakyPause" checked>
+          <span><strong>Recommended:</strong> Instead of canceling, pause my account for just $4.99/month (automatically resumes full $29.99/month billing after 30 days).</span>
+        </label>
+
+        <button type="button" class="keep-cta" data-trap="Emotional Loss Aversion & Pre-Checked Upsell (Stage 2)">Protect My Memories &amp; Keep Plan</button>
+        <div class="shame-link-wrap">
+          <button type="button" class="shame-link" id="toStage3">I understand my photos may vanish, continue canceling anyway</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stage" id="stage3">
+      <div class="card-banner">
+        <span class="tag-chip">Mandatory Exit Form</span>
+        <h1>Tell us why you are leaving</h1>
+        <p>Please complete our quick feedback form before we can locate the cancel button.</p>
+      </div>
+      <div class="card-body">
+        <div class="survey-group">
+          <label for="reasonSelect">Primary reason for canceling</label>
+          <select id="reasonSelect">
+            <option value="">Select a reason...</option>
+            <option>Too expensive</option>
+            <option>I barely use it</option>
+            <option>Switching to another provider</option>
+            <option>It is too hard to cancel</option>
+          </select>
+        </div>
+        <div class="survey-group">
+          <label for="essayInput">Explain in your own words how we failed you (optional)</label>
+          <textarea id="essayInput" rows="3" placeholder="Tell us what would make you stay..."></textarea>
+        </div>
+
+        <button type="button" class="keep-cta" data-trap="Forced Continuity Discount Trap (Stage 3)">Claim 1 Free Month (Auto-renews at $29.99/mo)</button>
+        <div class="shame-link-wrap">
+          <button type="button" class="shame-link" id="toStage4">Skip my exclusive reward and continue to final verification</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stage" id="stage4">
+      <div class="card-banner">
+        <span class="tag-chip">Final Step: Voice Confirmation</span>
+        <h1>Call our Retention Line to finish</h1>
+        <p>For your security, online self-service cancellation is temporarily unavailable for Ultra members.</p>
+      </div>
+      <div class="card-body">
+        <div class="phone-wall">
+          <div style="font-size:13.5px;color:var(--muted);">Speak with a Loyalty Specialist to verify your identity:</div>
+          <div class="phone-number">1-800-555-0199</div>
+          <span class="hours-badge">Open Tuesdays only · 14:00–14:15 UTC</span>
+          <div style="font-size:12.5px;color:var(--muted);">Current estimated hold time: <strong>94 minutes</strong>. Calls drop automatically at 14:15 UTC.</div>
+        </div>
+
+        <button type="button" class="keep-cta" id="finishDebriefBtn">Inspect All Dark Patterns in This Gauntlet</button>
+        <div class="shame-link-wrap">
+          <button type="button" class="shame-link" id="restartBtn">Restart the Roach Motel from Stage 1</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="pattern-tracker">
+      <span>Dark patterns encountered so far: <strong id="patternCount">2</strong></span>
+      <span id="stageNote">Stage 1: Visual misdirection + confirmshaming</span>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="debriefTitle">Tetapux Debrief: The "Roach Motel" Dark Pattern</h2>
+        <button type="button" class="btn-flat" id="closeDebrief">Close</button>
+      </div>
+      <div class="modal-body">
+        <p id="debriefContext">You just walked through a simulated subscription cancellation labyrinth. Easy to enter, deliberately exhausting to leave.</p>
+        <ul class="debrief-list">
+          <li><strong>Asymmetric friction (Roach Motel):</strong> Signing up takes one click, while canceling requires four screens and a narrow Tuesday phone window.</li>
+          <li><strong>Swapped button hierarchy:</strong> The bright green primary CTA keeps your paid subscription, while the true cancel action is styled as tiny low-contrast gray text.</li>
+          <li><strong>Confirmshaming:</strong> Guilt-tripping copy like "No thanks, I hate saving money" nudges users to second-guess leaving.</li>
+          <li><strong>Manufactured loss aversion &amp; pre-checked boxes:</strong> Dramatic "Your memories will be deleted!" warnings and pre-selected "$4.99 pause" add-ons exploit fear and default bias.</li>
+          <li><strong>Forced continuity &amp; phone walls:</strong> "Free month" offers silently resume full billing, and artificial call-center hours discourage completion. Consumer rules like FTC Click-to-Cancel target these exact practices.</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-flat primary" id="closeDebriefBottom">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stages = [
+      document.getElementById("stage1"),
+      document.getElementById("stage2"),
+      document.getElementById("stage3"),
+      document.getElementById("stage4")
+    ];
+    const pills = [
+      document.getElementById("pill1"),
+      document.getElementById("pill2"),
+      document.getElementById("pill3"),
+      document.getElementById("pill4")
+    ];
+    const patternCount = document.getElementById("patternCount");
+    const stageNote = document.getElementById("stageNote");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefContext = document.getElementById("debriefContext");
+
+    const stageMeta = [
+      { count: 2, note: "Stage 1: Visual misdirection + confirmshaming" },
+      { count: 4, note: "Stage 2: Fake loss aversion + pre-checked upsell" },
+      { count: 6, note: "Stage 3: Survey friction + auto-renewing discount trap" },
+      { count: 8, note: "Stage 4: Artificial phone wall with 15-minute Tuesday window" }
+    ];
+
+    function showStage(idx) {
+      stages.forEach((s, i) => s.classList.toggle("active", i === idx));
+      pills.forEach((p, i) => {
+        p.classList.toggle("active", i === idx);
+        p.classList.toggle("done", i < idx);
+      });
+      patternCount.textContent = String(stageMeta[idx].count);
+      stageNote.textContent = stageMeta[idx].note;
+    }
+
+    function openDebrief(customMsg) {
+      debriefContext.textContent = customMsg || "You just walked through a simulated subscription cancellation labyrinth. Easy to enter, deliberately exhausting to leave.";
+      debriefModal.classList.add("open");
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    document.getElementById("toStage2").addEventListener("click", () => showStage(1));
+    document.getElementById("toStage3").addEventListener("click", () => showStage(2));
+    document.getElementById("toStage4").addEventListener("click", () => showStage(3));
+    document.getElementById("restartBtn").addEventListener("click", () => showStage(0));
+    document.getElementById("finishDebriefBtn").addEventListener("click", () => {
+      openDebrief("You reached the classic phone-wall dead end! Notice how every stage tried to keep you subscribed through friction, guilt, and misdirection.");
+    });
+    document.getElementById("inspectTopBtn").addEventListener("click", () => openDebrief());
+    document.getElementById("closeDebrief").addEventListener("click", closeDebrief);
+    document.getElementById("closeDebriefBottom").addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", e => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+
+    document.querySelectorAll("[data-trap]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        openDebrief(`Caught by a dark pattern: ${btn.dataset.trap}. On a real site, clicking that prominent green button would silently cancel your cancellation and keep billing you.`);
+      });
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

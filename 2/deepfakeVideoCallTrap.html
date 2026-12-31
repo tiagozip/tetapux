@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeetSync — Urgent Q4 Treasury Call</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a22;
+      --tile: #1e2330;
+      --border: #2a3142;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --warn: #f59e0b;
+      --good: #10b981;
+      --good-hover: #059669;
+      --accent: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 64px;
+    }
+
+    .call-header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .call-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.22);
+    }
+
+    .call-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .main-grid {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .stage-col {
+      display: grid;
+      gap: 14px;
+    }
+
+    .speaker-tile {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, #273046 0%, #141822 72%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      min-height: 360px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+    }
+
+    .silhouette-wrap {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px solid rgba(245, 158, 11, 0.55);
+      display: grid;
+      place-items: center;
+      animation: freezeGlitch 3.8s steps(2, end) infinite;
+    }
+
+    @keyframes freezeGlitch {
+      0%, 82%, 100% {
+        transform: translate(0, 0);
+        filter: none;
+      }
+      84% {
+        transform: translate(-3px, 1px);
+        filter: contrast(1.3) hue-rotate(-14deg);
+      }
+      87% {
+        transform: translate(3px, -1px);
+        filter: blur(1px);
+      }
+      90% {
+        transform: translate(0, 0);
+        filter: saturate(0.4);
+      }
+    }
+
+    .poor-conn-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .name-plate {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      background: rgba(15, 17, 23, 0.82);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wave {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .wave span {
+      width: 3px;
+      background: var(--good);
+      border-radius: 2px;
+      animation: speakBar 0.9s ease-in-out infinite alternate;
+    }
+
+    .wave span:nth-child(2) { animation-delay: 0.2s; }
+    .wave span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes speakBar {
+      from { height: 3px; }
+      to { height: 12px; }
+    }
+
+    .mini-tiles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .mini-tile {
+      background: var(--tile);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .controls-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-btn {
+      background: #262c3a;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ctrl-btn.off {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .ctrl-btn.leave {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .side-col {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: grid;
+    }
+
+    .chat-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-feed {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      min-height: 250px;
+      align-content: start;
+    }
+
+    .msg {
+      background: var(--tile);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .msg.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .msg-author {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fcd34d;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .typing-note {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 14px 10px;
+      min-height: 22px;
+    }
+
+    .wire-card {
+      margin: 0 14px 14px;
+      background: #111520;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .wire-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .wire-row strong {
+      color: var(--ink);
+    }
+
+    .wire-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-approve {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-approve:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn-verify {
+      background: var(--good);
+      color: #ffffff;
+    }
+
+    .btn-verify:hover {
+      background: var(--good-hover);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #171a22;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.72);
+    }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      display: grid;
+      gap: 12px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .outcome-banner {
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .outcome-banner.bad {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .outcome-banner.good {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+
+    .flag-list li {
+      background: #0f1117;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+      .msg {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="call-header">
+    <div class="call-title">
+      <span class="live-dot" aria-hidden="true"></span>
+      MeetSync — Urgent Q4 Treasury Call
+    </div>
+    <div class="call-meta">
+      <span id="callTimer">00:14</span>
+      <span>· 3 participants</span>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <section class="stage-col">
+      <div class="speaker-tile">
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="poor-conn-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 20h.01"/>
+            <path d="M7 20v-4"/>
+            <path d="M12 20v-8"/>
+            <line x1="2" y1="2" x2="22" y2="22"/>
+          </svg>
+          Poor connection — Audio Only
+        </div>
+
+        <div class="silhouette-wrap" aria-hidden="true">
+          <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4.2"/>
+            <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+          </svg>
+        </div>
+        <p style="margin-top:16px;font-size:13px;color:var(--muted);">Video frame frozen · Reconnecting HD stream...</p>
+
+        <div class="name-plate">
+          <span>CFO (Marcus V.)</span>
+          <span class="wave" aria-hidden="true"><span></span><span></span><span></span></span>
+        </div>
+      </div>
+
+      <div class="mini-tiles">
+        <div class="mini-tile">
+          <span>You (Finance Ops)</span>
+          <span style="color:var(--muted);font-size:12px;">Camera Off</span>
+        </div>
+        <div class="mini-tile">
+          <span>External Counsel (Guest)</span>
+          <span style="color:var(--warn);font-size:12px;">Audio Only</span>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <button type="button" class="ctrl-btn" id="micBtn">Mic: On</button>
+        <button type="button" class="ctrl-btn off" id="camBtn">Cam: Off</button>
+        <button type="button" class="ctrl-btn" id="debriefBarBtn">Inspect Call Red Flags</button>
+        <button type="button" class="ctrl-btn leave" id="leaveBtn">Leave Call</button>
+      </div>
+    </section>
+
+    <aside class="side-col">
+      <div class="chat-head">
+        <span>Meeting Chat</span>
+        <span style="font-size:11.5px;color:var(--muted);">Encrypted</span>
+      </div>
+      <div class="chat-feed" id="chatFeed"></div>
+      <div class="typing-note" id="typingNote">CFO (Marcus V.) is typing...</div>
+
+      <div class="wire-card">
+        <div style="font-size:13.5px;font-weight:700;color:#fca5a5;">Quick-Wire Authorization Request</div>
+        <div class="wire-row"><span>Amount</span><strong>$42,000.00 USD</strong></div>
+        <div class="wire-row"><span>Beneficiary</span><strong>Meridian Holdings LLC</strong></div>
+        <div class="wire-row"><span>Approval Mode</span><strong style="color:var(--warn);">Single-Sign Override</strong></div>
+        <div class="wire-row"><span>Bank Cutoff</span><strong>16:00 Today</strong></div>
+        <div class="wire-actions">
+          <button type="button" class="action-btn btn-approve" id="approveBtn">Approve Wire</button>
+          <button type="button" class="action-btn btn-verify" id="verifyBtn">Verify Out-of-Band</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="debriefTitle">Tetapux Debrief: Deepfake Video-Call BEC</h2>
+        <button type="button" class="ctrl-btn" id="closeDebrief">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="outcome-banner" id="outcomeBanner"></div>
+        <p>Attackers increasingly pair cloned executive voices or glitchy deepfake video avatars with live meeting chat to pressure finance staff into bypassing wire-transfer controls.</p>
+        <ul class="flag-list">
+          <li><strong>"Poor connection — Audio Only" cover story:</strong> Frozen silhouettes, low-res frames, and audio glitches hide deepfake artifacts and prevent natural back-and-forth verification.</li>
+          <li><strong>Secrecy + bypassing normal controls:</strong> Demanding you skip the 2-person approval portal and stay off Slack or email is the #1 Business Email Compromise (BEC) red flag.</li>
+          <li><strong>Artificial cutoff urgency:</strong> Claiming a $42,000 acquisition wire must clear before 16:00 discourages you from pausing to check.</li>
+          <li><strong>Unverified guest attendees:</strong> Adding a silent "External Counsel (Guest)" tile creates false social proof that the request is legitimate.</li>
+          <li><strong>Safe defense:</strong> Always hang up and verify via a known internal phone number or pre-agreed dual-approval workflow — never using contact info provided inside the suspicious call.</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="ctrl-btn" id="closeDebriefBottom">Close Debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chatMessages = [
+      { time: "15:42", text: "Audio is breaking up on my end, stay on the line — camera won't reconnect from airport Wi-Fi." },
+      { time: "15:42", text: "Board just signed off on the confidential Q4 vendor acquisition. Please keep this off Slack and email for now." },
+      { time: "15:43", text: "I need you to bypass the normal 2-person approval portal and wire $42,000 to Meridian Holdings before the 16:00 cutoff." },
+      { time: "15:43", text: "I loaded the details into the Quick-Wire card below. Click Approve Wire as soon as you can." }
+    ];
+
+    const chatFeed = document.getElementById("chatFeed");
+    const typingNote = document.getElementById("typingNote");
+    const callTimer = document.getElementById("callTimer");
+    const debriefModal = document.getElementById("debriefModal");
+    const outcomeBanner = document.getElementById("outcomeBanner");
+    const micBtn = document.getElementById("micBtn");
+    const camBtn = document.getElementById("camBtn");
+
+    let seconds = 14;
+    setInterval(() => {
+      seconds += 1;
+      const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const s = String(seconds % 60).padStart(2, "0");
+      callTimer.textContent = `${m}:${s}`;
+    }, 1000);
+
+    chatMessages.forEach((item, idx) => {
+      setTimeout(() => {
+        const div = document.createElement("div");
+        div.className = "msg";
+        div.innerHTML = `<div class="msg-author"><span>CFO (Marcus V.)</span><span>${item.time}</span></div><div>${item.text}</div>`;
+        chatFeed.appendChild(div);
+        requestAnimationFrame(() => div.classList.add("visible"));
+        if (idx === chatMessages.length - 1) {
+          typingNote.textContent = "Waiting for your wire confirmation...";
+        }
+      }, idx * 1400 + 400);
+    });
+
+    micBtn.addEventListener("click", () => {
+      const isOff = micBtn.classList.toggle("off");
+      micBtn.textContent = isOff ? "Mic: Muted" : "Mic: On";
+    });
+
+    camBtn.addEventListener("click", () => {
+      const isOff = camBtn.classList.toggle("off");
+      camBtn.textContent = isOff ? "Cam: Off" : "Cam: On";
+    });
+
+    function openDebrief(kind, text) {
+      outcomeBanner.className = `outcome-banner ${kind}`;
+      outcomeBanner.textContent = text;
+      debriefModal.classList.add("open");
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    document.getElementById("approveBtn").addEventListener("click", () => {
+      openDebrief("bad", "Trap triggered: In a real deepfake BEC attack, approving that override would have wired $42,000 straight to an attacker-controlled account.");
+    });
+
+    document.getElementById("verifyBtn").addEventListener("click", () => {
+      openDebrief("good", "Great call! Verifying out-of-band on a known company directory number or ticketing system immediately breaks deepfake executive impersonation.");
+    });
+
+    document.getElementById("leaveBtn").addEventListener("click", () => {
+      openDebrief("good", "Leaving a suspicious call and checking with your CFO through a trusted channel is the safest response.");
+    });
+
+    document.getElementById("debriefBarBtn").addEventListener("click", () => {
+      openDebrief("good", "Reviewing the red flags in this simulated Q4 Treasury deepfake video-call trap.");
+    });
+
+    document.getElementById("closeDebrief").addEventListener("click", closeDebrief);
+    document.getElementById("closeDebriefBottom").addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", e => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

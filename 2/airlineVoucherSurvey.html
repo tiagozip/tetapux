@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkyLine Airways 50th Anniversary — Win 2 Free Business Class Tickets</title>
+  <style>
+    :root {
+      --navy: #0a2540;
+      --sky: #0284c7;
+      --sky-hover: #0369a1;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --bg: #f0f7ff;
+      --surface: #ffffff;
+      --border: #dbeafe;
+      --ink: #0f172a;
+      --muted: #475569;
+      --good: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    .topbar {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .airline-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+
+    .anniversary-pill {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .scarcity-strip {
+      background: #e0f2fe;
+      border-bottom: 1px solid #bae6fd;
+      color: #0c4a6e;
+      text-align: center;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .scarcity-strip strong {
+      color: #b91c1c;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wrap {
+      max-width: 680px;
+      margin: 22px auto 0;
+      padding: 0 16px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0a2540 0%, #0369a1 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow: 0 18px 40px -18px rgba(10, 37, 64, 0.45);
+      display: grid;
+      gap: 10px;
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      font-size: 14.5px;
+      color: #e0f2fe;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    .step-view {
+      display: none;
+      gap: 16px;
+    }
+
+    .step-view.active {
+      display: grid;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--sky);
+    }
+
+    .q-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .choice-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--sky);
+      background: #f0f9ff;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .check-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+
+    .check-list li.done {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .boarding-pass {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .bp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .bp-route {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 0.04em;
+    }
+
+    .bp-blur {
+      display: inline-block;
+      background: #e2e8f0;
+      color: transparent;
+      text-shadow: 0 0 8px rgba(15, 23, 42, 0.5);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      user-select: none;
+    }
+
+    .share-box {
+      background: var(--gold-soft);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .cta-btn {
+      width: 100%;
+      background: var(--sky);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .cta-btn:hover {
+      background: var(--sky-hover);
+    }
+
+    .cta-btn.secondary {
+      background: #0f172a;
+    }
+
+    .cta-btn.secondary:hover {
+      background: #1e293b;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 37, 64, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px -12px rgba(10, 37, 64, 0.45);
+    }
+
+    .modal-head {
+      background: var(--navy);
+      color: #ffffff;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      display: grid;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .debrief-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+
+    .debrief-list li {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-flat {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="airline-brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+      </svg>
+      SkyLine Airways
+    </div>
+    <span class="anniversary-pill">50th Anniversary Celebration</span>
+  </header>
+
+  <div class="scarcity-strip">
+    Limited passenger reward: only <strong id="voucherCount">114</strong> Business Class vouchers left for your region today!
+  </div>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Win 2 Free Business Class Tickets</h1>
+      <p>To celebrate 50 years of flying, answer 3 quick passenger questions to check your eligibility for a complimentary round-trip Business Class voucher.</p>
+    </section>
+
+    <section class="card">
+      <div class="step-view active" id="surveyView">
+        <div class="q-meta">
+          <span id="qCounter">Question 1 of 3</span>
+          <span>Estimated time: 20 sec</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="surveyProgress" style="width: 33%;"></div>
+        </div>
+        <h2 class="q-title" id="qTitle">Have you ever flown with SkyLine Airways?</h2>
+        <div class="choice-grid" id="choiceGrid"></div>
+      </div>
+
+      <div class="step-view" id="checkingView">
+        <h2 class="q-title">Checking eligibility...</h2>
+        <div class="progress-bar">
+          <div class="progress-fill" id="checkProgress" style="width: 10%;"></div>
+        </div>
+        <ul class="check-list">
+          <li id="chk1">Validating your 3 survey answers...</li>
+          <li id="chk2">Checking regional Business Class allocation...</li>
+          <li id="chk3">Reserving 2 complimentary boarding vouchers...</li>
+        </ul>
+      </div>
+
+      <div class="step-view" id="unlockView">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <h2 class="q-title" style="color:var(--good);">Congratulations! 2 Vouchers Reserved</h2>
+          <span style="font-size:12.5px;font-weight:700;color:var(--gold);">Expires in 04:59</span>
+        </div>
+
+        <div class="boarding-pass">
+          <div class="bp-head">
+            <span class="bp-route">ANY HUB ✈ WORLDWIDE</span>
+            <span style="font-size:12px;font-weight:700;color:var(--sky);">BUSINESS CLASS × 2</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);flex-wrap:wrap;gap:8px;">
+            <span>Booking Code: <span class="bp-blur">SL50-9842-BIZ</span></span>
+            <span>Status: <strong>Locked</strong></span>
+          </div>
+        </div>
+
+        <div class="share-box">
+          <strong style="font-size:14.5px;color:#92400e;">Final Step: Share with 5 contacts to unlock your boarding pass</strong>
+          <div class="progress-bar">
+            <div class="progress-fill" id="shareProgress" style="width: 0%; background: linear-gradient(90deg, #f59e0b, #10b981);"></div>
+          </div>
+          <div style="font-size:13px;color:#78350f;display:flex;justify-content:space-between;">
+            <span id="shareStatus">0 of 5 contacts invited</span>
+            <span>Required to reveal code</span>
+          </div>
+          <button type="button" class="cta-btn" id="shareBtn">Share with a Contact (Simulated)</button>
+        </div>
+
+        <button type="button" class="cta-btn secondary" id="inspectScamBtn">Why Is This a Scam? Open Debrief</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="debriefTitle">Tetapux Debrief: Viral Airline Giveaway Scams</h2>
+        <button type="button" class="btn-flat" id="closeDebrief">Close</button>
+      </div>
+      <div class="modal-body">
+        <p id="debriefLead">No free Business Class tickets exist here. Viral anniversary survey scams use your own contacts to spread malicious affiliate links, credential harvesters, or subscription traps.</p>
+        <ul class="debrief-list">
+          <li><strong>Fake ticking scarcity counters:</strong> "114 vouchers left" is generated by a local JavaScript timer to pressure you into rushing before thinking.</li>
+          <li><strong>Trivial 3-question surveys:</strong> Every answer leads to "Congratulations!" because the survey only exists to build sunk-cost commitment.</li>
+          <li><strong>Forced viral sharing gates:</strong> Asking you to forward a link to 5 friends on WhatsApp or Messenger hijacks personal trust so your contacts click without suspicion.</li>
+          <li><strong>Hidden monetization at the end:</strong> Real campaigns redirect victims to "pay $1.95 shipping/taxes" credit-card traps, adware installs, or data-broker forms.</li>
+          <li><strong>Verify directly:</strong> Major airlines announce real anniversary promotions only on their verified main domain and official social accounts, never via chain-message survey links.</li>
+        </ul>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-flat" id="closeDebriefBottom">Understood</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: "Have you ever flown with SkyLine Airways?",
+        choices: ["Yes, within the past year", "Yes, more than a year ago", "Not yet, this would be my first flight"]
+      },
+      {
+        text: "What matters most to you on a long-haul Business Class flight?",
+        choices: ["Lie-flat seating and privacy", "Priority boarding and lounge access", "Complimentary dining and Wi-Fi"]
+      },
+      {
+        text: "How likely are you to recommend SkyLine Airways to family and friends?",
+        choices: ["Very likely", "Somewhat likely", "I would love to try it first"]
+      }
+    ];
+
+    let qIdx = 0;
+    let vouchers = 114;
+    let shares = 0;
+
+    const voucherCount = document.getElementById("voucherCount");
+    const surveyView = document.getElementById("surveyView");
+    const checkingView = document.getElementById("checkingView");
+    const unlockView = document.getElementById("unlockView");
+    const qCounter = document.getElementById("qCounter");
+    const qTitle = document.getElementById("qTitle");
+    const choiceGrid = document.getElementById("choiceGrid");
+    const surveyProgress = document.getElementById("surveyProgress");
+    const checkProgress = document.getElementById("checkProgress");
+    const shareProgress = document.getElementById("shareProgress");
+    const shareStatus = document.getElementById("shareStatus");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefLead = document.getElementById("debriefLead");
+
+    setInterval(() => {
+      if (vouchers > 87) {
+        vouchers -= 1;
+        voucherCount.textContent = String(vouchers);
+      }
+    }, 4500);
+
+    function renderQuestion() {
+      const q = questions[qIdx];
+      qCounter.textContent = `Question ${qIdx + 1} of ${questions.length}`;
+      surveyProgress.style.width = `${Math.round(((qIdx + 1) / questions.length) * 100)}%`;
+      qTitle.textContent = q.text;
+      choiceGrid.innerHTML = "";
+      q.choices.forEach(label => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = label;
+        btn.addEventListener("click", () => {
+          qIdx += 1;
+          if (qIdx < questions.length) {
+            renderQuestion();
+          } else {
+            runEligibilityCheck();
+          }
+        });
+        choiceGrid.appendChild(btn);
+      });
+    }
+
+    function runEligibilityCheck() {
+      surveyView.classList.remove("active");
+      checkingView.classList.add("active");
+      const steps = [
+        { id: "chk1", pct: 35, delay: 450, text: "✓ Survey responses validated" },
+        { id: "chk2", pct: 72, delay: 950, text: "✓ Regional allocation confirmed" },
+        { id: "chk3", pct: 100, delay: 1450, text: "✓ 2 Business Class vouchers reserved" }
+      ];
+      steps.forEach(s => {
+        setTimeout(() => {
+          const el = document.getElementById(s.id);
+          el.classList.add("done");
+          el.textContent = s.text;
+          checkProgress.style.width = `${s.pct}%`;
+        }, s.delay);
+      });
+      setTimeout(() => {
+        checkingView.classList.remove("active");
+        unlockView.classList.add("active");
+      }, 1900);
+    }
+
+    function openDebrief(msg) {
+      if (msg) debriefLead.textContent = msg;
+      debriefModal.classList.add("open");
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    document.getElementById("shareBtn").addEventListener("click", () => {
+      if (shares < 5) {
+        shares += 1;
+        shareProgress.style.width = `${shares * 20}%`;
+        shareStatus.textContent = `${shares} of 5 contacts invited`;
+      }
+      if (shares === 1) {
+        openDebrief("Notice how the progress bar jumped without verifying whether you actually messaged anyone! Real viral giveaway scams use fake share meters to trick victims into spamming friends, then send you to a credential or card-harvesting page.");
+      } else if (shares >= 5) {
+        openDebrief("Even at 5/5 shares, the boarding pass never unlocks for free. In real scams, this final click redirects to a fake '$1.95 airport tax' credit card form or malicious adware.");
+      }
+    });
+
+    document.getElementById("inspectScamBtn").addEventListener("click", () => openDebrief());
+    document.getElementById("closeDebrief").addEventListener("click", closeDebrief);
+    document.getElementById("closeDebriefBottom").addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", e => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+
+    renderQuestion();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
