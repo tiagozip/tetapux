@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Windows Defender SmartScreen — Access Blocked (Error #DW6VB36)</title>
+  <style>
+    :root {
+      --win-blue: #0067b8;
+      --win-blue-dark: #004e8c;
+      --alert-red: #c42b1c;
+      --alert-red-dark: #991b1b;
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --surface: #ffffff;
+      --border: #d1d5db;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", ui-sans-serif, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(196, 43, 28, 0.38), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(0, 103, 184, 0.45), transparent 50%),
+        linear-gradient(145deg, #0b2447 0%, #102a43 52%, #2b0f12 100%);
+      color: var(--ink);
+      padding: 24px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+
+    .voice-banner {
+      width: min(860px, 100%);
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 12px;
+      padding: 11px 16px;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .voice-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .waveform {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 18px;
+      padding: 0 2px;
+    }
+
+    .wave-bar {
+      width: 3px;
+      border-radius: 999px;
+      background: #f87171;
+      height: 6px;
+      animation: wavePulse 1.1s ease-in-out infinite;
+    }
+
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; height: 14px; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; height: 10px; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; height: 17px; }
+    .wave-bar:nth-child(5) { animation-delay: 0.6s; height: 8px; }
+
+    .waveform.paused .wave-bar {
+      animation: none;
+      height: 4px;
+      background: #94a3b8;
+    }
+
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.65; }
+      50% { transform: scaleY(1.15); opacity: 1; }
+    }
+
+    .voice-text {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .voice-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      font-weight: 400;
+    }
+
+    .mute-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mute-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .stage {
+      width: min(860px, 100%);
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.78fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .win-window {
+      background: var(--surface);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+    }
+
+    .win-titlebar {
+      background: var(--win-blue);
+      color: #ffffff;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .win-titlebar.red {
+      background: var(--alert-red);
+    }
+
+    .win-title-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .win-close {
+      width: 28px;
+      height: 24px;
+      border-radius: 5px;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .win-close:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .win-body {
+      padding: 22px;
+    }
+
+    .alert-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .shield-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--alert-red);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .alert-head h1 {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--alert-red-dark);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .alert-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+      background: #f3f4f6;
+      padding: 2px 7px;
+      border-radius: 5px;
+      display: inline-block;
+    }
+
+    .alert-copy {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .helpline-box {
+      background: #f0f7ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+      padding: 15px 16px;
+      margin-bottom: 18px;
+    }
+
+    .helpline-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--win-blue-dark);
+      margin-bottom: 4px;
+    }
+
+    .helpline-number {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .helpline-sub {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .telemetry-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+      font-size: 12px;
+    }
+
+    .telemetry-list li {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 7px;
+      padding: 8px 10px;
+      color: #374151;
+    }
+
+    .telemetry-list strong {
+      display: block;
+      color: #111827;
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .win-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-win-primary {
+      padding: 10px 18px;
+      border-radius: 6px;
+      border: none;
+      background: var(--win-blue);
+      color: #ffffff;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-win-primary:hover {
+      background: var(--win-blue-dark);
+    }
+
+    .btn-win-danger {
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: none;
+      background: var(--alert-red);
+      color: #ffffff;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-win-danger:hover {
+      background: var(--alert-red-dark);
+    }
+
+    .threat-card .win-body {
+      padding: 18px;
+    }
+
+    .threat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--alert-red);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .threat-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .threat-rows {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 16px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .threat-rows li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid #f3f4f6;
+    }
+
+    .threat-rows span:last-child {
+      font-weight: 600;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .scan-bar-bg {
+      height: 7px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .scan-bar-fill {
+      height: 100%;
+      width: 78%;
+      background: linear-gradient(90deg, var(--alert-red), #ef4444);
+      border-radius: 999px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(580px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+    }
+
+    .modal-tag {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef2f2;
+      color: var(--alert-red);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal-card h2 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .modal-lead {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .flag-list li {
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .flag-list strong {
+      color: var(--ink);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 780px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .telemetry-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wave-bar {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="voice-banner" role="status">
+    <div class="voice-left">
+      <div id="waveform" class="waveform" aria-hidden="true">
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+        <span class="wave-bar"></span>
+      </div>
+      <div>
+        <div id="voiceLabel" class="voice-text">Voice Alert Active (Silent Visual Simulation)</div>
+        <div class="voice-sub">Real scareware plays a loud looping TTS siren inside the browser tab to trigger panic.</div>
+      </div>
+    </div>
+    <button id="muteBtn" class="mute-btn" type="button">Pause Visual Wave</button>
+  </div>
+
+  <main class="stage">
+    <section class="win-window" aria-label="Simulated SmartScreen warning">
+      <div class="win-titlebar">
+        <div class="win-title-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>Windows Defender SmartScreen — Security Center</span>
+        </div>
+        <button class="win-close trigger-debrief" type="button" aria-label="Close alert">×</button>
+      </div>
+
+      <div class="win-body">
+        <div class="alert-head">
+          <div class="shield-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Access to this PC has been blocked for security reasons</h1>
+            <span class="alert-code">Error #DW6VB36 · Financial Data Compromised</span>
+          </div>
+        </div>
+
+        <p class="alert-copy">
+          Windows Defender SmartScreen detected unauthorized Trojan Spyware attempting to exfiltrate banking passwords, saved credit cards, and photos. Do not restart or close your browser before contacting certified support.
+        </p>
+
+        <div class="helpline-box">
+          <div class="helpline-label">Windows Support Toll-Free Helpline (Simulated Number)</div>
+          <div class="helpline-number">1-888-555-0147</div>
+          <div class="helpline-sub">24/7 Priority Removal Desk · Reference Code: DW6VB36</div>
+        </div>
+
+        <ul class="telemetry-list">
+          <li><strong>Threat Signature</strong>Trojan.Spyware.Win32/Banker</li>
+          <li><strong>Affected Subsystem</strong>Local Credential Vault</li>
+          <li><strong>Firewall Status</strong>Outbound Lock Pending</li>
+          <li><strong>Incident Ticket</strong>MS-9042-881A</li>
+        </ul>
+
+        <div class="win-actions">
+          <button class="btn-win-primary trigger-debrief" type="button">Back to Safety</button>
+          <button class="btn-win-danger trigger-debrief" type="button">Call Support (1-888-555-0147)</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="win-window threat-card" aria-label="Simulated secondary threat popup">
+      <div class="win-titlebar red">
+        <div class="win-title-left">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="15" y1="9" x2="9" y2="15"/>
+            <line x1="9" y1="9" x2="15" y2="15"/>
+          </svg>
+          <span>Threat Monitor</span>
+        </div>
+        <button class="win-close trigger-debrief" type="button" aria-label="Close threat monitor">×</button>
+      </div>
+
+      <div class="win-body">
+        <span class="threat-badge">Critical · Action Required</span>
+        <div class="threat-title">2 Malicious Modules Queued</div>
+        <div class="scan-bar-bg"><div class="scan-bar-fill"></div></div>
+
+        <ul class="threat-rows">
+          <li><span>App Blocked</span><span>ads_loader_x64.dll</span></li>
+          <li><span>Risk Level</span><span style="color: var(--alert-red);">Severe</span></li>
+          <li><span>Account Lock</span><span>Pending Call</span></li>
+        </ul>
+
+        <button class="btn-win-primary trigger-debrief" type="button" style="width: 100%;">Run Quick Scan</button>
+      </div>
+    </aside>
+  </main>
+
+  <div id="debriefModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal-card">
+      <div class="modal-tag">Tetapux Security Debrief · Tech-Support Scareware</div>
+      <h2 id="debriefTitle">Your Computer Is Not Infected — This Is a Browser Webpage</h2>
+      <p class="modal-lead">
+        No virus was found and your browser is not locked. <strong>Tech-support scareware</strong> uses fake Windows Defender alerts and fabricated error codes like <code>#DW6VB36</code> to scare victims into calling a scam call center.
+      </p>
+
+      <ul class="flag-list">
+        <li><strong>1. Microsoft never puts a phone number in security alerts:</strong> Real Windows Defender notifications never ask you to call a toll-free helpline.</li>
+        <li><strong>2. Browser webpages cannot scan your OS:</strong> A website has no access to your local credential vault, DLLs, or system firewall.</li>
+        <li><strong>3. Fake urgency &amp; "do not restart" warnings:</strong> Scammers tell you not to close the tab because closing the browser immediately ends the illusion.</li>
+        <li><strong>4. Looping audio sirens &amp; layered fake windows:</strong> Real attacks pair loud synthetic voice warnings with stacked HTML dialogs (and fullscreen tricks) to overwhelm rational judgment.</li>
+        <li><strong>5. The real payload happens on the phone:</strong> Callers are coached to install remote-access tools (AnyDesk, ScreenConnect, Quick Assist), which scammers use to drain bank accounts or demand gift cards.</li>
+      </ul>
+
+      <div class="modal-actions">
+        <button id="closeModal" class="btn-win-primary" type="button">Back to Simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const waveform = document.getElementById("waveform");
+    const voiceLabel = document.getElementById("voiceLabel");
+    const muteBtn = document.getElementById("muteBtn");
+    const debriefModal = document.getElementById("debriefModal");
+    const closeModal = document.getElementById("closeModal");
+    const triggers = document.querySelectorAll(".trigger-debrief");
+
+    let paused = false;
+
+    muteBtn.addEventListener("click", () => {
+      paused = !paused;
+      waveform.classList.toggle("paused", paused);
+      voiceLabel.textContent = paused
+        ? "Voice Alert Paused (Silent Visual Simulation)"
+        : "Voice Alert Active (Silent Visual Simulation)";
+      muteBtn.textContent = paused ? "Resume Visual Wave" : "Pause Visual Wave";
+    });
+
+    function openDebrief() {
+      debriefModal.classList.add("open");
+      closeModal.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    triggers.forEach((el) => {
+      el.addEventListener("click", openDebrief);
+    });
+
+    closeModal.addEventListener("click", closeDebrief);
+
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefModal.classList.contains("open")) {
+        closeDebrief();
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

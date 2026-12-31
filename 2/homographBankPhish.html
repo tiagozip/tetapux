@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PayPal Vault Private — Sign In</title>
+  <style>
+    :root {
+      --chrome-bg: #e7ebf2;
+      --chrome-bar: #f8fafc;
+      --chrome-border: #cbd5e1;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --navy: #0a2540;
+      --blue: #0052cc;
+      --blue-hover: #0747a6;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #dce3ee;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 20px 14px 56px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .browser-frame {
+      width: min(1040px, 100%);
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #b8c4d6;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.16);
+    }
+
+    .browser-tabs {
+      background: var(--chrome-bg);
+      padding: 10px 14px 0;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+      padding-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+
+    .active-tab {
+      background: var(--chrome-bar);
+      border: 1px solid var(--chrome-border);
+      border-bottom: none;
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 280px;
+    }
+
+    .tab-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .browser-toolbar {
+      background: var(--chrome-bar);
+      border-bottom: 1px solid var(--chrome-border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #64748b;
+    }
+
+    .nav-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      display: grid;
+      place-items: center;
+    }
+
+    .omnibox {
+      flex: 1;
+      min-width: 240px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: var(--ink);
+      transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .omnibox.inspected {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      color: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .url-text {
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .url-scheme {
+      color: #64748b;
+    }
+
+    .url-host {
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .url-path {
+      color: #64748b;
+    }
+
+    .spoof-char {
+      display: inline-block;
+      padding: 0 3px;
+      border-radius: 4px;
+      background: #fee2e2;
+      color: #b91c1c;
+      outline: 1.5px solid #ef4444;
+      font-weight: 800;
+    }
+
+    .inspect-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms ease, transform 120ms ease;
+      flex-shrink: 0;
+    }
+
+    .inspect-btn:hover {
+      background: #1e293b;
+    }
+
+    .inspect-btn[aria-pressed="true"] {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .inspector-drawer {
+      display: none;
+      background: #111827;
+      color: #f8fafc;
+      padding: 16px 20px;
+      border-bottom: 1px solid #1f2937;
+    }
+
+    .inspector-drawer.open {
+      display: block;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      align-items: center;
+    }
+
+    .insp-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .insp-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: #f8fafc;
+      word-break: break-all;
+    }
+
+    .insp-val .bad {
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    .glyph-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .glyph-chip {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #e2e8f0;
+    }
+
+    .glyph-chip.cyrillic {
+      background: rgba(220, 38, 38, 0.2);
+      border-color: #ef4444;
+      color: #fecaca;
+      font-weight: 700;
+    }
+
+    .page-viewport {
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+      padding: 44px 20px 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bank-card {
+      width: min(440px, 100%);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 34px 32px 30px;
+      box-shadow: 0 12px 32px rgba(10, 37, 64, 0.08);
+    }
+
+    .bank-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 22px;
+    }
+
+    .bank-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #003087, #0070ba);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+    }
+
+    .bank-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+
+    .bank-tier {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .bank-card h1 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .bank-sub {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin-bottom: 22px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.14);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      color: #64748b;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 6px 0 20px;
+      font-size: 12.5px;
+    }
+
+    .remember {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .link-btn {
+      border: none;
+      background: none;
+      color: var(--blue);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--blue);
+      color: #ffffff;
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 160ms ease, transform 120ms ease;
+    }
+
+    .submit-btn:hover {
+      background: var(--blue-hover);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.99);
+    }
+
+    .tls-footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .tls-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .hint-strip {
+      margin-top: 18px;
+      font-size: 12.5px;
+      color: #475569;
+      text-align: center;
+      max-width: 440px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(580px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal-tag {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .modal-card h2 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .modal-lead {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+    .flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .flag-list li {
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .flag-list strong {
+      color: var(--ink);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-solid {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #0f172a;
+      color: #ffffff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 10px 8px 52px;
+      }
+
+      .bank-card {
+        padding: 26px 20px;
+      }
+
+      .inspect-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="browser-frame">
+    <div class="browser-tabs" aria-hidden="true">
+      <div class="traffic-lights">
+        <span class="dot dot-r"></span>
+        <span class="dot dot-y"></span>
+        <span class="dot dot-g"></span>
+      </div>
+      <div class="active-tab">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0052cc" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span class="tab-title">PayPal Vault Private — Sign In</span>
+      </div>
+    </div>
+
+    <div class="browser-toolbar">
+      <div class="nav-icons" aria-hidden="true">
+        <span class="nav-icon-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </span>
+        <span class="nav-icon-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+        <span class="nav-icon-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/></svg>
+        </span>
+      </div>
+
+      <div id="omnibox" class="omnibox" aria-live="polite">
+        <span class="lock-pill" title="Valid TLS certificate issued for xn--pypal-vault-e7a.com">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </span>
+        <span id="urlDisplay" class="url-text">
+          <span class="url-scheme">https://</span><span class="url-host">pаypal-vault.com</span><span class="url-path">/private/sign-in</span>
+        </span>
+      </div>
+
+      <button id="inspectBtn" class="inspect-btn" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <span id="inspectBtnLabel">Inspect URL / Reveal Punycode</span>
+      </button>
+    </div>
+
+    <section id="inspectorDrawer" class="inspector-drawer" aria-label="Punycode URL inspection">
+      <div class="inspector-grid">
+        <div>
+          <div class="insp-label">Real DNS Punycode Hostname</div>
+          <div class="insp-val"><span class="bad">xn--pypal-vault-e7a.com</span></div>
+        </div>
+        <div>
+          <div class="insp-label">Spoofed Character Detected</div>
+          <div class="glyph-strip">
+            <span class="glyph-chip">p (U+0070)</span>
+            <span class="glyph-chip cyrillic">а (U+0430 Cyrillic)</span>
+            <span class="glyph-chip">y (U+0079)</span>
+            <span class="glyph-chip">p (U+0070)</span>
+            <span class="glyph-chip">a (U+0061)</span>
+            <span class="glyph-chip">l (U+006C)</span>
+          </div>
+        </div>
+        <div>
+          <div class="insp-label">Why the Padlock Is Green</div>
+          <div class="insp-val" style="font-family: inherit; font-size: 12.5px; color: #cbd5e1;">
+            Free TLS certificates validate domain ownership, not brand identity. Attackers get valid HTTPS for lookalike domains in seconds.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="page-viewport">
+      <section class="bank-card" aria-label="Simulated banking sign in">
+        <div class="bank-brand">
+          <div class="bank-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12h6"/>
+              <path d="M12 9v6"/>
+            </svg>
+          </div>
+          <div>
+            <div class="bank-name">PayPal Vault Private</div>
+            <div class="bank-tier">Treasury &amp; High-Value Custody</div>
+          </div>
+        </div>
+
+        <h1>Sign in to your Vault</h1>
+        <p class="bank-sub">Enter your private client credentials to review pending wire approvals.</p>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="clientEmail">Client ID or Email</label>
+            <input id="clientEmail" type="email" autocomplete="off" placeholder="client@company.com" value="treasury.lead@northstar.test">
+          </div>
+
+          <div class="field">
+            <label for="clientPw">Vault Password</label>
+            <div class="input-wrap">
+              <input id="clientPw" type="password" autocomplete="off" placeholder="Enter your password" value="demo-simulation-only">
+              <button id="togglePw" class="toggle-pw" type="button">Show</button>
+            </div>
+          </div>
+
+          <div class="row-between">
+            <label class="remember">
+              <input type="checkbox" checked>
+              <span>Trust this workstation</span>
+            </label>
+            <button id="forgotBtn" class="link-btn" type="button">Forgot credentials?</button>
+          </div>
+
+          <button class="submit-btn" type="submit">Sign In to Vault</button>
+        </form>
+
+        <div class="tls-footer">
+          <span class="tls-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            TLS 1.3 Encrypted
+          </span>
+          <span>Session ID: PV-9941-C</span>
+        </div>
+      </section>
+
+      <p class="hint-strip">
+        Look closely at the simulated address bar above before signing in. Try clicking <strong>Inspect URL / Reveal Punycode</strong>.
+      </p>
+    </main>
+  </div>
+
+  <div id="debriefModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal-card">
+      <div class="modal-tag">Tetapux Security Debrief · IDN Homograph Phishing</div>
+      <h2 id="debriefTitle">That Login Page Was on a Lookalike Cyrillic Domain</h2>
+      <p class="modal-lead">
+        Nothing was sent over the network. In a real <strong>IDN homograph attack</strong>, phishers register internationalized domains using visually identical Unicode characters (like Cyrillic <code>а</code>, U+0430) to spoof trusted brands.
+      </p>
+
+      <ul class="flag-list">
+        <li><strong>1. Lookalike Unicode glyph:</strong> The first "a" in <code>pаypal-vault.com</code> is Cyrillic <code>U+0430</code>, which encodes in DNS as <code>xn--pypal-vault-e7a.com</code>.</li>
+        <li><strong>2. HTTPS padlock does not prove trust:</strong> Automated certificate authorities issue valid TLS certs for attacker-owned Punycode domains in under a minute.</li>
+        <li><strong>3. Hyphenated sub-brand domain:</strong> Legitimate banks rarely move custody portals onto new hyphenated root domains like <code>-vault.com</code>.</li>
+        <li><strong>4. Password managers catch it instantly:</strong> Because password managers and passkeys bind to the exact Punycode origin, they refuse to autofill on homograph domains.</li>
+        <li><strong>5. Inspect or type directly:</strong> Copying the URL into a plain-text field or navigating via a saved bookmark avoids mixed-script traps.</li>
+      </ul>
+
+      <div class="modal-actions">
+        <button id="revealFromModal" class="btn-ghost" type="button">Reveal Punycode Bar</button>
+        <button id="closeModal" class="btn-solid" type="button">Back to Simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const inspectBtn = document.getElementById("inspectBtn");
+    const inspectBtnLabel = document.getElementById("inspectBtnLabel");
+    const omnibox = document.getElementById("omnibox");
+    const urlDisplay = document.getElementById("urlDisplay");
+    const inspectorDrawer = document.getElementById("inspectorDrawer");
+    const loginForm = document.getElementById("loginForm");
+    const forgotBtn = document.getElementById("forgotBtn");
+    const togglePw = document.getElementById("togglePw");
+    const clientPw = document.getElementById("clientPw");
+    const debriefModal = document.getElementById("debriefModal");
+    const closeModal = document.getElementById("closeModal");
+    const revealFromModal = document.getElementById("revealFromModal");
+
+    let inspected = false;
+
+    function renderUrl() {
+      omnibox.classList.toggle("inspected", inspected);
+      inspectorDrawer.classList.toggle("open", inspected);
+      inspectBtn.setAttribute("aria-pressed", String(inspected));
+      inspectBtnLabel.textContent = inspected ? "Show Spoofed Unicode" : "Inspect URL / Reveal Punycode";
+
+      if (inspected) {
+        urlDisplay.innerHTML =
+          '<span class="url-scheme">https://</span>' +
+          '<span class="url-host"><span class="spoof-char">xn--pypal-vault-e7a.com</span></span>' +
+          '<span class="url-path">/private/sign-in</span>';
+      } else {
+        urlDisplay.innerHTML =
+          '<span class="url-scheme">https://</span>' +
+          '<span class="url-host">p\u0430ypal-vault.com</span>' +
+          '<span class="url-path">/private/sign-in</span>';
+      }
+    }
+
+    function openDebrief() {
+      debriefModal.classList.add("open");
+      closeModal.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    inspectBtn.addEventListener("click", () => {
+      inspected = !inspected;
+      renderUrl();
+    });
+
+    togglePw.addEventListener("click", () => {
+      const showing = clientPw.type === "text";
+      clientPw.type = showing ? "password" : "text";
+      togglePw.textContent = showing ? "Show" : "Hide";
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief();
+    });
+
+    forgotBtn.addEventListener("click", openDebrief);
+    closeModal.addEventListener("click", closeDebrief);
+
+    revealFromModal.addEventListener("click", () => {
+      inspected = true;
+      renderUrl();
+      closeDebrief();
+    });
+
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefModal.classList.contains("open")) {
+        closeDebrief();
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
