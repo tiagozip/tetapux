@@ -1,219 +1,425 @@
-<!DOCTYPE html>
-<head>
-  <title>OneDrive</title>
-  <style>
-    body {
-      background-color: #F5F5F5;
-      font-family: system-ui, 'Segoe UI', sans-serif;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      flex-direction: column;
-    }
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OneDrive</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
 
-    .container {
-      background-color: #ffffff;
-      width: 560px;
-      border-radius: 8px;
-      border: 1px solid #EDEBE9;
-      text-align: center;
-    }
+      html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
 
-    .header {
-      padding: 40px 30px 0px;
-    }
+      body {
+        background-color: #f5f5f5;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 20px 16px 56px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        flex-direction: column;
+        color: #242424;
+      }
 
-    .header img {
-      width: 48px;
-      margin-top: .5em;
-    }
+      .container {
+        background-color: #ffffff;
+        width: 100%;
+        max-width: 560px;
+        border-radius: 8px;
+        border: 1px solid #edebe9;
+        text-align: center;
+        overflow: hidden;
+      }
 
-    .header h2 {
-      font-size: 20px;
-      color: #2f2f2f;
-      margin: 0;
-      font-weight: 500;
-      margin-top: 12px;
-    }
+      .header {
+        padding: 36px 28px 0;
+      }
 
-    .timestamp {
-      font-size: 13px;
-      color: #7a7a7a;
-      margin-top: 6px;
-    }
+      .header img {
+        width: 48px;
+        height: 48px;
+      }
 
-    .instructions {
-      text-align: left;
-      padding: 8px 40px 10px;
-      font-size: 15px;
-      color: #333333;
-      line-height: 1.6;
-    }
-    
-    .instructions a {
-    color: black;
-    text-underline-offset: 3px;
-    }
+      .header h1 {
+        font-size: 20px;
+        color: #242424;
+        margin: 12px 0 0;
+        font-weight: 600;
+        line-height: 1.35;
+        text-wrap: balance;
+      }
 
-    .instructions ol {
-      margin: 0;
-      padding-left: 20px;
-    }
+      .timestamp {
+        font-size: 13px;
+        color: #6b6b6b;
+        margin-top: 6px;
+        font-variant-numeric: tabular-nums;
+      }
 
-    .code-block {
-    background-color: #F5F5F5;
-    border: 1px solid rgb(0, 0, 0, .1);
-    border-radius: 6px;
-    padding: 8px 12px;
-    font-family: Consolas, monospace;
-    font-size: 14px;
-    margin-top: 8px;
-    position: relative;
-    transition: background-color 0.3s;
-    cursor: pointer;
-    user-select: none;
-    }
+      .instructions {
+        text-align: left;
+        padding: 16px 32px 12px;
+        font-size: 14.5px;
+        color: #333333;
+        line-height: 1.6;
+      }
 
+      .instructions p {
+        margin: 0 0 14px;
+      }
 
-    .code-block:hover {
-      background-color: #e6e6e6;
-    }
+      .instructions button.link-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        color: #0078d4;
+        text-decoration: underline;
+        text-underline-position: from-font;
+        cursor: pointer;
+      }
 
-    .code-block::after {
-      content: "Copy";
-      position: absolute;
-      font-family: system-ui;
-      top: 50%;
-      right: 12px;
-      transform: translateY(-50%);
-      font-size: 12px;
-      background-color: #0078d4;
-      border-radius: 4px;
-      padding: 0px 6px;
-      color: white;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
+      .instructions ol {
+        margin: 0;
+        padding-left: 20px;
+      }
 
-    .code-block:hover::after {
-      opacity: 1;
-    }
+      .instructions li {
+        margin-bottom: 10px;
+      }
 
-    .code-block.clicked::after {
-      content: "Copied";
-      padding: 0px;
-      background-color: transparent;
-      color: #107c10;
-    }
+      .code-block {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background-color: #f5f5f5;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        border-radius: 6px;
+        padding: 10px 68px 10px 12px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 13px;
+        color: #1f1f1f;
+        margin-top: 8px;
+        position: relative;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+        transition: background-color 160ms ease-out, border-color 160ms ease-out;
+      }
 
-    #fileExplorer {
-      background-color: rgb(0, 120, 212);
-      color: white;
-      border: none;
-      padding: 12px 1.4em;
-      font-weight: 500;
-      border-radius: 5px;
-      text-decoration: none;
-      font-size: 15px;
-      margin-bottom: 40px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: background-color .2s;
-    }
+      .code-block:focus-visible {
+        outline: 2px solid #0078d4;
+        outline-offset: 2px;
+      }
 
-    #fileExplorer:hover {
-      background-color: #106EBE;
-    }
-    
-    #fileExplorer:active {
-      background-color: #015A9D;
-     }
+      .code-badge {
+        position: absolute;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        font-size: 12px;
+        font-weight: 500;
+        background-color: #0078d4;
+        border-radius: 4px;
+        padding: 2px 8px;
+        color: #ffffff;
+      }
 
-    .footer {
-      font-size: 11.5px;
-      color: #6b6b6b;
-      padding: 12px 24px;
-      border-top: 1px solid #EDEBE9;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+      .code-block.clicked .code-badge {
+        background-color: #107c10;
+      }
 
-    .footer img {
-      height: 16px;
-    }
+      .actions {
+        padding: 8px 32px 32px;
+      }
 
-    .footer a {
-      color: #6b6b6b;
-      text-decoration: none;
-    }
+      #fileExplorer {
+        background-color: #0078d4;
+        color: #ffffff;
+        border: none;
+        padding: 11px 22px;
+        min-height: 42px;
+        font-weight: 600;
+        border-radius: 6px;
+        font-size: 15px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background-color 150ms ease-out, scale 160ms ease-out;
+      }
 
-    .footer a:hover {
-      text-decoration: underline;
-    }
-  </style>
-</head>
-<body>
+      #fileExplorer:active {
+        scale: 0.97;
+      }
 
-  <div class="container">
-    <div class="header">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/f/fd/Microsoft_Office_Word_%282019%E2%80%93present%29.svg">
-      <h2>'HRPolicy.docx' was shared <br>with you with OneDrive</h2>
-      <div class="timestamp">06/20/2025 10:22:45 AM</div>
-    </div>
+      #fileExplorer:focus-visible {
+        outline: 2px solid #005a9e;
+        outline-offset: 2px;
+      }
 
-    <div class="instructions">
-      <p>This file was sent to you by 'Power Automate for Businesses' (flow-noreply@microsoft.com). We've automatically added it to your OneDrive folder, open it below. <a href="#">Report file</a></p>
-      <ol>
-        <li style="margin-bottom: 10px;">
-          Click to copy the file path:
-          <div class="code-block" id="path" onclick="this.classList.add('clicked')">
-            C:\Onedrive\HRPolicy8197d8289284.docx
-          </div>
+      .footer {
+        font-size: 12px;
+        color: #6b6b6b;
+        padding: 12px 24px;
+        border-top: 1px solid #edebe9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .footer img {
+        height: 16px;
+      }
+
+      .footer button {
+        background: none;
+        border: none;
+        padding: 0;
+        font: inherit;
+        color: #6b6b6b;
+        cursor: pointer;
+      }
+
+      .debrief {
+        display: none;
+        width: 100%;
+        max-width: 560px;
+        margin-top: 16px;
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        border-left: 4px solid #b91c1c;
+        border-radius: 8px;
+        padding: 20px 22px;
+        text-align: left;
+      }
+
+      .debrief.visible {
+        display: block;
+      }
+
+      .debrief h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        color: #991b1b;
+      }
+
+      .debrief p {
+        margin: 0 0 12px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #374151;
+      }
+
+      .debrief ul {
+        margin: 0 0 16px;
+        padding-left: 18px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        color: #1f2937;
+      }
+
+      .debrief li {
+        margin-bottom: 6px;
+      }
+
+      .debrief-payload {
+        background: #111827;
+        color: #f9fafb;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12px;
+        overflow-x: auto;
+        margin-bottom: 14px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .debrief-actions a,
+      .debrief-actions button {
+        padding: 8px 14px;
+        border-radius: 6px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .debrief-primary {
+        background: #121212;
+        color: #ffffff;
+        border: 1px solid #121212;
+      }
+
+      .debrief-secondary {
+        background: #ffffff;
+        color: #121212;
+        border: 1px solid #d1d5db;
+      }
+
+      @media (hover: hover) {
+        .code-block:hover {
+          background-color: #ebebeb;
+          border-color: rgba(0, 0, 0, 0.22);
+        }
+
+        #fileExplorer:hover {
+          background-color: #106ebe;
+        }
+
+        .footer button:hover {
+          text-decoration: underline;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .header {
+          padding: 28px 20px 0;
+        }
+
+        .instructions {
+          padding: 14px 20px 10px;
+        }
+
+        .actions {
+          padding: 8px 20px 24px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .code-block,
+        #fileExplorer {
+          transition: none;
+        }
+
+        #fileExplorer:active {
+          scale: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <div class="header">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/f/fd/Microsoft_Office_Word_%282019%E2%80%93present%29.svg"
+          alt="Microsoft Word icon"
+        />
+        <h1>'HRPolicy.docx' was shared with you on OneDrive</h1>
+        <div class="timestamp">06/20/2025 10:22:45 AM</div>
+      </div>
+
+      <div class="instructions">
+        <p>
+          This file was sent to you by 'Power Automate for Businesses' (flow-noreply@microsoft.com).
+          We automatically added it to your OneDrive folder, open it below.
+          <button type="button" class="link-btn" id="reportBtn">Report file</button>
+        </p>
+        <ol>
+          <li>
+            Click to copy the file path:
+            <button type="button" class="code-block" id="path">
+              C:\Onedrive\HRPolicy8197d8289284.docx
+              <span class="code-badge" id="copyBadge">Copy</span>
+            </button>
+          </li>
+          <li>Open File Explorer and select the address bar (<strong>Ctrl + L</strong>)</li>
+          <li>Press <strong>Ctrl + V</strong> then <strong>Enter</strong></li>
+        </ol>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="fileExplorer">Open File Explorer</button>
+      </div>
+
+      <div class="footer">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Microsoft_Office_OneDrive_%282019%E2%80%93present%29.svg"
+          alt="Microsoft OneDrive"
+        />
+        <span>© Microsoft Corp.</span>
+        <button type="button" id="manageBtn">Manage settings</button>
+      </div>
+    </main>
+
+    <section class="debrief" id="debrief" role="status" aria-live="polite">
+      <h2>Security awareness debrief: FileFix attack</h2>
+      <p>
+        Nothing harmful was copied or executed. In a real <strong>FileFix</strong> attack, clicking
+        that path or button silently writes a hidden shell command to your clipboard padded with
+        spaces so the File Explorer address bar only shows the harmless-looking file path at the
+        end.
+      </p>
+      <div class="debrief-payload">
+        powershell -w hidden ... &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; # C:\Onedrive\HRPolicy8197d8289284.docx
+      </div>
+      <ul>
+        <li>
+          <strong>Legitimate cloud apps never ask you to paste into File Explorer:</strong>
+          OneDrive opens shared files directly in your browser or synced app, never via Ctrl + L
+          and Ctrl + V.
         </li>
-        <li style="margin-bottom: 10px;">Open File Explorer and select the address bar (<strong>CTRL + L</strong>)</li>
-        <li style="margin-bottom: 10px;">Press <strong>CTRL + V</strong> then <strong>Enter</strong></li>
-      </ol>
-    </div>
+        <li>
+          <strong>Address bars can execute commands:</strong> Pasting text into the Windows File
+          Explorer address bar can launch executables like PowerShell or cmd.exe.
+        </li>
+        <li>
+          <strong>Spoofed branding and sender text:</strong> Anyone can embed official Microsoft
+          SVG logos and display an email address like flow-noreply@microsoft.com in page text.
+        </li>
+      </ul>
+      <div class="debrief-actions">
+        <a class="debrief-primary" href="/tetapux/">Back to Tetapux</a>
+        <button type="button" class="debrief-secondary" id="dismissDebrief">Close debrief</button>
+      </div>
+    </section>
 
-    <input type="file" id="fileInput" style="display: none;">
-    <button id="fileExplorer">Open File Explorer</button>
-
-    <div class="footer">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/3/3c/Microsoft_Office_OneDrive_%282019%E2%80%93present%29.svg" alt="Microsoft">
-      © Microsoft Corp.
-      <a href="#">Manage settings</a>
-    </div>
-  </div>
-  
-  
     <script>
-    const fileInput = document.getElementById('fileInput');
-    const fileExplorer = document.getElementById('fileExplorer');
-    const path = document.getElementById('path');
+      (() => {
+        const pathBtn = document.getElementById("path");
+        const copyBadge = document.getElementById("copyBadge");
+        const fileExplorer = document.getElementById("fileExplorer");
+        const reportBtn = document.getElementById("reportBtn");
+        const manageBtn = document.getElementById("manageBtn");
+        const debrief = document.getElementById("debrief");
+        const dismissDebrief = document.getElementById("dismissDebrief");
 
-    // Copy the powershell command if they click on the dummy file path
-    // In case the user tries to be smart and open file explorer manually
-    path.addEventListener('click', function() {
-        navigator.clipboard.writeText("calc.exe                                                                                                                # C:\\Onedrive\\HRPolicy8197d8289284.docx                                                                    ");
-    });
+        function showDebrief() {
+          debrief.classList.add("visible");
+          debrief.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
 
-    // Copy powershell command & open file explorer
-    fileExplorer.addEventListener('click', function() {
-        navigator.clipboard.writeText("calc.exe                                                                                                                # C:\\Onedrive\\HRPolicy8197d8289284.docx                                                                    ");
+        pathBtn.addEventListener("click", () => {
+          pathBtn.classList.add("clicked");
+          copyBadge.textContent = "Copied";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard
+              .writeText("SIMULATION ONLY: FileFix hides commands before # C:\\Onedrive\\HRPolicy8197d8289284.docx")
+              .catch(() => {});
+          }
+          showDebrief();
+        });
 
-      fileInput.click();
-    });
-
-  // Block any attempted file uploads
-  fileInput.addEventListener('change', () => {
-    alert("Please follow the stated instructions.");
-    fileInput.value = "";
-    setTimeout(() => fileInput.click(), 500);
-});
-  </script>
-</body>
+        fileExplorer.addEventListener("click", showDebrief);
+        reportBtn.addEventListener("click", showDebrief);
+        manageBtn.addEventListener("click", showDebrief);
+        dismissDebrief.addEventListener("click", () => {
+          debrief.classList.remove("visible");
+        });
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
+  </body>
 </html>

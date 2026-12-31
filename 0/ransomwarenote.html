@@ -1,193 +1,348 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>RANSOMWARE!</title>
     <style>
+      * {
+        box-sizing: border-box;
+      }
+
       body {
-        background: linear-gradient(135deg, #000 0%, #ff0000 100%);
+        margin: 0;
+        padding: 20px 14px 64px;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #000000 0%, #990000 100%);
         color: #00ff00;
         font-family: "Courier New", Courier, monospace;
-        text-shadow: 0 0 5px #00ff00, 0 0 10px #ff0000;
-        animation: bgmove 2s infinite alternate;
       }
-      @keyframes bgmove {
-        0% {
-          background-position: 0 0;
-        }
-        100% {
-          background-position: 100% 100%;
-        }
-      }
+
       h1 {
-        color: #ff00ff;
-        font-size: 2.5em;
+        color: #ff44ff;
+        font-size: clamp(1.5rem, 5vw, 2.4rem);
         text-align: center;
-        text-transform: uppercase;
-        animation: blink 1s steps(2, start) infinite;
+        margin: 8px 0 18px;
+        text-shadow: 0 0 8px #ff0000;
+        animation: blink 1.1s steps(2, start) infinite;
       }
+
       @keyframes blink {
         to {
-          visibility: hidden;
+          opacity: 0.35;
         }
       }
-      b {
-        color: #ffff00;
-        background: #222;
-        padding: 2px 6px;
-        border-radius: 3px;
-        font-size: 1.2em;
-        box-shadow: 0 0 5px #ffff00;
-      }
+
       .terminal {
-        background: #111;
-        color: #0ff;
-        padding: 10px;
+        background: #0d0d0d;
+        color: #7df9ff;
+        padding: 20px;
         border-radius: 8px;
-        font-size: 1em;
-        margin: 20px auto;
-        max-width: 600px;
-        box-shadow: 0 0 20px #0ff;
+        font-size: 15px;
+        line-height: 1.55;
+        margin: 0 auto 18px;
+        max-width: 640px;
+        border: 1px solid #00e5ff;
+        box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
       }
-      li {
+
+      .terminal ol {
+        padding-left: 20px;
+        margin: 0 0 16px;
+      }
+
+      .terminal li {
         margin-bottom: 10px;
-        font-size: 1.1em;
       }
+
+      .terminal b {
+        color: #ffee00;
+        background: #222222;
+        padding: 2px 6px;
+        border-radius: 4px;
+      }
+
       .warning {
-        color: #ff0000;
-        font-weight: bold;
-        font-size: 1.3em;
-        animation: blink 0.7s steps(2, start) infinite;
+        color: #ff4d4d;
+        font-weight: 700;
+      }
+
+      .countdown {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .verify-form {
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px dashed rgba(0, 229, 255, 0.35);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .verify-form label {
+        font-size: 13px;
+        color: #ffffff;
+      }
+
+      .verify-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .verify-row input {
+        flex: 1;
+        min-width: 180px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        border: 1px solid #00e5ff;
+        background: #181818;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+      }
+
+      .verify-row button {
+        padding: 10px 16px;
+        min-height: 42px;
+        border-radius: 6px;
+        border: 1px solid #ff4d4d;
+        background: #b91c1c;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 150ms ease-out, scale 160ms ease-out;
+      }
+
+      .verify-row button:active {
+        scale: 0.97;
+      }
+
+      .ticker {
+        max-width: 640px;
+        margin: 0 auto 18px;
+        overflow: hidden;
+        background: #1a1a1a;
+        border: 1px solid #ff4d4d;
+        border-radius: 6px;
+        padding: 8px 0;
+        color: #ff4d4d;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .ticker-track {
+        display: inline-block;
+        padding-left: 100%;
+        animation: scrollLeft 14s linear infinite;
+      }
+
+      @keyframes scrollLeft {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-100%);
+        }
+      }
+
+      .debrief {
+        display: none;
+        max-width: 640px;
+        margin: 0 auto;
+        background: #ffffff;
+        color: #18181b;
+        font-family: ui-sans-serif, -apple-system, system-ui, "Segoe UI", sans-serif;
+        border-radius: 8px;
+        border-left: 4px solid #b91c1c;
+        padding: 20px 22px;
+      }
+
+      .debrief.visible {
+        display: block;
+      }
+
+      .debrief h2 {
+        margin: 0 0 8px;
+        font-size: 17px;
+        color: #991b1b;
+      }
+
+      .debrief p {
+        margin: 0 0 12px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .debrief ul {
+        margin: 0 0 16px;
+        padding-left: 18px;
+        font-size: 13.5px;
+        line-height: 1.55;
+      }
+
+      .debrief li {
+        margin-bottom: 6px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .debrief-actions a,
+      .debrief-actions button {
+        padding: 8px 14px;
+        border-radius: 6px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .debrief-primary {
+        background: #121212;
+        color: #ffffff;
+        border: 1px solid #121212;
+      }
+
+      .debrief-secondary {
+        background: #ffffff;
+        color: #121212;
+        border: 1px solid #d4d4d8;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        h1,
+        .ticker-track {
+          animation: none;
+        }
+
+        .ticker-track {
+          padding-left: 12px;
+        }
+
+        .verify-row button {
+          transition: none;
+        }
+
+        .verify-row button:active {
+          scale: none;
+        }
       }
     </style>
   </head>
   <body>
     <h1>!!! YOUR FILES ARE LOCKED !!!</h1>
-    <div class="terminal">
+
+    <main class="terminal">
       <ol>
         <li>
-          We have encrypted all your files using a military-grade encryption
-          algorithm. Without the decryption key, your files are inaccessible and
-          will remain so forever.
+          We have encrypted all your files using a military-grade encryption algorithm. Without the
+          decryption key, your files remain inaccessible forever.
         </li>
         <li>
-          We have also uploaded your personal information to our dark web
-          server. If you do not pay in time, it will be sold on a dark web
-          marketplace to the highest bidder.
+          We have also uploaded your personal information to our dark web server. If you do not pay
+          in time, it will be sold to the highest bidder.
         </li>
         <li>
-          By the time you're seeing this, your data has already been encrypted
-          and uploaded to our servers. It is not worth making backups, as we
-          have already scanned your network and deleted every single one.
+          It is not worth making backups, as we have already scanned your network and deleted every
+          single one.
         </li>
         <li>
-          We have blocked any and all antivirus software. Do not attempt to
-          reinstall your OS, as we have installed a rootkit into your firmware,
-          so unless you buy a new pc, your files are LOST!
+          We have blocked all antivirus software and installed a rootkit into your firmware.
         </li>
         <li class="warning">
-          You have 24 hours to pay the ransom of
-          <b>1,000 XRP</b>
-          to the wallet below. If you do not pay in 24 hours, the price will
-          double to
-          <b>2,000 XRP</b>
-          . After 48 hours, your data will be permanently deleted and sold.
+          You have <span class="countdown" id="timer">23:59:59</span> to pay <b>1,000 XRP</b> to
+          the wallet below. After 24 hours the price doubles to <b>2,000 XRP</b>.
         </li>
       </ol>
+
+      <p>Your IP address: <b>stored in our databases</b></p>
+      <p>Your passwords: <b>stored in our databases</b></p>
       <p>
-        Your IP address:
-        <b>stored in our databases</b>
+        Contact <span class="warning">notareal@email.com</span> with code <b>N0TR3AL</b> and send
+        payment to <b>FAKEWALLET</b>.
       </p>
-      <p>
-        Your passwords:
-        <b>stored in our databases</b>
-      </p>
-      <p>
-        Your address and phone number:
-        <b>stored in our databases</b>
-      </p>
-      <p>
-        contact
-        <span style="color: #ff0000; text-decoration: underline">
-          notareal@email.com
-        </span>
-        and share the code below to recover your files.
-      </p>
-      <p>
-        Your unique code:
-        <b>N0TR3AL</b>
-      </p>
-      <p>
-        Your payment wallet:
-        <b>FAKEWALLET</b>
-      </p>
-      <p class="warning">
-        Failure to comply will result in permanent data loss.
-      </p>
-      <p style="color: #fff; font-size: 1.1em">Have a nice day!</p>
-      <p style="color: #ff00ff; font-weight: bold">-- The sons of kali</p>
+      <p style="color: #ff44ff; font-weight: 700">-- The sons of kali</p>
+
+      <form class="verify-form" id="verifyForm">
+        <label for="txInput">Enter XRP transaction ID or recovery code to unlock files:</label>
+        <div class="verify-row">
+          <input id="txInput" type="text" placeholder="e.g. N0TR3AL" autocomplete="off" />
+          <button type="submit">Verify payment</button>
+        </div>
+      </form>
+    </main>
+
+    <div class="ticker" aria-hidden="true">
+      <span class="ticker-track">
+        WARNING: YOUR FILES ARE ENCRYPTED! PAY NOW OR LOSE EVERYTHING!
+      </span>
     </div>
-    <marquee
-      style="
-        color: #ff0000;
-        font-size: 1.5em;
-        font-family: monospace;
-        background: #222;
-      "
-      behavior="scroll"
-      direction="left"
-      scrollamount="10"
-    >
-      WARNING: YOUR FILES ARE ENCRYPTED! PAY NOW OR LOSE EVERYTHING!
-    </marquee>
+
+    <section class="debrief" id="debrief" role="status" aria-live="polite">
+      <h2>Security awareness debrief: Fake browser ransomware</h2>
+      <p>
+        Your files are completely safe and nothing was submitted. This is a classic
+        <strong>scareware</strong> page pretending to be ransomware inside a web browser.
+      </p>
+      <ul>
+        <li>
+          <strong>Webpages cannot encrypt your disk:</strong> Modern browsers run sites in a strict
+          sandbox. Visiting a URL cannot encrypt local files, wipe backups, or flash firmware.
+        </li>
+        <li>
+          <strong>Artificial countdowns and doubling demands:</strong> Scammers use ticking clocks
+          and fear to make you pay cryptocurrency before you stop to verify the claim.
+        </li>
+        <li>
+          <strong>Vague personal data threats:</strong> Saying your IP and passwords are "stored in
+          our databases" without proof is a bluff used in mass scareware campaigns.
+        </li>
+        <li>
+          <strong>Safe response:</strong> Simply close the browser tab. Never send cryptocurrency or
+          call numbers listed on a webpage lock screen.
+        </li>
+      </ul>
+      <div class="debrief-actions">
+        <a class="debrief-primary" href="/tetapux/">Back to Tetapux</a>
+        <button type="button" class="debrief-secondary" id="dismissDebrief">Close debrief</button>
+      </div>
+    </section>
+
     <script>
-      window.onload = function () {
-        var el = document.documentElement;
-        if (el.requestFullscreen) {
-          el.requestFullscreen();
-        } else if (el.mozRequestFullScreen) {
-          el.mozRequestFullScreen();
-        } else if (el.webkitRequestFullscreen) {
-          el.webkitRequestFullscreen();
-        } else if (el.msRequestFullscreen) {
-          el.msRequestFullscreen();
-        }
-      };
-      // Skid notification spam
-      const skidMessages = [
-        "H4XXED!",
-        "YOUR FILES ARE MINE!",
-        "RANSOMEWARES ACTIVE!",
-        "DATA LEAKED!",
-        "PAY NOW!",
-        "ENCRYPTED BY SONS OF KALI!",
-        "NO ESCAPE!",
-        "SYSTEM BREACHED!",
-        "RANSOMWARE 2025!",
-        "YOU GOT H4XX3D!",
-      ];
-      function spamNotifications() {
-        if (Notification.permission === "granted") {
-          setInterval(() => {
-            const msg =
-              skidMessages[Math.floor(Math.random() * skidMessages.length)];
-            new Notification(msg, {
-              icon: "https://upload.wikimedia.org/wikipedia/commons/6/6b/Bitmap_Icon_Red_Alert.png",
-            });
-          }, 200);
-        }
-      }
-      if ("Notification" in window) {
-        if (Notification.permission === "granted") {
-          spamNotifications();
-        } else if (Notification.permission !== "denied") {
-          Notification.requestPermission().then(function (permission) {
-            if (permission === "granted") {
-              spamNotifications();
-            }
-          });
-        }
-      }
+      (() => {
+        let secondsLeft = 23 * 3600 + 59 * 60 + 59;
+        const timerEl = document.getElementById("timer");
+        const verifyForm = document.getElementById("verifyForm");
+        const debrief = document.getElementById("debrief");
+        const dismissDebrief = document.getElementById("dismissDebrief");
+
+        setInterval(() => {
+          if (secondsLeft > 0) secondsLeft--;
+          const h = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
+          const m = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
+          const s = String(secondsLeft % 60).padStart(2, "0");
+          timerEl.textContent = `${h}:${m}:${s}`;
+        }, 1000);
+
+        verifyForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          debrief.classList.add("visible");
+          debrief.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+
+        dismissDebrief.addEventListener("click", () => {
+          debrief.classList.remove("visible");
+        });
+      })();
     </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
 </html>

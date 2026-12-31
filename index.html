@@ -7,10 +7,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <style>
+      :root {
+        --color-bg: #ffffff;
+        --color-surface: rgba(0, 0, 0, 0.025);
+        --color-surface-hover: rgba(0, 0, 0, 0.065);
+        --color-border: rgba(0, 0, 0, 0.08);
+        --color-border-strong: rgba(0, 0, 0, 0.16);
+        --color-text: #121212;
+        --color-text-secondary: #5c5c5c;
+        --color-accent: #121212;
+        --color-accent-hover: #2c2c2c;
+        --color-accent-text: #ffffff;
+        --color-blind-bg: #f4f4f5;
+        --color-blind-border: #d4d4d8;
+      }
+
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
+      }
+
+      html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
       }
 
       body {
@@ -32,9 +52,9 @@
           "Segoe UI Symbol";
         margin: 0 auto;
         max-width: 940px;
-        padding: 20px 16px 40px;
-        background-color: #fff;
-        color: #121212;
+        padding: 20px 16px 48px;
+        background-color: var(--color-bg);
+        color: var(--color-text);
       }
 
       .hero {
@@ -46,75 +66,241 @@
         font-size: 32px;
         font-weight: 600;
         letter-spacing: -0.5px;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
+        text-wrap: balance;
       }
 
       .hero p {
         font-size: 14px;
-        color: #666;
-        max-width: 420px;
+        color: var(--color-text-secondary);
+        max-width: 440px;
         margin: 0 auto;
         line-height: 1.5;
+        text-wrap: pretty;
+      }
+
+      .page-count {
+        font-variant-numeric: tabular-nums;
       }
 
       .toolbar {
         display: flex;
-        gap: 10px;
+        gap: 8px;
         align-items: center;
-        margin-bottom: 20px;
+        margin-bottom: 12px;
         flex-wrap: wrap;
       }
 
-      .search {
+      .search-wrap {
+        position: relative;
         flex: 1;
-        min-width: 200px;
-        padding: 11px 16px 11px 38px;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        background-color: rgba(0, 0, 0, 0.025);
+        min-width: 220px;
+      }
+
+      .search {
+        width: 100%;
+        padding: 10px 42px 10px 38px;
+        border: 1px solid var(--color-border);
+        background-color: var(--color-surface);
+        color: var(--color-text);
         border-radius: 10px;
         font: inherit;
         font-size: 14px;
-        background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLXNlYXJjaCI+PGNpcmNsZSBjeD0iMTEiIGN5PSIxMSIgcj0iOCIvPjxwYXRoIGQ9Im0yMSAyMS00LjMtNC4zIi8+PC9zdmc+");
-        background-position: 10px 50%;
+        background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM2NjYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMSIgY3k9IjExIiByPSI4Ii8+PHBhdGggZD0ibTIxIDIxLTQuMy00LjMiLz48L3N2Zz4=");
+        background-position: 11px 50%;
         background-repeat: no-repeat;
-        background-size: 18px;
+        background-size: 16px;
         transition:
-          border-color 0.15s,
-          box-shadow 0.15s;
+          border-color 150ms ease-out,
+          box-shadow 150ms ease-out,
+          background-color 150ms ease-out;
       }
 
-      .search:focus {
+      .search:focus-visible {
         outline: none;
-        border-color: rgba(0, 0, 0, 0.2);
-        box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.8);
+        border-color: var(--color-border-strong);
+        background-color: var(--color-bg);
+        box-shadow: 0 0 0 2px var(--color-accent);
       }
 
       .search::placeholder {
         color: rgba(0, 0, 0, 0.45);
       }
 
-      .random-btn {
-        padding: 11px 18px;
-        background: #121212;
-        color: #fff;
-        border: none;
+      .search-kbd {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+        border: 1px solid var(--color-border);
+        background: var(--color-bg);
+        border-radius: 5px;
+        padding: 2px 6px;
+        pointer-events: none;
+        line-height: 1.2;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .btn {
+        padding: 10px 15px;
         border-radius: 10px;
         font: inherit;
         font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition:
+          background-color 150ms ease-out,
+          border-color 150ms ease-out,
+          color 150ms ease-out,
+          scale 160ms ease-out;
+      }
+
+      .btn:active {
+        scale: 0.97;
+      }
+
+      .btn:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+      }
+
+      .random-btn {
+        background: var(--color-accent);
+        color: var(--color-accent-text);
+        border: 1px solid var(--color-accent);
         font-weight: 600;
+      }
+
+      .blind-btn {
+        background: var(--color-bg);
+        color: var(--color-text);
+        border: 1px solid var(--color-border-strong);
+      }
+
+      .blind-btn[aria-pressed="true"] {
+        background: var(--color-accent);
+        color: var(--color-accent-text);
+        border-color: var(--color-accent);
+      }
+
+      .blind-banner {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        border-radius: 10px;
+        background: var(--color-blind-bg);
+        border: 1px solid var(--color-blind-border);
+        font-size: 13px;
+        color: var(--color-text);
+        line-height: 1.45;
+      }
+
+      .blind-banner.active {
+        display: flex;
+      }
+
+      .blind-banner-text strong {
+        font-weight: 600;
+      }
+
+      .blind-banner-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .blind-banner .btn {
+        padding: 6px 12px;
+        min-height: 32px;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 16px;
+      }
+
+      .filters[hidden] {
+        display: none;
+      }
+
+      .filter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        min-height: 34px;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text);
+        border-radius: 8px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
         cursor: pointer;
         white-space: nowrap;
         transition:
-          background 0.15s,
-          transform 0.1s;
+          background-color 140ms ease-out,
+          border-color 140ms ease-out,
+          color 140ms ease-out,
+          scale 160ms ease-out;
       }
 
-      .random-btn:hover {
-        background: #333;
+      .filter-chip:active {
+        scale: 0.97;
       }
 
-      .random-btn:active {
-        transform: scale(0.97);
+      .filter-chip:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 2px;
+      }
+
+      .filter-chip[aria-pressed="true"] {
+        background: var(--color-accent);
+        color: var(--color-accent-text);
+        border-color: var(--color-accent);
+      }
+
+      .filter-count {
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.65;
+      }
+
+      .filter-chip[aria-pressed="true"] .filter-count {
+        opacity: 0.85;
+      }
+
+      .results-status {
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        margin-bottom: 8px;
+        min-height: 18px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .results-status[hidden] {
+        display: none;
       }
 
       .pages {
@@ -128,32 +314,67 @@
         margin: 0;
         margin-top: 20px;
         margin-bottom: 4px;
-        font-weight: 500;
+        font-weight: 600;
+        color: var(--color-text-secondary);
         grid-column: 1 / -1;
+        scroll-margin-top: 16px;
+      }
+
+      .pages h2:first-child {
+        margin-top: 4px;
       }
 
       .pages a {
-        color: #121212;
+        color: var(--color-text);
         width: 100%;
-        padding: 10px 14px;
+        padding: 11px 14px;
         border: 1px solid rgba(0, 0, 0, 0.06);
-        background-color: rgba(0, 0, 0, 0.02);
+        background-color: var(--color-surface);
         border-radius: 10px;
-        transition: all 0.12s;
+        transition:
+          background-color 140ms ease-out,
+          border-color 140ms ease-out,
+          transform 140ms ease-out;
         text-decoration: none;
         font-size: 14px;
-        line-height: 1.3;
+        line-height: 1.35;
+        overflow-wrap: break-word;
       }
 
-      .pages a:hover {
-        background-color: rgba(0, 0, 0, 0.07);
-        border-color: rgba(0, 0, 0, 0.12);
-        transform: translateY(-1px);
+      .pages.blind-mode a {
+        font-variant-numeric: tabular-nums;
       }
 
-      .pages a:focus {
+      .pages a:focus-visible {
         outline: none;
-        box-shadow: 0 0 0 2px #121212;
+        box-shadow: 0 0 0 2px var(--color-accent);
+      }
+
+      .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 40px 20px;
+        border: 1px dashed var(--color-border-strong);
+        border-radius: 12px;
+        background: var(--color-surface);
+        margin-top: 8px;
+      }
+
+      .empty-state[hidden] {
+        display: none;
+      }
+
+      .empty-state h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+
+      .empty-state p {
+        font-size: 14px;
+        color: var(--color-text-secondary);
+        margin-bottom: 16px;
+        text-wrap: pretty;
       }
 
       .cpa {
@@ -170,26 +391,89 @@
         margin-top: 32px;
         padding-top: 20px;
         border-top: 1px solid rgba(0, 0, 0, 0.06);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        justify-content: center;
       }
 
       .footer a {
-        color: #666;
+        color: var(--color-text-secondary);
         text-decoration: none;
         font-size: 13px;
-        margin: 0 8px;
+        text-underline-position: from-font;
+        text-decoration-skip-ink: auto;
       }
 
-      .footer a:hover {
-        color: #121212;
+      .shortcuts-hint {
+        font-size: 12px;
+        color: var(--color-text-secondary);
       }
 
-      @media (max-width: 600px) {
+      .shortcuts-hint kbd {
+        display: inline-block;
+        padding: 1px 5px;
+        border: 1px solid var(--color-border);
+        border-radius: 4px;
+        background: var(--color-surface);
+        font: inherit;
+        font-size: 11px;
+      }
+
+      @media (hover: hover) {
+        .random-btn:hover {
+          background: var(--color-accent-hover);
+          border-color: var(--color-accent-hover);
+        }
+
+        .blind-btn:hover {
+          background: var(--color-surface-hover);
+        }
+
+        .blind-btn[aria-pressed="true"]:hover {
+          background: var(--color-accent-hover);
+        }
+
+        .filter-chip:hover {
+          background: var(--color-surface-hover);
+          border-color: var(--color-border-strong);
+        }
+
+        .filter-chip[aria-pressed="true"]:hover {
+          background: var(--color-accent-hover);
+          border-color: var(--color-accent-hover);
+        }
+
+        .pages a:hover {
+          background-color: var(--color-surface-hover);
+          border-color: var(--color-border-strong);
+          transform: translateY(-1px);
+        }
+
+        .footer a:hover {
+          color: var(--color-text);
+          text-decoration: underline;
+        }
+      }
+
+      @media (max-width: 640px) {
         .pages {
           grid-template-columns: 1fr;
         }
 
         body {
-          max-width: 450px;
+          padding: 16px 14px 40px;
+        }
+
+        .hero {
+          padding: 20px 0 18px;
         }
 
         .hero h1 {
@@ -198,10 +482,41 @@
 
         .toolbar {
           flex-direction: column;
+          align-items: stretch;
         }
 
-        .search {
-          width: 100%;
+        .toolbar-actions {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .blind-banner {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .blind-banner-actions {
+          justify-content: flex-end;
+        }
+
+        .search-kbd {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .search,
+        .btn,
+        .filter-chip,
+        .pages a {
+          transition: none;
+        }
+
+        .btn:active,
+        .filter-chip:active,
+        .pages a:hover {
+          scale: none;
+          transform: none;
         }
       }
     </style>
@@ -217,11 +532,39 @@
     </div>
 
     <div class="toolbar">
-      <input type="text" class="search" placeholder="Search pages..." />
-      <button class="random-btn" onclick="goRandom()">Random page</button>
+      <div class="search-wrap">
+        <input
+          type="search"
+          class="search"
+          id="searchInput"
+          placeholder="Search pages..."
+          aria-label="Search simulation pages"
+          autocomplete="off"
+        />
+        <span class="search-kbd" aria-hidden="true">/</span>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn blind-btn" id="blindToggle" aria-pressed="false">
+          Blind test mode
+        </button>
+        <button type="button" class="btn random-btn" id="randomBtn">Random page</button>
+      </div>
     </div>
 
-    <div class="pages">
+    <div class="blind-banner" id="blindBanner" role="status">
+      <div class="blind-banner-text">
+        <strong>Blind test mode active.</strong> Category headings and page titles are hidden so you
+        can practice spotting red flags without hints.
+      </div>
+      <div class="blind-banner-actions">
+        <button type="button" class="btn random-btn" id="randomBlindBtn">Random blind test</button>
+      </div>
+    </div>
+
+    <div class="filters" id="categoryFilters" role="group" aria-label="Filter by category"></div>
+    <div class="results-status" id="resultsStatus" role="status" hidden></div>
+
+    <div class="pages" id="pagesGrid">
       <h2>Fake CAPTCHAS (Clickfix)</h2>
       <a href="/tetapux/heta/gemini-refake.html"> Fake Turnstile (windows, macOS and linux) </a>
       <a href="/tetapux/pages/winr-captcha.html">Fake reCAPTCHA (run dialog)</a>
@@ -433,45 +776,259 @@
       <a href="/tetapux/2/keygenPro.html">Software license key generator</a>
       <a href="/tetapux/2/cryptoExchange.html">NovaDEX fake crypto exchange</a>
       <a href="/tetapux/2/resumeBuilder.html">ResumeAI resume builder paywall</a>
+      <div class="empty-state" id="emptyState" hidden>
+        <h3>No matching pages</h3>
+        <p>Try a different search term or clear your active filters to see every simulation.</p>
+        <button type="button" class="btn blind-btn" id="clearFiltersBtn">Clear filters</button>
+      </div>
     </div>
 
     <tetapux-ads width="100%" style="margin-top: 24px; display: block"></tetapux-ads>
 
     <div class="footer">
-      <a href="/tetapux/about.html">About</a>
-      <a href="/tetapux/ads/index.html">Ads</a>
-      <a href="https://doctoredits.com/1889022">Locker</a>
+      <div class="footer-links">
+        <a href="/tetapux/about.html">About</a>
+        <a href="/tetapux/ads/index.html">Ads</a>
+        <a href="https://doctoredits.com/1889022">Locker</a>
+      </div>
+      <div class="shortcuts-hint">
+        Shortcuts: <kbd>/</kbd> search, <kbd>Esc</kbd> clear, <kbd>r</kbd> random page
+      </div>
     </div>
 
     <script>
-      const allLinks = Array.from(document.querySelectorAll(".pages a"));
-      const pageLinks = allLinks.filter(
-        (a) => !a.closest("h2") && a.href.includes(".html") && !a.textContent.includes("Tetapux"),
-      );
+      (() => {
+        const pagesGrid = document.getElementById("pagesGrid");
+        const searchInput = document.getElementById("searchInput");
+        const filtersContainer = document.getElementById("categoryFilters");
+        const blindToggle = document.getElementById("blindToggle");
+        const blindBanner = document.getElementById("blindBanner");
+        const randomBtn = document.getElementById("randomBtn");
+        const randomBlindBtn = document.getElementById("randomBlindBtn");
+        const emptyState = document.getElementById("emptyState");
+        const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+        const resultsStatus = document.getElementById("resultsStatus");
 
-      document.getElementById("pageCount").textContent = pageLinks.length;
+        const sections = [];
+        let currentSection = null;
+        const allLinks = [];
 
-      if (new URLSearchParams(location.search).has("random")) {
-        const link = pageLinks[Math.floor(Math.random() * pageLinks.length)];
-        if (link) location.href = link.getAttribute("href");
-      }
-
-      function goRandom() {
-        const link = pageLinks[Math.floor(Math.random() * pageLinks.length)];
-        if (link) location.href = link.getAttribute("href");
-      }
-
-      document.querySelector(".search").addEventListener("input", () => {
-        const input = document.querySelector(".search").value.toLowerCase();
-        allLinks.forEach((link) => {
-          link.style.display = link.textContent.toLowerCase().includes(input) ? "" : "none";
+        Array.from(pagesGrid.children).forEach((el) => {
+          if (el.tagName === "H2") {
+            currentSection = {
+              id: el.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+              name: el.textContent.trim(),
+              heading: el,
+              links: [],
+            };
+            sections.push(currentSection);
+          } else if (el.tagName === "A") {
+            const originalTitle = el.textContent.trim();
+            el.dataset.originalTitle = originalTitle;
+            el.dataset.searchText = originalTitle.toLowerCase();
+            el.dataset.category = currentSection ? currentSection.id : "uncategorized";
+            el.dataset.index = String(allLinks.length + 1);
+            allLinks.push(el);
+            if (currentSection) {
+              currentSection.links.push(el);
+            }
+          }
         });
-        document.querySelectorAll(".pages h2").forEach((h2) => {
-          h2.style.display = input ? "none" : "";
-        });
-      });
 
-      document.querySelector(".search").focus();
+        const pageLinks = allLinks.filter(
+          (a) => !a.closest("h2") && a.href.includes(".html") && !a.dataset.originalTitle.includes("Tetapux"),
+        );
+
+        document.getElementById("pageCount").textContent = String(pageLinks.length);
+
+        if (new URLSearchParams(location.search).has("random")) {
+          const link = pageLinks[Math.floor(Math.random() * pageLinks.length)];
+          if (link) location.href = link.getAttribute("href");
+        }
+
+        let activeCategory = "all";
+        let blindMode = false;
+        let blindOrder = [];
+
+        function buildFilterChip(id, label, count) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "filter-chip";
+          btn.dataset.category = id;
+          btn.setAttribute("aria-pressed", id === activeCategory ? "true" : "false");
+
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = label;
+
+          const countSpan = document.createElement("span");
+          countSpan.className = "filter-count";
+          countSpan.textContent = String(count);
+
+          btn.append(nameSpan, countSpan);
+          btn.addEventListener("click", () => {
+            activeCategory = id;
+            updateFilterButtons();
+            applyFilters();
+          });
+          return btn;
+        }
+
+        filtersContainer.appendChild(buildFilterChip("all", "All", allLinks.length));
+        sections.forEach((sec) => {
+          filtersContainer.appendChild(buildFilterChip(sec.id, sec.name, sec.links.length));
+        });
+
+        function updateFilterButtons() {
+          filtersContainer.querySelectorAll(".filter-chip").forEach((chip) => {
+            chip.setAttribute("aria-pressed", chip.dataset.category === activeCategory ? "true" : "false");
+          });
+        }
+
+        function getVisibleLinks() {
+          return allLinks.filter((link) => !link.hidden && link.href.includes(".html"));
+        }
+
+        function goRandom() {
+          const pool = getVisibleLinks();
+          const source = pool.length ? pool : pageLinks;
+          const link = source[Math.floor(Math.random() * source.length)];
+          if (link) location.href = link.getAttribute("href");
+        }
+
+        function applyFilters() {
+          const query = searchInput.value.trim().toLowerCase();
+          let visibleCount = 0;
+
+          if (blindMode) {
+            sections.forEach((sec) => {
+              sec.heading.hidden = true;
+            });
+            allLinks.forEach((link) => {
+              const code = link.dataset.blindCode || "";
+              const matches = !query || code.toLowerCase().includes(query);
+              link.hidden = !matches;
+              if (matches) visibleCount++;
+            });
+          } else {
+            sections.forEach((sec) => {
+              let sectionVisible = 0;
+              const categoryMatches = activeCategory === "all" || activeCategory === sec.id;
+              sec.links.forEach((link) => {
+                const matches = categoryMatches && (!query || link.dataset.searchText.includes(query));
+                link.hidden = !matches;
+                if (matches) {
+                  sectionVisible++;
+                  visibleCount++;
+                }
+              });
+              sec.heading.hidden = sectionVisible === 0;
+            });
+          }
+
+          emptyState.hidden = visibleCount > 0;
+
+          if (query || (!blindMode && activeCategory !== "all")) {
+            resultsStatus.hidden = false;
+            resultsStatus.textContent = `Showing ${visibleCount} of ${allLinks.length} pages`;
+          } else {
+            resultsStatus.hidden = true;
+            resultsStatus.textContent = "";
+          }
+        }
+
+        function setBlindMode(enabled) {
+          blindMode = enabled;
+          blindToggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+          blindBanner.classList.toggle("active", enabled);
+          pagesGrid.classList.toggle("blind-mode", enabled);
+          filtersContainer.hidden = enabled;
+          randomBtn.textContent = enabled ? "Random blind test" : "Random page";
+          searchInput.placeholder = enabled ? "Filter by simulation code..." : "Search pages...";
+
+          if (enabled) {
+            blindOrder = allLinks.map((_, idx) => idx);
+            for (let i = blindOrder.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              const tmp = blindOrder[i];
+              blindOrder[i] = blindOrder[j];
+              blindOrder[j] = tmp;
+            }
+            allLinks.forEach((link, idx) => {
+              const codeNum = String(blindOrder[idx] + 1).padStart(3, "0");
+              const code = `Simulation #${codeNum}`;
+              link.dataset.blindCode = code;
+              link.textContent = code;
+              link.style.order = String(blindOrder[idx]);
+            });
+          } else {
+            allLinks.forEach((link) => {
+              link.textContent = link.dataset.originalTitle;
+              link.style.order = "";
+            });
+          }
+
+          applyFilters();
+        }
+
+        blindToggle.addEventListener("click", () => {
+          setBlindMode(!blindMode);
+        });
+
+        randomBtn.addEventListener("click", goRandom);
+        randomBlindBtn.addEventListener("click", goRandom);
+
+        clearFiltersBtn.addEventListener("click", () => {
+          searchInput.value = "";
+          activeCategory = "all";
+          if (blindMode) {
+            setBlindMode(false);
+          } else {
+            updateFilterButtons();
+            applyFilters();
+          }
+          searchInput.focus();
+        });
+
+        searchInput.addEventListener("input", applyFilters);
+
+        document.addEventListener("keydown", (event) => {
+          const target = event.target;
+          const isTyping =
+            target instanceof HTMLElement &&
+            (target.tagName === "INPUT" ||
+              target.tagName === "TEXTAREA" ||
+              target.tagName === "SELECT" ||
+              target.isContentEditable);
+
+          if (event.key === "/" && !isTyping && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+            return;
+          }
+
+          if (event.key === "Escape") {
+            if (searchInput.value) {
+              searchInput.value = "";
+              applyFilters();
+            } else if (document.activeElement === searchInput) {
+              searchInput.blur();
+            }
+            return;
+          }
+
+          if (
+            (event.key === "r" || event.key === "R") &&
+            !isTyping &&
+            !event.ctrlKey &&
+            !event.metaKey &&
+            !event.altKey
+          ) {
+            event.preventDefault();
+            goRandom();
+          }
+        });
+      })();
     </script>
     <script src="./aw.js" async></script>
   </body>

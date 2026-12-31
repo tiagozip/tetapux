@@ -1,76 +1,296 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>freebux!</title>
-    <script src="https://cdn.jsdelivr.net/gh/tiagozip/tetapux/aw.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/tiagozip/tetapux/aw.min.js" async></script>
     <style>
+      * {
+        box-sizing: border-box;
+      }
+
       body {
         margin: 0;
-        padding: 0;
+        padding: 24px 16px 64px;
         min-height: 100vh;
-        background: radial-gradient(
-          circle at top left,
-          #ff3c3c 0%,
-          #ffecb3 100%
-        );
-        font-family: "Segoe UI", Arial, sans-serif;
+        background: radial-gradient(circle at top left, #ff3c3c 0%, #ffecb3 100%);
+        font-family: ui-sans-serif, -apple-system, "Segoe UI", Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
       }
+
       .fill-ads {
         position: fixed;
         inset: 0;
         z-index: 0;
         pointer-events: none;
+        overflow: hidden;
       }
+
       .fill-ads tetapux-ads {
-        opacity: 0.15; /* Make ads faint so text is readable */
+        opacity: 0.14;
       }
+
       .container {
         position: relative;
         z-index: 1;
-        background: #fff;
-        border-radius: 20px;
-        box-shadow: 0 0 40px 10px #ff3c3c88, 0 8px 32px rgba(44, 62, 80, 0.15);
-        padding: 48px 36px;
-        max-width: 420px;
+        background: #ffffff;
+        border-radius: 18px;
+        box-shadow:
+          0 0 36px rgba(255, 60, 60, 0.35),
+          0 10px 28px rgba(44, 62, 80, 0.16);
+        padding: 32px 26px;
+        max-width: 440px;
         width: 100%;
         text-align: center;
         border: 4px solid #ff3c3c;
-        margin: 40px auto;
-        overflow-y: auto;
-        max-height: 90vh;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        font-size: clamp(1.5rem, 6vw, 2rem);
+        color: #18181b;
+      }
+
+      .pitch {
+        font-size: 15px;
+        line-height: 1.55;
+        color: #27272a;
+        margin: 0 0 18px;
+      }
+
+      .highlight-gold {
+        color: #b45309;
+        font-weight: 800;
+      }
+
+      .highlight-red {
+        color: #dc2626;
+        font-weight: 800;
+      }
+
+      .claim-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        text-align: left;
+        margin-bottom: 14px;
+      }
+
+      .claim-form label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #27272a;
+      }
+
+      .claim-form input,
+      .claim-form select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #d4d4d8;
+        font: inherit;
+        font-size: 14px;
+      }
+
+      .claim-btn {
+        width: 100%;
+        padding: 13px 16px;
+        min-height: 46px;
+        border: none;
+        border-radius: 10px;
+        background: #dc2626;
+        color: #ffffff;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 150ms ease-out, scale 160ms ease-out;
+      }
+
+      .claim-btn:active {
+        scale: 0.97;
+      }
+
+      .urgency {
+        margin: 0;
+        font-size: 13px;
+        color: #52525b;
+      }
+
+      .debrief {
+        display: none;
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 440px;
+        margin-top: 16px;
+        background: #ffffff;
+        border-radius: 12px;
+        border-left: 4px solid #b91c1c;
+        padding: 20px 22px;
+        text-align: left;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      }
+
+      .debrief.visible {
+        display: block;
+      }
+
+      .debrief h2 {
+        margin: 0 0 8px;
+        font-size: 16px;
+        color: #991b1b;
+      }
+
+      .debrief p {
+        margin: 0 0 10px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #374151;
+      }
+
+      .debrief ul {
+        margin: 0 0 14px;
+        padding-left: 18px;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: #1f2937;
+      }
+
+      .debrief li {
+        margin-bottom: 6px;
+      }
+
+      .debrief-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .debrief-actions a,
+      .debrief-actions button {
+        padding: 8px 14px;
+        border-radius: 6px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .debrief-primary {
+        background: #121212;
+        color: #ffffff;
+        border: 1px solid #121212;
+      }
+
+      .debrief-secondary {
+        background: #ffffff;
+        color: #121212;
+        border: 1px solid #d4d4d8;
+      }
+
+      @media (hover: hover) {
+        .claim-btn:hover {
+          background: #b91c1c;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .claim-btn {
+          transition: none;
+        }
+
+        .claim-btn:active {
+          scale: none;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="fill-ads">
+    <div class="fill-ads" aria-hidden="true">
       <tetapux-ads></tetapux-ads>
       <tetapux-ads></tetapux-ads>
       <tetapux-ads></tetapux-ads>
       <tetapux-ads></tetapux-ads>
     </div>
-    <div class="container">
+
+    <main class="container">
       <h1>🚨 BIG NEWS! 🚨</h1>
-      <p>
-        we are giving away
-        <span style="color: #ffe600; text-shadow: 0 0 8px #ff3c3c">
-          FREE ROBUX AND PREMIUM AND A LIMITED ITEM!
-        </span>
-        AND YOU CAN CLAIM
-        <span style="color: #ff3c3c; text-shadow: 0 0 8px #ffe600">
-          INFINITE ROBUX DAILY!
-        </span>
+      <p class="pitch">
+        We are giving away
+        <span class="highlight-gold">FREE ROBUX, PREMIUM, AND A LIMITED ITEM</span>
+        and you can claim <span class="highlight-red">INFINITE ROBUX DAILY!</span>
       </p>
-      <a href="https://vin.nekoweb.org/v2" target="_blank">
-        🔥 CLICK HERE TO CLAIM YOUR FREE ROBUX AND PREMIUM! 🔥
-      </a>
-      <p>
-        if you dont claim you are
-        <span style="color: #ff3c3c; font-weight: 900">MISSING OUT!</span>
-        this is for a
-        <span style="color: #ffe600">limited time only</span>
-        <h>hurry!</h>
+
+      <form class="claim-form" id="claimForm">
+        <label for="username">Roblox username</label>
+        <input id="username" type="text" placeholder="Enter username" autocomplete="off" />
+
+        <label for="amount">Select reward bundle</label>
+        <select id="amount">
+          <option value="10000">10,000 Robux + Premium</option>
+          <option value="50000">50,000 Robux + Limited Item</option>
+          <option value="999999">Infinite Daily Robux</option>
+        </select>
+
+        <button type="submit" class="claim-btn">🔥 Claim free Robux now 🔥</button>
+      </form>
+
+      <p class="urgency">
+        If you don't claim now you are <strong class="highlight-red">MISSING OUT!</strong> Limited
+        time only, hurry!
       </p>
-    </div>
+    </main>
+
+    <section class="debrief" id="debrief" role="status" aria-live="polite">
+      <h2>Security awareness debrief: Fake currency giveaway</h2>
+      <p>
+        No data was sent anywhere. "Free Robux" and "infinite currency" pages are among the most
+        common scams targeting gamers.
+      </p>
+      <ul>
+        <li>
+          <strong>Impossible offers:</strong> No third-party website can grant free or infinite
+          in-game currency.
+        </li>
+        <li>
+          <strong>Credential and survey traps:</strong> Real versions follow this screen with a
+          fake login form to steal your account or a "human verification" locker that pushes adware
+          and paid subscriptions.
+        </li>
+        <li>
+          <strong>Manufactured urgency:</strong> Flashing colors, all-caps promises, and "limited
+          time, hurry" copy are designed to rush you past red flags.
+        </li>
+      </ul>
+      <div class="debrief-actions">
+        <a class="debrief-primary" href="/tetapux/">Back to Tetapux</a>
+        <button type="button" class="debrief-secondary" id="dismissDebrief">Close debrief</button>
+      </div>
+    </section>
+
+    <script>
+      (() => {
+        const claimForm = document.getElementById("claimForm");
+        const debrief = document.getElementById("debrief");
+        const dismissDebrief = document.getElementById("dismissDebrief");
+
+        claimForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          debrief.classList.add("visible");
+          debrief.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+
+        dismissDebrief.addEventListener("click", () => {
+          debrief.classList.remove("visible");
+        });
+      })();
+    </script>
+    <script src="/tetapux/disclaimer.js" async></script>
   </body>
 </html>
