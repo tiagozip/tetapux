@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wrong Number Investment Scam — 4-Chapter Walkthrough</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #d8e0ea;
+      --chat-bg: #f1f5f9;
+      --them: #ffffff;
+      --me: #2563eb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 24px 16px 56px;
+      line-height: 1.48;
+    }
+    .shell {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .page-head h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .page-head p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .flag-meter {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .day-tab {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .day-tab strong {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+    .day-tab span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .day-tab.active {
+      border-color: var(--me);
+      background: #eff6ff;
+    }
+    .day-tab.done {
+      border-color: #a7f3d0;
+      background: var(--ok-soft);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .phone {
+      background: #0f172a;
+      border-radius: 28px;
+      padding: 12px;
+      box-shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.45);
+    }
+    .phone-screen {
+      background: var(--chat-bg);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+    }
+    .chat-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .contact {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #e11d48;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: grid;
+      place-items: center;
+    }
+    .contact-name {
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .contact-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .day-pill {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .messages {
+      flex: 1;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: 410px;
+    }
+    .msg {
+      max-width: 84%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    .msg.them {
+      align-self: flex-start;
+      background: var(--them);
+      color: var(--ink);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.me {
+      align-self: flex-end;
+      background: var(--me);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-time {
+      display: block;
+      font-size: 0.7rem;
+      opacity: 0.65;
+      margin-top: 4px;
+      text-align: right;
+    }
+    .trade-card {
+      background: #0b1220;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      border: 1px solid #1e293b;
+    }
+    .trade-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .trade-gain {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #34d399;
+      font-variant-numeric: tabular-nums;
+    }
+    .trade-sub {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+    .freeze-card {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .freeze-card strong {
+      display: block;
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+    .freeze-card p {
+      font-size: 0.79rem;
+      margin-bottom: 8px;
+    }
+    .chat-actions {
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 9px 13px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--me);
+      color: #fff;
+      flex: 1;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      flex: 1;
+    }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-ghost {
+      background: #f8fafc;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+    .btn-ghost:hover { background: #e2e8f0; }
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .inspector h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .inspector-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .flag-feed {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .flag-item {
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.84rem;
+    }
+    .flag-item strong {
+      display: block;
+      color: #991b1b;
+      margin-bottom: 2px;
+    }
+    .flag-item span {
+      color: #7f1d1d;
+    }
+    .stage-note {
+      background: var(--warn-soft);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.83rem;
+      margin-bottom: 14px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .modal h2 { font-size: 1.18rem; }
+    .close-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--line);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .modal p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .debrief-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .debrief-list li {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .timeline { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="page-head">
+      <div>
+        <h1>"Wrong Number" Investment Scam Simulator</h1>
+        <p>Step through all 4 chapters of a classic pig-butchering operation and track the grooming tactics</p>
+      </div>
+      <div class="flag-meter" id="flagCounter">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+          <line x1="4" y1="22" x2="4" y2="15"></line>
+        </svg>
+        <span id="flagCountText">Red Flags Spotted: 0 / 6</span>
+      </div>
+    </header>
+
+    <nav class="timeline" id="timeline" aria-label="Scam chapters"></nav>
+
+    <div class="grid">
+      <section class="phone" aria-label="Simulated mobile chat">
+        <div class="phone-screen">
+          <div class="chat-header">
+            <div class="contact">
+              <div class="avatar" aria-hidden="true">EL</div>
+              <div>
+                <div class="contact-name" id="contactName">Unknown (+1 415-555-0194)</div>
+                <div class="contact-sub" id="contactSub">SMS · Unverified sender</div>
+              </div>
+            </div>
+            <span class="day-pill" id="dayPill">Day 1</span>
+          </div>
+
+          <div class="messages" id="chatMessages" aria-live="polite"></div>
+          <div class="chat-actions" id="chatActions"></div>
+        </div>
+      </section>
+
+      <aside class="inspector">
+        <h2>Live Red-Flag Inspector</h2>
+        <p class="inspector-sub">Watch how scammers manufacture trust over weeks before springing the withdrawal trap.</p>
+        <div class="stage-note" id="stageNote"></div>
+        <ul class="flag-feed" id="flagFeed"></ul>
+        <button type="button" class="btn btn-ghost" id="openDebriefBtn" style="width:100%;">Open Full Pig-Butchering Debrief</button>
+      </aside>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <span class="badge">Tetapux Educational Debrief</span>
+          <h2 id="debriefTitle">Pig Butchering ("Wrong Number" Investment Fraud)</h2>
+        </div>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Close debrief">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p id="debriefIntro">Pig butchering combines long-term social grooming with a rigged trading platform. The numbers on the screen are completely fabricated; the victim's deposits go straight to attacker-controlled crypto wallets.</p>
+      <ul class="debrief-list">
+        <li><strong>The friendly "wrong number" pivot:</strong> Scammers send thousands of casual texts ("Still on for yoga?") and immediately compliment anyone who replies to keep chatting.</li>
+        <li><strong>Platform migration to encrypted apps:</strong> They quickly move you from SMS or dating apps to WhatsApp or Telegram to avoid carrier spam filters.</li>
+        <li><strong>Slow trust-building before any pitch:</strong> Days or weeks of normal conversation make the eventual crypto tip feel like advice from a friend, not a cold pitch.</li>
+        <li><strong>Small test withdrawals are bait:</strong> Letting you withdraw $50 or $100 once builds false confidence before you wire thousands into the fake app.</li>
+        <li><strong>"Liquidity tax" or "unlock fee" to withdraw:</strong> Legitimate exchanges never require you to deposit extra outside money to unlock your own balance.</li>
+      </ul>
+      <button type="button" class="btn btn-primary" id="ackBtn" style="width:100%;">Close Debrief</button>
+    </div>
+  </div>
+
+  <script>
+    const chapters = [
+      {
+        day: "Day 1",
+        title: "Wrong Number",
+        contact: "Unknown (+1 415-555-0194)",
+        sub: "SMS · Unverified sender",
+        note: "Chapter 1: A casual wrong-number text tests whether your number is active and polite enough to engage.",
+        messages: [
+          { from: "them", text: "Hey Lisa, still on for hot yoga at 6pm? I already booked the mats!", time: "4:12 PM" },
+          { from: "me", text: "Wrong number, I think you have the wrong person.", time: "4:15 PM" },
+          { from: "them", text: "Oh my goodness, I am so sorry! My assistant must have mistyped one digit. You seem really kind though — I'm Elena, just moved to SF. Let's move to WhatsApp since my SMS acts up?", time: "4:16 PM" }
+        ],
+        flags: [
+          { title: "Wrong-number social hook", detail: "Mass-blasted casual openers screen for friendly responders." },
+          { title: "Immediate flattery & app switch", detail: "Pushing you to WhatsApp or Telegram escapes carrier spam detection." }
+        ],
+        actions: [
+          { label: "Continue to Day 5 (Chat casually)", style: "primary", next: 1 }
+        ]
+      },
+      {
+        day: "Day 5",
+        title: "Trust Building",
+        contact: "Elena Lin",
+        sub: "WhatsApp · Online",
+        note: "Chapter 2: No money is requested yet. Daily check-ins and subtle wealth cues normalize the upcoming investment pitch.",
+        messages: [
+          { from: "them", text: "Good morning! How was your week? I just grabbed matcha after finishing a quick morning session.", time: "9:04 AM" },
+          { from: "me", text: "Busy week! What kind of morning session?", time: "9:11 AM" },
+          { from: "them", text: "My uncle leads a quant desk in Singapore and shares short ETH arbitrage windows with me. Made my rent in 15 minutes today haha. Anyway, what are you cooking for dinner?", time: "9:13 AM" }
+        ],
+        flags: [
+          { title: "Manufactured daily intimacy", detail: "Consistent small talk creates reciprocity and lowers skepticism." },
+          { title: "Casual 'insider uncle' wealth drop", detail: "Planting effortless crypto profit stories without asking you to invest yet." }
+        ],
+        actions: [
+          { label: "Continue to Day 14 (Ask how it works)", style: "primary", next: 2 }
+        ]
+      },
+      {
+        day: "Day 14",
+        title: "+38% Screenshot",
+        contact: "Elena Lin",
+        sub: "WhatsApp · Online",
+        note: "Chapter 3: The scammer shares a doctored profit screenshot and guides you to a cloned trading site where numbers are controlled by the attacker.",
+        messages: [
+          { from: "them", text: "Look at my window from 10 minutes ago! My uncle's signal hit again.", time: "2:21 PM", widget: "trade" },
+          { from: "them", text: "You don't need to risk much. Just try $500 on ApexNodeX tonight so you can see the withdrawal work yourself.", time: "2:22 PM" }
+        ],
+        flags: [
+          { title: "Impossible guaranteed returns", detail: "+38% in 18 minutes via 'node arbitrage' does not exist in real markets." }
+        ],
+        actions: [
+          { label: "Continue to Day 21 (Try to withdraw)", style: "primary", next: 3 }
+        ]
+      },
+      {
+        day: "Day 21",
+        title: "20% Tax Trap",
+        contact: "Elena Lin",
+        sub: "WhatsApp · Typing...",
+        note: "Chapter 4: After you deposit larger sums, the fake platform freezes your balance and demands an upfront 'liquidity tax' that steals even more money.",
+        messages: [
+          { from: "me", text: "Hey, ApexNodeX locked my $18,450 withdrawal and says I owe a 20% liquidity tax first?", time: "7:40 PM" },
+          { from: "them", text: "Yes that's totally normal for international nodes! Pay the $3,690 tax right away so your account isn't flagged. I'll even cover $500 of it if you wire the rest tonight.", time: "7:41 PM", widget: "freeze" }
+        ],
+        flags: [
+          { title: "Advance-fee 'liquidity tax' trap", detail: "Demanding outside money to release fake profits is the final extraction stage." }
+        ],
+        actions: [
+          { label: "Pay $3,690 Liquidity Tax (Simulated)", style: "danger", debrief: "tax" },
+          { label: "Refuse & Expose Scam", style: "primary", debrief: "refuse" }
+        ]
+      }
+    ];
+
+    let current = 0;
+    let highestSeen = 0;
+
+    const timeline = document.getElementById("timeline");
+    const contactName = document.getElementById("contactName");
+    const contactSub = document.getElementById("contactSub");
+    const dayPill = document.getElementById("dayPill");
+    const chatMessages = document.getElementById("chatMessages");
+    const chatActions = document.getElementById("chatActions");
+    const stageNote = document.getElementById("stageNote");
+    const flagFeed = document.getElementById("flagFeed");
+    const flagCountText = document.getElementById("flagCountText");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefIntro = document.getElementById("debriefIntro");
+
+    function getUnlockedFlags() {
+      const list = [];
+      for (let i = 0; i <= highestSeen; i += 1) {
+        chapters[i].flags.forEach((f) => list.push({ ...f, day: chapters[i].day }));
+      }
+      return list;
+    }
+
+    function render() {
+      const ch = chapters[current];
+      if (current > highestSeen) highestSeen = current;
+
+      timeline.innerHTML = chapters.map((item, i) => {
+        const cls = i === current ? "day-tab active" : i <= highestSeen ? "day-tab done" : "day-tab";
+        return `<button type="button" class="${cls}" data-idx="${i}"><strong>${item.day}</strong><span>${item.title}</span></button>`;
+      }).join("");
+
+      timeline.querySelectorAll(".day-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          current = Number(btn.dataset.idx);
+          render();
+        });
+      });
+
+      contactName.textContent = ch.contact;
+      contactSub.textContent = ch.sub;
+      dayPill.textContent = ch.day;
+      stageNote.textContent = ch.note;
+
+      chatMessages.innerHTML = ch.messages.map((m) => {
+        let extra = "";
+        if (m.widget === "trade") {
+          extra = `<div class="trade-card"><div class="trade-top"><span>ApexNodeX · ETH/USDT</span><span>VERIFIED</span></div><div class="trade-gain">+38.4% (+$4,820)</div><div class="trade-sub">18-minute arbitrage cycle · 100% win rate</div></div>`;
+        } else if (m.widget === "freeze") {
+          extra = `<div class="freeze-card"><strong>ApexNodeX Withdrawal Locked</strong><p>Balance: $18,450.00 · Status: Frozen. Deposit 20% Liquidity Verification Tax ($3,690.00) within 24h to unlock funds.</p></div>`;
+        }
+        return `<div class="msg ${m.from}"><div>${m.text}</div>${extra}<span class="msg-time">${m.time}</span></div>`;
+      }).join("");
+
+      chatActions.innerHTML = "";
+      ch.actions.forEach((act) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = act.style === "danger" ? "btn btn-danger" : "btn btn-primary";
+        btn.textContent = act.label;
+        btn.addEventListener("click", () => {
+          if (typeof act.next === "number") {
+            current = act.next;
+            render();
+          } else {
+            openDebrief(act.debrief);
+          }
+        });
+        chatActions.appendChild(btn);
+      });
+
+      const flags = getUnlockedFlags();
+      flagCountText.textContent = `Red Flags Spotted: ${flags.length} / 6`;
+      flagFeed.innerHTML = flags.map((f) =>
+        `<li class="flag-item"><strong>${f.day} · ${f.title}</strong><span>${f.detail}</span></li>`
+      ).join("");
+    }
+
+    function openDebrief(mode) {
+      if (mode === "tax") {
+        debriefIntro.textContent = "In a real pig-butchering scam, paying the 20% 'liquidity tax' never unlocks a withdrawal. Scammers immediately invent a second fee (AML check, wire clearance, or gas deposit) until the victim stops paying.";
+      } else if (mode === "refuse") {
+        debriefIntro.textContent = "Good call refusing the fee. Once you recognize a pig-butchering site, never send another cent—and beware of 'crypto recovery' services that contact victims afterward, as they are usually run by the same fraudsters.";
+      } else {
+        debriefIntro.textContent = "Pig butchering combines long-term social grooming with a rigged trading platform. The numbers on the screen are completely fabricated; the victim's deposits go straight to attacker-controlled crypto wallets.";
+      }
+      debriefModal.classList.add("open");
+      document.getElementById("ackBtn").focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    document.getElementById("openDebriefBtn").addEventListener("click", () => openDebrief("default"));
+    document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+    document.getElementById("ackBtn").addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefModal.classList.contains("open")) closeDebrief();
+    });
+
+    render();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

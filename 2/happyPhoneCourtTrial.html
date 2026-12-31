@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supreme Court of Push Notifications — Case #HP-2026</title>
+  <style>
+    :root {
+      --bg-a: #fff8eb;
+      --bg-b: #fdf2f8;
+      --bg-c: #eef2ff;
+      --card: #ffffff;
+      --line: #e9d8e4;
+      --ink: #271b2d;
+      --muted: #6c5a75;
+      --pink: #ec4899;
+      --pink-dark: #be185d;
+      --indigo: #4f46e5;
+      --amber-soft: #fef3c7;
+      --amber-ink: #92400e;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: linear-gradient(145deg, var(--bg-a) 0%, var(--bg-b) 52%, var(--bg-c) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px 14px 52px;
+      line-height: 1.5;
+    }
+    .court-card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: 0 20px 50px -24px rgba(39, 27, 45, 0.28);
+      overflow: hidden;
+    }
+    .banner {
+      background: linear-gradient(135deg, #312e81, #581c87);
+      color: #fff;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .case-pill {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .banner h1 {
+      font-size: 1.24rem;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .banner p {
+      font-size: 0.84rem;
+      opacity: 0.86;
+      margin-top: 3px;
+    }
+    .gavel-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: #fde68a;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .gavel-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .gavel-btn.slam { animation: slam 0.35s ease; }
+    @keyframes slam {
+      0% { transform: rotate(0deg); }
+      35% { transform: rotate(-28deg); }
+      70% { transform: rotate(12deg); }
+      100% { transform: rotate(0deg); }
+    }
+    .body {
+      padding: 22px 24px 24px;
+    }
+    .judge-box {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .judge-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #e9d5ff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .judge-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #6b21a8;
+      margin-bottom: 3px;
+    }
+    .judge-quote {
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+    .transcript-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      gap: 8px;
+    }
+    .mini-btn {
+      background: #fff;
+      border: 1px solid #d8b4fe;
+      color: #6b21a8;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: #f3e8ff; }
+    .exhibit {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 20px;
+    }
+    .exhibit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .exhibit-head strong {
+      font-size: 0.9rem;
+      color: var(--amber-ink);
+    }
+    .exhibit-head span {
+      font-size: 0.76rem;
+      background: #fde68a;
+      color: var(--amber-ink);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .prompt-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+    .prompt-list li {
+      background: #ffffff;
+      border: 1px solid #f5e6c8;
+      border-radius: 11px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+    .status-chip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #be123c;
+      background: #ffe4e6;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .verdict-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 12px 16px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-pink {
+      background: var(--pink);
+      color: #fff;
+    }
+    .btn-pink:hover { background: var(--pink-dark); }
+    .btn-outline {
+      background: #f8fafc;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(39, 27, 45, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #ffffff;
+      border-radius: 20px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(39, 27, 45, 0.35);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      background: #fdf2f8;
+      color: var(--pink-dark);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .modal h2 { font-size: 1.18rem; }
+    .close-btn {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .modal p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .flag-list li {
+      background: #faf7fb;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .gavel-btn.slam { animation: none; }
+    }
+    @media (max-width: 580px) {
+      .verdict-actions { grid-template-columns: 1fr; }
+      .banner { padding: 18px; }
+      .body { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="court-card">
+    <header class="banner">
+      <div>
+        <span class="case-pill">Case #HP-2026 · Happy Phone District</span>
+        <h1>Supreme Court of Push Notifications</h1>
+        <p>Charge: Emotional Neglect of Device (3rd Degree)</p>
+      </div>
+      <button type="button" class="gavel-btn" id="gavelBtn" aria-label="Bang Judge Phone's gavel">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m14 13-7.5 7.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L11 10"></path>
+          <path d="m16 16 6-6"></path>
+          <path d="m8 8 6-6"></path>
+          <path d="m9 7 8 8"></path>
+          <path d="m21 11-8-8"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div class="body">
+      <section class="judge-box" aria-live="polite">
+        <div class="judge-avatar" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+            <rect x="13" y="10" width="22" height="32" rx="5" fill="#fdf2f8" stroke="#6b21a8" stroke-width="2.2"></rect>
+            <path d="M11 14c0-5 5-8 13-8s13 3 13 8" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"></path>
+            <circle cx="20" cy="24" r="2.2" fill="#271b2d"></circle>
+            <circle cx="28" cy="24" r="2.2" fill="#271b2d"></circle>
+            <path d="M21 31c1.8-1.4 4.2-1.4 6 0" stroke="#be185d" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div style="flex:1;">
+          <div class="judge-name" id="speakerName">Hon. Judge Phone (Presiding)</div>
+          <p class="judge-quote" id="judgeQuote">"Order in the lock screen! The defendant repeatedly clicked 'Block' on three completely harmless notification prompts, leaving this poor phone feeling ignored."</p>
+          <div class="transcript-nav">
+            <span id="lineCount" style="font-size:0.76rem; color:var(--muted);">Transcript 1 / 3</span>
+            <button type="button" class="mini-btn" id="nextLineBtn">Next Statement</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="exhibit">
+        <div class="exhibit-head">
+          <strong>Exhibit A: 3 Unclicked Allow Prompts</strong>
+          <span>ADMITTED</span>
+        </div>
+        <ul class="prompt-list">
+          <li>
+            <span>"Click Allow to prove you are not a robot"</span>
+            <span class="status-chip">Dismissed</span>
+          </li>
+          <li>
+            <span>"Your phone misses you! Enable alerts to stay friends"</span>
+            <span class="status-chip">Blocked</span>
+          </li>
+          <li>
+            <span>"Allow notifications to unlock HD video player"</span>
+            <span class="status-chip">Ignored</span>
+          </li>
+        </ul>
+      </section>
+
+      <div class="verdict-actions">
+        <button type="button" class="btn btn-pink" id="guiltyBtn">Plead Guilty (Allow Notifications)</button>
+        <button type="button" class="btn btn-outline" id="mistrialBtn">Request Mistrial</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <span class="badge">Tetapux Educational Debrief</span>
+          <h2 id="debriefTitle">Case Dismissed — Push Notification Permission Traps</h2>
+        </div>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Close debrief">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p id="debriefCopy">No notification permission was requested. While Judge Phone is satire, real shady sites use guilt trips, fake CAPTCHAs, and fake video players to trick you into clicking "Allow" so they can push fake virus alerts directly to your desktop or phone.</p>
+      <ul class="flag-list">
+        <li><strong>Fake CAPTCHA "Click Allow" tricks:</strong> Real CAPTCHAs never ask for browser notification permissions to verify you are human.</li>
+        <li><strong>No site needs notifications to play media:</strong> Prompts claiming you must click Allow to watch a video or download a file are always spam traps.</li>
+        <li><strong>Push spam looks like real OS alerts:</strong> Once allowed, a website can send native-looking "McAfee Expired" or "Virus Detected" pop-ups even when the tab is closed.</li>
+        <li><strong>Emotional or playful guilt-tripping:</strong> Dark patterns frame "Block" as rude or broken so you tap "Allow" on autopilot.</li>
+        <li><strong>Easy cleanup if you ever click Allow:</strong> Open your browser's Site Settings -> Notifications and revoke any unfamiliar domain.</li>
+      </ul>
+      <button type="button" class="btn btn-pink" id="ackBtn" style="width:100%;">Court Adjourned</button>
+    </div>
+  </div>
+
+  <script>
+    const transcript = [
+      {
+        speaker: "Hon. Judge Phone (Presiding)",
+        quote: "\"Order in the lock screen! The defendant repeatedly clicked 'Block' on three completely harmless notification prompts, leaving this poor phone feeling ignored.\""
+      },
+      {
+        speaker: "Prosecutor Popup, Esq.",
+        quote: "\"Your Honor, Exhibit A clearly shows the user refused to 'Click Allow to Prove You Are Human.' How else will we send 47 fake antivirus alerts at 3 AM?\""
+      },
+      {
+        speaker: "Hon. Judge Phone (Presiding)",
+        quote: "\"The court is ready for your plea. Will you click Allow to make your phone happy, or demand a mistrial on the grounds of obvious notification spam?\""
+      }
+    ];
+
+    let lineIdx = 0;
+    const speakerName = document.getElementById("speakerName");
+    const judgeQuote = document.getElementById("judgeQuote");
+    const lineCount = document.getElementById("lineCount");
+    const gavelBtn = document.getElementById("gavelBtn");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefCopy = document.getElementById("debriefCopy");
+
+    function slamGavel() {
+      gavelBtn.classList.remove("slam");
+      void gavelBtn.offsetWidth;
+      gavelBtn.classList.add("slam");
+    }
+
+    document.getElementById("nextLineBtn").addEventListener("click", () => {
+      lineIdx = (lineIdx + 1) % transcript.length;
+      speakerName.textContent = transcript[lineIdx].speaker;
+      judgeQuote.textContent = transcript[lineIdx].quote;
+      lineCount.textContent = `Transcript ${lineIdx + 1} / ${transcript.length}`;
+      slamGavel();
+    });
+
+    gavelBtn.addEventListener("click", slamGavel);
+
+    function openDebrief(plea) {
+      slamGavel();
+      if (plea === "guilty") {
+        debriefCopy.textContent = "You pleaded guilty, but don't worry—no real notification permission was requested. In the wild, clicking Allow on a push-spam trap lets the site blast fake virus warnings and phishing alerts directly onto your OS lock screen.";
+      } else {
+        debriefCopy.textContent = "Mistrial granted! Judge Phone has zero jurisdiction over your browser permissions. Refusing unsolicited 'Allow Notifications' prompts is one of the fastest ways to stop adware-style scareware pop-ups.";
+      }
+      debriefModal.classList.add("open");
+      document.getElementById("ackBtn").focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    document.getElementById("guiltyBtn").addEventListener("click", () => openDebrief("guilty"));
+    document.getElementById("mistrialBtn").addEventListener("click", () => openDebrief("mistrial"));
+    document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+    document.getElementById("ackBtn").addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefModal.classList.contains("open")) closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

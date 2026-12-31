@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Sync is Paused</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --ink: #202124;
+      --muted: #5f6368;
+      --line: #dadce0;
+      --blue: #1a73e8;
+      --blue-hover: #1557b0;
+      --blue-soft: #e8f0fe;
+      --red: #d93025;
+      --red-soft: #fce8e6;
+      --amber-soft: #fef7e0;
+      --amber-ink: #b06000;
+      --sans: "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      height: 58px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 170px;
+    }
+    .header-title {
+      font-size: 1.08rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .search-box {
+      flex: 1;
+      max-width: 560px;
+      background: #f1f3f4;
+      border-radius: 999px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 10px;
+      color: var(--muted);
+    }
+    .search-box input {
+      border: 0;
+      background: transparent;
+      width: 100%;
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .layout {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 24px;
+      padding: 20px;
+    }
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 0 999px 999px 0;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+    }
+    .nav-item.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+    .nav-item:hover:not(.active) {
+      background: #eceff1;
+      color: var(--ink);
+    }
+    .main {
+      max-width: 680px;
+      width: 100%;
+    }
+    .alert-banner {
+      background: var(--surface);
+      border: 1px solid #f6aea9;
+      border-left: 4px solid var(--red);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(32, 33, 36, 0.06);
+    }
+    .alert-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .alert-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--red-soft);
+      color: var(--red);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .alert-top h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .alert-top p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .risk-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .metric {
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .metric strong {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .alert-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .timer-chip {
+      font-size: 0.82rem;
+      color: var(--amber-ink);
+      background: var(--amber-soft);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 500;
+      border-radius: 6px;
+      padding: 9px 18px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-blue {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-blue:hover { background: var(--blue-hover); }
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--blue);
+    }
+    .btn-outline:hover { background: var(--blue-soft); }
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin: 18px 0 10px 2px;
+    }
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 15px 18px;
+      border-bottom: 1px solid #eceff1;
+    }
+    .setting-row:last-child { border-bottom: 0; }
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #1a73e8;
+      color: #fff;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .row-title {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .row-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .row-sub.err { color: var(--red); font-weight: 500; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 33, 36, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .dialog {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 420px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+    .dialog.wide { max-width: 560px; max-height: 90vh; overflow-y: auto; }
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .dialog h2 {
+      font-size: 1.12rem;
+      font-weight: 600;
+    }
+    .icon-close {
+      background: transparent;
+      border: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+    .icon-close:hover { background: #f1f3f4; }
+    .acct-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 12px 5px 6px;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+    }
+    .acct-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+    }
+    .dialog-foot {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .debrief-tag {
+      display: inline-block;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .debrief-copy {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .flag-list li {
+      background: #f8f9fa;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; padding: 14px; }
+      .sidebar { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+      .nav-item { border-radius: 999px; white-space: nowrap; }
+      .search-box { display: none; }
+      .risk-metrics { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-left">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" fill="#1a73e8"></circle>
+        <circle cx="12" cy="12" r="4.2" fill="#ffffff"></circle>
+        <path d="M12 7.8h8.9A10 10 0 0 0 6.8 3.4l4.4 7.6z" fill="#ea4335" opacity="0.9"></path>
+        <path d="M7.8 14.2L3.4 6.6A10 10 0 0 0 11 22l4.4-7.6z" fill="#34a853" opacity="0.9"></path>
+      </svg>
+      <span class="header-title">Settings</span>
+    </div>
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" placeholder="Search settings" aria-label="Search settings">
+    </div>
+    <span class="header-badge">Sync paused</span>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Settings sections">
+      <button type="button" class="nav-item active">You and Browser</button>
+      <button type="button" class="nav-item" id="navPasswords">Autofill and passwords</button>
+      <button type="button" class="nav-item" id="navPrivacy">Privacy and security</button>
+      <button type="button" class="nav-item">Appearance</button>
+      <button type="button" class="nav-item">Extensions</button>
+    </nav>
+
+    <main class="main">
+      <section class="alert-banner" aria-labelledby="alertHeading">
+        <div class="alert-top">
+          <div class="alert-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <circle cx="12" cy="16" r="0.6" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1 id="alertHeading">Browser Sync Paused — Sign in again to prevent data loss</h1>
+            <p>Your local session token expired. Re-verify your account password now to keep your unsynced bookmarks, saved passwords, and autofill vault.</p>
+          </div>
+        </div>
+
+        <div class="risk-metrics">
+          <div class="metric">
+            <strong>1,420</strong>
+            <span>Unsynced bookmarks</span>
+          </div>
+          <div class="metric">
+            <strong>88</strong>
+            <span>Saved passwords</span>
+          </div>
+          <div class="metric">
+            <strong>14</strong>
+            <span>Open tab groups</span>
+          </div>
+        </div>
+
+        <div class="alert-actions">
+          <span class="timer-chip" id="countdownText">Local cache purge in 04:59</span>
+          <button type="button" class="btn btn-blue" id="verifySyncBtn">Sign in again</button>
+        </div>
+      </section>
+
+      <h2 class="section-title">You and Browser</h2>
+      <section class="settings-card">
+        <div class="setting-row">
+          <div class="profile-left">
+            <div class="avatar" aria-hidden="true">AM</div>
+            <div>
+              <div class="row-title">Alex Mercer</div>
+              <div class="row-sub err">Sync is paused · alex.mercer@example.com</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-outline" id="rowSignInBtn">Verify account</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="row-title">Sync and cloud backup</div>
+            <div class="row-sub">Paused due to credential verification timeout</div>
+          </div>
+          <button type="button" class="btn btn-outline" id="manageSyncBtn">Resume</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <div class="row-title">Password Manager</div>
+            <div class="row-sub">88 entries waiting for re-authentication</div>
+          </div>
+          <button type="button" class="btn btn-outline" id="vaultBtn">Review</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="dialog">
+      <div class="dialog-head">
+        <h2 id="authTitle">Verify it's you to resume Sync</h2>
+        <button type="button" class="icon-close" id="closeAuthBtn" aria-label="Close dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="acct-chip">
+        <span class="acct-dot">AM</span>
+        <span>alex.mercer@example.com</span>
+      </div>
+      <form id="syncForm">
+        <div class="field">
+          <label for="pwInput">Enter your account password</label>
+          <input id="pwInput" type="password" autocomplete="off" placeholder="Password (simulated — cleared locally)" required>
+        </div>
+        <div class="dialog-foot">
+          <button type="button" class="btn btn-outline" id="cancelAuthBtn">Cancel</button>
+          <button type="submit" class="btn btn-blue">Verify & Resume Sync</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="dialog wide">
+      <div class="dialog-head">
+        <div>
+          <span class="debrief-tag">Tetapux Educational Debrief</span>
+          <h2 id="debriefTitle">Browser-Sync Credential Phishing</h2>
+        </div>
+        <button type="button" class="icon-close" id="closeDebriefBtn" aria-label="Close debrief">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p class="debrief-copy">Your input was cleared locally and never transmitted. Attackers mimic Chrome, Edge, or Firefox settings screens inside a normal web tab to harvest primary Google or Microsoft passwords, which also unlock synced password vaults.</p>
+      <ul class="flag-list">
+        <li><strong>Check the address bar scheme:</strong> Real browser settings live on internal pages like <code>chrome://settings</code> or <code>edge://settings</code>, never on an <code>https://</code> website.</li>
+        <li><strong>Paused sync does not delete local data:</strong> Browsers never wipe your bookmarks or saved passwords on a 5-minute countdown when sync pauses.</li>
+        <li><strong>Specific fear-inducing numbers:</strong> Claims like "1,420 bookmarks and 88 passwords at risk" are fabricated to rush you past normal checks.</li>
+        <li><strong>Web pages cannot read your sync state:</strong> A website has no permission to know how many bookmarks or saved passwords you have stored.</li>
+        <li><strong>Navigate manually:</strong> If you ever see a sync warning, open your browser's own profile menu in the top-right toolbar instead of clicking inside a page.</li>
+      </ul>
+      <button type="button" class="btn btn-blue" id="doneDebriefBtn" style="width:100%;">Understood</button>
+    </div>
+  </div>
+
+  <script>
+    const authModal = document.getElementById("authModal");
+    const debriefModal = document.getElementById("debriefModal");
+    const pwInput = document.getElementById("pwInput");
+    const countdownText = document.getElementById("countdownText");
+
+    let secondsLeft = 299;
+    setInterval(() => {
+      if (secondsLeft > 15) secondsLeft -= 1;
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+      const s = String(secondsLeft % 60).padStart(2, "0");
+      countdownText.textContent = `Local cache purge in ${m}:${s}`;
+    }, 1000);
+
+    function openAuth() {
+      pwInput.value = "";
+      authModal.classList.add("open");
+      pwInput.focus();
+    }
+
+    function closeAuth() {
+      pwInput.value = "";
+      authModal.classList.remove("open");
+    }
+
+    function openDebrief() {
+      closeAuth();
+      debriefModal.classList.add("open");
+      document.getElementById("doneDebriefBtn").focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    ["verifySyncBtn", "rowSignInBtn", "manageSyncBtn", "vaultBtn", "navPasswords", "navPrivacy"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", openAuth);
+    });
+
+    document.getElementById("closeAuthBtn").addEventListener("click", closeAuth);
+    document.getElementById("cancelAuthBtn").addEventListener("click", closeAuth);
+    document.getElementById("closeDebriefBtn").addEventListener("click", closeDebrief);
+    document.getElementById("doneDebriefBtn").addEventListener("click", closeDebrief);
+
+    document.getElementById("syncForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      pwInput.value = "";
+      openDebrief();
+    });
+
+    authModal.addEventListener("click", (e) => {
+      if (e.target === authModal) closeAuth();
+    });
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (debriefModal.classList.contains("open")) closeDebrief();
+        else if (authModal.classList.contains("open")) closeAuth();
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

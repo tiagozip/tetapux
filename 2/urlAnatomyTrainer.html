@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Anatomy Trainer — Click the Real Controlling Domain</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #dbe2ee;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 28px 16px 56px;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-pill strong { color: var(--accent); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 12px 30px -20px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+    .chrome-bar {
+      background: #eef2f7;
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dots {
+      display: flex;
+      gap: 7px;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #cbd5e1;
+    }
+    .dot:nth-child(1) { background: #f87171; }
+    .dot:nth-child(2) { background: #fbbf24; }
+    .dot:nth-child(3) { background: #34d399; }
+    .round-track {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-pip {
+      width: 26px;
+      height: 7px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .step-pip.active { background: var(--accent); }
+    .step-pip.done { background: var(--ok); }
+    .card-body {
+      padding: 24px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .trick-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .prompt-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .url-stage {
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 18px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #1e293b;
+      margin-bottom: 16px;
+    }
+    .lock-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #34d399;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+    .seg-btn {
+      font-family: var(--mono);
+      font-size: 0.96rem;
+      color: #e2e8f0;
+      background: #1e293b;
+      border: 1.5px solid #334155;
+      border-radius: 9px;
+      padding: 8px 11px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      word-break: break-all;
+      text-align: left;
+    }
+    .seg-btn:hover:not(:disabled) {
+      border-color: #60a5fa;
+      background: #25344b;
+      transform: translateY(-1px);
+    }
+    .seg-btn:focus-visible {
+      outline: 2px solid #93c5fd;
+      outline-offset: 2px;
+    }
+    .seg-btn.static {
+      background: transparent;
+      border-color: transparent;
+      color: #94a3b8;
+      padding: 6px 2px;
+      cursor: default;
+    }
+    .seg-btn.correct {
+      background: #064e3b;
+      border-color: #34d399;
+      color: #ecfdf5;
+    }
+    .seg-btn.wrong {
+      background: #7f1d1d;
+      border-color: #f87171;
+      color: #fef2f2;
+      animation: nudge 0.28s ease;
+    }
+    @keyframes nudge {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+    .homograph-note {
+      display: none;
+      background: var(--warn-soft);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      margin-bottom: 16px;
+    }
+    .homograph-note.show { display: block; }
+    .feedback {
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: none;
+      border: 1px solid transparent;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok {
+      background: var(--ok-soft);
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+    .feedback.bad {
+      background: var(--bad-soft);
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+    .feedback h3 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .parser-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .parser-cell {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .parser-cell span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .parser-cell code {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--ink);
+      word-break: break-all;
+    }
+    .parser-cell.host-highlight {
+      border-color: #93c5fd;
+      background: var(--accent-soft);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 10px 16px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost {
+      background: var(--surface);
+      border-color: var(--line);
+      color: var(--ink);
+    }
+    .btn-ghost:hover { background: var(--surface-soft); }
+    .summary-panel {
+      display: none;
+      text-align: center;
+      padding: 14px 6px 6px;
+    }
+    .summary-panel.show { display: block; }
+    .score-ring {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: var(--ok-soft);
+      border: 3px solid var(--ok);
+      color: var(--ok);
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-panel h2 {
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+    }
+    .summary-panel p {
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 18px;
+      font-size: 0.95rem;
+    }
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .modal h2 {
+      font-size: 1.2rem;
+      line-height: 1.3;
+    }
+    .close-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .modal p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .flag-list li {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+    .flag-list strong { color: var(--accent); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    @media (max-width: 600px) {
+      .card-body { padding: 18px; }
+      .seg-btn { font-size: 0.86rem; padding: 7px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M8 11h6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>URL Anatomy Trainer</h1>
+          <p>Click the real controlling domain in 6 deceptive phishing links</p>
+        </div>
+      </div>
+      <div class="hud">
+        <div class="stat-pill">Round <strong id="roundNum">1 / 6</strong></div>
+        <div class="stat-pill">Score <strong id="scoreNum">0</strong></div>
+      </div>
+    </header>
+
+    <section class="card" aria-live="polite">
+      <div class="chrome-bar">
+        <div class="dots" aria-hidden="true">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <div class="round-track" id="roundTrack"></div>
+      </div>
+
+      <div class="card-body" id="gameBody">
+        <div class="meta-row">
+          <span class="trick-tag" id="trickTag"></span>
+          <button type="button" class="btn btn-ghost" id="openGuideBtn">Debrief & Red Flags</button>
+        </div>
+        <p class="prompt-text" id="promptText">Click the segment that identifies the real server your browser connects to:</p>
+
+        <div class="url-stage" id="urlStage" role="group" aria-label="Interactive URL segments"></div>
+        <div class="homograph-note" id="homographNote"></div>
+        <div class="feedback" id="feedbackBox"></div>
+        <div class="parser-grid" id="parserGrid"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" id="resetBtn">Restart Trainer</button>
+          <button type="button" class="btn btn-primary" id="nextBtn" disabled>Next URL</button>
+        </div>
+      </div>
+
+      <div class="card-body summary-panel" id="summaryPanel">
+        <div class="score-ring" id="finalScore">0/6</div>
+        <h2>Dissection Complete</h2>
+        <p id="finalCopy">You inspected all 6 URL parsing tricks used in real phishing campaigns.</p>
+        <div class="summary-actions">
+          <button type="button" class="btn btn-primary" id="summaryDebriefBtn">Open Full URL Debrief</button>
+          <button type="button" class="btn btn-ghost" id="playAgainBtn">Play Again</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <span class="modal-badge">Tetapux Educational Debrief</span>
+          <h2 id="debriefTitle">How Browsers Actually Parse Phishing URLs</h2>
+        </div>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Close debrief">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p>Attackers exploit how humans read left-to-right while browsers parse structure strictly around the authority boundary: scheme, optional userinfo before <code>@</code>, host up to the first <code>/</code>, and then path and query.</p>
+      <ul class="flag-list">
+        <li><strong>Read right-to-left before the first slash:</strong> The registrable domain sits immediately to the left of the first single <code>/</code>. Everything to the left of it is only a subdomain.</li>
+        <li><strong>Distrust the <code>@</code> symbol in web links:</strong> In <code>https://bank.com@evil.example</code>, browsers treat <code>bank.com</code> as a username and connect to <code>evil.example</code>.</li>
+        <li><strong>Brand names in paths mean nothing:</strong> Any server can create a folder called <code>/apple.com/signin</code> after the slash.</li>
+        <li><strong>Watch open redirects and query strings:</strong> A trusted domain followed by <code>?next=</code> or <code>?url=</code> can silently bounce you to a credential harvester.</li>
+        <li><strong>Check Punycode and file-like TLDs:</strong> <code>xn--</code> signals non-ASCII lookalike characters, and extensions like <code>.zip</code> or <code>.mov</code> are real top-level domains, not attachments.</li>
+      </ul>
+      <button type="button" class="btn btn-primary" id="ackModalBtn" style="width:100%;">Got it, back to trainer</button>
+    </div>
+  </div>
+
+  <script>
+    const rounds = [
+      {
+        tag: "Trick 1 of 6 · Deep Subdomain Spoofing",
+        prompt: "Click the real controlling domain your browser connects to:",
+        segments: [
+          { text: "https://", clickable: false },
+          { text: "paypal.com", clickable: true, correct: false, hint: "That is only a subdomain owned by the domain to its right." },
+          { text: ".", clickable: false },
+          { text: "account-check.example", clickable: true, correct: true },
+          { text: "/verify/session", clickable: true, correct: false, hint: "Everything after the first single slash is just the server path." }
+        ],
+        explain: "Browsers read the host right-to-left before the first slash. Here, paypal.com is merely a subdomain created by whoever owns account-check.example.",
+        parsed: { scheme: "https", userinfo: "none", host: "paypal.com.account-check.example", domain: "account-check.example", path: "/verify/session" }
+      },
+      {
+        tag: "Trick 2 of 6 · Userinfo @ Authority Trick",
+        prompt: "Click the real controlling domain (ignore the fake login prefix):",
+        segments: [
+          { text: "https://", clickable: false },
+          { text: "login.bank.com", clickable: true, correct: false, hint: "Because an @ follows it, browsers treat login.bank.com as a username, not a host." },
+          { text: "@", clickable: false },
+          { text: "verify-now.example", clickable: true, correct: true },
+          { text: "/auth", clickable: true, correct: false, hint: "This is the path on the destination server, not the controlling domain." }
+        ],
+        explain: "Under the URL standard, text between :// and @ is credentials (userinfo). The browser discards it for routing and connects directly to verify-now.example.",
+        parsed: { scheme: "https", userinfo: "login.bank.com", host: "verify-now.example", domain: "verify-now.example", path: "/auth" }
+      },
+      {
+        tag: "Trick 3 of 6 · Path Mimicry",
+        prompt: "Click the real server hosting this sign-in page:",
+        segments: [
+          { text: "https://", clickable: false },
+          { text: "secure-cdn.example", clickable: true, correct: true },
+          { text: "/", clickable: false },
+          { text: "apple.com", clickable: true, correct: false, hint: "This appears after the first slash, so it is just a folder name on the attacker's server." },
+          { text: "/signin/account", clickable: true, correct: false, hint: "Sub-path segments have zero effect on which server receives your password." }
+        ],
+        explain: "Once the first single slash appears, the host is over. Naming a directory /apple.com/signin is a classic visual decoy hosted on secure-cdn.example.",
+        parsed: { scheme: "https", userinfo: "none", host: "secure-cdn.example", domain: "secure-cdn.example", path: "/apple.com/signin/account" }
+      },
+      {
+        tag: "Trick 4 of 6 · Open-Redirect Chain",
+        prompt: "Click the domain your browser initially connects to (before it redirects):",
+        segments: [
+          { text: "https://", clickable: false },
+          { text: "trusted-portal.example", clickable: true, correct: true },
+          { text: "/out?next=", clickable: true, correct: false, hint: "This is the redirect endpoint and query parameter key." },
+          { text: "https://sso-harvest.example", clickable: true, correct: false, hint: "This is the query value where the open redirect will bounce you next, not the initial host." },
+          { text: "/login", clickable: true, correct: false, hint: "This is part of the redirect target inside the query string." }
+        ],
+        explain: "The browser connects to trusted-portal.example first, which helps the link slip past email filters, then the /out?next= parameter forwards you to sso-harvest.example.",
+        parsed: { scheme: "https", userinfo: "none", host: "trusted-portal.example", domain: "trusted-portal.example", path: "/out?next=https://sso-harvest.example/login" }
+      },
+      {
+        tag: "Trick 5 of 6 · Punycode IDN Homograph",
+        prompt: "Click the real Punycode domain hiding behind the lookalike characters:",
+        note: "Visual disguise shown in some fonts: https://\u0430pple.example/id/reset (uses Cyrillic '\u0430' U+0430 instead of Latin 'a').",
+        segments: [
+          { text: "https://", clickable: false },
+          { text: "xn--pple-43d.example", clickable: true, correct: true },
+          { text: "/id/reset", clickable: true, correct: false, hint: "That is the URL path. Look to the left of the first slash for the ASCII Punycode host." }
+        ],
+        explain: "DNS only speaks ASCII, so internationalized domains encode lookalike Unicode letters with the xn-- prefix. Modern browsers reveal xn--pple-43d.example when mixed scripts look suspicious.",
+        parsed: { scheme: "https", userinfo: "none", host: "xn--pple-43d.example", domain: "xn--pple-43d.example", path: "/id/reset" }
+      },
+      {
+        tag: "Trick 6 of 6 · File-Extension Lookalike TLD (.zip / .mov)",
+        prompt: "Click the real controlling domain disguised as an archive filename:",
+        segments: [
+          { text: "https://", clickable: false },
+          { text: "q4-invoice.pdf", clickable: true, correct: false, hint: "Even with .pdf in it, this is only a subdomain prefix." },
+          { text: ".", clickable: false },
+          { text: "payroll-docs.zip", clickable: true, correct: true },
+          { text: "/download", clickable: true, correct: false, hint: "This is the path after the .zip top-level domain." }
+        ],
+        explain: ".zip and .mov are real ICANN top-level domains, not harmless file extensions. Clicking this link opens a live website at payroll-docs.zip.",
+        parsed: { scheme: "https", userinfo: "none", host: "q4-invoice.pdf.payroll-docs.zip", domain: "payroll-docs.zip", path: "/download" }
+      }
+    ];
+
+    let idx = 0;
+    let score = 0;
+    let solvedCurrent = false;
+    let missedCurrent = false;
+
+    const roundNum = document.getElementById("roundNum");
+    const scoreNum = document.getElementById("scoreNum");
+    const roundTrack = document.getElementById("roundTrack");
+    const trickTag = document.getElementById("trickTag");
+    const promptText = document.getElementById("promptText");
+    const urlStage = document.getElementById("urlStage");
+    const homographNote = document.getElementById("homographNote");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const parserGrid = document.getElementById("parserGrid");
+    const nextBtn = document.getElementById("nextBtn");
+    const gameBody = document.getElementById("gameBody");
+    const summaryPanel = document.getElementById("summaryPanel");
+    const finalScore = document.getElementById("finalScore");
+    const finalCopy = document.getElementById("finalCopy");
+    const debriefModal = document.getElementById("debriefModal");
+
+    function renderTrack() {
+      roundTrack.innerHTML = "";
+      rounds.forEach((_, i) => {
+        const pip = document.createElement("span");
+        pip.className = "step-pip";
+        if (i < idx || (i === idx && solvedCurrent)) pip.classList.add("done");
+        else if (i === idx) pip.classList.add("active");
+        roundTrack.appendChild(pip);
+      });
+    }
+
+    function renderParser(parsed, reveal) {
+      const fields = [
+        ["Scheme", parsed.scheme],
+        ["Userinfo (@)", parsed.userinfo],
+        ["Controlling Domain", reveal ? parsed.domain : "Click above to reveal"],
+        ["Path & Query", parsed.path]
+      ];
+      parserGrid.innerHTML = fields.map(([label, val], i) =>
+        `<div class="parser-cell${i === 2 && reveal ? " host-highlight" : ""}"><span>${label}</span><code>${val}</code></div>`
+      ).join("");
+    }
+
+    function renderRound() {
+      const r = rounds[idx];
+      solvedCurrent = false;
+      missedCurrent = false;
+      roundNum.textContent = `${idx + 1} / ${rounds.length}`;
+      scoreNum.textContent = String(score);
+      trickTag.textContent = r.tag;
+      promptText.textContent = r.prompt;
+      nextBtn.disabled = true;
+      nextBtn.textContent = idx === rounds.length - 1 ? "Finish & View Debrief" : "Next URL";
+
+      feedbackBox.className = "feedback";
+      feedbackBox.innerHTML = "";
+
+      if (r.note) {
+        homographNote.textContent = r.note;
+        homographNote.classList.add("show");
+      } else {
+        homographNote.classList.remove("show");
+      }
+
+      urlStage.innerHTML = `<span class="lock-badge" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>`;
+
+      r.segments.forEach((seg) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = seg.text;
+        btn.className = seg.clickable ? "seg-btn" : "seg-btn static";
+        if (!seg.clickable) {
+          btn.disabled = true;
+          btn.tabIndex = -1;
+        } else {
+          btn.addEventListener("click", () => handlePick(btn, seg, r));
+        }
+        urlStage.appendChild(btn);
+      });
+
+      renderParser(r.parsed, false);
+      renderTrack();
+    }
+
+    function handlePick(btn, seg, r) {
+      if (solvedCurrent) return;
+      if (seg.correct) {
+        solvedCurrent = true;
+        if (!missedCurrent) score += 1;
+        scoreNum.textContent = String(score);
+        btn.classList.add("correct");
+        urlStage.querySelectorAll(".seg-btn").forEach((el) => { el.disabled = true; });
+        feedbackBox.className = "feedback show ok";
+        feedbackBox.innerHTML = `<h3>Correct — ${r.parsed.domain} is in control</h3><p>${r.explain}</p>`;
+        renderParser(r.parsed, true);
+        renderTrack();
+        nextBtn.disabled = false;
+      } else {
+        missedCurrent = true;
+        btn.classList.remove("wrong");
+        void btn.offsetWidth;
+        btn.classList.add("wrong");
+        feedbackBox.className = "feedback show bad";
+        feedbackBox.innerHTML = `<h3>Not the controlling domain</h3><p>${seg.hint}</p>`;
+      }
+    }
+
+    function openDebrief() {
+      debriefModal.classList.add("open");
+      document.getElementById("closeModalBtn").focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (idx < rounds.length - 1) {
+        idx += 1;
+        renderRound();
+      } else {
+        gameBody.style.display = "none";
+        summaryPanel.classList.add("show");
+        finalScore.textContent = `${score}/${rounds.length}`;
+        finalCopy.textContent = score === rounds.length
+          ? "Perfect score on first try. You spotted every subdomain, userinfo, path, redirect, Punycode, and .zip TLD trick."
+          : `You nailed ${score} of ${rounds.length} on the first try. Review the debrief to lock in the browser URL parsing rules.`;
+        openDebrief();
+      }
+    });
+
+    function restart() {
+      idx = 0;
+      score = 0;
+      summaryPanel.classList.remove("show");
+      gameBody.style.display = "block";
+      renderRound();
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", restart);
+    document.getElementById("playAgainBtn").addEventListener("click", restart);
+    document.getElementById("openGuideBtn").addEventListener("click", openDebrief);
+    document.getElementById("summaryDebriefBtn").addEventListener("click", openDebrief);
+    document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+    document.getElementById("ackModalBtn").addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefModal.classList.contains("open")) closeDebrief();
+    });
+
+    renderRound();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

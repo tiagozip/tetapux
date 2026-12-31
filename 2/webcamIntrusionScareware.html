@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CamShield — Unauthorized Webcam Stream Detected</title>
+  <style>
+    :root {
+      --bg: #090c12;
+      --panel: #111622;
+      --panel-2: #161d2d;
+      --line: #263147;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --red: #ef4444;
+      --red-dark: #991b1b;
+      --amber: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at top, #1b1117 0%, var(--bg) 52%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px 48px;
+      line-height: 1.5;
+    }
+    .shell {
+      width: 100%;
+      max-width: 780px;
+      background: var(--panel);
+      border: 1px solid #3f1d24;
+      border-radius: 18px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .alert-strip {
+      background: linear-gradient(90deg, #7f1d1d, #b91c1c);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff3b3b;
+      box-shadow: 0 0 8px #ff3b3b;
+      animation: blink 1s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+    .content {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+    }
+    .feed-box {
+      position: relative;
+      background: #05070b;
+      border: 1px solid #3f1d24;
+      border-radius: 14px;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+    }
+    .glitch-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 22px;
+      background: rgba(239, 68, 68, 0.14);
+      animation: sweep 3.2s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes sweep {
+      0% { top: -15%; }
+      100% { top: 115%; }
+    }
+    .feed-top, .feed-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: #fca5a5;
+    }
+    .feed-center {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 8px;
+    }
+    .feed-center svg {
+      display: block;
+      margin: 0 auto 8px;
+      opacity: 0.88;
+    }
+    .feed-title {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fecaca;
+      letter-spacing: 0.04em;
+    }
+    .feed-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .info-col h1 {
+      font-size: 1.2rem;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .info-col p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .telemetry {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+    .tel-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tel-row span:first-child { color: var(--muted); }
+    .tel-row strong { color: #fca5a5; font-variant-numeric: tabular-nums; }
+    .cta-stack {
+      display: grid;
+      gap: 9px;
+    }
+    .btn {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 12px 16px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-red:hover { background: #dc2626; }
+    .btn-ghost {
+      background: var(--panel-2);
+      border-color: var(--line);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .btn-ghost:hover { background: #1e293b; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 18px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .modal h2 { font-size: 1.18rem; }
+    .close-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: #0f172a;
+    }
+    .modal p {
+      font-size: 0.9rem;
+      color: #475569;
+      margin-bottom: 14px;
+    }
+    .flag-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .flag-list li {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rec-dot, .glitch-bar { animation: none; }
+    }
+    @media (max-width: 720px) {
+      .content { grid-template-columns: 1fr; padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="alert-strip">
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <circle cx="12" cy="16" r="0.6" fill="currentColor"></circle>
+        </svg>
+        <span>CamShield Intrusion Monitor</span>
+      </div>
+      <div class="status-pill">
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span>REC · STREAM ACTIVE</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="feed-box" aria-label="Synthetic simulated webcam feed">
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="glitch-bar" aria-hidden="true"></div>
+        <div class="feed-top">
+          <span>CAM-01 · 1080P</span>
+          <span id="frameClock">00:00:14</span>
+        </div>
+        <div class="feed-center">
+          <svg width="86" height="86" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <rect x="8" y="8" width="80" height="80" rx="14" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 6"></rect>
+            <circle cx="48" cy="40" r="13" stroke="#fca5a5" stroke-width="2.4"></circle>
+            <path d="M26 72c4-12 13-18 22-18s18 6 22 18" stroke="#fca5a5" stroke-width="2.4" stroke-linecap="round"></path>
+            <line x1="48" y1="14" x2="48" y2="22" stroke="#ef4444" stroke-width="2"></line>
+            <line x1="48" y1="74" x2="48" y2="82" stroke="#ef4444" stroke-width="2"></line>
+          </svg>
+          <div class="feed-title">LIVE FEED — ENCRYPTED</div>
+          <div class="feed-sub">Synthetic preview · No real camera accessed</div>
+        </div>
+        <div class="feed-bottom">
+          <span>UPLINK: <strong id="bitrateVal">2.84 Mbps</strong></span>
+          <span>PKTS: <strong id="pktVal">14,820</strong></span>
+        </div>
+      </section>
+
+      <section class="info-col">
+        <h1>Unauthorized Webcam Stream Detected</h1>
+        <p>A remote WebRTC session is capturing frames from your built-in camera and uploading them to an external relay. Sever the socket and install CamShield Guard immediately.</p>
+
+        <div class="telemetry">
+          <div class="tel-row"><span>Remote Relay</span><strong>198.51.100.47:8443</strong></div>
+          <div class="tel-row"><span>Upload Rate</span><strong id="rateStat">2.84 Mbps</strong></div>
+          <div class="tel-row"><span>Data Sent</span><strong id="dataStat">19.4 MB</strong></div>
+          <div class="tel-row"><span>Hardware LED</span><strong>BYPASSED (CLAIMED)</strong></div>
+        </div>
+
+        <div class="cta-stack">
+          <button type="button" class="btn btn-red" id="severBtn">Sever Connection & Install Shield</button>
+          <button type="button" class="btn btn-ghost" id="inspectBtn">Inspect Stream Diagnostics</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <span class="badge">Tetapux Educational Debrief</span>
+          <h2 id="debriefTitle">Fake Webcam Intrusion Scareware</h2>
+        </div>
+        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Close debrief">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p>Your camera was never touched, and this page never requested camera permissions. Scareware uses fake "LIVE FEED — ENCRYPTED" animations and rising bitrate counters to panic you into downloading adware, remote-access trojans, or fake antivirus installers.</p>
+      <ul class="flag-list">
+        <li><strong>Browsers require explicit camera permission:</strong> A website cannot secretly open your webcam without showing a native browser permission prompt first.</li>
+        <li><strong>Check browser and OS indicators:</strong> Real camera access displays a camera icon inside the browser tab or address bar, plus an OS status dot (green on macOS/iOS, taskbar icon on Windows).</li>
+        <li><strong>Physical camera LEDs are hardware-wired:</strong> Modern webcams wire the indicator light to the sensor power circuit; a webpage claiming it "bypassed your LED" is bluffing.</li>
+        <li><strong>Websites cannot scan your system for intrusions:</strong> Browser sandboxes block web pages from inspecting network sockets or other apps on your device.</li>
+        <li><strong>Never download a "shield" from a pop-up warning:</strong> Close the tab normally; the fake upload stops the instant the tab disappears.</li>
+      </ul>
+      <button type="button" class="btn btn-red" id="ackBtn" style="width:100%; background:#0f172a;">Got it — Close Debrief</button>
+    </div>
+  </div>
+
+  <script>
+    const frameClock = document.getElementById("frameClock");
+    const bitrateVal = document.getElementById("bitrateVal");
+    const pktVal = document.getElementById("pktVal");
+    const rateStat = document.getElementById("rateStat");
+    const dataStat = document.getElementById("dataStat");
+    const debriefModal = document.getElementById("debriefModal");
+
+    let elapsed = 14;
+    let packets = 14820;
+    let sentMb = 19.4;
+
+    setInterval(() => {
+      elapsed += 1;
+      const mbps = (2.6 + Math.random() * 0.75).toFixed(2);
+      packets += Math.floor(140 + Math.random() * 90);
+      sentMb += Number(mbps) * 0.125;
+
+      const mins = String(Math.floor(elapsed / 60)).padStart(2, "0");
+      const secs = String(elapsed % 60).padStart(2, "0");
+      frameClock.textContent = `00:${mins}:${secs}`;
+      bitrateVal.textContent = `${mbps} Mbps`;
+      rateStat.textContent = `${mbps} Mbps`;
+      pktVal.textContent = packets.toLocaleString();
+      dataStat.textContent = `${sentMb.toFixed(1)} MB`;
+    }, 1000);
+
+    function openDebrief() {
+      debriefModal.classList.add("open");
+      document.getElementById("ackBtn").focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    document.getElementById("severBtn").addEventListener("click", openDebrief);
+    document.getElementById("inspectBtn").addEventListener("click", openDebrief);
+    document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+    document.getElementById("ackBtn").addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && debriefModal.classList.contains("open")) closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
