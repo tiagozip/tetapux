@@ -14,6 +14,7 @@
       color: #fff;
       display: flex;
       justify-content: center;
+      overflow-x: hidden;
     }
     .phone {
       width: 100%;
@@ -122,19 +123,20 @@
     }
     .alert-head .ttl { font-size: 14px; font-weight: 600; }
     .alert-head .ttl span { display: block; font-size: 11px; color: #ff6b6b; font-weight: 500; margin-top: 1px; }
-    .detail-row { display: flex; justify-content: space-between; padding: 7px 0; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.05); }
-    .detail-row .k { color: #8a8a93; }
-    .detail-row .v { font-weight: 600; }
+    .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.05); }
+    .detail-row .k { color: #8a8a93; flex-shrink: 0; }
+    .detail-row .v { font-weight: 600; text-align: right; word-break: break-word; }
     .detail-row .v.red { color: #ff6b6b; }
 
     .countdown-row {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
+      display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px;
       font-size: 12px; color: #ffb27a;
       background: rgba(255,140,60,0.07);
       border: 1px solid rgba(255,140,60,0.2);
       border-radius: 12px;
       padding: 11px;
       margin-bottom: 18px;
+      text-align: center;
     }
     .countdown-row b { font-variant-numeric: tabular-nums; letter-spacing: 1px; }
 
@@ -149,19 +151,38 @@
     }
     .btn-rv:hover { background: #5581ff; }
     .btn-rv:active { transform: scale(0.99); }
+    .btn-rv:focus-visible,
+    .btn-text:focus-visible,
+    .cancel:focus-visible,
+    .debrief-close:focus-visible,
+    .debrief-btn:focus-visible,
+    .debrief-link:focus-visible {
+      outline: 2px solid #7aa2ff;
+      outline-offset: 2px;
+    }
     .btn-text {
       display: block; width: 100%; text-align: center;
       padding: 12px; background: none; border: none;
       font: inherit; font-size: 14px; color: #8a8a93; cursor: pointer;
+      border-radius: 12px;
     }
+    .btn-text:hover { color: #c7c7cf; }
     .small { font-size: 11px; color: #5c5c66; text-align: center; margin-top: 14px; line-height: 1.6; padding: 0 10px; }
 
-    .sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+    .sheet-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 100;
+      display: none; align-items: flex-end; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .sheet-overlay.open { display: flex; }
     .sheet {
       background: #15151a;
       width: 100%; max-width: 430px;
+      max-height: 92vh;
+      overflow-y: auto;
       border-radius: 24px 24px 0 0;
       padding: 10px 22px 28px;
+      border-top: 1px solid rgba(255,255,255,0.08);
       animation: rise 0.28s cubic-bezier(0.2,0.8,0.2,1);
     }
     @keyframes rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
@@ -178,15 +199,133 @@
     .fg input::placeholder { color: #5c5c66; }
     .otp-wrap { display: flex; gap: 8px; }
     .otp-wrap input {
-      flex: 1; text-align: center;
-      padding: 15px 0; font-size: 20px; font-weight: 700;
+      flex: 1; min-width: 0; text-align: center;
+      padding: 14px 0; font-size: 20px; font-weight: 700;
       background: #1e1e25; border: 1px solid #2c2c35; border-radius: 12px; color: #fff;
       font-variant-numeric: tabular-nums;
     }
     .otp-wrap input:focus { outline: none; border-color: #3c6dff; }
     .otp-hint { font-size: 12px; color: #3c6dff; margin-top: 8px; display: flex; align-items: center; gap: 6px; }
     .sheet .btn-rv { margin-top: 24px; }
-    .cancel { text-align: center; font-size: 13px; color: #8a8a93; padding: 14px 0 0; cursor: pointer; }
+    .cancel {
+      display: block; width: 100%; background: none; border: none;
+      text-align: center; font: inherit; font-size: 13px; color: #8a8a93;
+      padding: 12px 0 0; cursor: pointer; border-radius: 10px;
+    }
+    .cancel:hover { color: #d0d0d8; }
+
+    .debrief-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .debrief-overlay.open { display: flex; }
+    .debrief-dialog {
+      width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;
+      background: #14151c;
+      border: 1px solid rgba(120, 162, 255, 0.24);
+      border-radius: 22px;
+      padding: 22px;
+      color: #f4f6fb;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .debrief-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      margin-bottom: 14px;
+    }
+    .debrief-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(60, 109, 255, 0.16);
+      border: 1px solid rgba(110, 150, 255, 0.32);
+      color: #9dc0ff;
+      font-size: 11px; font-weight: 600;
+    }
+    .debrief-close {
+      width: 32px; height: 32px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      color: #c2c6d4; font-size: 18px; line-height: 1;
+      cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .debrief-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+    .debrief-dialog h2 {
+      font-size: 20px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 8px;
+    }
+    .debrief-note {
+      font-size: 13px; color: #8fd1a6;
+      background: rgba(46, 160, 96, 0.12);
+      border: 1px solid rgba(46, 160, 96, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .debrief-summary {
+      font-size: 13.5px; color: #c7cad6; line-height: 1.6; margin-bottom: 16px;
+    }
+    .debrief-section-title {
+      font-size: 12px; font-weight: 700; color: #9dc0ff; margin-bottom: 10px;
+    }
+    .debrief-list {
+      list-style: none; display: grid; gap: 9px; margin-bottom: 20px;
+    }
+    .debrief-list li {
+      position: relative; padding-left: 18px;
+      font-size: 13px; line-height: 1.55; color: #d7dae4;
+    }
+    .debrief-list li::before {
+      content: ""; position: absolute; left: 0; top: 8px;
+      width: 7px; height: 7px; border-radius: 50%; background: #3c6dff;
+    }
+    .debrief-actions {
+      display: flex; gap: 10px; flex-wrap: wrap;
+    }
+    .debrief-btn {
+      flex: 1 1 140px; padding: 12px 16px; border-radius: 999px;
+      border: none; background: #3c6dff; color: #fff;
+      font: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: center;
+      transition: background 0.15s ease;
+    }
+    .debrief-btn:hover { background: #5581ff; }
+    .debrief-link {
+      flex: 1 1 140px; padding: 12px 16px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e6e8f0; text-decoration: none;
+      font-size: 14px; font-weight: 600; text-align: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .debrief-link:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.25); }
+
+    @media (max-width: 360px) {
+      .content { padding: 0 14px; }
+      .card-3d { padding: 16px; }
+      .card-3d .chip { margin-top: 26px; }
+      .card-3d .num { font-size: 14px; bottom: 42px; left: 16px; }
+      .card-3d .meta { left: 16px; right: 16px; }
+      .otp-wrap { gap: 5px; }
+      .otp-wrap input { padding: 12px 0; font-size: 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -203,7 +342,7 @@
       <div class="r-mark">
         <svg viewBox="0 0 24 24" fill="#191c1f"><path d="M4 2h8.2c3.6 0 6.1 2.3 6.1 5.7 0 2.7-1.6 4.7-4.1 5.4L19 22h-4.3l-4.3-8.2H7.9V22H4V2zm3.9 3.4v5h3.9c1.7 0 2.7-1 2.7-2.5s-1-2.5-2.7-2.5H7.9z"/></svg>
       </div>
-      <span class="close">&times;</span>
+      <span class="close" aria-hidden="true">&times;</span>
     </div>
 
     <div class="content">
@@ -249,70 +388,176 @@
         Card auto-blocks permanently in <b id="countdown">14:59</b>
       </div>
 
-      <button class="btn-rv" onclick="openSheet()">Verify it's me &amp; unfreeze</button>
-      <button class="btn-text" onclick="openSheet()">This wasn't me</button>
+      <button type="button" class="btn-rv" id="openVerifyBtn">Verify it's me &amp; unfreeze</button>
+      <button type="button" class="btn-text" id="notMeBtn">This wasn't me</button>
 
       <p class="small">For your security, your card stays frozen until identity verification is complete. Revolut will never ask for your full PIN by email or phone.</p>
     </div>
   </div>
 
-  <div class="sheet-overlay" id="sheet">
+  <div class="sheet-overlay" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet">
       <div class="grabber"></div>
-      <h3>Verify your identity</h3>
+      <h3 id="sheetTitle">Verify your identity</h3>
       <p class="ssub">Confirm the details below to unfreeze your card instantly.</p>
 
-      <div class="step-label">Phone number</div>
-      <div class="fg"><input type="tel" placeholder="+44 7700 900000" autocomplete="off" inputmode="tel" /></div>
+      <form id="verifyForm" novalidate>
+        <div class="step-label">Phone number</div>
+        <div class="fg"><input type="tel" placeholder="+44 7700 900000" autocomplete="off" inputmode="tel" /></div>
 
-      <div class="step-label">6-digit code we just sent you</div>
-      <div class="otp-wrap">
-        <input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" /><input maxlength="1" inputmode="numeric" />
+        <div class="step-label">6-digit code we just sent you</div>
+        <div class="otp-wrap">
+          <input maxlength="1" inputmode="numeric" aria-label="Digit 1" /><input maxlength="1" inputmode="numeric" aria-label="Digit 2" /><input maxlength="1" inputmode="numeric" aria-label="Digit 3" /><input maxlength="1" inputmode="numeric" aria-label="Digit 4" /><input maxlength="1" inputmode="numeric" aria-label="Digit 5" /><input maxlength="1" inputmode="numeric" aria-label="Digit 6" />
+        </div>
+        <div class="otp-hint">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3c6dff" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+          SMS sent to ••• ••• <span id="smsLast">842</span>
+        </div>
+
+        <div class="step-label">Your card PIN</div>
+        <div class="fg"><input type="password" placeholder="••••" maxlength="4" inputmode="numeric" autocomplete="off" /></div>
+
+        <button type="submit" class="btn-rv">Unfreeze my card</button>
+      </form>
+      <button type="button" class="cancel" id="cancelSheetBtn">Not now</button>
+    </div>
+  </div>
+
+  <div class="debrief-overlay" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-dialog">
+      <div class="debrief-head">
+        <span class="debrief-badge">Tetapux Security-Awareness Demo</span>
+        <button type="button" class="debrief-close" id="debriefCloseX" aria-label="Close debrief">&times;</button>
       </div>
-      <div class="otp-hint">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3c6dff" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
-        SMS sent to ••• ••• <span id="smsLast">842</span>
+      <h2 id="debriefTitle">Account takeover via OTP + PIN phish</h2>
+      <p class="debrief-note">Nothing was submitted or stored. Every field you typed was cleared immediately.</p>
+      <p class="debrief-summary">This scam harvests three secrets at once: your phone number, a live one-time SMS code (OTP), and your card PIN. With your number and a relayed OTP, an attacker can take over your account or authorize transfers; your PIN lets them use a stolen or cloned card.</p>
+      <div class="debrief-section-title">Red flags to spot</div>
+      <ul class="debrief-list">
+        <li>Revolut handles security alerts inside the official app via push notifications, never through a web link asking you to unfreeze a card.</li>
+        <li>No legitimate bank or fintech ever asks you to type your card PIN or a one-time SMS code into a web form.</li>
+        <li>A countdown claiming the card will auto-block permanently is manufactured urgency meant to make you act without checking.</li>
+        <li>An unfamiliar city, IP address, and "This wasn't me" button that opens the exact same form are bait designed to trigger panic.</li>
+        <li>When in doubt, close the page and open the real Revolut app yourself.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-btn" id="debriefCloseBtn">Close</button>
+        <a class="debrief-link" href="/tetapux/">Back to Tetapux</a>
       </div>
-
-      <div class="step-label">Your card PIN</div>
-      <div class="fg"><input type="password" placeholder="••••" maxlength="4" inputmode="numeric" autocomplete="off" /></div>
-
-      <button class="btn-rv" onclick="alert('This is a Tetapux security-awareness demo. Nothing was submitted or stored.\n\nThe scam: this page harvests three things at once — your phone number, the one-time SMS code (OTP), and your card PIN. With your number and a live OTP an attacker can take over your account or authorize a transfer; your PIN lets them use a stolen or cloned card. Combining them is a full account takeover.\n\nRed flags to spot:\n• Revolut handles all security in-app via push notifications — it never sends you to a web page to “unfreeze” a card.\n• Nobody legitimate — not Revolut, not your bank — ever asks you to type your PIN into a website or read out an SMS code. Those are secrets for you alone.\n• Manufactured urgency: a countdown claiming the card “auto-blocks permanently”.\n• A “suspicious login from <city>” you don’t recognize is bait to make you panic and act.\n• If in doubt, close the page and open the real Revolut app yourself.')">Unfreeze my card</button>
-      <div class="cancel" onclick="document.getElementById('sheet').style.display='none'">Not now</div>
     </div>
   </div>
 
   <script>
-    const cities = ["Lagos, Nigeria","Moscow, Russia","Jakarta, Indonesia","Kyiv, Ukraine","São Paulo, Brazil","Manila, Philippines","Bucharest, Romania","Ho Chi Minh City, Vietnam","Karachi, Pakistan"];
-    document.getElementById("loc").textContent = cities[Math.floor(Math.random()*cities.length)];
+    const cities = ["Lagos, Nigeria", "Moscow, Russia", "Jakarta, Indonesia", "Kyiv, Ukraine", "São Paulo, Brazil", "Manila, Philippines", "Bucharest, Romania", "Ho Chi Minh City, Vietnam", "Karachi, Pakistan"];
+    document.getElementById("loc").textContent = cities[Math.floor(Math.random() * cities.length)];
     document.getElementById("ip").textContent =
-      Math.floor(Math.random()*223+2)+"."+Math.floor(Math.random()*255)+"."+Math.floor(Math.random()*255)+"."+Math.floor(Math.random()*254+1);
-    document.getElementById("last4").textContent = String(Math.floor(Math.random()*9000+1000));
-    document.getElementById("smsLast").textContent = String(Math.floor(Math.random()*900+100));
+      `${Math.floor(Math.random() * 223 + 2)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 254 + 1)}`;
+    document.getElementById("last4").textContent = String(Math.floor(Math.random() * 9000 + 1000));
+    document.getElementById("smsLast").textContent = String(Math.floor(Math.random() * 900 + 100));
 
     const now = new Date();
-    now.setMinutes(now.getMinutes() - Math.floor(Math.random()*8+2));
+    now.setMinutes(now.getMinutes() - Math.floor(Math.random() * 8 + 2));
     document.getElementById("time").textContent =
-      "Today, " + String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      `Today, ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 
     const clk = new Date();
     document.getElementById("clock").textContent =
-      String(clk.getHours()).padStart(2,"0")+":"+String(clk.getMinutes()).padStart(2,"0");
+      `${String(clk.getHours()).padStart(2, "0")}:${String(clk.getMinutes()).padStart(2, "0")}`;
 
-    let sec = 14*60 + 59;
+    let sec = 14 * 60 + 59;
     setInterval(() => {
       if (sec > 0) sec--;
-      const m = Math.floor(sec/60), s = sec%60;
-      document.getElementById("countdown").textContent = String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      document.getElementById("countdown").textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }, 1000);
 
-    function openSheet() { document.getElementById("sheet").style.display = "flex"; }
+    const sheet = document.getElementById("sheet");
+    const verifyForm = document.getElementById("verifyForm");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+    let lastFocused = null;
 
-    document.querySelectorAll(".otp-wrap input").forEach((el, i, all) => {
-      el.addEventListener("input", () => { if (el.value && all[i+1]) all[i+1].focus(); });
+    function clearSheetInputs() {
+      verifyForm.reset();
+      verifyForm.querySelectorAll("input").forEach((input) => {
+        input.value = "";
+      });
+    }
+
+    function syncBodyScroll() {
+      const anyOpen = sheet.classList.contains("open") || debriefModal.classList.contains("open");
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+
+    function openSheet() {
+      lastFocused = document.activeElement;
+      sheet.classList.add("open");
+      syncBodyScroll();
+      verifyForm.querySelector("input")?.focus();
+    }
+
+    function closeSheet(restoreFocus = true) {
+      sheet.classList.remove("open");
+      clearSheetInputs();
+      syncBodyScroll();
+      if (restoreFocus && lastFocused instanceof HTMLElement) lastFocused.focus();
+    }
+
+    function openDebrief() {
+      clearSheetInputs();
+      sheet.classList.remove("open");
+      debriefModal.classList.add("open");
+      syncBodyScroll();
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+      syncBodyScroll();
+      if (lastFocused instanceof HTMLElement) lastFocused.focus();
+    }
+
+    document.getElementById("openVerifyBtn").addEventListener("click", openSheet);
+    document.getElementById("notMeBtn").addEventListener("click", openSheet);
+    document.getElementById("cancelSheetBtn").addEventListener("click", () => closeSheet(true));
+
+    verifyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief();
     });
 
-    document.addEventListener("contextmenu", e => e.preventDefault());
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet) closeSheet(true);
+    });
+
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+
+    document.getElementById("debriefCloseX").addEventListener("click", closeDebrief);
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (debriefModal.classList.contains("open")) {
+        closeDebrief();
+      } else if (sheet.classList.contains("open")) {
+        closeSheet(true);
+      }
+    });
+
+    const otpInputs = Array.from(document.querySelectorAll(".otp-wrap input"));
+    otpInputs.forEach((el, i) => {
+      el.addEventListener("input", () => {
+        if (el.value && otpInputs[i + 1]) otpInputs[i + 1].focus();
+      });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !el.value && otpInputs[i - 1]) {
+          otpInputs[i - 1].focus();
+        }
+      });
+    });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>
 </body>

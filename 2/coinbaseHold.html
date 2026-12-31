@@ -13,6 +13,7 @@
       min-height: 100vh;
       padding: 28px 16px;
       color: #0a0b0d;
+      overflow-x: hidden;
     }
     .wrap {
       max-width: 512px;
@@ -28,9 +29,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
     .cb-logo { display: flex; align-items: center; gap: 9px; }
-    .cb-logo svg { display: block; }
+    .cb-logo svg { display: block; flex-shrink: 0; }
     .cb-logo .name { font-size: 18px; font-weight: 600; color: #0a0b0d; letter-spacing: -0.3px; }
     .cb-header-right { font-size: 11px; color: #5b616e; font-weight: 500; }
     .banner {
@@ -68,9 +70,10 @@
       right: -40px; top: -40px;
       width: 160px; height: 160px;
       background: radial-gradient(circle, rgba(0,82,255,0.35), transparent 70%);
+      pointer-events: none;
     }
     .bal-label { font-size: 12px; color: #8a919e; margin-bottom: 4px; }
-    .bal-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.6px; }
+    .bal-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
     .bal-sub { font-size: 12px; color: #8a919e; margin-top: 2px; }
     .bal-hold {
       margin-top: 16px;
@@ -79,6 +82,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       font-size: 13px;
     }
     .bal-hold .tag {
@@ -98,13 +103,14 @@
     .detail-row {
       display: flex;
       justify-content: space-between;
+      gap: 12px;
       padding: 11px 0;
       font-size: 13px;
       border-bottom: 1px solid #f4f5f6;
     }
     .detail-row:last-child { border-bottom: none; }
-    .detail-label { color: #5b616e; }
-    .detail-value { font-weight: 500; color: #0a0b0d; }
+    .detail-label { color: #5b616e; flex-shrink: 0; }
+    .detail-value { font-weight: 500; color: #0a0b0d; text-align: right; word-break: break-word; }
     .detail-value.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; }
     .detail-value.red { color: #cf202f; font-weight: 600; }
     .timer-bar {
@@ -134,6 +140,15 @@
       transition: background 0.15s;
     }
     .btn-cb:hover { background: #0043d1; }
+    .btn-cb:focus-visible,
+    .btn-ghost:focus-visible,
+    .modal-cancel:focus-visible,
+    .debrief-close:focus-visible,
+    .debrief-btn:focus-visible,
+    .debrief-link:focus-visible {
+      outline: 2px solid #0052ff;
+      outline-offset: 2px;
+    }
     .btn-ghost {
       display: block;
       width: 100%;
@@ -147,7 +162,9 @@
       cursor: pointer;
       margin-top: 6px;
       text-align: center;
+      border-radius: 10px;
     }
+    .btn-ghost:hover { background: #f2f6ff; }
     .foot-note { font-size: 12px; color: #8a919e; line-height: 1.55; margin-top: 18px; }
     .footer {
       background: #fafbfc;
@@ -162,21 +179,28 @@
 
     .modal-overlay {
       position: fixed; inset: 0;
-      background: rgba(10,11,13,0.55);
+      background: rgba(10,11,13,0.58);
       z-index: 100;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      backdrop-filter: blur(2px);
+      padding: 18px;
+      backdrop-filter: blur(3px);
     }
+    .modal-overlay.open { display: flex; }
     .modal {
       background: #fff;
       border-radius: 16px;
       max-width: 400px;
       width: 100%;
-      overflow: hidden;
+      max-height: 92vh;
+      overflow-y: auto;
       box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      animation: popIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .modal-top {
       padding: 20px 22px 0;
@@ -203,7 +227,7 @@
     .fg input:focus { outline: none; border-color: #0052ff; box-shadow: 0 0 0 3px rgba(0,82,255,0.12); }
     .otp-wrap { display: flex; gap: 8px; justify-content: space-between; }
     .otp-wrap input {
-      width: 100%;
+      flex: 1; min-width: 0;
       text-align: center;
       font-size: 20px;
       font-weight: 600;
@@ -212,17 +236,104 @@
     }
     .modal .btn-cb { margin-top: 6px; }
     .modal-cancel {
-      display: block;
+      display: block; width: 100%; background: none; border: none;
       text-align: center;
       padding: 14px;
       border-top: 1px solid #eff0f2;
-      font-size: 13px;
+      font: inherit; font-size: 13px;
       color: #5b616e;
       cursor: pointer;
     }
+    .modal-cancel:hover { background: #fafbfc; color: #0a0b0d; }
     .secure-row {
       display: flex; align-items: center; justify-content: center; gap: 6px;
       font-size: 11px; color: #8a919e; margin-top: 14px;
+    }
+
+    .debrief-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(10, 11, 13, 0.65);
+      backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .debrief-overlay.open { display: flex; }
+    .debrief-dialog {
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 24px 70px rgba(10, 11, 13, 0.35);
+      padding: 22px;
+      color: #0a0b0d;
+      animation: popIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .debrief-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .debrief-badge {
+      display: inline-flex; align-items: center;
+      padding: 4px 10px; border-radius: 999px;
+      background: #eef4ff; border: 1px solid #cfe0ff;
+      color: #0052ff; font-size: 11px; font-weight: 700;
+    }
+    .debrief-close {
+      width: 32px; height: 32px; border-radius: 999px;
+      border: 1px solid #e5e7eb; background: #f5f6f8;
+      color: #5b616e; font-size: 18px; line-height: 1;
+      cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .debrief-close:hover { background: #e9ecf0; color: #0a0b0d; }
+    .debrief-dialog h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 8px; }
+    .debrief-note {
+      background: #edf9f2; border: 1px solid #bfead0; color: #0d6832;
+      border-radius: 10px; padding: 10px 12px;
+      font-size: 12.5px; line-height: 1.5; margin-bottom: 14px;
+    }
+    .debrief-summary { font-size: 13.5px; color: #464c57; line-height: 1.6; margin-bottom: 15px; }
+    .debrief-section-title { font-size: 12px; font-weight: 700; color: #0052ff; margin-bottom: 9px; }
+    .debrief-list { list-style: none; display: grid; gap: 9px; margin-bottom: 20px; }
+    .debrief-list li {
+      position: relative; padding-left: 16px;
+      font-size: 13px; line-height: 1.55; color: #272b33;
+    }
+    .debrief-list li::before {
+      content: ""; position: absolute; left: 0; top: 7px;
+      width: 6px; height: 6px; border-radius: 50%; background: #0052ff;
+    }
+    .debrief-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .debrief-btn {
+      flex: 1 1 140px; padding: 12px 16px; border-radius: 10px;
+      border: none; background: #0052ff; color: #fff;
+      font: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: center;
+    }
+    .debrief-btn:hover { background: #0043d1; }
+    .debrief-link {
+      flex: 1 1 140px; padding: 12px 16px; border-radius: 10px;
+      border: 1px solid #dcdee3; background: #fff;
+      color: #0a0b0d; text-decoration: none;
+      font-size: 14px; font-weight: 600; text-align: center;
+    }
+    .debrief-link:hover { background: #f5f6f8; }
+
+    @media (max-width: 420px) {
+      body { padding: 16px 12px; }
+      .cb-header, .banner, .footer { padding-left: 16px; padding-right: 16px; }
+      .body { padding: 20px 16px; }
+      .bal-amount { font-size: 26px; }
+      .otp-wrap { gap: 5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
@@ -272,8 +383,8 @@
         Access restored within <span id="timer">23:59:59</span> of verification, or funds are frozen for review
       </div>
 
-      <button class="btn-cb" onclick="openModal()">Verify identity &amp; restore access</button>
-      <button class="btn-ghost" onclick="openModal()">This wasn't me</button>
+      <button type="button" class="btn-cb" id="verifyBtn">Verify identity &amp; restore access</button>
+      <button type="button" class="btn-ghost" id="notMeBtn">This wasn't me</button>
 
       <p class="foot-note">You are receiving this because a security event was detected on your Coinbase account. Coinbase will never ask for your password or 2-step verification code by email, phone, or chat.</p>
     </div>
@@ -284,7 +395,7 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="modal">
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
     <div class="modal">
       <div class="modal-top">
         <div class="cb-logo">
@@ -297,39 +408,64 @@
       </div>
       <div class="modal-body">
         <div class="steps"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span></div>
-        <h3>Confirm it's you</h3>
+        <h3 id="verifyTitle">Confirm it's you</h3>
         <div class="sub">Sign in and enter your 2-step code to lift the restriction.</div>
-        <div class="fg">
-          <label>Email address</label>
-          <input type="text" placeholder="you@email.com" autocomplete="off" />
-        </div>
-        <div class="fg">
-          <label>Password</label>
-          <input type="password" placeholder="Password" autocomplete="off" />
-        </div>
-        <div class="fg">
-          <label>2-step verification code</label>
-          <div class="otp-wrap">
-            <input type="text" inputmode="numeric" maxlength="1" />
-            <input type="text" inputmode="numeric" maxlength="1" />
-            <input type="text" inputmode="numeric" maxlength="1" />
-            <input type="text" inputmode="numeric" maxlength="1" />
-            <input type="text" inputmode="numeric" maxlength="1" />
-            <input type="text" inputmode="numeric" maxlength="1" />
+        <form id="verifyForm" novalidate>
+          <div class="fg">
+            <label for="cbEmail">Email address</label>
+            <input id="cbEmail" type="text" placeholder="you@email.com" autocomplete="off" />
           </div>
-        </div>
-        <button class="btn-cb" onclick="phishAlert()">Restore access</button>
+          <div class="fg">
+            <label for="cbPass">Password</label>
+            <input id="cbPass" type="password" placeholder="Password" autocomplete="off" />
+          </div>
+          <div class="fg">
+            <label>2-step verification code</label>
+            <div class="otp-wrap">
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" />
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" />
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" />
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" />
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" />
+              <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" />
+            </div>
+          </div>
+          <button type="submit" class="btn-cb">Restore access</button>
+        </form>
         <div class="secure-row">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 10V8a6 6 0 1112 0v2" stroke="#8a919e" stroke-width="2"/><rect x="4" y="10" width="16" height="11" rx="2" fill="#8a919e"/></svg>
           Secured by Coinbase
         </div>
       </div>
-      <div class="modal-cancel" onclick="closeModal()">Cancel</div>
+      <button type="button" class="modal-cancel" id="cancelModalBtn">Cancel</button>
+    </div>
+  </div>
+
+  <div class="debrief-overlay" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-dialog">
+      <div class="debrief-head">
+        <span class="debrief-badge">Tetapux Security-Awareness Demo</span>
+        <button type="button" class="debrief-close" id="debriefCloseX" aria-label="Close debrief">&times;</button>
+      </div>
+      <h2 id="debriefTitle">Exchange credential &amp; 2FA relay phish</h2>
+      <p class="debrief-note">Nothing was sent or stored. Every input was cleared immediately.</p>
+      <p class="debrief-summary">This page captures your email, password, and 2-step verification code in one shot. Attackers relay that code to the real exchange within seconds to bypass 2FA and drain crypto balances irreversibly.</p>
+      <div class="debrief-section-title">Red flags to spot</div>
+      <ul class="debrief-list">
+        <li>Coinbase never sends links asking you to sign in and lift an account restriction. Always type coinbase.com yourself or use the official app.</li>
+        <li>A large frozen balance and a 24-hour countdown are designed to rush you past checking the address bar.</li>
+        <li>An unfamiliar foreign sign-in, random IP, and official-looking case reference are fabricated to manufacture urgency.</li>
+        <li>Asking for your email, password, and 2-step code on the same screen is a classic real-time phishing kit pattern.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-btn" id="debriefCloseBtn">Close</button>
+        <a class="debrief-link" href="/tetapux/">Back to Tetapux</a>
+      </div>
     </div>
   </div>
 
   <script>
-    const fmt = n => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmt = (n) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const total = Math.floor(Math.random() * 40000 + 5000) + Math.random();
     const hold = total * (0.6 + Math.random() * 0.3);
     document.getElementById("balance").textContent = fmt(total);
@@ -339,36 +475,105 @@
     const devices = ["Chrome on Windows", "Firefox on Linux", "Unknown Android device", "Chrome on Windows 10"];
     document.getElementById("signinLoc").textContent = cities[Math.floor(Math.random() * cities.length)];
     document.getElementById("device").textContent = devices[Math.floor(Math.random() * devices.length)];
-    document.getElementById("ip").textContent = [0,0,0,0].map(() => Math.floor(Math.random() * 254 + 1)).join(".");
-    document.getElementById("caseRef").textContent = "CB-" + Array.from({ length: 8 }, () => "0123456789ABCDEFGHJKMNPQRSTUVWXYZ"[Math.floor(Math.random() * 33)]).join("");
+    document.getElementById("ip").textContent = [0, 0, 0, 0].map(() => Math.floor(Math.random() * 254 + 1)).join(".");
+    document.getElementById("caseRef").textContent = `CB-${Array.from({ length: 8 }, () => "0123456789ABCDEFGHJKMNPQRSTUVWXYZ"[Math.floor(Math.random() * 33)]).join("")}`;
 
     let sec = 24 * 3600 - 1;
     setInterval(() => {
       if (sec > 0) sec--;
-      const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
       document.getElementById("timer").textContent =
-        String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+        `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }, 1000);
 
-    function openModal() { document.getElementById("modal").style.display = "flex"; }
-    function closeModal() { document.getElementById("modal").style.display = "none"; }
+    const modal = document.getElementById("modal");
+    const verifyForm = document.getElementById("verifyForm");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+    let lastFocused = null;
 
-    function phishAlert() {
-      alert(
-        "TETAPUX SECURITY-AWARENESS DEMO — nothing was sent, nothing was stored.\n\n" +
-        "You just entered your email, password, AND your 2-step verification code into a page you reached from a message. That is a credential-harvesting phish.\n\n" +
-        "Red flags you should have caught:\n" +
-        "• Real Coinbase never emails or texts a link to \"verify\" or \"restore\" your account. Log in only by typing coinbase.com yourself.\n" +
-        "• A countdown and a \"funds frozen\" threat exist to rush you past thinking.\n" +
-        "• Scary foreign sign-in + case number are invented to make it feel official.\n" +
-        "• Handing over your 2FA code is the worst part: attackers relay it to the real site within seconds and bypass your two-factor protection entirely. A legitimate login flow never asks you to re-enter a 2FA code to \"lift a restriction.\"\n\n" +
-        "If a message pressures you to log in or share a code, stop and go to the site directly."
-      );
-      closeModal();
-      document.querySelectorAll("#modal input").forEach(i => i.value = "");
+    function clearModalInputs() {
+      verifyForm.reset();
+      verifyForm.querySelectorAll("input").forEach((input) => {
+        input.value = "";
+      });
     }
 
-    document.addEventListener("contextmenu", e => e.preventDefault());
+    function syncBodyScroll() {
+      const anyOpen = modal.classList.contains("open") || debriefModal.classList.contains("open");
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+
+    function openModal() {
+      lastFocused = document.activeElement;
+      modal.classList.add("open");
+      syncBodyScroll();
+      document.getElementById("cbEmail").focus();
+    }
+
+    function closeModal(restoreFocus = true) {
+      modal.classList.remove("open");
+      clearModalInputs();
+      syncBodyScroll();
+      if (restoreFocus && lastFocused instanceof HTMLElement) lastFocused.focus();
+    }
+
+    function openDebrief() {
+      clearModalInputs();
+      modal.classList.remove("open");
+      debriefModal.classList.add("open");
+      syncBodyScroll();
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+      syncBodyScroll();
+      if (lastFocused instanceof HTMLElement) lastFocused.focus();
+    }
+
+    document.getElementById("verifyBtn").addEventListener("click", openModal);
+    document.getElementById("notMeBtn").addEventListener("click", openModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", () => closeModal(true));
+
+    verifyForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief();
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal(true);
+    });
+
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+
+    document.getElementById("debriefCloseX").addEventListener("click", closeDebrief);
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (debriefModal.classList.contains("open")) {
+        closeDebrief();
+      } else if (modal.classList.contains("open")) {
+        closeModal(true);
+      }
+    });
+
+    const otpInputs = Array.from(document.querySelectorAll(".otp-wrap input"));
+    otpInputs.forEach((el, i) => {
+      el.addEventListener("input", () => {
+        if (el.value && otpInputs[i + 1]) otpInputs[i + 1].focus();
+      });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !el.value && otpInputs[i - 1]) {
+          otpInputs[i - 1].focus();
+        }
+      });
+    });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>
 </body>

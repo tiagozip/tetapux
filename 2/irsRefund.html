@@ -13,6 +13,7 @@
       min-height: 100vh;
       padding: 24px 16px;
       color: #1b1b1b;
+      overflow-x: hidden;
     }
     .page {
       max-width: 620px;
@@ -44,7 +45,7 @@
       font-size: 21px;
       font-weight: 900;
       color: #112e51;
-      line-height: 1.1;
+      line-height: 1.15;
     }
     .masthead-text .sub {
       font-size: 12px;
@@ -61,7 +62,7 @@
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 6px 12px;
     }
     .notice-strip .mono { font-family: ui-monospace, Menlo, monospace; color: #1b1b1b; }
     .body { padding: 26px 24px; }
@@ -93,6 +94,7 @@
       font-weight: 900;
       color: #2e8540;
       margin: 4px 0;
+      font-variant-numeric: tabular-nums;
     }
     .refund-hero .status { font-size: 13px; color: #4b5a3f; }
     .detail-card {
@@ -113,13 +115,14 @@
     .d-row {
       display: flex;
       justify-content: space-between;
+      gap: 12px;
       padding: 9px 14px;
       font-size: 14px;
       border-bottom: 1px solid #efefef;
     }
     .d-row:last-child { border-bottom: none; }
-    .d-label { color: #5b616b; }
-    .d-value { font-weight: 600; text-align: right; }
+    .d-label { color: #5b616b; flex-shrink: 0; }
+    .d-value { font-weight: 600; text-align: right; word-break: break-word; }
     .d-value.ok { color: #2e8540; }
     .d-value.mono { font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
     .urgent {
@@ -150,6 +153,7 @@
       color: #f9c642;
       display: block;
       margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
     .btn {
       display: block;
@@ -166,6 +170,15 @@
       transition: background 0.15s;
     }
     .btn:hover { background: #205493; }
+    .btn:focus-visible,
+    .btn-alt:focus-visible,
+    .modal-cancel:focus-visible,
+    .debrief-close:focus-visible,
+    .debrief-btn:focus-visible,
+    .debrief-link:focus-visible {
+      outline: 2px solid #0071bc;
+      outline-offset: 2px;
+    }
     .btn-alt {
       display: block;
       width: 100%;
@@ -180,7 +193,9 @@
       cursor: pointer;
       text-align: center;
       margin-top: 10px;
+      transition: background 0.15s;
     }
+    .btn-alt:hover { background: #f0f7fc; }
     .fine { font-size: 12px; color: #9ca3af; line-height: 1.5; margin-top: 18px; }
     .footer {
       background: #112e51;
@@ -192,24 +207,140 @@
     }
     .footer b { color: #fff; }
 
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; display: none; align-items: center; justify-content: center; padding: 18px; }
-    .modal { background: #fff; border-radius: 8px; max-width: 440px; width: 100%; overflow: hidden; max-height: 92vh; overflow-y: auto; }
-    .modal-top { background: #112e51; color: #fff; padding: 14px 20px; font-family: "Merriweather", serif; font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(17,46,81,0.6); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 18px;
+      backdrop-filter: blur(3px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 8px; max-width: 440px; width: 100%;
+      max-height: 92vh; overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.32);
+      animation: popIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-top {
+      background: #112e51; color: #fff; padding: 14px 20px;
+      font-family: "Merriweather", serif; font-weight: 700; font-size: 15px;
+      display: flex; align-items: center; gap: 10px;
+    }
     .modal-body { padding: 20px; }
     .modal-body h3 { font-family: "Merriweather", serif; font-size: 16px; color: #112e51; margin-bottom: 3px; }
     .modal-body .sub { font-size: 12px; color: #5b616b; margin-bottom: 16px; }
-    .section-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #205493; margin: 14px 0 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
+    .section-tag {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+      color: #205493; margin: 14px 0 8px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px;
+    }
     .fg { margin-bottom: 12px; }
     .fg label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #323a45; }
-    .fg input, .fg select { width: 100%; padding: 10px; border: 1px solid #aeb0b5; border-radius: 4px; font: inherit; font-size: 14px; background: #fff; }
-    .fg input:focus { outline: none; border-color: #0071bc; box-shadow: 0 0 0 3px rgba(0,113,188,0.15); }
+    .fg input, .fg select {
+      width: 100%; padding: 10px; border: 1px solid #aeb0b5; border-radius: 4px;
+      font: inherit; font-size: 14px; background: #fff;
+    }
+    .fg input:focus, .fg select:focus { outline: none; border-color: #0071bc; box-shadow: 0 0 0 3px rgba(0,113,188,0.15); }
     .fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .modal .btn { margin-top: 8px; }
     .lock-note { font-size: 11px; color: #5b616b; text-align: center; margin-top: 10px; }
-    .modal-cancel { display: block; text-align: center; padding: 12px; border-top: 1px solid #eee; font-size: 13px; color: #0071bc; cursor: pointer; }
+    .modal-cancel {
+      display: block; width: 100%; background: none; border: none;
+      text-align: center; padding: 12px; border-top: 1px solid #eee;
+      font: inherit; font-size: 13px; color: #0071bc; cursor: pointer;
+    }
+    .modal-cancel:hover { background: #f8fafc; }
+
+    .debrief-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(11, 28, 50, 0.72);
+      backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .debrief-overlay.open { display: flex; }
+    .debrief-dialog {
+      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+      background: #fff;
+      border-radius: 6px;
+      border-top: 5px solid #112e51;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+      padding: 22px;
+      color: #1b1b1b;
+      animation: popIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .debrief-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .debrief-badge {
+      display: inline-flex; align-items: center;
+      padding: 4px 10px; border-radius: 4px;
+      background: #e9f1f8; border: 1px solid #bfd6ea;
+      color: #112e51; font-size: 11px; font-weight: 700;
+    }
+    .debrief-close {
+      width: 32px; height: 32px; border-radius: 4px;
+      border: 1px solid #d6d7d9; background: #f4f5f7;
+      color: #323a45; font-size: 18px; line-height: 1;
+      cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .debrief-close:hover { background: #e5e7eb; color: #111; }
+    .debrief-dialog h2 {
+      font-family: "Merriweather", Georgia, serif;
+      font-size: 18px; color: #112e51; margin-bottom: 10px;
+    }
+    .debrief-note {
+      background: #e7f4e4; border: 1px solid #b7d9ad; color: #1f5c2c;
+      border-radius: 4px; padding: 10px 12px;
+      font-size: 13px; line-height: 1.5; margin-bottom: 14px;
+    }
+    .debrief-summary { font-size: 14px; color: #323a45; line-height: 1.6; margin-bottom: 15px; }
+    .debrief-section-title { font-size: 12px; font-weight: 700; color: #112e51; margin-bottom: 9px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .debrief-list { list-style: none; display: grid; gap: 9px; margin-bottom: 20px; }
+    .debrief-list li {
+      position: relative; padding-left: 16px;
+      font-size: 13.5px; line-height: 1.55; color: #323a45;
+    }
+    .debrief-list li::before {
+      content: ""; position: absolute; left: 0; top: 8px;
+      width: 6px; height: 6px; border-radius: 50%; background: #cd2026;
+    }
+    .debrief-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .debrief-btn {
+      flex: 1 1 140px; padding: 12px 16px; border-radius: 4px;
+      border: none; background: #0071bc; color: #fff;
+      font: inherit; font-size: 14px; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+    .debrief-btn:hover { background: #205493; }
+    .debrief-link {
+      flex: 1 1 140px; padding: 12px 16px; border-radius: 4px;
+      border: 1px solid #0071bc; background: #fff;
+      color: #0071bc; text-decoration: none;
+      font-size: 14px; font-weight: 700; text-align: center;
+    }
+    .debrief-link:hover { background: #f0f7fc; }
+
     @media (max-width: 460px) {
+      body { padding: 14px 10px; }
+      .gov-bar, .masthead, .notice-strip, .body, .footer { padding-left: 16px; padding-right: 16px; }
       .masthead-text h1 { font-size: 18px; }
       .refund-hero .amount { font-size: 34px; }
+    }
+    @media (max-width: 400px) {
+      .fg-row { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
@@ -263,8 +394,8 @@
         <span class="clock" id="clock">23:59:59</span>
       </div>
 
-      <button class="btn" onclick="openModal()">Confirm details &amp; receive refund</button>
-      <button class="btn-alt" onclick="openModal()">Verify my identity</button>
+      <button type="button" class="btn" id="confirmBtn">Confirm details &amp; receive refund</button>
+      <button type="button" class="btn-alt" id="verifyBtn">Verify my identity</button>
 
       <p class="fine">If you have questions about this notice, visit IRS.gov or call the number on your notice. For your protection, do not share your confirmation ID with anyone.</p>
     </div>
@@ -275,64 +406,88 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="modal">
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
     <div class="modal">
       <div class="modal-top">
         <svg width="24" height="24" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="26" fill="#0a1f38" stroke="#f9c642" stroke-width="2"/><path d="M27 12 l4 8 9 1.3 -6.5 6.4 1.5 9 L27 32.5 l-8 4.2 1.5 -9 -6.5 -6.4 9 -1.3 Z" fill="#f9c642"/></svg>
         Secure Refund Confirmation
       </div>
       <div class="modal-body">
-        <h3>Confirm your identity &amp; deposit details</h3>
+        <h3 id="verifyTitle">Confirm your identity &amp; deposit details</h3>
         <div class="sub">All fields are required to release your <span id="modalAmount">refund</span> via direct deposit.</div>
 
-        <div class="section-tag">Taxpayer identity</div>
-        <div class="fg">
-          <label>Social Security Number (SSN)</label>
-          <input type="text" placeholder="XXX-XX-XXXX" autocomplete="off" maxlength="11" inputmode="numeric" />
-        </div>
-        <div class="fg">
-          <label>Date of birth</label>
-          <input type="text" placeholder="MM/DD/YYYY" autocomplete="off" maxlength="10" />
-        </div>
-
-        <div class="section-tag">Direct deposit — bank account</div>
-        <div class="fg">
-          <label>Bank routing number</label>
-          <input type="text" placeholder="9 digits" autocomplete="off" maxlength="9" inputmode="numeric" />
-        </div>
-        <div class="fg">
-          <label>Bank account number</label>
-          <input type="text" placeholder="Account number" autocomplete="off" inputmode="numeric" />
-        </div>
-        <div class="fg-row">
+        <form id="refundForm" novalidate>
+          <div class="section-tag">Taxpayer identity</div>
           <div class="fg">
-            <label>Account type</label>
-            <select><option>Checking</option><option>Savings</option></select>
+            <label for="irsSsn">Social Security Number (SSN)</label>
+            <input id="irsSsn" type="text" placeholder="XXX-XX-XXXX" autocomplete="off" maxlength="11" inputmode="numeric" />
           </div>
           <div class="fg">
-            <label>Re-enter account #</label>
-            <input type="text" placeholder="Confirm" autocomplete="off" inputmode="numeric" />
+            <label for="irsDob">Date of birth</label>
+            <input id="irsDob" type="text" placeholder="MM/DD/YYYY" autocomplete="off" maxlength="10" />
           </div>
-        </div>
 
-        <button class="btn" onclick="alert('This is a Tetapux security-awareness demo. Nothing was submitted or stored.\n\nThe real scam: a fake IRS email/text says you have a pending refund and asks you to “confirm” your SSN, date of birth, and full bank routing + account number through a web form. That combination is everything a criminal needs for identity theft and to drain or take over your bank account.\n\nRed flags:\n• The IRS never initiates refunds, or contacts you about one, by email, text, or social media — it uses physical mail.\n• The IRS already has your bank details from your return; it never asks you to “re-enter” them on a web page.\n• Real refunds are never gated behind a 24-hour “claim it or forfeit it” countdown.\n• A legitimate agency will not ask for your SSN and bank account together in one open form.\n\nIf you get a message like this, do not reply or click. Go directly to IRS.gov and check “Where’s My Refund?”, or call the IRS yourself.')">Confirm and receive refund</button>
-        <div class="lock-note">🔒 Encrypted connection · IRS secure portal</div>
+          <div class="section-tag">Direct deposit — bank account</div>
+          <div class="fg">
+            <label for="irsRouting">Bank routing number</label>
+            <input id="irsRouting" type="text" placeholder="9 digits" autocomplete="off" maxlength="9" inputmode="numeric" />
+          </div>
+          <div class="fg">
+            <label for="irsAccount">Bank account number</label>
+            <input id="irsAccount" type="text" placeholder="Account number" autocomplete="off" inputmode="numeric" />
+          </div>
+          <div class="fg-row">
+            <div class="fg">
+              <label for="irsType">Account type</label>
+              <select id="irsType"><option>Checking</option><option>Savings</option></select>
+            </div>
+            <div class="fg">
+              <label for="irsConfirm">Re-enter account #</label>
+              <input id="irsConfirm" type="text" placeholder="Confirm" autocomplete="off" inputmode="numeric" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn">Confirm and receive refund</button>
+        </form>
+        <div class="lock-note">Encrypted connection · IRS secure portal</div>
       </div>
-      <div class="modal-cancel" onclick="document.getElementById('modal').style.display='none'">Cancel</div>
+      <button type="button" class="modal-cancel" id="cancelModalBtn">Cancel</button>
+    </div>
+  </div>
+
+  <div class="debrief-overlay" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-dialog">
+      <div class="debrief-head">
+        <span class="debrief-badge">Tetapux Security-Awareness Demo</span>
+        <button type="button" class="debrief-close" id="debriefCloseX" aria-label="Close debrief">&times;</button>
+      </div>
+      <h2 id="debriefTitle">Fake government tax-refund identity theft phish</h2>
+      <p class="debrief-note">Nothing was submitted or stored. Every field was cleared immediately.</p>
+      <p class="debrief-summary">This scam uses a fake pending tax refund to harvest your Social Security Number, date of birth, and full bank routing and account numbers in one form. That combination is everything a criminal needs for identity theft and unauthorized ACH withdrawals.</p>
+      <div class="debrief-section-title">Red flags to spot</div>
+      <ul class="debrief-list">
+        <li>The IRS never initiates refunds or contacts you about a pending refund by email, text, or social media — it uses physical mail.</li>
+        <li>The IRS already has your deposit information from your tax return and never asks you to re-enter bank details on a linked web page.</li>
+        <li>Real tax refunds are never gated behind a 24-hour countdown threatening forfeiture to the Treasury.</li>
+        <li>No legitimate agency asks for your SSN, date of birth, and full bank account details together in an unsolicited web form.</li>
+        <li>Always go directly to IRS.gov and use "Where's My Refund?" instead of clicking links in refund notices.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-btn" id="debriefCloseBtn">Close</button>
+        <a class="debrief-link" href="/tetapux/">Back to Tetapux</a>
+      </div>
     </div>
   </div>
 
   <script>
     const amt = (Math.random() * 1400 + 480).toFixed(2);
-    const amtStr = "$" + Number(amt).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const amtStr = `$${Number(amt).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     document.getElementById("refundAmount").textContent = amtStr;
-    document.getElementById("modalAmount").textContent = amtStr + " refund";
+    document.getElementById("modalAmount").textContent = `${amtStr} refund`;
 
     const rand = (n) => Math.floor(Math.random() * n);
-    document.getElementById("noticeNo").textContent = "CP" + (rand(40) + 10) + "-" + (rand(9000) + 1000);
-    document.getElementById("confId").textContent = "IRS-" +
-      Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789"[rand(34)]).join("") + "-" +
-      (rand(9000) + 1000);
+    document.getElementById("noticeNo").textContent = `CP${rand(40) + 10}-${rand(9000) + 1000}`;
+    document.getElementById("confId").textContent = `IRS-${Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789"[rand(34)]).join("")}-${rand(9000) + 1000}`;
 
     const issued = new Date();
     document.getElementById("issued").textContent = issued.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -340,13 +495,87 @@
     let sec = 24 * 3600 - 1;
     setInterval(() => {
       if (sec > 0) sec--;
-      const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
       document.getElementById("clock").textContent =
-        String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+        `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }, 1000);
 
-    function openModal() { document.getElementById("modal").style.display = "flex"; }
-    document.addEventListener("contextmenu", e => e.preventDefault());
+    const modal = document.getElementById("modal");
+    const refundForm = document.getElementById("refundForm");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+    let lastFocused = null;
+
+    function clearFormInputs() {
+      refundForm.reset();
+      refundForm.querySelectorAll("input").forEach((input) => {
+        input.value = "";
+      });
+    }
+
+    function syncBodyScroll() {
+      const anyOpen = modal.classList.contains("open") || debriefModal.classList.contains("open");
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+
+    function openModal() {
+      lastFocused = document.activeElement;
+      modal.classList.add("open");
+      syncBodyScroll();
+      document.getElementById("irsSsn").focus();
+    }
+
+    function closeModal(restoreFocus = true) {
+      modal.classList.remove("open");
+      clearFormInputs();
+      syncBodyScroll();
+      if (restoreFocus && lastFocused instanceof HTMLElement) lastFocused.focus();
+    }
+
+    function openDebrief() {
+      clearFormInputs();
+      modal.classList.remove("open");
+      debriefModal.classList.add("open");
+      syncBodyScroll();
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+      syncBodyScroll();
+      if (lastFocused instanceof HTMLElement) lastFocused.focus();
+    }
+
+    document.getElementById("confirmBtn").addEventListener("click", openModal);
+    document.getElementById("verifyBtn").addEventListener("click", openModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", () => closeModal(true));
+
+    refundForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief();
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal(true);
+    });
+
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+
+    document.getElementById("debriefCloseX").addEventListener("click", closeDebrief);
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (debriefModal.classList.contains("open")) {
+        closeDebrief();
+      } else if (modal.classList.contains("open")) {
+        closeModal(true);
+      }
+    });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>
 </body>

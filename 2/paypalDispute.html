@@ -13,6 +13,7 @@
       min-height: 100vh;
       padding: 30px 16px;
       color: #2c2e2f;
+      overflow-x: hidden;
     }
     .email-wrap {
       max-width: 580px;
@@ -28,6 +29,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
     .pp-logo {
       font-size: 22px;
@@ -36,7 +38,7 @@
       letter-spacing: -0.5px;
     }
     .pp-logo span { color: #009cde; }
-    .pp-header-right { color: rgba(255,255,255,0.6); font-size: 11px; }
+    .pp-header-right { color: rgba(255,255,255,0.7); font-size: 11px; }
     .body { padding: 28px 24px; }
     .body h2 { font-size: 18px; font-weight: 600; margin-bottom: 14px; }
     .body p { font-size: 14px; line-height: 1.65; color: #545d68; margin-bottom: 12px; }
@@ -58,11 +60,12 @@
     .tx-row {
       display: flex;
       justify-content: space-between;
+      gap: 12px;
       padding: 6px 0;
       font-size: 13px;
     }
-    .tx-label { color: #6b7280; }
-    .tx-value { font-weight: 500; color: #1f2937; text-align: right; }
+    .tx-label { color: #6b7280; flex-shrink: 0; }
+    .tx-value { font-weight: 500; color: #1f2937; text-align: right; word-break: break-word; }
     .tx-value.red { color: #dc2626; font-weight: 700; }
     .tx-divider { border: none; border-top: 1px solid #fecaca; margin: 8px 0; }
     .btn-dispute {
@@ -81,6 +84,15 @@
       transition: background 0.15s;
     }
     .btn-dispute:hover { background: #005ea6; }
+    .btn-dispute:focus-visible,
+    .btn-secondary:focus-visible,
+    .modal-footer-link:focus-visible,
+    .debrief-close:focus-visible,
+    .debrief-btn:focus-visible,
+    .debrief-link:focus-visible {
+      outline: 2px solid #0070ba;
+      outline-offset: 2px;
+    }
     .btn-secondary {
       display: block;
       width: 100%;
@@ -95,7 +107,9 @@
       cursor: pointer;
       text-align: center;
       margin-bottom: 14px;
+      transition: background 0.15s;
     }
+    .btn-secondary:hover { background: #f3f7fb; }
     .info-box {
       background: #eff6ff;
       border: 1px solid #bfdbfe;
@@ -121,19 +135,28 @@
 
     .modal-overlay {
       position: fixed; inset: 0;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0,20,55,0.55);
       z-index: 100;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
+      backdrop-filter: blur(3px);
     }
+    .modal-overlay.open { display: flex; }
     .modal {
       background: #fff;
       border-radius: 12px;
       max-width: 400px;
       width: 100%;
-      overflow: hidden;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+      animation: popIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .modal-top {
       background: #003087;
@@ -157,13 +180,98 @@
     .fg input:focus { outline: none; border-color: #0070ba; box-shadow: 0 0 0 3px rgba(0,112,186,0.1); }
     .modal .btn-dispute { margin: 8px 0 0; }
     .modal-footer-link {
-      display: block;
+      display: block; width: 100%; background: none; border: none;
       text-align: center;
       padding: 12px;
       border-top: 1px solid #e5e7eb;
-      font-size: 12px;
+      font: inherit; font-size: 12px;
       color: #0070ba;
       cursor: pointer;
+    }
+    .modal-footer-link:hover { background: #f8fafc; }
+
+    .debrief-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0, 24, 68, 0.65);
+      backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .debrief-overlay.open { display: flex; }
+    .debrief-dialog {
+      width: 100%; max-width: 470px; max-height: 90vh; overflow-y: auto;
+      background: #fff;
+      border-radius: 14px;
+      border-top: 4px solid #003087;
+      box-shadow: 0 24px 70px rgba(0, 24, 68, 0.35);
+      padding: 22px;
+      color: #2c2e2f;
+      animation: popIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .debrief-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .debrief-badge {
+      display: inline-flex; align-items: center;
+      padding: 4px 10px; border-radius: 999px;
+      background: #e8f4fd; border: 1px solid #b9def7;
+      color: #003087; font-size: 11px; font-weight: 700;
+    }
+    .debrief-close {
+      width: 32px; height: 32px; border-radius: 999px;
+      border: 1px solid #e5e7eb; background: #f5f7fa;
+      color: #4b5563; font-size: 18px; line-height: 1;
+      cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .debrief-close:hover { background: #e5e7eb; color: #111827; }
+    .debrief-dialog h2 { font-size: 19px; font-weight: 700; color: #003087; margin-bottom: 8px; }
+    .debrief-note {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      border-radius: 8px; padding: 10px 12px;
+      font-size: 12.5px; line-height: 1.5; margin-bottom: 14px;
+    }
+    .debrief-summary { font-size: 13.5px; color: #545d68; line-height: 1.6; margin-bottom: 15px; }
+    .debrief-section-title { font-size: 12px; font-weight: 700; color: #003087; margin-bottom: 9px; }
+    .debrief-list { list-style: none; display: grid; gap: 9px; margin-bottom: 20px; }
+    .debrief-list li {
+      position: relative; padding-left: 16px;
+      font-size: 13px; line-height: 1.55; color: #374151;
+    }
+    .debrief-list li::before {
+      content: ""; position: absolute; left: 0; top: 7px;
+      width: 6px; height: 6px; border-radius: 50%; background: #0070ba;
+    }
+    .debrief-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .debrief-btn {
+      flex: 1 1 140px; padding: 12px 16px; border-radius: 24px;
+      border: none; background: #0070ba; color: #fff;
+      font: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: center;
+    }
+    .debrief-btn:hover { background: #005ea6; }
+    .debrief-link {
+      flex: 1 1 140px; padding: 12px 16px; border-radius: 24px;
+      border: 1px solid #cbd5e1; background: #fff;
+      color: #003087; text-decoration: none;
+      font-size: 14px; font-weight: 600; text-align: center;
+    }
+    .debrief-link:hover { background: #f3f7fb; }
+
+    @media (max-width: 440px) {
+      body { padding: 16px 12px; }
+      .pp-header, .body, .footer { padding-left: 16px; padding-right: 16px; }
+      .body { padding-top: 22px; padding-bottom: 22px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
@@ -192,8 +300,8 @@
         If this transaction was not authorized by you, you may be eligible for PayPal Buyer Protection. Please file a dispute within 180 days of the transaction date.
       </div>
 
-      <button class="btn-dispute" onclick="openModal()">Dispute this transaction</button>
-      <button class="btn-secondary" onclick="openModal()">I recognize this transaction</button>
+      <button type="button" class="btn-dispute" id="disputeBtn">Dispute this transaction</button>
+      <button type="button" class="btn-secondary" id="recognizeBtn">I recognize this transaction</button>
 
       <hr class="divider">
       <p class="small">This email was sent to you because a potentially unauthorized transaction was detected on your account. PayPal will never ask you for your full credit card number, bank account, or Social Security number in an email.</p>
@@ -204,40 +312,137 @@
     </div>
   </div>
 
-  <div class="modal-overlay" id="modal">
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
     <div class="modal">
       <div class="modal-top">
         <div class="pp-logo">Pay<span>Pal</span></div>
       </div>
       <div class="modal-body">
-        <h3>Verify your identity</h3>
+        <h3 id="verifyTitle">Verify your identity</h3>
         <div class="sub">To file a dispute, please confirm your PayPal login.</div>
-        <div class="fg">
-          <label>Email or phone number</label>
-          <input type="text" placeholder="email or phone" autocomplete="off" />
-        </div>
-        <div class="fg">
-          <label>Password</label>
-          <input type="password" placeholder="password" autocomplete="off" />
-        </div>
-        <button class="btn-dispute" onclick="alert('This is a Tetapux demo. Nothing was sent.')">Log In</button>
+        <form id="loginForm" novalidate>
+          <div class="fg">
+            <label for="ppEmail">Email or phone number</label>
+            <input id="ppEmail" type="text" placeholder="email or phone" autocomplete="off" />
+          </div>
+          <div class="fg">
+            <label for="ppPass">Password</label>
+            <input id="ppPass" type="password" placeholder="password" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn-dispute">Log In</button>
+        </form>
       </div>
-      <div class="modal-footer-link" onclick="document.getElementById('modal').style.display='none'">Cancel</div>
+      <button type="button" class="modal-footer-link" id="cancelModalBtn">Cancel</button>
+    </div>
+  </div>
+
+  <div class="debrief-overlay" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-dialog">
+      <div class="debrief-head">
+        <span class="debrief-badge">Tetapux Security-Awareness Demo</span>
+        <button type="button" class="debrief-close" id="debriefCloseX" aria-label="Close debrief">&times;</button>
+      </div>
+      <h2 id="debriefTitle">Fake unauthorized-charge credential phish</h2>
+      <p class="debrief-note">Nothing was sent or stored. Your email and password inputs were cleared immediately.</p>
+      <p class="debrief-summary">This scam uses a frightening, high-value "Completed" charge to push you into logging in through a spoofed modal. Once an attacker has your PayPal credentials, they can send money, link their own bank, or reuse your password elsewhere.</p>
+      <div class="debrief-section-title">Red flags to spot</div>
+      <ul class="debrief-list">
+        <li>Both "Dispute this transaction" and "I recognize this transaction" open the exact same credential-harvesting login popup.</li>
+        <li>Real PayPal security emails address you by your account name and never require logging in from a link inside an alert.</li>
+        <li>Alarming merchant names (crypto exchanges, large digital purchases) and "Completed" status are chosen to trigger panic before you check the URL.</li>
+        <li>Instead of clicking any button in a dispute notice, open a fresh tab, type paypal.com yourself, and check your Activity and Resolution Center directly.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-btn" id="debriefCloseBtn">Close</button>
+        <a class="debrief-link" href="/tetapux/">Back to Tetapux</a>
+      </div>
     </div>
   </div>
 
   <script>
-    const merchants = ["STEAMGAMES*Purchase","CRYPTO-EXCHANGE.CO","BINANCE*Deposit","APPLE.COM/BILL","DIGITALOCEAN*Cloud","ALIEXPRESS*Order"];
-    const amounts = ["$487.99","$1,249.00","$299.95","$742.50","$189.00","$2,100.00"];
-    const m = Math.floor(Math.random()*merchants.length);
-    document.getElementById("merchant").textContent = merchants[m];
-    document.getElementById("txAmount").textContent = amounts[Math.floor(Math.random()*amounts.length)];
-    const d = new Date(); d.setHours(d.getHours() - Math.floor(Math.random()*4+1));
-    document.getElementById("txDate").textContent = d.toLocaleString("en-US",{month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true});
-    document.getElementById("txId").textContent = Array.from({length:17},()=>"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random()*36)]).join("");
+    const merchants = ["STEAMGAMES*Purchase", "CRYPTO-EXCHANGE.CO", "BINANCE*Deposit", "APPLE.COM/BILL", "DIGITALOCEAN*Cloud", "ALIEXPRESS*Order"];
+    const amounts = ["$487.99", "$1,249.00", "$299.95", "$742.50", "$189.00", "$2,100.00"];
+    document.getElementById("merchant").textContent = merchants[Math.floor(Math.random() * merchants.length)];
+    document.getElementById("txAmount").textContent = amounts[Math.floor(Math.random() * amounts.length)];
+    const d = new Date();
+    d.setHours(d.getHours() - Math.floor(Math.random() * 4 + 1));
+    document.getElementById("txDate").textContent = d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
+    document.getElementById("txId").textContent = Array.from({ length: 17 }, () => "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 36)]).join("");
 
-    function openModal() { document.getElementById("modal").style.display = "flex"; }
-    document.addEventListener("contextmenu", e => e.preventDefault());
+    const modal = document.getElementById("modal");
+    const loginForm = document.getElementById("loginForm");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+    let lastFocused = null;
+
+    function clearFormInputs() {
+      loginForm.reset();
+      loginForm.querySelectorAll("input").forEach((input) => {
+        input.value = "";
+      });
+    }
+
+    function syncBodyScroll() {
+      const anyOpen = modal.classList.contains("open") || debriefModal.classList.contains("open");
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+
+    function openModal() {
+      lastFocused = document.activeElement;
+      modal.classList.add("open");
+      syncBodyScroll();
+      document.getElementById("ppEmail").focus();
+    }
+
+    function closeModal(restoreFocus = true) {
+      modal.classList.remove("open");
+      clearFormInputs();
+      syncBodyScroll();
+      if (restoreFocus && lastFocused instanceof HTMLElement) lastFocused.focus();
+    }
+
+    function openDebrief() {
+      clearFormInputs();
+      modal.classList.remove("open");
+      debriefModal.classList.add("open");
+      syncBodyScroll();
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+      syncBodyScroll();
+      if (lastFocused instanceof HTMLElement) lastFocused.focus();
+    }
+
+    document.getElementById("disputeBtn").addEventListener("click", openModal);
+    document.getElementById("recognizeBtn").addEventListener("click", openModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", () => closeModal(true));
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief();
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal(true);
+    });
+
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+
+    document.getElementById("debriefCloseX").addEventListener("click", closeDebrief);
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (debriefModal.classList.contains("open")) {
+        closeDebrief();
+      } else if (modal.classList.contains("open")) {
+        closeModal(true);
+      }
+    });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>
 </body>

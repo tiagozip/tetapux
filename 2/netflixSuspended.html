@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Netflix — Account Suspended</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -12,12 +12,14 @@
       font-family: "Inter", -apple-system, sans-serif;
       min-height: 100vh;
       color: #fff;
+      overflow-x: hidden;
     }
     .nf-header {
       padding: 20px 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
     .nf-logo {
       font-size: 28px;
@@ -34,12 +36,12 @@
     }
     .alert-icon {
       width: 72px; height: 72px;
-      background: rgba(229,9,20,0.1);
+      background: rgba(229,9,20,0.12);
+      border: 1px solid rgba(229,9,20,0.28);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
       margin: 0 auto 20px;
     }
     h1 {
@@ -73,13 +75,14 @@
     .issue-row {
       display: flex;
       justify-content: space-between;
+      gap: 12px;
       padding: 6px 0;
       font-size: 13px;
       border-bottom: 1px solid #222;
     }
     .issue-row:last-child { border-bottom: none; }
-    .issue-label { color: #999; }
-    .issue-value { color: #fff; font-weight: 500; }
+    .issue-label { color: #999; flex-shrink: 0; }
+    .issue-value { color: #fff; font-weight: 500; text-align: right; word-break: break-word; }
     .issue-value.red { color: #e50914; }
     .countdown-box {
       text-align: center;
@@ -94,10 +97,11 @@
       font-size: 28px;
       font-weight: 700;
       color: #e50914;
-      font-family: monospace;
+      font-family: ui-monospace, Menlo, monospace;
       letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
     }
-    .countdown-sub { font-size: 11px; color: #666; margin-top: 4px; }
+    .countdown-sub { font-size: 11px; color: #888; margin-top: 4px; }
     .btn-nf {
       display: block;
       width: 100%;
@@ -111,8 +115,18 @@
       font-weight: 600;
       cursor: pointer;
       margin-bottom: 10px;
+      transition: background 0.15s;
     }
     .btn-nf:hover { background: #c11119; }
+    .btn-nf:focus-visible,
+    .btn-ghost:focus-visible,
+    .modal-cancel:focus-visible,
+    .debrief-close:focus-visible,
+    .debrief-btn:focus-visible,
+    .debrief-link:focus-visible {
+      outline: 2px solid #ff4d57;
+      outline-offset: 2px;
+    }
     .btn-ghost {
       display: block;
       width: 100%;
@@ -122,11 +136,13 @@
       border-radius: 4px;
       font: inherit;
       font-size: 13px;
-      color: #999;
+      color: #b3b3b3;
       cursor: pointer;
       text-align: center;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .small { font-size: 11px; color: #555; text-align: center; margin-top: 16px; line-height: 1.5; }
+    .btn-ghost:hover { background: rgba(255,255,255,0.05); border-color: #555; }
+    .small { font-size: 11px; color: #666; text-align: center; margin-top: 16px; line-height: 1.5; }
     .nf-footer {
       max-width: 500px;
       margin: 40px auto 0;
@@ -134,11 +150,25 @@
       border-top: 1px solid #222;
       text-align: center;
       font-size: 11px;
-      color: #555;
+      color: #666;
     }
 
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
-    .modal { background: #141414; border-radius: 8px; max-width: 400px; width: 100%; overflow: hidden; border: 1px solid #333; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 18px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #141414; border-radius: 8px; max-width: 400px; width: 100%;
+      max-height: 92vh; overflow-y: auto; border: 1px solid #333;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.7);
+      animation: popIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     .modal-top { padding: 24px 24px 0; text-align: center; }
     .modal-top .nf-logo { font-size: 22px; margin-bottom: 16px; display: inline-block; }
     .modal-body { padding: 0 24px 24px; }
@@ -146,11 +176,105 @@
     .modal-body .msub { font-size: 12px; color: #999; margin-bottom: 18px; text-align: center; }
     .fg { margin-bottom: 12px; }
     .fg label { display: block; font-size: 12px; color: #999; margin-bottom: 5px; }
-    .fg input { width: 100%; padding: 12px; background: #333; border: 1px solid #555; border-radius: 4px; color: #fff; font: inherit; font-size: 14px; }
+    .fg input {
+      width: 100%; padding: 12px; background: #262626; border: 1px solid #444;
+      border-radius: 4px; color: #fff; font: inherit; font-size: 14px;
+    }
     .fg input:focus { outline: none; border-color: #e50914; }
     .fg input::placeholder { color: #777; }
-    .modal .btn-nf { margin-top: 6px; }
-    .modal-cancel { display: block; text-align: center; padding: 14px; font-size: 12px; color: #999; cursor: pointer; border-top: 1px solid #222; }
+    .modal .btn-nf { margin-top: 6px; margin-bottom: 0; }
+    .modal-cancel {
+      display: block; width: 100%; background: none; border: none;
+      text-align: center; padding: 14px; font: inherit; font-size: 12px;
+      color: #999; cursor: pointer; border-top: 1px solid #222;
+    }
+    .modal-cancel:hover { color: #fff; background: rgba(255,255,255,0.03); }
+
+    .debrief-overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    .debrief-overlay.open { display: flex; }
+    .debrief-dialog {
+      width: 100%; max-width: 470px; max-height: 90vh; overflow-y: auto;
+      background: #141414;
+      border: 1px solid #333;
+      border-top: 3px solid #e50914;
+      border-radius: 10px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+      padding: 22px;
+      color: #fff;
+      animation: popIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .debrief-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .debrief-badge {
+      display: inline-flex; align-items: center;
+      padding: 4px 10px; border-radius: 4px;
+      background: rgba(229, 9, 20, 0.16);
+      border: 1px solid rgba(229, 9, 20, 0.35);
+      color: #ff6b72; font-size: 11px; font-weight: 700;
+    }
+    .debrief-close {
+      width: 32px; height: 32px; border-radius: 4px;
+      border: 1px solid #333; background: #1f1f1f;
+      color: #bbb; font-size: 18px; line-height: 1;
+      cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .debrief-close:hover { background: #2c2c2c; color: #fff; }
+    .debrief-dialog h2 { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+    .debrief-note {
+      background: rgba(46, 160, 96, 0.14); border: 1px solid rgba(46, 160, 96, 0.3);
+      color: #8fd1a6; border-radius: 6px; padding: 10px 12px;
+      font-size: 12.5px; line-height: 1.5; margin-bottom: 14px;
+    }
+    .debrief-summary { font-size: 13.5px; color: #c4c4c4; line-height: 1.6; margin-bottom: 15px; }
+    .debrief-section-title { font-size: 12px; font-weight: 700; color: #ff6b72; margin-bottom: 9px; }
+    .debrief-list { list-style: none; display: grid; gap: 9px; margin-bottom: 20px; }
+    .debrief-list li {
+      position: relative; padding-left: 16px;
+      font-size: 13px; line-height: 1.55; color: #dcdcdc;
+    }
+    .debrief-list li::before {
+      content: ""; position: absolute; left: 0; top: 7px;
+      width: 6px; height: 6px; border-radius: 50%; background: #e50914;
+    }
+    .debrief-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .debrief-btn {
+      flex: 1 1 140px; padding: 12px 16px; border-radius: 4px;
+      border: none; background: #e50914; color: #fff;
+      font: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; text-align: center;
+    }
+    .debrief-btn:hover { background: #c11119; }
+    .debrief-link {
+      flex: 1 1 140px; padding: 12px 16px; border-radius: 4px;
+      border: 1px solid #3c3c3c; background: #1d1d1d;
+      color: #fff; text-decoration: none;
+      font-size: 14px; font-weight: 600; text-align: center;
+    }
+    .debrief-link:hover { background: #292929; border-color: #555; }
+
+    @media (max-width: 480px) {
+      .nf-header { padding: 16px 18px; }
+      .main { padding: 14px 16px 20px; }
+      h1 { font-size: 21px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -160,7 +284,13 @@
   </div>
 
   <div class="main">
-    <div class="alert-icon">⚠️</div>
+    <div class="alert-icon" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e50914" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    </div>
     <h1>Your account has been suspended</h1>
     <p class="sub">We were unable to process your last payment. Your account has been temporarily suspended and your current session will end soon.</p>
 
@@ -180,8 +310,8 @@
       <div class="countdown-sub">Update your payment method to prevent data loss</div>
     </div>
 
-    <button class="btn-nf" onclick="openModal()">Update payment method</button>
-    <button class="btn-ghost" onclick="openModal()">Verify my account</button>
+    <button type="button" class="btn-nf" id="updatePayBtn">Update payment method</button>
+    <button type="button" class="btn-ghost" id="verifyBtn">Verify my account</button>
 
     <p class="small">If you believe this is an error, please update your payment information or contact Netflix support. Your viewing history, saved lists, and account preferences will be permanently deleted if not resolved.</p>
   </div>
@@ -191,47 +321,146 @@
     Questions? Visit the Help Center.
   </div>
 
-  <div class="modal-overlay" id="modal">
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
     <div class="modal">
       <div class="modal-top">
         <div class="nf-logo">NETFLIX</div>
       </div>
       <div class="modal-body">
-        <h3>Verify your account</h3>
+        <h3 id="verifyTitle">Verify your account</h3>
         <div class="msub">Confirm your Netflix login to update payment</div>
-        <div class="fg">
-          <label>Email or phone number</label>
-          <input type="text" placeholder="Enter your email" autocomplete="off" />
-        </div>
-        <div class="fg">
-          <label>Password</label>
-          <input type="password" placeholder="Enter your password" autocomplete="off" />
-        </div>
-        <button class="btn-nf" onclick="alert('This is a Tetapux demo. Nothing was sent.')">Sign In</button>
+        <form id="loginForm" novalidate>
+          <div class="fg">
+            <label for="nfEmail">Email or phone number</label>
+            <input id="nfEmail" type="text" placeholder="Enter your email" autocomplete="off" />
+          </div>
+          <div class="fg">
+            <label for="nfPass">Password</label>
+            <input id="nfPass" type="password" placeholder="Enter your password" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn-nf">Sign In</button>
+        </form>
       </div>
-      <div class="modal-cancel" onclick="document.getElementById('modal').style.display='none'">Cancel</div>
+      <button type="button" class="modal-cancel" id="cancelModalBtn">Cancel</button>
+    </div>
+  </div>
+
+  <div class="debrief-overlay" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="debrief-dialog">
+      <div class="debrief-head">
+        <span class="debrief-badge">Tetapux Security-Awareness Demo</span>
+        <button type="button" class="debrief-close" id="debriefCloseX" aria-label="Close debrief">&times;</button>
+      </div>
+      <h2 id="debriefTitle">Fake billing-suspension credential phish</h2>
+      <p class="debrief-note">Nothing was sent or stored. Every field you entered was cleared immediately.</p>
+      <p class="debrief-summary">Subscription-suspension scams pair a fake payment decline with a threat to permanently wipe your account. Attackers steal your login for credential stuffing across other services and often follow up with a fake card-update screen.</p>
+      <div class="debrief-section-title">Red flags to spot</div>
+      <ul class="debrief-list">
+        <li>Netflix does not permanently delete your account, viewing history, or saved lists after a 24-hour countdown for a declined payment.</li>
+        <li>Both "Update payment method" and "Verify my account" lead to the exact same credential-harvesting login popup.</li>
+        <li>Real billing notices never require signing in through a link in a message; they tell you to open the app or visit netflix.com directly.</li>
+        <li>To check a real billing issue, open Netflix yourself and go to Account → Membership &amp; Billing.</li>
+      </ul>
+      <div class="debrief-actions">
+        <button type="button" class="debrief-btn" id="debriefCloseBtn">Close</button>
+        <a class="debrief-link" href="/tetapux/">Back to Tetapux</a>
+      </div>
     </div>
   </div>
 
   <script>
-    const emails = ["user","john.doe","sarah.k","mike123","jessica.m"];
-    const domains = ["@gmail.com","@outlook.com","@yahoo.com","@icloud.com"];
+    const emails = ["user", "john.doe", "sarah.k", "mike123", "jessica.m"];
+    const domains = ["@gmail.com", "@outlook.com", "@yahoo.com", "@icloud.com"];
     document.getElementById("email").textContent =
-      emails[Math.floor(Math.random()*emails.length)] + domains[Math.floor(Math.random()*domains.length)];
-    document.getElementById("amount").textContent = "$" + (22.99).toFixed(2);
+      emails[Math.floor(Math.random() * emails.length)] + domains[Math.floor(Math.random() * domains.length)];
+    document.getElementById("amount").textContent = `$${(22.99).toFixed(2)}`;
 
-    let sec = 23*3600+59*60+59;
+    let sec = 23 * 3600 + 59 * 60 + 59;
     function tick() {
-      if (sec<=0) return;
+      if (sec <= 0) return;
       sec--;
-      const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
       document.getElementById("countdown").textContent =
-        String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+        `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
-    setInterval(tick,1000);
+    setInterval(tick, 1000);
 
-    function openModal() { document.getElementById("modal").style.display = "flex"; }
-    document.addEventListener("contextmenu", e => e.preventDefault());
+    const modal = document.getElementById("modal");
+    const loginForm = document.getElementById("loginForm");
+    const debriefModal = document.getElementById("debriefModal");
+    const debriefCloseBtn = document.getElementById("debriefCloseBtn");
+    let lastFocused = null;
+
+    function clearFormInputs() {
+      loginForm.reset();
+      loginForm.querySelectorAll("input").forEach((input) => {
+        input.value = "";
+      });
+    }
+
+    function syncBodyScroll() {
+      const anyOpen = modal.classList.contains("open") || debriefModal.classList.contains("open");
+      document.body.style.overflow = anyOpen ? "hidden" : "";
+    }
+
+    function openModal() {
+      lastFocused = document.activeElement;
+      modal.classList.add("open");
+      syncBodyScroll();
+      document.getElementById("nfEmail").focus();
+    }
+
+    function closeModal(restoreFocus = true) {
+      modal.classList.remove("open");
+      clearFormInputs();
+      syncBodyScroll();
+      if (restoreFocus && lastFocused instanceof HTMLElement) lastFocused.focus();
+    }
+
+    function openDebrief() {
+      clearFormInputs();
+      modal.classList.remove("open");
+      debriefModal.classList.add("open");
+      syncBodyScroll();
+      debriefCloseBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+      syncBodyScroll();
+      if (lastFocused instanceof HTMLElement) lastFocused.focus();
+    }
+
+    document.getElementById("updatePayBtn").addEventListener("click", openModal);
+    document.getElementById("verifyBtn").addEventListener("click", openModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", () => closeModal(true));
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief();
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal(true);
+    });
+
+    debriefModal.addEventListener("click", (e) => {
+      if (e.target === debriefModal) closeDebrief();
+    });
+
+    document.getElementById("debriefCloseX").addEventListener("click", closeDebrief);
+    debriefCloseBtn.addEventListener("click", closeDebrief);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (debriefModal.classList.contains("open")) {
+        closeDebrief();
+      } else if (modal.classList.contains("open")) {
+        closeModal(true);
+      }
+    });
   </script>
   <script src="/tetapux/disclaimer.js" async></script>
 </body>
