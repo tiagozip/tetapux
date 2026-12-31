@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MetroTel Wireless — Unauthorized eSIM Port-Out in Progress</title>
+  <style>
+    :root {
+      --bg: #f4f2f7;
+      --surface: #ffffff;
+      --surface-soft: #faf8fc;
+      --border: #e5e0ec;
+      --ink: #181424;
+      --muted: #5b546b;
+      --brand: #9d174d;
+      --brand-accent: #be185d;
+      --brand-hover: #831843;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --amber: #d97706;
+      --green: #059669;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 56px;
+    }
+
+    .sms-toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translate(-50%, -120%);
+      background: rgba(24, 20, 36, 0.94);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      max-width: 380px;
+      width: calc(100% - 28px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      z-index: 900;
+      transition: transform 0.25s ease;
+    }
+
+    .sms-toast.show {
+      transform: translate(-50%, 0);
+    }
+
+    .sms-toast strong {
+      display: block;
+      font-size: 12.5px;
+      color: #f9a8d4;
+    }
+
+    .sms-toast span {
+      font-size: 13px;
+      color: #f3f4f6;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .carrier-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .carrier-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--brand);
+      letter-spacing: -0.01em;
+    }
+
+    .carrier-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .alert-card {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .alert-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .alert-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .timer-pill {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--danger);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: #fee2e2;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 82%;
+      background: var(--danger);
+      transition: width 1s linear;
+    }
+
+    .alert-copy {
+      font-size: 13px;
+      color: #7f1d1d;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 2px 10px rgba(24, 20, 36, 0.04);
+    }
+
+    .card h1 {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .device-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .info-row span {
+      color: var(--muted);
+    }
+
+    .info-row strong {
+      color: var(--ink);
+      text-align: right;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .text-link {
+      background: none;
+      border: none;
+      color: var(--brand-accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .text-link:hover {
+      text-decoration: underline;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #d4cde0;
+      border-radius: 9px;
+      font-size: 15px;
+      font-family: var(--mono);
+      letter-spacing: 0.12em;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    input:focus {
+      outline: 2px solid rgba(190, 24, 93, 0.25);
+      border-color: var(--brand-accent);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--brand-accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .helper-row {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 20, 36, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand);
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .close-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-body h2 {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .modal-body p {
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .safe-note {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 13px;
+    }
+
+    .flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .flags li {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .flags strong {
+      color: var(--ink);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sms-toast, .progress-fill, .btn {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="sms-toast" class="sms-toast" role="status" aria-live="polite">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0; margin-top:2px;">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10z" stroke="#f9a8d4" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <strong>Messages · MetroTel</strong>
+      <span>Your one-time security code is 482910. Never share this code with anyone.</span>
+    </div>
+  </div>
+
+  <div class="shell">
+    <header class="carrier-bar">
+      <div class="carrier-logo">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+          <rect width="26" height="26" rx="7" fill="#be185d"/>
+          <path d="M6 18v-3M10.5 18v-6M15 18v-9M19.5 18V6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+        <span>MetroTel Wireless</span>
+      </div>
+      <span class="carrier-sub">Port-Out Protection</span>
+    </header>
+
+    <section class="alert-card" role="alert">
+      <div class="alert-head">
+        <span class="alert-label">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Unauthorized eSIM Port-Out in Progress
+        </span>
+        <span id="countdown" class="timer-pill">09:42</span>
+      </div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <p class="alert-copy">
+        Your mobile number <strong>(415) 555-0194</strong> is scheduled to transfer to a new device. If you did not authorize this request, cancel it before the timer expires.
+      </p>
+    </section>
+
+    <main class="card">
+      <h1>Verify your identity to cancel transfer</h1>
+
+      <div class="device-box">
+        <div class="info-row">
+          <span>Requesting device</span>
+          <strong>iPhone 16 Pro (eSIM · IMEI …8841)</strong>
+        </div>
+        <div class="info-row">
+          <span>Destination carrier</span>
+          <strong>Apex Mobile Prepaid</strong>
+        </div>
+        <div class="info-row">
+          <span>Request origin</span>
+          <strong>Miami, FL (IP 198.51.100.42)</strong>
+        </div>
+        <div class="info-row">
+          <span>Case reference</span>
+          <strong>MT-PORT-77419</strong>
+        </div>
+      </div>
+
+      <form id="cancel-form" autocomplete="off">
+        <div class="field">
+          <div class="field-head">
+            <label for="transfer-pin">Account Transfer PIN</label>
+          </div>
+          <input id="transfer-pin" name="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••••" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="sms-otp">6-Digit SMS Verification Code</label>
+            <button class="text-link" type="button" onclick="simulateSms()">Resend code</button>
+          </div>
+          <input id="sms-otp" name="otp" type="text" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+        </div>
+
+        <button class="btn btn-primary" type="submit">Cancel Transfer</button>
+      </form>
+
+      <div class="helper-row">
+        Not sure if this alert is real? <button class="text-link" type="button" onclick="openDebrief()">Inspect attack details</button>
+      </div>
+    </main>
+  </div>
+
+  <div id="debrief-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="badge">Tetapux Security Debrief — SIM-Swap Phishing</span>
+        <button class="close-btn" type="button" aria-label="Close debrief" onclick="closeDebrief()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <h2 id="debrief-title">The "Cancel Transfer" trap steals the exact codes needed to hijack your number</h2>
+        <p>
+          SIM-swap and port-out scammers invert your security instincts. Instead of asking you to approve a transfer, they send an alarming message claiming an unauthorized eSIM transfer is minutes away from completing. When you rush to "cancel" it by entering your Account Transfer PIN and SMS one-time code, you hand the attacker the exact credentials required to port your phone number onto their SIM and intercept your SMS 2FA codes.
+        </p>
+        <div class="safe-note">
+          No data was transmitted or stored. This Tetapux page runs locally in your browser as a safe educational simulation.
+        </div>
+        <ul class="flags">
+          <li><strong>Asking for a Transfer PIN to stop a transfer:</strong> A carrier's Account Transfer PIN authorizes a port-out; you never need to enter it on a linked page to cancel one.</li>
+          <li><strong>Short countdown timer (09:42):</strong> Artificial panic stops you from calling your carrier directly through their official app or support number.</li>
+          <li><strong>Harvesting real-time SMS OTPs:</strong> Attackers trigger a live login or port-out in the background so your phone receives a real SMS code that says "Never share this code."</li>
+          <li><strong>Specific-sounding fake telemetry:</strong> Naming an iPhone model, IMEI digits, and a distant city makes the alert feel authentic and urgent.</li>
+          <li><strong>How to respond safely:</strong> Close the link, open your carrier's official app directly, and enable Number Lock / Port-Out Freeze on your account.</li>
+        </ul>
+        <button class="btn btn-primary" type="button" onclick="closeDebrief()">Close Debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let secondsLeft = 9 * 60 + 42;
+    const totalSeconds = 12 * 60;
+    const timerEl = document.getElementById("countdown");
+    const fillEl = document.getElementById("progress-fill");
+
+    function updateTimer() {
+      const mins = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+      const secs = String(secondsLeft % 60).padStart(2, "0");
+      timerEl.textContent = `${mins}:${secs}`;
+      const pct = Math.max(4, (secondsLeft / totalSeconds) * 100);
+      fillEl.style.width = `${pct}%`;
+      if (secondsLeft > 0) secondsLeft -= 1;
+    }
+
+    setInterval(updateTimer, 1000);
+
+    let toastTimer = null;
+    function simulateSms() {
+      const toast = document.getElementById("sms-toast");
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 4500);
+    }
+
+    function openDebrief() {
+      document.getElementById("transfer-pin").value = "";
+      document.getElementById("sms-otp").value = "";
+      document.getElementById("debrief-modal").classList.add("open");
+    }
+
+    function closeDebrief() {
+      document.getElementById("debrief-modal").classList.remove("open");
+    }
+
+    document.getElementById("cancel-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      openDebrief();
+    });
+
+    document.getElementById("debrief-modal").addEventListener("click", (e) => {
+      if (e.target.id === "debrief-modal") closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

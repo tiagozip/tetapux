@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeForge — SSH Host Key Fingerprint Rotation Required</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1c2128;
+      --border: #30363d;
+      --border-strong: #484f58;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --danger: #f85149;
+      --danger-bg: rgba(248, 81, 73, 0.12);
+      --danger-border: rgba(248, 81, 73, 0.4);
+      --warn: #d29922;
+      --warn-bg: rgba(210, 153, 34, 0.12);
+      --green: #238636;
+      --green-hover: #2ea043;
+      --blue: #58a6ff;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #010409;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+    }
+
+    .crumb {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      flex-wrap: wrap;
+    }
+
+    .crumb strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-weight: 500;
+    }
+
+    .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .repo-tabs {
+      background: #010409;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+
+    .repo-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 13px;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      cursor: pointer;
+    }
+
+    .repo-tab.active {
+      color: var(--text);
+      font-weight: 600;
+      border-bottom-color: #f78166;
+    }
+
+    .count-badge {
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 28px auto 64px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .alert-banner {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .alert-icon {
+      color: var(--danger);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .alert-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #ff7b72;
+      letter-spacing: 0.01em;
+      margin-bottom: 4px;
+    }
+
+    .alert-desc {
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .fingerprint-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .fp-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .fp-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .fp-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .fp-tag.old {
+      background: var(--danger-bg);
+      color: #ff7b72;
+    }
+
+    .fp-tag.new {
+      background: rgba(46, 160, 67, 0.15);
+      color: #3fb950;
+    }
+
+    .fp-hash {
+      font-family: var(--mono);
+      font-size: 12px;
+      word-break: break-all;
+      color: var(--text);
+    }
+
+    .os-tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .os-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .os-tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+
+    .terminal-box {
+      background: #010409;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .terminal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .terminal-code {
+      padding: 16px 14px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #79c0ff;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.6;
+    }
+
+    .prompt-sym {
+      color: #3fb950;
+      user-select: none;
+      margin-right: 8px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .step {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .step p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .step strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #ffffff;
+      border-color: rgba(240, 246, 252, 0.1);
+    }
+
+    .btn-primary:hover {
+      background: var(--green-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #262c36;
+      border-color: var(--border-strong);
+    }
+
+    .copy-feedback {
+      font-size: 12.5px;
+      color: #3fb950;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .copy-feedback.show {
+      display: inline-flex;
+    }
+
+    .blocked-list {
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      background: rgba(1, 4, 9, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .blocked-list code {
+      font-family: var(--mono);
+      color: var(--text);
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(1, 4, 9, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+    }
+
+    .modal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #79c0ff;
+      background: rgba(88, 166, 255, 0.14);
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .modal-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-body h2 {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .modal-body p {
+      color: #c9d1d9;
+      font-size: 14px;
+    }
+
+    .flags-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flags-list li {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: #c9d1d9;
+    }
+
+    .flags-list strong {
+      color: var(--text);
+    }
+
+    .safe-box {
+      background: rgba(46, 160, 67, 0.12);
+      border: 1px solid rgba(46, 160, 67, 0.35);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #7ee787;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pulse {
+        animation: none;
+      }
+      .btn, .os-tab {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header, .repo-tabs {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+      main {
+        margin-top: 18px;
+        padding: 0 14px;
+      }
+      .card-body, .card-header {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-row">
+      <a class="logo" href="#top" onclick="return false;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="#21262d" stroke="#484f58" stroke-width="1.5"/>
+          <path d="M9 8.5L5.5 12L9 15.5M15 8.5L18.5 12L15 15.5M13.2 7.5L10.8 16.5" stroke="#58a6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>CodeForge</span>
+      </a>
+      <div class="crumb">
+        <span>/</span>
+        <span>acme-cloud</span>
+        <span>/</span>
+        <strong>core-api</strong>
+        <span class="pill">Private</span>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="status-dot">
+        <span class="pulse" aria-hidden="true"></span>
+        SSH Push/Pull Suspended
+      </span>
+    </div>
+  </header>
+
+  <nav class="repo-tabs" aria-label="Repository navigation">
+    <button class="repo-tab" type="button" onclick="openDebrief()">Code</button>
+    <button class="repo-tab" type="button" onclick="openDebrief()">Issues <span class="count-badge">14</span></button>
+    <button class="repo-tab" type="button" onclick="openDebrief()">Pull requests <span class="count-badge">3</span></button>
+    <button class="repo-tab" type="button" onclick="openDebrief()">Actions</button>
+    <button class="repo-tab active" type="button">Security</button>
+  </nav>
+
+  <main>
+    <section class="alert-banner" role="alert">
+      <svg class="alert-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3L2.5 20h19L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M12 9.5v4.5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <div class="alert-title">REMOTE HOST IDENTIFICATION HAS CHANGED — Push/Pull Suspended</div>
+        <p class="alert-desc">
+          Emergency ED25519 host key rotation completed on <code>ssh.codeforge.dev</code>. Your local <code>~/.ssh/known_hosts</code> cache no longer matches the signed cluster key. Sync your host key below to unblock <code>git push</code> and <code>git fetch</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="8" cy="15" r="4" stroke="#58a6ff" stroke-width="1.8"/>
+            <path d="M11 12l8-8m0 0h-4m4 0v4m-3 1l2 2" stroke="#58a6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          SSH Host Key Fingerprint Rotation
+        </div>
+        <div class="os-tabs" role="tablist" aria-label="Operating system">
+          <button id="tab-unix" class="os-tab active" type="button" role="tab" aria-selected="true" onclick="selectOs('unix')">macOS / Linux</button>
+          <button id="tab-win" class="os-tab" type="button" role="tab" aria-selected="false" onclick="selectOs('win')">Windows PowerShell</button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="fingerprint-grid">
+          <div class="fp-box">
+            <div class="fp-label">
+              <span>Cached local fingerprint</span>
+              <span class="fp-tag old">Revoked</span>
+            </div>
+            <div class="fp-hash">SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s</div>
+          </div>
+          <div class="fp-box">
+            <div class="fp-label">
+              <span>New cluster ED25519 fingerprint</span>
+              <span class="fp-tag new">Active</span>
+            </div>
+            <div class="fp-hash">SHA256:9xK2pLmN8qRvT4wYzB1cDfG6hJkM3nPqR5sTuVwXyZ0</div>
+          </div>
+        </div>
+
+        <div class="terminal-box">
+          <div class="terminal-top">
+            <span id="term-shell-label">zsh / bash — key-sync helper</span>
+            <span id="term-os-hint">Detected: macOS / Linux</span>
+          </div>
+          <div class="terminal-code" id="term-preview"><span class="prompt-sym">$</span>echo "Tetapux SSH ClickFix demo - never paste untrusted commands from web pages into your terminal"</div>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>Copy the sync command</strong>
+              <p>Use the button below to copy the host-key rotation script to your clipboard.</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">2</span>
+            <div>
+              <strong id="step2-title">Open Terminal and paste</strong>
+              <p id="step2-desc">Press Cmd+V (or Ctrl+Shift+V) in your terminal and press Enter.</p>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>Verify synchronization</strong>
+              <p>Return here and click Verify Sync to restore repository push access.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="copy-btn" class="btn btn-primary" type="button" onclick="copySyncCommand()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+            <span id="copy-btn-text">Copy Key Sync Command</span>
+          </button>
+          <button class="btn btn-secondary" type="button" onclick="openDebrief()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Verify Sync
+          </button>
+          <span id="copy-feedback" class="copy-feedback" aria-live="polite">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8.5 12.5l2.2 2.2 4.8-5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Harmless demo command copied
+          </span>
+        </div>
+      </div>
+
+      <div class="blocked-list">
+        <span>Blocked branch: <code>main</code> (2 unpushed commits queued)</span>
+        <span>Incident ID: <code>CF-SSH-2026-4419</code></span>
+      </div>
+    </section>
+  </main>
+
+  <div id="debrief-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-badge">Tetapux Security Debrief — ClickFix</span>
+        <button class="close-btn" type="button" aria-label="Close debrief" onclick="closeDebrief()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <h2 id="debrief-title">You just spotted a developer-targeted ClickFix trap</h2>
+        <p>
+          In real campaigns, attackers clone Git hosting error screens, package registries, or SSH warnings and tell developers to copy-paste a "quick fix" command into Terminal or PowerShell. Because you run the command yourself, it bypasses browser download warnings and executes with your full developer privileges, stealing <code>~/.ssh</code> keys, cloud tokens, and <code>.env</code> secrets.
+        </p>
+        <div class="safe-box">
+          This simulation is 100% harmless. The copied command only prints a safe Tetapux reminder with <code>echo</code> and nothing was sent over the network.
+        </div>
+        <ul class="flags-list">
+          <li><strong>Web pages never fix local SSH keys via copy-paste scripts:</strong> Legitimate Git hosts publish official fingerprints in documentation and tell you to run <code>ssh-keygen -R</code> yourself.</li>
+          <li><strong>One-click copy buttons hide obfuscated payloads:</strong> Attackers often display a clean command on screen while JavaScript copies a hidden <code>curl | sh</code> or encoded PowerShell payload to your clipboard.</li>
+          <li><strong>Artificial urgency ("Push/Pull Suspended"):</strong> Blocking your workflow pressures you to run the fix without inspecting what it actually executes.</li>
+          <li><strong>OS-specific terminal tabs:</strong> Tailoring commands to macOS/Linux vs. Windows PowerShell maximizes infection rates across engineering teams.</li>
+          <li><strong>Verify host keys out-of-band:</strong> Always check your Git provider's official status page and domain before modifying <code>known_hosts</code>.</li>
+        </ul>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" onclick="closeDebrief()">Close Debrief</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAFE_CMD = 'echo "Tetapux SSH ClickFix demo - never paste untrusted commands from web pages into your terminal"';
+    let currentOs = "unix";
+
+    function selectOs(os) {
+      currentOs = os;
+      const unixTab = document.getElementById("tab-unix");
+      const winTab = document.getElementById("tab-win");
+      const shellLabel = document.getElementById("term-shell-label");
+      const preview = document.getElementById("term-preview");
+      const step2Title = document.getElementById("step2-title");
+      const step2Desc = document.getElementById("step2-desc");
+
+      unixTab.classList.toggle("active", os === "unix");
+      unixTab.setAttribute("aria-selected", String(os === "unix"));
+      winTab.classList.toggle("active", os === "win");
+      winTab.setAttribute("aria-selected", String(os === "win"));
+
+      if (os === "win") {
+        shellLabel.textContent = "PowerShell — key-sync helper";
+        preview.innerHTML = '<span class="prompt-sym">PS C:\\&gt;</span>' + SAFE_CMD;
+        step2Title.textContent = "Open PowerShell and paste";
+        step2Desc.textContent = "Right-click or press Ctrl+V in PowerShell and press Enter.";
+      } else {
+        shellLabel.textContent = "zsh / bash — key-sync helper";
+        preview.innerHTML = '<span class="prompt-sym">$</span>' + SAFE_CMD;
+        step2Title.textContent = "Open Terminal and paste";
+        step2Desc.textContent = "Press Cmd+V (or Ctrl+Shift+V) in your terminal and press Enter.";
+      }
+    }
+
+    async function copySyncCommand() {
+      const feedback = document.getElementById("copy-feedback");
+      const btnText = document.getElementById("copy-btn-text");
+      try {
+        await navigator.clipboard.writeText(SAFE_CMD);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = SAFE_CMD;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      btnText.textContent = "Copied Key Sync Command";
+      feedback.classList.add("show");
+      setTimeout(() => {
+        btnText.textContent = "Copy Key Sync Command";
+      }, 2600);
+    }
+
+    function openDebrief() {
+      document.getElementById("debrief-modal").classList.add("open");
+    }
+
+    function closeDebrief() {
+      document.getElementById("debrief-modal").classList.remove("open");
+    }
+
+    document.getElementById("debrief-modal").addEventListener("click", (e) => {
+      if (e.target.id === "debrief-modal") closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDebrief();
+    });
+
+    const isWin = /Win/i.test(navigator.userAgent || "");
+    document.getElementById("term-os-hint").textContent = isWin ? "Detected: Windows" : "Detected: macOS / Linux";
+    selectOs(isWin ? "win" : "unix");
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

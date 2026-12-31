@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MailBox — Urgent: I recorded your screen — 48 hours to pay $1,450 BTC</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --surface-soft: #f9fafb;
+      --border: #e5e7eb;
+      --ink: #111827;
+      --muted: #4b5563;
+      --subtle: #6b7280;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .mail-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .mail-search {
+      flex: 1;
+      max-width: 480px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      color: var(--subtle);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    aside.folders {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .folder-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+      cursor: default;
+    }
+
+    .folder-item.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .reader-wrap {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tool-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg);
+    }
+
+    .countdown-pill {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .warning-strip {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: var(--warn);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .email-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .email-head {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .email-head h1 {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .sender-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sender-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sender-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fee2e2;
+      color: var(--danger);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sender-meta {
+      font-size: 13px;
+    }
+
+    .sender-meta strong {
+      display: block;
+      color: var(--ink);
+    }
+
+    .sender-meta span {
+      color: var(--subtle);
+      font-size: 12px;
+    }
+
+    .email-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-size: 14.5px;
+      color: #1f2937;
+    }
+
+    .proof-callout {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-left: 4px solid var(--danger);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .proof-callout code {
+      font-family: var(--mono);
+      background: #ffffff;
+      border: 1px solid var(--danger-border);
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 700;
+      color: var(--danger);
+    }
+
+    .proof-hint {
+      font-size: 12px;
+      color: var(--danger);
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid var(--danger-border);
+      border-radius: 6px;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .btc-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btc-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+    }
+
+    .btc-addr {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 9px 12px;
+      word-break: break-all;
+      color: var(--ink);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 590px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    }
+
+    .modal-head {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .close-btn {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .modal-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-body h2 {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .modal-body p {
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .safe-note {
+      background: var(--green-soft);
+      color: var(--green);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .flags li {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--warn);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .flags strong {
+      color: var(--ink);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      aside.folders {
+        display: none;
+      }
+      .mail-search {
+        display: none;
+      }
+      .reader-wrap {
+        padding: 14px;
+      }
+      .email-head, .email-body {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="mail-brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect width="26" height="26" rx="7" fill="#2563eb"/>
+        <path d="M5.5 8.5l7.5 5.5 7.5-5.5M6.5 18h13a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-13a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1z" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>MailBox Web</span>
+    </div>
+    <div class="mail-search" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Search mail</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="folders" aria-label="Mail folders">
+      <div class="folder-item active"><span>Inbox</span><span>12</span></div>
+      <div class="folder-item"><span>Starred</span><span>2</span></div>
+      <div class="folder-item"><span>Sent</span><span></span></div>
+      <div class="folder-item"><span>Spam</span><span>47</span></div>
+      <div class="folder-item"><span>Trash</span><span></span></div>
+    </aside>
+
+    <main class="reader-wrap">
+      <div class="toolbar">
+        <div class="tool-group">
+          <button class="tool-btn" type="button" onclick="openDebrief()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L2.5 20h19L12 3z" stroke="#dc2626" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 9.5v4.5M12 17h.01" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Report Spam
+          </button>
+          <button class="tool-btn" type="button" onclick="openDebrief()">Inspect Red Flags</button>
+        </div>
+        <span id="countdown" class="countdown-pill">47:59:48 remaining</span>
+      </div>
+
+      <div class="warning-strip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="flex-shrink:0;">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 8v5M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>SPF and DMARC authentication failed. The sender forged your own email address in the From header.</span>
+      </div>
+
+      <article class="email-card">
+        <div class="email-head">
+          <h1>Urgent: I recorded your screen — 48 hours to pay $1,450 BTC</h1>
+          <div class="sender-row">
+            <div class="sender-left">
+              <div class="sender-avatar" aria-hidden="true">!</div>
+              <div class="sender-meta">
+                <strong>you@example.com &lt;spoofed-relay@mail-node-94.invalid&gt;</strong>
+                <span>To: you@example.com · Received just now</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="email-body">
+          <p>Hello,</p>
+          <p>
+            You may notice I sent this email directly from your own account. Several weeks ago I installed silent remote access software on your device after you visited an unpatched site. I have full access to your contacts, browser history, and recorded your screen and webcam.
+          </p>
+
+          <div class="proof-callout">
+            <div>
+              <strong>Proof: your old password <code>winter2018</code></strong>
+              <div style="font-size: 12.5px; color: var(--muted); margin-top: 2px;">
+                "I know one of your passwords, so you know I am not bluffing."
+              </div>
+            </div>
+            <button class="proof-hint" type="button" onclick="openDebrief()">Why do they have this?</button>
+          </div>
+
+          <p>
+            A timer started the moment you opened this message. You have exactly <strong>48 hours</strong> to transfer <strong>$1,450 USD in Bitcoin</strong> to the wallet below. Once payment confirms, all recordings will be permanently deleted. If you do not pay, I will send the video to everyone in your contact list.
+          </p>
+
+          <div class="btc-box">
+            <div class="btc-row">
+              <strong>Demanded Amount</strong>
+              <span>$1,450.00 USD (0.0152 BTC)</span>
+            </div>
+            <div class="btc-addr">bc1qTETAPUX000000DEMO0000000NOTREAL</div>
+            <div class="actions">
+              <button class="btn btn-danger" type="button" onclick="openDebrief()">Pay BTC</button>
+              <button class="btn btn-primary" type="button" onclick="openDebrief()">Inspect Red Flags</button>
+            </div>
+          </div>
+
+          <p style="font-size: 13px; color: var(--subtle);">
+            Do not reply to this message and do not contact the police.
+          </p>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <div id="debrief-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="badge">Tetapux Security Debrief — Sextortion Bluff</span>
+        <button class="close-btn" type="button" aria-label="Close debrief" onclick="closeDebrief()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <h2 id="debrief-title">It's a mass-mailed bluff built on recycled data-breach dumps</h2>
+        <p>
+          Sextortion emails are sent to millions of addresses at once using automated scripts. There is no malware on your device and no screen or webcam recording. Scammers paste an old leaked password from a years-old public breach (like <code>winter2018</code>) to scare victims into paying cryptocurrency before thinking twice.
+        </p>
+        <div class="safe-note">
+          This is a safe Tetapux simulation. The Bitcoin address is an invalid placeholder and no payment or tracking occurs.
+        </div>
+        <ul class="flags">
+          <li><strong>Recycled old breach password as "proof":</strong> Having an old password only proves your email appeared in a past third-party breach, not that your computer is hacked.</li>
+          <li><strong>Spoofed "From your own email" header:</strong> Anyone can forge the display From header on an unauthenticated mail server; failing SPF/DMARC checks expose the spoof.</li>
+          <li><strong>Vague, copy-pasted claims:</strong> Notice zero real specifics: no actual screenshot, no real contact names, and no device details.</li>
+          <li><strong>Fake 48-hour open-tracking timer:</strong> Threatening a ticking deadline after opening the email is pure psychological pressure; simply delete and ignore.</li>
+          <li><strong>What to actually do:</strong> Never pay. Mark as spam, and if you still reuse that old password anywhere, change it and enable a password manager plus 2FA.</li>
+        </ul>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" onclick="closeDebrief()">Close Debrief</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let remaining = 47 * 3600 + 59 * 60 + 48;
+    const cdEl = document.getElementById("countdown");
+
+    function tick() {
+      const h = String(Math.floor(remaining / 3600)).padStart(2, "0");
+      const m = String(Math.floor((remaining % 3600) / 60)).padStart(2, "0");
+      const s = String(remaining % 60).padStart(2, "0");
+      cdEl.textContent = `${h}:${m}:${s} remaining`;
+      if (remaining > 0) remaining -= 1;
+    }
+
+    setInterval(tick, 1000);
+
+    function openDebrief() {
+      document.getElementById("debrief-modal").classList.add("open");
+    }
+
+    function closeDebrief() {
+      document.getElementById("debrief-modal").classList.remove("open");
+    }
+
+    document.getElementById("debrief-modal").addEventListener("click", (e) => {
+      if (e.target.id === "debrief-modal") closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

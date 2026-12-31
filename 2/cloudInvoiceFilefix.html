@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LedgerFlow — Remittance Advice #INV-90412 — $18,450.00</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #bfdbfe;
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 28px auto 64px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .doc-toolbar {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .doc-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    .doc-meta {
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    .preview-stage {
+      position: relative;
+      padding: 28px;
+      background: #e2e8f0;
+      min-height: 490px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fake-pdf {
+      width: 100%;
+      max-width: 560px;
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 32px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+      filter: blur(5.5px);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .pdf-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 16px;
+    }
+
+    .pdf-line {
+      height: 10px;
+      background: #cbd5e1;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .pdf-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .overlay-card {
+      position: absolute;
+      inset: auto;
+      max-width: 390px;
+      width: calc(100% - 36px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lock-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .overlay-card h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .overlay-card p {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+    }
+
+    .sidebar-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .amount-label {
+      font-size: 12px;
+      color: var(--subtle);
+      font-weight: 500;
+    }
+
+    .amount-val {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .meta-list {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .meta-row span:first-child {
+      color: var(--subtle);
+    }
+
+    .meta-row strong {
+      color: var(--ink);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .audit-box {
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      background: var(--surface-muted);
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    }
+
+    .modal-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-head h2 {
+      font-size: 16.5px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .explorer-mock {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .explorer-bar {
+      background: #e2e8f0;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .address-input {
+      flex: 1;
+      background: #ffffff;
+      border: 2px solid var(--blue);
+      border-radius: 5px;
+      padding: 6px 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-list li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+
+    .step-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .copy-status {
+      font-size: 12.5px;
+      color: var(--green);
+      font-weight: 600;
+      display: none;
+    }
+
+    .copy-status.show {
+      display: inline;
+    }
+
+    .debrief-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-soft);
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flags li {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .flags strong {
+      color: var(--ink);
+    }
+
+    .safe-note {
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding: 12px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <rect width="28" height="28" rx="7" fill="#2563eb"/>
+        <path d="M8 9h12M8 14h8M8 19h10" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+      <span>LedgerFlow</span>
+    </div>
+    <div class="header-right">
+      <span class="status-pill">Remittance Ready</span>
+      <div class="avatar" aria-hidden="true">AP</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="doc-toolbar">
+        <div class="doc-name">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke="#dc2626" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M14 2v6h6" stroke="#dc2626" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          Remittance_Advice_INV-90412.pdf
+        </div>
+        <span class="doc-meta">2 pages · 412 KB · Encrypted</span>
+      </div>
+
+      <div class="preview-stage">
+        <div class="fake-pdf" aria-hidden="true">
+          <div class="pdf-top">
+            <div>
+              <div class="pdf-line" style="width: 140px; height: 14px; background: #94a3b8;"></div>
+              <div class="pdf-line" style="width: 110px;"></div>
+            </div>
+            <div style="text-align: right;">
+              <div class="pdf-line" style="width: 96px; margin-left: auto; background: #94a3b8;"></div>
+              <div class="pdf-line" style="width: 78px; margin-left: auto;"></div>
+            </div>
+          </div>
+          <div class="pdf-line" style="width: 75%;"></div>
+          <div class="pdf-line" style="width: 55%;"></div>
+          <table class="pdf-table">
+            <tr><td>Freight Settlement — Q4</td><td>$12,900.00</td></tr>
+            <tr><td>Customs Brokerage Fee</td><td>$3,150.00</td></tr>
+            <tr><td>Priority Container Handling</td><td>$2,400.00</td></tr>
+            <tr><td><strong>Total Wire Remittance</strong></td><td><strong>$18,450.00</strong></td></tr>
+          </table>
+        </div>
+
+        <div class="overlay-card">
+          <div class="lock-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.9"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h1>Encrypted Remittance Advice</h1>
+          <p>
+            Wire routing details for <strong>#INV-90412 ($18,450.00)</strong> are protected with local document verification. Open in File Explorer to decrypt the PDF preview.
+          </p>
+          <button class="btn btn-primary" type="button" onclick="openFilefixModal()">
+            Open Encrypted Remittance
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="sidebar-head">
+        <div class="amount-label">Remittance Amount</div>
+        <div class="amount-val">$18,450.00</div>
+      </div>
+      <div class="meta-list">
+        <div class="meta-row">
+          <span>Invoice Number</span>
+          <strong>#INV-90412</strong>
+        </div>
+        <div class="meta-row">
+          <span>Vendor</span>
+          <strong>Northstar Logistics LLC</strong>
+        </div>
+        <div class="meta-row">
+          <span>Payment Method</span>
+          <strong>ACH / Domestic Wire</strong>
+        </div>
+        <div class="meta-row">
+          <span>Settlement Window</span>
+          <strong>Due Today (Net 15)</strong>
+        </div>
+        <div class="meta-row">
+          <span>Reference ID</span>
+          <strong>LF-8829-0412</strong>
+        </div>
+      </div>
+      <div class="audit-box">
+        <strong>Audit trail</strong>
+        <span>Document uploaded by Northstar AP Portal</span>
+        <span>Pending recipient decryption confirmation</span>
+      </div>
+    </aside>
+  </main>
+
+  <div id="filefix-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="filefix-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="filefix-title">Open Encrypted Remittance (#INV-90412)</h2>
+        <button class="close-btn" type="button" aria-label="Close modal" onclick="closeFilefixModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--muted); font-size: 13.5px;">
+          To verify this protected accounting share without browser preview restrictions, open the path directly in Windows File Explorer:
+        </p>
+
+        <div class="explorer-mock">
+          <div class="explorer-bar">
+            <span>File Explorer</span>
+            <div class="address-input" id="explorer-preview">echo "Tetapux FileFix demo - never paste commands into File Explorer"</div>
+          </div>
+        </div>
+
+        <ol class="step-list">
+          <li>
+            <span class="step-badge">1</span>
+            <div>
+              Click <strong>Copy Remittance Path</strong> below to copy the document share address.
+            </div>
+          </li>
+          <li>
+            <span class="step-badge">2</span>
+            <div>
+              Open <strong>File Explorer</strong> (<span class="kbd">Win</span> + <span class="kbd">E</span>) and press <span class="kbd">Ctrl</span> + <span class="kbd">L</span> to select the address bar.
+            </div>
+          </li>
+          <li>
+            <span class="step-badge">3</span>
+            <div>
+              Press <span class="kbd">Ctrl</span> + <span class="kbd">V</span> and hit <span class="kbd">Enter</span> to load the decrypted remittance PDF.
+            </div>
+          </li>
+        </ol>
+
+        <div class="modal-actions">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-secondary" type="button" onclick="copyFilefixPath()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.8"/>
+              </svg>
+              Copy Remittance Path
+            </button>
+            <span id="copy-status" class="copy-status" aria-live="polite">Harmless demo string copied</span>
+          </div>
+          <button class="btn btn-primary" type="button" onclick="confirmOpened()">Confirm Opened</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="debrief-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="debrief-badge">Tetapux Security Debrief — FileFix</span>
+        <button class="close-btn" type="button" aria-label="Close debrief" onclick="closeDebrief()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <h2 id="debrief-title">How the B2B FileFix technique works</h2>
+        <p style="color: var(--muted);">
+          <strong>FileFix</strong> is an evolution of ClickFix that abuses the Windows File Explorer address bar instead of the Run dialog (<code>Win + R</code>). Because File Explorer's address bar can execute shell commands like <code>powershell</code> or <code>cmd</code>, attackers disguise malicious commands as "encrypted file paths" inside fake B2B invoice or remittance portals.
+        </p>
+        <div class="safe-note">
+          This Tetapux simulation is completely safe. The copied string is a harmless <code>echo</code> demo message and no files or network requests were triggered.
+        </div>
+        <ul class="flags">
+          <li><strong>No real accounting portal asks you to paste into File Explorer:</strong> Legitimate invoices download as standard PDFs or open inside the web app.</li>
+          <li><strong><code>Ctrl + L</code> + <code>Ctrl + V</code> + <code>Enter</code> is a major red flag:</strong> That exact shortcut sequence focuses the File Explorer address bar and executes whatever is pasted.</li>
+          <li><strong>Blurred PDF preview creates curiosity and urgency:</strong> Showing a high-dollar invoice ($18,450.00) marked "Due Today" pressures finance staff to bypass caution.</li>
+          <li><strong>Padded command strings hide the payload:</strong> Real FileFix attacks pad the clipboard with spaces and a fake <code># C:\Invoices\...</code> comment so the malicious PowerShell command scrolls out of view.</li>
+          <li><strong>Bypassing browser protections:</strong> Running commands through File Explorer sidesteps browser download blocking and Mark-of-the-Web warnings.</li>
+        </ul>
+        <div class="modal-actions">
+          <button class="btn btn-primary" type="button" onclick="closeDebrief()">Close Debrief</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAFE_FILEFIX = 'echo "Tetapux FileFix demo - never paste commands into File Explorer"';
+
+    function openFilefixModal() {
+      document.getElementById("filefix-modal").classList.add("open");
+    }
+
+    function closeFilefixModal() {
+      document.getElementById("filefix-modal").classList.remove("open");
+    }
+
+    async function copyFilefixPath() {
+      const status = document.getElementById("copy-status");
+      try {
+        await navigator.clipboard.writeText(SAFE_FILEFIX);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = SAFE_FILEFIX;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      status.classList.add("show");
+    }
+
+    function confirmOpened() {
+      closeFilefixModal();
+      document.getElementById("debrief-modal").classList.add("open");
+    }
+
+    function closeDebrief() {
+      document.getElementById("debrief-modal").classList.remove("open");
+    }
+
+    document.getElementById("filefix-modal").addEventListener("click", (e) => {
+      if (e.target.id === "filefix-modal") closeFilefixModal();
+    });
+
+    document.getElementById("debrief-modal").addEventListener("click", (e) => {
+      if (e.target.id === "debrief-modal") closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeFilefixModal();
+        closeDebrief();
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

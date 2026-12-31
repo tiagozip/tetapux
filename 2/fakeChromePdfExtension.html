@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Studio Pro — Free Instant PDF Converter</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --pill: #f1f3f4;
+      --border: #dadce0;
+      --ink: #202124;
+      --muted: #5f6368;
+      --blue: #1a73e8;
+      --blue-hover: #1765cc;
+      --blue-soft: #e8f0fe;
+      --star: #fbbc04;
+      --red: #d93025;
+      --amber: #e37400;
+      --amber-soft: #fef7e0;
+      --green: #188038;
+      --green-soft: #e6f4ea;
+      --sans: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+
+    .store-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .search-bar {
+      flex: 1;
+      max-width: 440px;
+      min-width: 200px;
+      background: var(--pill);
+      border-radius: 999px;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .nav-pills span {
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .nav-pills span.active {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    main {
+      max-width: 1020px;
+      margin: 28px auto 72px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-left {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .ext-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: #fce8e6;
+      border: 1px solid #fad2cf;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hero-meta h1 {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .sub-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .featured-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .stars {
+      color: var(--star);
+      letter-spacing: 1px;
+      font-size: 15px;
+    }
+
+    .divider-dot {
+      color: var(--border);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface);
+    }
+
+    .promo-banner {
+      background: #1e293b;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .promo-banner h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .promo-banner p {
+      color: #cbd5e1;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .feature-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+    }
+
+    .mock-converter {
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mock-drop {
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 20px 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel h3 {
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .perm-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .perm-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 13.5px;
+    }
+
+    .perm-item svg {
+      color: var(--red);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .perm-item span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .review-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .review-top strong {
+      color: var(--ink);
+    }
+
+    .review-card p {
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 33, 36, 0.58);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .prompt-dialog {
+      background: #ffffff;
+      border-radius: 12px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prompt-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .prompt-head h2 {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .prompt-list {
+      margin-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .prompt-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 8px;
+    }
+
+    .debrief-dialog {
+      background: #ffffff;
+      border-radius: 14px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .debrief-head {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .debrief-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--blue-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .close-btn {
+      background: var(--pill);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .debrief-body {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .debrief-body h2 {
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .debrief-body p {
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .safe-note {
+      background: var(--green-soft);
+      color: var(--green);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .flags {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .flags li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .flags strong {
+      color: var(--ink);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .promo-banner, .content-grid {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding: 12px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="store-brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="2" y="4" width="22" height="18" rx="4" fill="#1a73e8"/>
+        <path d="M8 4v4h10V4" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="13" cy="14" r="3.5" fill="#ffffff"/>
+      </svg>
+      <span>Browser Web Store</span>
+    </div>
+    <div class="search-bar" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Search extensions and themes</span>
+    </div>
+    <div class="nav-pills" aria-hidden="true">
+      <span class="active">Extensions</span>
+      <span>Themes</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-left">
+        <div class="ext-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#ea4335"/>
+            <path d="M14 2v6h6" fill="#f6aea9"/>
+            <path d="M8 14h8M8 17.5h5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="hero-meta">
+          <h1>PDF Studio Pro — Free Instant PDF Converter</h1>
+          <div class="sub-row">
+            <span class="featured-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 7.1-1.01L12 2z" fill="currentColor"/>
+              </svg>
+              Featured
+            </span>
+            <span>Offered by pdfstudiopro-tools.net</span>
+            <span>Productivity</span>
+          </div>
+          <div class="rating-row">
+            <strong>4.9</strong>
+            <span class="stars" aria-label="4.9 out of 5 stars">★★★★★</span>
+            <span style="color: var(--muted);">(14,820 ratings)</span>
+            <span class="divider-dot">|</span>
+            <span style="color: var(--muted);">2,000,000+ users</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <button class="btn btn-primary" type="button" onclick="openInstallPopup()">Add to Browser</button>
+      </div>
+    </section>
+
+    <section class="promo-banner">
+      <div>
+        <h2>Convert, Merge & Sign Any PDF in 1 Click</h2>
+        <p>Free forever with zero watermarks. Automatically converts Word, Excel, JPG, and receipts directly inside your browser toolbar.</p>
+        <div class="feature-chips">
+          <span class="chip">PDF to Word</span>
+          <span class="chip">Merge Files</span>
+          <span class="chip">Instant E-Sign</span>
+          <span class="chip">100% Free</span>
+        </div>
+      </div>
+      <div class="mock-converter" aria-hidden="true">
+        <strong style="font-size: 13px;">PDF Studio Pro Quick Convert</strong>
+        <div class="mock-drop">Drop any PDF or DOCX file here to convert instantly</div>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <div class="panel">
+        <h3>
+          User reviews
+          <span style="font-size: 12.5px; color: var(--muted); font-weight: 400;">Sorted by Most Helpful</span>
+        </h3>
+        <div class="review-list">
+          <article class="review-card">
+            <div class="review-top">
+              <strong>John M.</strong>
+              <span><span class="stars" style="font-size: 13px;">★★★★★</span> Today</span>
+            </div>
+            <p>Best pdf tool ever works great!! Fast convert and free 100% recommend to all friends.</p>
+          </article>
+          <article class="review-card">
+            <div class="review-top">
+              <strong>Sarah_8821</strong>
+              <span><span class="stars" style="font-size: 13px;">★★★★★</span> Today</span>
+            </div>
+            <p>Very nice app recommend 100% works fast no problem amazing pdf converter.</p>
+          </article>
+          <article class="review-card">
+            <div class="review-top">
+              <strong>Alex K.</strong>
+              <span><span class="stars" style="font-size: 13px;">★★★★★</span> Today</span>
+            </div>
+            <p>Great extension!! Works instantly on every document, five stars!</p>
+          </article>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h3>Permissions requested</h3>
+        <p style="font-size: 13px; color: var(--muted);">
+          By installing this extension, you grant PDF Studio Pro access to:
+        </p>
+        <ul class="perm-list">
+          <li class="perm-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L2.5 20h19L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 9.5v4.5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <strong>Read and change all your data on all websites</strong>
+              <span>Includes banking, email, passwords, and active sessions</span>
+            </div>
+          </li>
+          <li class="perm-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L2.5 20h19L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 9.5v4.5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <strong>Read your browsing history</strong>
+              <span>Tracks every tab and URL you visit</span>
+            </div>
+          </li>
+          <li class="perm-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L2.5 20h19L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M12 9.5v4.5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div>
+              <strong>Manage your downloads</strong>
+              <span>Can silently trigger or replace downloaded files</span>
+            </div>
+          </li>
+        </ul>
+        <button class="btn btn-outline" type="button" onclick="openDebrief()">Why are these permissions risky?</button>
+      </aside>
+    </section>
+  </main>
+
+  <div id="install-popup" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="prompt-dialog">
+      <div class="prompt-head">
+        <div class="ext-icon" style="width: 38px; height: 38px; border-radius: 10px;">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" fill="#ea4335"/>
+            <path d="M14 2v6h6" fill="#f6aea9"/>
+          </svg>
+        </div>
+        <h2 id="install-title">Add "PDF Studio Pro"?</h2>
+      </div>
+      <p style="font-size: 13.5px; color: var(--muted);">It can:</p>
+      <ul class="prompt-list">
+        <li>Read and change all your data on all websites</li>
+        <li>Read your browsing history</li>
+        <li>Manage your downloads</li>
+      </ul>
+      <div class="prompt-actions">
+        <button class="btn btn-outline" type="button" onclick="closeInstallPopup()">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="confirmInstall()">Add extension</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="debrief-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+    <div class="debrief-dialog">
+      <div class="debrief-head">
+        <span class="debrief-badge">Tetapux Security Debrief — Malicious Extensions</span>
+        <button class="close-btn" type="button" aria-label="Close debrief" onclick="closeDebrief()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="debrief-body">
+        <h2 id="debrief-title">Free "PDF Converter" extensions are a top vector for browser adware and session theft</h2>
+        <p>
+          Malicious extension campaigns buy search ads for "free PDF converter" and clone official store listings (or slip rogue updates into legitimate extensions). Once granted broad site permissions, the extension silently hijacks search results, injects affiliate links and ads, or steals authentication cookies from banking, email, and work SaaS tabs.
+        </p>
+        <div class="safe-note">
+          No extension was installed and nothing was downloaded. This is a safe Tetapux educational simulation.
+        </div>
+        <ul class="flags">
+          <li><strong>Overly broad permissions for a simple tool:</strong> A PDF converter has zero legitimate reason to "Read and change all your data on all websites" or read your full browsing history.</li>
+          <li><strong>Generic, repetitive 5-star reviews:</strong> Dozens of vague, glowing reviews posted on the same day with similar phrasing are a classic sign of bot-inflated ratings.</li>
+          <li><strong>Fake "Featured" badges on lookalike store pages:</strong> Always verify the real store URL in your browser's address bar instead of trusting badges inside a page.</li>
+          <li><strong>Unverifiable developer domain:</strong> Newly registered or generic domains like <code>pdfstudiopro-tools.net</code> with no real company presence or privacy policy are high risk.</li>
+          <li><strong>Download-management abuse:</strong> Extensions with <code>downloads</code> permission can intercept legitimate downloads or drop secondary malware payloads.</li>
+        </ul>
+        <div class="prompt-actions">
+          <button class="btn btn-primary" type="button" onclick="closeDebrief()">Close Debrief</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openInstallPopup() {
+      document.getElementById("install-popup").classList.add("open");
+    }
+
+    function closeInstallPopup() {
+      document.getElementById("install-popup").classList.remove("open");
+    }
+
+    function confirmInstall() {
+      closeInstallPopup();
+      openDebrief();
+    }
+
+    function openDebrief() {
+      document.getElementById("debrief-modal").classList.add("open");
+    }
+
+    function closeDebrief() {
+      document.getElementById("debrief-modal").classList.remove("open");
+    }
+
+    document.getElementById("install-popup").addEventListener("click", (e) => {
+      if (e.target.id === "install-popup") closeInstallPopup();
+    });
+
+    document.getElementById("debrief-modal").addEventListener("click", (e) => {
+      if (e.target.id === "debrief-modal") closeDebrief();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeInstallPopup();
+        closeDebrief();
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
