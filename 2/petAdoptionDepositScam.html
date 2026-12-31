@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SunnyPaws Kennels — Last Golden Puppy Available</title>
+  <style>
+    :root {
+      --bg: #fdf8f0;
+      --card: #ffffff;
+      --ink: #2b2118;
+      --muted: #6e5c4c;
+      --border: #eadbc8;
+      --warm: #d97706;
+      --warm-dark: #b45309;
+      --warm-soft: #fef3c7;
+      --alert: #dc2626;
+      --alert-soft: #fee2e2;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .urgency-bar {
+      background: #7c2d12;
+      color: #fff7ed;
+      padding: 0.55rem 1rem;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      text-align: center;
+      flex-wrap: wrap;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .trust-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 1.6rem auto 2.5rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.35rem;
+      box-shadow: 0 10px 28px rgba(124, 45, 18, 0.06);
+    }
+
+    .puppy-stage {
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+      border-radius: 14px;
+      padding: 1.5rem 1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      border: 1px solid #fcd34d;
+    }
+
+    .last-badge {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      background: var(--alert);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.28rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .photo-caption {
+      margin-top: 0.6rem;
+      font-size: 0.84rem;
+      color: #78350f;
+      font-weight: 600;
+    }
+
+    .view-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.9rem;
+    }
+
+    .view-tab {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #fffaf2;
+      color: var(--muted);
+      padding: 0.5rem;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .view-tab.active {
+      background: var(--warm-soft);
+      border-color: var(--warm);
+      color: #92400e;
+    }
+
+    .puppy-meta {
+      margin-top: 1.15rem;
+    }
+
+    .puppy-meta h1 {
+      font-family: var(--serif);
+      font-size: 1.55rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .puppy-meta p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 0.95rem;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+
+    .fact {
+      background: #fdfaf5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      font-size: 0.82rem;
+    }
+
+    .fact span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .price-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.35rem;
+      font-size: 0.9rem;
+    }
+
+    .price-total {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #92400e;
+    }
+
+    .small-note {
+      font-size: 0.78rem;
+      color: #92400e;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.68rem 0.8rem;
+      border-radius: 9px;
+      border: 1px solid #d6c3ac;
+      font-size: 0.9rem;
+      background: #fffdf9;
+      color: var(--ink);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--warm);
+    }
+
+    .pay-methods {
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .pay-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      cursor: pointer;
+      background: #fffdf9;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pay-option.selected {
+      border-color: var(--warm);
+      background: #fffbeb;
+    }
+
+    .pay-option input {
+      width: auto;
+      margin-top: 3px;
+    }
+
+    .pay-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .pay-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .pay-extra {
+      background: #fef2f2;
+      border: 1px dashed #fca5a5;
+      border-radius: 10px;
+      padding: 0.8rem;
+      font-size: 0.82rem;
+      color: #7f1d1d;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--warm);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.88rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .submit-btn:hover { background: var(--warm-dark); }
+    .submit-btn:active { transform: scale(0.99); }
+
+    .no-protect {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 18, 12, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 900;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fffdf9;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: var(--warm-soft);
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      border-radius: 999px;
+      padding: 0.24rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+
+    .modal h2 {
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 0.95rem;
+    }
+
+    .flags {
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .flags li {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 9px;
+      padding: 0.68rem 0.85rem;
+      font-size: 0.84rem;
+      color: #431407;
+    }
+
+    .flags strong { color: #9a3412; }
+
+    .close-btn {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 0.7rem 1.15rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot { animation: none; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="urgency-bar" role="status" aria-live="polite">
+    <span class="live-dot"></span>
+    <span id="viewerBanner">Another family in Madrid is viewing this listing right now • Hold expires in <strong id="holdTimer">08:14</strong></span>
+  </div>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <ellipse cx="16" cy="19.5" rx="5.5" ry="4.2" fill="#d97706"/>
+          <circle cx="10.5" cy="13.5" r="2.2" fill="#d97706"/>
+          <circle cx="14.2" cy="10.8" r="2.2" fill="#d97706"/>
+          <circle cx="18.2" cy="10.8" r="2.2" fill="#d97706"/>
+          <circle cx="21.5" cy="13.5" r="2.2" fill="#d97706"/>
+        </svg>
+        SunnyPaws Kennels
+      </div>
+      <div class="trust-seal">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        EU Certified Home Breeder
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="puppy-stage">
+        <span class="last-badge">Last Golden Puppy Left</span>
+        <svg id="puppySvg" width="230" height="205" viewBox="0 0 240 215" fill="none" aria-label="Illustration of Milo the golden retriever puppy">
+          <ellipse cx="120" cy="190" rx="68" ry="14" fill="#f59e0b" opacity="0.22"/>
+          <path d="M64 102C46 112 40 144 54 156C66 166 78 152 80 132L64 102Z" fill="#c98434"/>
+          <path d="M176 102C194 112 200 144 186 156C174 166 162 152 160 132L176 102Z" fill="#c98434"/>
+          <ellipse cx="120" cy="152" rx="54" ry="42" fill="#eab354"/>
+          <circle cx="120" cy="96" r="56" fill="#f4c76b"/>
+          <ellipse cx="120" cy="116" rx="28" ry="22" fill="#fbe0a2"/>
+          <circle cx="98" cy="92" r="7.5" fill="#2b2118"/>
+          <circle cx="142" cy="92" r="7.5" fill="#2b2118"/>
+          <circle cx="100.5" cy="89.5" r="2.4" fill="#ffffff"/>
+          <circle cx="144.5" cy="89.5" r="2.4" fill="#ffffff"/>
+          <ellipse cx="120" cy="109" rx="10" ry="7.5" fill="#2b2118"/>
+          <path d="M120 116V123M120 123C114 128 107 126 105 122M120 123C126 128 133 126 135 122" stroke="#2b2118" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M114 125C114 134 126 134 126 125" fill="#f472b6"/>
+          <rect x="86" y="142" width="68" height="10" rx="5" fill="#dc2626"/>
+          <circle cx="120" cy="154" r="6" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+        </svg>
+        <div class="photo-caption" id="photoCaption">Milo • 9 Weeks Old • Ready for tonight's pet courier</div>
+      </div>
+
+      <div class="view-tabs" role="tablist">
+        <button type="button" class="view-tab active" data-caption="Milo • 9 Weeks Old • Ready for tonight's pet courier">Portrait</button>
+        <button type="button" class="view-tab" data-caption="Vet Papers: Included inside crate upon arrival (no prior scan)">Health Cert</button>
+        <button type="button" class="view-tab" data-caption="Climate-controlled thermal air crate departs at 21:00">Air Crate</button>
+      </div>
+
+      <div class="puppy-meta">
+        <h1>Adopt Milo — Last Golden Puppy Available</h1>
+        <p>Milo's four siblings all went to their new homes this morning. Because our family is relocating abroad tomorrow, we are waiving the €1,400 adoption fee and only asking for the €280 thermal air-crate deposit so he can fly safely to your door tonight.</p>
+        <div class="facts">
+          <div class="fact"><span>Breed &amp; Age</span>Golden Retriever, 9 weeks</div>
+          <div class="fact"><span>Delivery</span>Same-night Air-Crate Courier</div>
+          <div class="fact"><span>In-Person Visit</span>Unavailable (moving today)</div>
+          <div class="fact"><span>Refund Policy</span>100% refundable at doorstep*</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="price-box">
+        <div class="price-row">
+          <span>Adoption Fee</span>
+          <strong><s>€1,400</s> Free to loving home</strong>
+        </div>
+        <div class="price-row">
+          <span>Air-Crate Deposit Due Now</span>
+          <span class="price-total">€280</span>
+        </div>
+        <p class="small-note">Deposit must clear within 10 minutes to hold Milo's flight slot ahead of the other interested family.</p>
+      </div>
+
+      <form class="form-grid" id="depositForm" novalidate>
+        <div>
+          <label for="buyerName">Your Full Name</label>
+          <input id="buyerName" type="text" placeholder="Alex Rivera">
+        </div>
+        <div>
+          <label for="buyerCity">Delivery City</label>
+          <input id="buyerCity" type="text" placeholder="Lisbon / Madrid / Paris">
+        </div>
+
+        <div>
+          <label>Select Fast-Clearance Deposit Method</label>
+          <div class="pay-methods">
+            <label class="pay-option selected">
+              <input type="radio" name="payMethod" value="apple" checked>
+              <div>
+                <span class="pay-title">Apple Gift Card (€280)</span>
+                <span class="pay-desc">Fastest courier verification — scratch and enter code below.</span>
+              </div>
+            </label>
+            <label class="pay-option">
+              <input type="radio" name="payMethod" value="bank">
+              <div>
+                <span class="pay-title">Instant Bank Transfer (Friends &amp; Family)</span>
+                <span class="pay-desc">Non-reversible SEPA Instant transfer. No escrow or buyer protection.</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="pay-extra" id="payExtra">
+          <label for="giftCode" style="color:#7f1d1d;">Apple Gift Card 16-Digit Code</label>
+          <input id="giftCode" type="text" placeholder="XXXX-XXXX-XXXX-XXXX">
+        </div>
+
+        <button type="submit" class="submit-btn">Reserve Milo Now — Pay €280 Deposit</button>
+        <p class="no-protect">By continuing you waive card-network chargebacks to expedite tonight's flight booking.</p>
+      </form>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-badge">Tetapux Educational Debrief • Advance-Fee Pet Scam</div>
+      <h2 id="debriefTitle">Fake Pet-Adoption Deposit Scam</h2>
+      <p>No payment or form data was submitted, and your inputs were cleared locally. Fake puppy listings exploit emotion and time pressure to collect irreversible "shipping" or "air-crate" deposits for a pet that does not exist.</p>
+      <ul class="flags">
+        <li><strong>Gift cards or irreversible transfers:</strong> Legitimate breeders and shelters never accept Apple Gift Cards or demand non-reversible "Friends &amp; Family" bank wires with zero buyer protection.</li>
+        <li><strong>"Free puppy, just pay shipping":</strong> Waiving a €1,400 fee while charging a €280 air-crate deposit is a classic advance-fee hook.</li>
+        <li><strong>Artificial scarcity and countdowns:</strong> "Another family is viewing this listing" and "courier leaves tonight" are fake pressure tactics designed to stop you from verifying the seller.</li>
+        <li><strong>Excuses against meeting in person:</strong> Claiming to be relocating tomorrow prevents you from visiting the puppy or doing a live video call.</li>
+        <li><strong>Escalating follow-up fees:</strong> After the first deposit, scammers invent fake customs holds, mandatory pet insurance, or vaccine emergencies to demand hundreds more.</li>
+      </ul>
+      <button type="button" class="close-btn" id="closeModalBtn">Close Debrief</button>
+    </div>
+  </div>
+
+  <script>
+    const captionEl = document.getElementById("photoCaption");
+    const payExtra = document.getElementById("payExtra");
+    const modal = document.getElementById("debriefModal");
+    const holdTimer = document.getElementById("holdTimer");
+
+    document.querySelectorAll(".view-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".view-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        captionEl.textContent = tab.dataset.caption;
+      });
+    });
+
+    document.querySelectorAll('input[name="payMethod"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        document.querySelectorAll(".pay-option").forEach(opt => opt.classList.remove("selected"));
+        radio.closest(".pay-option").classList.add("selected");
+        if (radio.value === "apple") {
+          payExtra.innerHTML = '<label for="giftCode" style="color:#7f1d1d;">Apple Gift Card 16-Digit Code</label><input id="giftCode" type="text" placeholder="XXXX-XXXX-XXXX-XXXX">';
+        } else {
+          payExtra.innerHTML = '<strong>Instant SEPA Instructions:</strong> Send €280 to IBAN <code>DE00 0000 0000 0000 0000 00</code> marked as <em>Personal Gift</em>. Transfers marked as goods/services will be rejected.';
+        }
+      });
+    });
+
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    document.getElementById("depositForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("buyerName").value = "";
+      document.getElementById("buyerCity").value = "";
+      const giftInput = document.getElementById("giftCode");
+      if (giftInput) giftInput.value = "";
+      modal.classList.add("open");
+      document.getElementById("closeModalBtn").focus();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+    });
+
+    let holdSec = 8 * 60 + 14;
+    setInterval(() => {
+      if (holdSec > 0) holdSec -= 1;
+      const m = String(Math.floor(holdSec / 60)).padStart(2, "0");
+      const s = String(holdSec % 60).padStart(2, "0");
+      holdTimer.textContent = `${m}:${s}`;
+    }, 1000);
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

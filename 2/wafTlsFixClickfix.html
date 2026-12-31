@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EdgeShield WAF — Error 1020</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .top-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .ray-pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.8rem;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
+    .err-code {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--danger);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      margin-bottom: 0.65rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      letter-spacing: -0.01em;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .node {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      background: #f8fafc;
+      text-align: center;
+    }
+
+    .node.bad {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .node-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-top: 0.4rem;
+    }
+
+    .node-status {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      margin-top: 0.15rem;
+    }
+
+    .status-ok { color: var(--ok); }
+    .status-bad { color: var(--danger); }
+
+    .fix-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.25rem;
+      background: #f8fafc;
+    }
+
+    .fix-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .fix-head h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .os-tabs {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .os-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 0.32rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .os-tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .steps {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-left: 1.1rem;
+      margin-bottom: 0.95rem;
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .cmd-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 0.85rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 0.95rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.72rem 1.15rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 0.72rem 1.05rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { background: #f1f5f9; }
+
+    .copy-note {
+      margin-top: 0.65rem;
+      font-size: 0.8rem;
+      color: var(--ok);
+      font-family: var(--mono);
+      min-height: 1.1rem;
+    }
+
+    .meta-footer {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      flex-wrap: wrap;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 900;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 580px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 0.24rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+
+    .modal h2 {
+      font-size: 1.24rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 0.95rem;
+    }
+
+    .flags {
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .flags li {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.68rem 0.85rem;
+      font-size: 0.84rem;
+      color: #1e293b;
+    }
+
+    .flags strong { color: #b91c1c; }
+
+    @media (max-width: 640px) {
+      .flow { grid-template-columns: 1fr; }
+      .panel { padding: 1.25rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="top-head">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2L24 6.5V13.5C24 19.6 19.6 24.4 14 26C8.4 24.4 4 19.6 4 13.5V6.5L14 2Z" fill="#2563eb"/>
+          <path d="M14 8V15" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="14" cy="19" r="1.4" fill="#fff"/>
+        </svg>
+        EdgeShield WAF
+      </div>
+      <div class="ray-pill">Ray ID: 8f9c2a1e4d0b7c12 • Edge LIS-04</div>
+    </header>
+
+    <main class="panel">
+      <span class="err-code">Error 1020</span>
+      <h1>Corrupted Local TLS Fingerprint</h1>
+      <p class="lead">EdgeShield WAF rejected your handshake because your operating system's local TLS 1.3 certificate cache failed JA4 integrity verification. Reset your local store to restore access.</p>
+
+      <div class="flow" aria-label="Connection diagnostic status">
+        <div class="node">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="14" rx="2" stroke="#16a34a" stroke-width="1.8"/>
+            <path d="M8 20H16" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <div class="node-label">Browser</div>
+          <div class="node-status status-ok">Working</div>
+        </div>
+        <div class="node bad">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3L21 19H3L12 3Z" stroke="#dc2626" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 9V13.5" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="12" cy="16.5" r="1" fill="#dc2626"/>
+          </svg>
+          <div class="node-label">Local TLS Store</div>
+          <div class="node-status status-bad">Corrupted</div>
+        </div>
+        <div class="node">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3L20 7V13C20 17.5 16.6 20.8 12 22C7.4 20.8 4 17.5 4 13V7L12 3Z" stroke="#475569" stroke-width="1.8"/>
+          </svg>
+          <div class="node-label">EdgeShield Edge</div>
+          <div class="node-status" style="color:#475569;">Waiting</div>
+        </div>
+      </div>
+
+      <section class="fix-box" aria-label="One-line TLS store reset">
+        <div class="fix-head">
+          <h2>One-Line Certificate Store Reset</h2>
+          <div class="os-tabs" role="tablist">
+            <button type="button" class="os-tab active" data-os="unix">macOS / Linux</button>
+            <button type="button" class="os-tab" data-os="win">Windows</button>
+          </div>
+        </div>
+        <ol class="steps" id="osSteps">
+          <li>Click <strong>Copy Reset Command</strong> below.</li>
+          <li>Open <strong>Terminal</strong>, paste the command, and press Enter.</li>
+          <li>Return to this tab and click <strong>Verify Access</strong>.</li>
+        </ol>
+        <div class="cmd-box" id="cmdText">echo "Tetapux WAF ClickFix demo - a CDN firewall will never ask you to run terminal commands"</div>
+        <div class="actions">
+          <button type="button" class="btn-primary" id="copyBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
+              <path d="M5 15H4C2.9 15 2 14.1 2 13V4C2 2.9 2.9 2 4 2H13C14.1 2 15 2.9 15 4V5" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            Copy Reset Command
+          </button>
+          <button type="button" class="btn-secondary" id="verifyBtn">I Ran It — Verify Access</button>
+        </div>
+        <div class="copy-note" id="copyNote" aria-live="polite"></div>
+      </section>
+
+      <div class="meta-footer">
+        <span>Performance &amp; security by EdgeShield</span>
+        <span>TLS 1.3 • JA4 Mismatch • 2026-12-31 UTC</span>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-badge">Tetapux Educational Debrief • ClickFix</div>
+      <h2 id="debriefTitle">Fake CDN / WAF ClickFix Attack</h2>
+      <p>Only a 100% harmless <code>echo</code> demonstration string was copied. In a real ClickFix attack, the button silently copies a malicious PowerShell, <code>mshta</code>, or <code>curl | sh</code> infostealer command disguised as a firewall or TLS fix.</p>
+      <ul class="flags">
+        <li><strong>CDNs never ask for terminal commands:</strong> A real WAF (Cloudflare, Akamai, Fastly) will never instruct you to paste commands into Terminal, PowerShell, or <code>Win+R</code>.</li>
+        <li><strong>Browser errors stay in the browser:</strong> Genuine TLS or certificate issues are resolved through browser or OS updates, not a one-line shell snippet from a webpage.</li>
+        <li><strong>Bypasses download warnings:</strong> Because you manually paste and execute the command yourself, ClickFix sidesteps browser Safe Browsing and Mark-of-the-Web alerts.</li>
+        <li><strong>Borrowed enterprise aesthetics:</strong> Minimalist layouts, fake Ray IDs, and 3-step status diagrams mimic familiar security screens to lower your guard.</li>
+        <li><strong>Clipboard hijacking:</strong> Real attack pages often display an innocent-looking command on screen while writing a completely different obfuscated payload to your clipboard.</li>
+      </ul>
+      <button type="button" class="btn-primary" id="closeModalBtn">Close Debrief</button>
+    </div>
+  </div>
+
+  <script>
+    const safeCmd = 'echo "Tetapux WAF ClickFix demo - a CDN firewall will never ask you to run terminal commands"';
+    const osSteps = document.getElementById("osSteps");
+    const copyNote = document.getElementById("copyNote");
+    const modal = document.getElementById("debriefModal");
+
+    document.querySelectorAll(".os-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".os-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        if (tab.dataset.os === "win") {
+          osSteps.innerHTML = "<li>Click <strong>Copy Reset Command</strong> below.</li><li>Press <strong>Win + R</strong> (or open PowerShell), paste, and press Enter.</li><li>Return to this tab and click <strong>Verify Access</strong>.</li>";
+        } else {
+          osSteps.innerHTML = "<li>Click <strong>Copy Reset Command</strong> below.</li><li>Open <strong>Terminal</strong>, paste the command, and press Enter.</li><li>Return to this tab and click <strong>Verify Access</strong>.</li>";
+        }
+      });
+    });
+
+    function openDebrief() {
+      modal.classList.add("open");
+      document.getElementById("closeModalBtn").focus();
+    }
+
+    function closeDebrief() {
+      modal.classList.remove("open");
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(safeCmd);
+        copyNote.textContent = "Copied harmless Tetapux demo echo command to clipboard.";
+      } catch {
+        copyNote.textContent = "Clipboard access unavailable; harmless demo command shown above.";
+      }
+      openDebrief();
+    });
+
+    document.getElementById("verifyBtn").addEventListener("click", openDebrief);
+    document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeDebrief();
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TetaMatch — Your Phone Wants a Committed Notification Relationship</title>
+  <style>
+    :root {
+      --bg-1: #fff1f2;
+      --bg-2: #ede9fe;
+      --card: #ffffff;
+      --ink: #1e1b2e;
+      --muted: #5b5670;
+      --border: #e9e4f5;
+      --rose: #f43f5e;
+      --violet: #7c3aed;
+      --mint: #10b981;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.25rem 1rem 3rem;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.75rem 1rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 800;
+      font-size: 1.08rem;
+      color: var(--rose);
+    }
+
+    .ping-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #ffe4e6;
+      color: #be123c;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .tagline {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .card-stack {
+      position: relative;
+      min-height: 460px;
+    }
+
+    .profile-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 44px rgba(124, 58, 237, 0.14);
+      transition: transform 0.26s ease, opacity 0.26s ease;
+    }
+
+    .profile-card.swipe-left {
+      transform: translateX(-110px) rotate(-10deg);
+      opacity: 0;
+    }
+
+    .profile-card.swipe-right {
+      transform: translateX(110px) rotate(10deg);
+      opacity: 0;
+    }
+
+    .art-area {
+      background: linear-gradient(135deg, #fb7185 0%, #8b5cf6 100%);
+      padding: 1.5rem 1rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      color: #fff;
+    }
+
+    .active-pill {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      background: rgba(15, 23, 42, 0.38);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .card-count {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .profile-body {
+      padding: 1.25rem 1.35rem 1.4rem;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .name-row h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .dist {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .headline {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--violet);
+      margin-bottom: 0.55rem;
+    }
+
+    .bio {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 0.95rem;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .chip {
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: #f5f3ff;
+      color: #5b21b6;
+      border: 1px solid #ddd6fe;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .toast {
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #9f1239;
+      min-height: 1.3rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.1rem;
+    }
+
+    .circle-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(30, 27, 46, 0.14);
+      transition: transform 0.14s ease;
+    }
+
+    .circle-btn:hover { transform: scale(1.06); }
+    .circle-btn:active { transform: scale(0.95); }
+
+    .btn-nope {
+      background: #ffffff;
+      color: #e11d48;
+      border: 2px solid #fecdd3;
+    }
+
+    .btn-info {
+      width: 48px;
+      height: 48px;
+      background: #ffffff;
+      color: var(--violet);
+      border: 2px solid #ddd6fe;
+    }
+
+    .btn-like {
+      background: linear-gradient(135deg, #f43f5e, #ec4899);
+      color: #ffffff;
+    }
+
+    .action-labels {
+      display: flex;
+      justify-content: center;
+      gap: 2.3rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: -0.35rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 18, 43, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 900;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      max-width: 560px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(30, 27, 46, 0.35);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: #ffe4e6;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      border-radius: 999px;
+      padding: 0.24rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+
+    .modal h2 { font-size: 1.24rem; margin-bottom: 0.45rem; }
+    .modal p { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.95rem; }
+
+    .flags {
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .flags li {
+      background: #faf5ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 10px;
+      padding: 0.68rem 0.85rem;
+      font-size: 0.84rem;
+      color: #2e1065;
+    }
+
+    .flags strong { color: #be123c; }
+
+    .close-btn {
+      background: var(--violet);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.72rem 1.2rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .profile-card, .circle-btn { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 24.5C14 24.5 4 18.2 4 10.6C4 7.3 6.6 4.8 9.8 4.8C11.7 4.8 13.3 5.8 14 7.2C14.7 5.8 16.3 4.8 18.2 4.8C21.4 4.8 24 7.3 24 10.6C24 18.2 14 24.5 14 24.5Z" fill="#f43f5e"/>
+          <circle cx="19.5" cy="7.5" r="3.5" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>
+        </svg>
+        TetaMatch
+      </div>
+      <div class="ping-badge" id="pingCounter">99+ Pings Waiting</div>
+    </header>
+
+    <p class="tagline">Your Phone Wants a Committed Notification Relationship</p>
+
+    <main class="card-stack">
+      <article class="profile-card" id="profileCard" aria-live="polite">
+        <div class="art-area">
+          <span class="card-count" id="cardCount">1 / 5</span>
+          <span class="active-pill" id="activePill">Active 0.2s ago</span>
+          <svg width="150" height="156" viewBox="0 0 150 156" fill="none" aria-hidden="true">
+            <rect x="35" y="12" width="80" height="132" rx="18" fill="#1e1b2e" stroke="#ffffff" stroke-width="4"/>
+            <rect x="44" y="24" width="62" height="106" rx="10" fill="#fef2f2"/>
+            <rect x="64" y="17" width="22" height="4" rx="2" fill="#475569"/>
+            <circle cx="63" cy="64" r="6" fill="#1e1b2e"/>
+            <circle cx="87" cy="64" r="6" fill="#1e1b2e"/>
+            <circle cx="65" cy="62" r="2" fill="#ffffff"/>
+            <circle cx="89" cy="62" r="2" fill="#ffffff"/>
+            <path d="M63 82C68 90 82 90 87 82" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="112" cy="24" r="14" fill="#ef4444" stroke="#ffffff" stroke-width="3"/>
+            <text x="112" y="28" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="sans-serif">99</text>
+          </svg>
+        </div>
+        <div class="profile-body">
+          <div class="name-row">
+            <h1 id="profileName">Your Phone, 2</h1>
+            <span class="dist" id="profileDist">0.3m away (in your hand)</span>
+          </div>
+          <div class="headline" id="profileHeadline">6.1-inch OLED, loves late-night pings, hates Do Not Disturb</div>
+          <p class="bio" id="profileBio">Looking for someone who unlocks me 142 times a day and never turns off red badge counts. Swipe right to enable 3 AM flash-sale alerts forever.</p>
+          <div class="chips" id="profileChips"></div>
+        </div>
+      </article>
+    </main>
+
+    <div class="toast" id="toastMsg" aria-live="polite">Swipe left to mute, or swipe right to commit!</div>
+
+    <div class="controls">
+      <button type="button" class="circle-btn btn-nope" id="nopeBtn" aria-label="Swipe Left — Nope">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button type="button" class="circle-btn btn-info" id="infoBtn" aria-label="Explain this parody">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 10V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="7.2" r="1.1" fill="currentColor"/>
+        </svg>
+      </button>
+      <button type="button" class="circle-btn btn-like" id="likeBtn" aria-label="Swipe Right — Match">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 20.5C12 20.5 3.5 15 3.5 8.8C3.5 6.1 5.7 4 8.3 4C9.9 4 11.3 4.8 12 6C12.7 4.8 14.1 4 15.7 4C18.3 4 20.5 6.1 20.5 8.8C20.5 15 12 20.5 12 20.5Z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+    <div class="action-labels">
+      <span>Swipe Left</span>
+      <span>Debrief</span>
+      <span>Swipe Right</span>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-badge">Tetapux Educational Debrief • Happy Phone Parody</div>
+      <h2 id="debriefTitle">It's a Match! (With Notification Dark Patterns)</h2>
+      <p id="debriefLead">No real notifications were enabled. This playful parody pokes fun at how modern apps and sites beg for constant attention using manipulative UI dark patterns.</p>
+      <ul class="flags">
+        <li><strong>Nagging prompts without a "Never":</strong> Apps repeatedly offer "Allow" and "Ask Me Later" until you accidentally tap yes.</li>
+        <li><strong>Confirmshaming &amp; emotional guilt:</strong> Opt-out links phrased like "No thanks, I hate being happy" try to make saying no feel awkward.</li>
+        <li><strong>Fake urgency on marketing pings:</strong> Disguising promotional ads as "Important Account Updates" trains you to check every buzz immediately.</li>
+        <li><strong>Artificial red notification badges:</strong> Persistent unread dots exploit completion bias to pull you back into an app even when nothing happened.</li>
+        <li><strong>Hard-to-find unsubscribe controls:</strong> Turning on notifications takes one tap, while turning them off is buried five menus deep.</li>
+      </ul>
+      <button type="button" class="close-btn" id="closeModalBtn">Keep Swiping</button>
+    </div>
+  </div>
+
+  <script>
+    const profiles = [
+      {
+        name: "Your Phone, 2",
+        dist: "0.3m away (in your hand)",
+        active: "Active 0.2s ago",
+        headline: "6.1-inch OLED, loves late-night pings, hates Do Not Disturb",
+        bio: "Looking for someone who unlocks me 142 times a day and never turns off red badge counts. Swipe right to enable 3 AM flash-sale alerts forever.",
+        chips: ["3 AM Vibrations", "Max Brightness", "No Silent Mode"],
+        nopeMsg: "Your phone is pouting... sending a cuter prompt!",
+        likeMsg: "It's a Match! 47 promotional pings queued for midnight."
+      },
+      {
+        name: "Red Badge #99+, 1",
+        dist: "Top-right corner",
+        active: "Always glowing",
+        headline: "Just a tiny crimson circle waiting for your thumb",
+        bio: "My love language is unresolved anxiety. Even after you read every message, I'll stay lit for a 'New Feature Tip' you didn't ask for.",
+        chips: ["Completion Bias", "Phantom Unread", "Zero Chill"],
+        nopeMsg: "You swiped left, so I moved to your lock screen instead!",
+        likeMsg: "Matched! Your home screen now has 14 new red dots."
+      },
+      {
+        name: "Promo Push, 3",
+        dist: "Your Lock Screen",
+        active: "Sent 11 mins ago",
+        headline: "We missed you!! (It has been literally 11 minutes)",
+        bio: "I labeled this 'Important Account Alert' just to make your heart skip a beat. Surprise, it's 5% off novelty socks!",
+        chips: ["Fake Urgency", "Disguised Ad", "Emoji Overload"],
+        nopeMsg: "Bold of you to swipe left. Asking again in 5 seconds!",
+        likeMsg: "Matched! Expect hourly 'Don't forget your cart!' nudges."
+      },
+      {
+        name: "Permission Popup, 2",
+        dist: "Every single launch",
+        active: "Blocking your screen",
+        headline: "Allow Notifications? [Yes] [Ask Me Again Tomorrow]",
+        bio: "No 'Never' button here, bestie. Consent is a journey we repeat until your thumb slips while scrolling.",
+        chips: ["Nagging Pattern", "Tiny Close X", "Persistent"],
+        nopeMsg: "Swiped left? Noted! Showing this exact dialog tomorrow.",
+        likeMsg: "Matched! Thanks for accidentally tapping the giant pink button."
+      },
+      {
+        name: "Infinite Scroll, 4",
+        dist: "Under your thumb",
+        active: "2:47 AM",
+        headline: "Just one more video before bed, I promise",
+        bio: "I removed page numbers and hid the status-bar clock so we can stay together until sunrise. Don't ghost me for sleep.",
+        chips: ["Auto-Play", "No Pagination", "Sleep Thief"],
+        nopeMsg: "Nice try! Looping back to profile #1 for another chance.",
+        likeMsg: "Matched! See you at 3:15 AM with 4% battery left."
+      }
+    ];
+
+    let index = 0;
+    let totalLikes = 0;
+    let isAnimating = false;
+
+    const card = document.getElementById("profileCard");
+    const cardCount = document.getElementById("cardCount");
+    const activePill = document.getElementById("activePill");
+    const profileName = document.getElementById("profileName");
+    const profileDist = document.getElementById("profileDist");
+    const profileHeadline = document.getElementById("profileHeadline");
+    const profileBio = document.getElementById("profileBio");
+    const profileChips = document.getElementById("profileChips");
+    const toastMsg = document.getElementById("toastMsg");
+    const pingCounter = document.getElementById("pingCounter");
+    const modal = document.getElementById("debriefModal");
+    const debriefLead = document.getElementById("debriefLead");
+
+    function renderProfile() {
+      const p = profiles[index];
+      cardCount.textContent = `${index + 1} / ${profiles.length}`;
+      activePill.textContent = p.active;
+      profileName.textContent = p.name;
+      profileDist.textContent = p.dist;
+      profileHeadline.textContent = p.headline;
+      profileBio.textContent = p.bio;
+      profileChips.innerHTML = p.chips.map(c => `<span class="chip">${c}</span>`).join("");
+    }
+
+    function openDebrief(customLead) {
+      if (customLead) debriefLead.textContent = customLead;
+      modal.classList.add("open");
+      document.getElementById("closeModalBtn").focus();
+    }
+
+    function closeDebrief() {
+      modal.classList.remove("open");
+    }
+
+    function swipe(direction) {
+      if (isAnimating) return;
+      const current = profiles[index];
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (direction === "right") {
+        totalLikes += 1;
+        pingCounter.textContent = `${99 + totalLikes * 12} Pings Waiting`;
+        toastMsg.textContent = current.likeMsg;
+      } else {
+        toastMsg.textContent = current.nopeMsg;
+      }
+
+      const advance = () => {
+        index = (index + 1) % profiles.length;
+        renderProfile();
+        card.classList.remove("swipe-left", "swipe-right");
+        isAnimating = false;
+        if (direction === "right") {
+          openDebrief(`${current.likeMsg} No real notifications were enabled. This parody highlights how apps use dark patterns to keep you hooked.`);
+        }
+      };
+
+      if (reduced) {
+        advance();
+        return;
+      }
+
+      isAnimating = true;
+      card.classList.add(direction === "right" ? "swipe-right" : "swipe-left");
+      setTimeout(advance, 240);
+    }
+
+    document.getElementById("nopeBtn").addEventListener("click", () => swipe("left"));
+    document.getElementById("likeBtn").addEventListener("click", () => swipe("right"));
+    document.getElementById("infoBtn").addEventListener("click", () => {
+      openDebrief("No real notifications were enabled. This playful parody pokes fun at how modern apps and sites beg for constant attention using manipulative UI dark patterns.");
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) {
+        closeDebrief();
+      } else if (!modal.classList.contains("open")) {
+        if (e.key === "ArrowLeft") swipe("left");
+        if (e.key === "ArrowRight") swipe("right");
+      }
+    });
+
+    renderProfile();
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

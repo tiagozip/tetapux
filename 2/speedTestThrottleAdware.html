@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NetGauge Speed Test — Broadband Diagnostics</title>
+  <style>
+    :root {
+      --bg: #070c17;
+      --surface: #0f172a;
+      --surface-2: #16223a;
+      --border: #233354;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --danger: #ef4444;
+      --emerald: #10b981;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: radial-gradient(circle at 50% 0%, #132240 0%, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .server-chip {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.75rem 1.5rem;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .gauge-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      max-width: 360px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .readout {
+      margin-top: -1.6rem;
+      font-family: var(--mono);
+      font-size: 2.75rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--cyan);
+      transition: color 0.25s ease;
+    }
+
+    .readout.throttled { color: var(--danger); }
+
+    .unit {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 0.2rem;
+    }
+
+    .status-line {
+      margin-top: 0.45rem;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      min-height: 1.5rem;
+    }
+
+    .status-line.danger {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+      width: 100%;
+      margin-top: 1.5rem;
+    }
+
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.8rem;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .controls {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .start-btn {
+      background: var(--cyan);
+      color: #04131a;
+      border: none;
+      border-radius: 999px;
+      padding: 0.85rem 2rem;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .start-btn:hover { background: #67e8f9; }
+    .start-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .upsell-panel {
+      display: none;
+      margin-top: 1.5rem;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.13), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 14px;
+      padding: 1.25rem;
+      text-align: left;
+    }
+
+    .upsell-panel.show { display: block; }
+
+    .upsell-panel h2 {
+      font-size: 1.08rem;
+      color: #fecaca;
+      margin-bottom: 0.35rem;
+    }
+
+    .upsell-panel p {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      margin-bottom: 0.9rem;
+    }
+
+    .issues {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .issue-box {
+      background: rgba(7, 12, 23, 0.7);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 9px;
+      padding: 0.65rem;
+      font-size: 0.78rem;
+      font-family: var(--mono);
+      color: #fca5a5;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .install-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.9rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 0 26px rgba(16, 185, 129, 0.45);
+      animation: glow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 18px rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 32px rgba(16, 185, 129, 0.75); }
+    }
+
+    .retest-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .retest-btn:hover { color: var(--text); border-color: #475569; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 8, 16, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 900;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      padding: 1.5rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background: rgba(34, 211, 238, 0.14);
+      color: #67e8f9;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 999px;
+      padding: 0.24rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+
+    .modal h2 { font-size: 1.24rem; margin-bottom: 0.5rem; }
+    .modal p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 0.95rem; }
+
+    .flags {
+      list-style: none;
+      display: grid;
+      gap: 0.55rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .flags li {
+      background: #09101f;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.68rem 0.85rem;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+    }
+
+    .flags strong { color: #fca5a5; }
+
+    .close-btn {
+      background: var(--cyan);
+      color: #04131a;
+      border: none;
+      border-radius: 8px;
+      padding: 0.7rem 1.2rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .metrics, .issues { grid-template-columns: 1fr; }
+      .readout { font-size: 2.2rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .install-btn { animation: none; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="13" stroke="#22d3ee" stroke-width="2.2"/>
+          <path d="M8.5 21A9.5 9.5 0 1 1 23.5 21" stroke="#334155" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M16 16L22 10.5" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="2.2" fill="#f1f5f9"/>
+        </svg>
+        NetGauge Speed Test
+      </div>
+      <div class="server-chip">FiberNode-EU • Auto-Select</div>
+    </header>
+
+    <main class="card">
+      <div class="gauge-stage">
+        <svg class="gauge-svg" viewBox="0 0 320 200" aria-label="Animated broadband speedometer">
+          <defs>
+            <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#06b6d4"/>
+              <stop offset="65%" stop-color="#22d3ee"/>
+              <stop offset="100%" stop-color="#10b981"/>
+            </linearGradient>
+          </defs>
+          <path d="M 34 176 A 126 126 0 0 1 286 176" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+          <path id="activeArc" d="M 34 176 A 126 126 0 0 1 286 176" fill="none" stroke="url(#arcGrad)" stroke-width="18" stroke-linecap="round" stroke-dasharray="396" stroke-dashoffset="396"/>
+          <g fill="#64748b" font-size="11" font-family="ui-monospace, monospace" text-anchor="middle">
+            <text x="34" y="196">0</text>
+            <text x="72" y="96">125</text>
+            <text x="160" y="54">250</text>
+            <text x="248" y="96">375</text>
+            <text x="286" y="196">500</text>
+          </g>
+          <g id="needle" transform="rotate(-90 160 176)">
+            <line x1="160" y1="176" x2="160" y2="66" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="160" cy="176" r="10" fill="#22d3ee" stroke="#0f172a" stroke-width="3"/>
+          </g>
+        </svg>
+
+        <div class="readout" id="speedReadout">0.0<span class="unit">Mbps</span></div>
+        <div class="status-line" id="statusLine">Ready to measure your broadband connection</div>
+
+        <div class="controls" id="startControls">
+          <button type="button" class="start-btn" id="startBtn">Start Test</button>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Ping</div>
+            <div class="metric-val" id="pingVal">-- ms</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Peak Burst</div>
+            <div class="metric-val" id="peakVal">-- Mbps</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">System Overhead</div>
+            <div class="metric-val" id="overheadVal">--</div>
+          </div>
+        </div>
+
+        <section class="upsell-panel" id="upsellPanel" aria-live="polite">
+          <h2>Critical Bottleneck Detected on Your Device</h2>
+          <p>Your line supports 420 Mbps, but local background clutter is throttling 89% of your bandwidth. Install our free desktop utility to unlock full speed in 1 click.</p>
+          <div class="issues">
+            <div class="issue-box">47 Registry Locks</div>
+            <div class="issue-box">DNS Cache: Critical</div>
+            <div class="issue-box">89% Clutter Loss</div>
+          </div>
+          <div class="cta-row">
+            <button type="button" class="install-btn" id="installBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3V15M12 15L7 10M12 15L17 10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 19H20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              </svg>
+              Install NetBoost Turbo Optimizer
+            </button>
+            <button type="button" class="retest-btn" id="retestBtn">Run Test Again</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="debriefModal" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+    <div class="modal">
+      <div class="modal-badge">Tetapux Educational Debrief • Scareware / PUP Ad</div>
+      <h2 id="debriefTitle">Fake Speed Test &amp; Adware Bundler</h2>
+      <p>Nothing was downloaded. No actual network speed test was run either. This demo reproduces a common malvertising landing page that uses a rigged speedometer animation to scare users into installing Potentially Unwanted Programs (PUPs) or adware.</p>
+      <ul class="flags">
+        <li><strong>Browsers cannot scan "system clutter":</strong> A webpage has zero access to your Windows registry, background OS sockets, or disk clutter.</li>
+        <li><strong>Theatrical speed plunge:</strong> Ramping smoothly to 420 Mbps and crashing to 0.4 Mbps is a scripted animation engineered to make you feel something just broke.</li>
+        <li><strong>Real speed tests never push installers:</strong> Trusted tools (Cloudflare Speed Test, Fast.com, M-Lab) run entirely in your browser and never ask you to install a "Turbo Optimizer."</li>
+        <li><strong>PUP &amp; adware payload risk:</strong> Fake optimizer installers routinely bundle browser hijackers, intrusive pop-up ads, fake antivirus subscriptions, or infostealers.</li>
+        <li><strong>Made-up diagnostic jargon:</strong> Phrases like "89% throttled by system clutter" and "47 registry locks" are meaningless scare tactics.</li>
+      </ul>
+      <button type="button" class="close-btn" id="closeModalBtn">Close Debrief</button>
+    </div>
+  </div>
+
+  <script>
+    const activeArc = document.getElementById("activeArc");
+    const needle = document.getElementById("needle");
+    const speedReadout = document.getElementById("speedReadout");
+    const statusLine = document.getElementById("statusLine");
+    const pingVal = document.getElementById("pingVal");
+    const peakVal = document.getElementById("peakVal");
+    const overheadVal = document.getElementById("overheadVal");
+    const startBtn = document.getElementById("startBtn");
+    const upsellPanel = document.getElementById("upsellPanel");
+    const modal = document.getElementById("debriefModal");
+
+    const maxSpeed = 500;
+    const arcLen = 396;
+    let rafId = null;
+
+    function setGauge(mbps, isDanger) {
+      const clamped = Math.max(0, Math.min(maxSpeed, mbps));
+      const ratio = clamped / maxSpeed;
+      const angle = -90 + ratio * 180;
+      needle.setAttribute("transform", `rotate(${angle.toFixed(1)} 160 176)`);
+      activeArc.setAttribute("stroke-dashoffset", (arcLen * (1 - ratio)).toFixed(1));
+      activeArc.setAttribute("stroke", isDanger ? "#ef4444" : "url(#arcGrad)");
+      speedReadout.innerHTML = `${clamped.toFixed(1)}<span class="unit">Mbps</span>`;
+      speedReadout.classList.toggle("throttled", isDanger);
+    }
+
+    function finishThrottled() {
+      setGauge(0.4, true);
+      statusLine.textContent = "0.4 Mbps — 89% THROTTLED BY SYSTEM CLUTTER!";
+      statusLine.classList.add("danger");
+      pingVal.textContent = "14 ms";
+      peakVal.textContent = "420.0 Mbps";
+      overheadVal.textContent = "89% Critical";
+      overheadVal.style.color = "#fca5a5";
+      upsellPanel.classList.add("show");
+      startBtn.disabled = false;
+      startBtn.textContent = "Test Complete";
+    }
+
+    function runTest() {
+      if (rafId) cancelAnimationFrame(rafId);
+      upsellPanel.classList.remove("show");
+      statusLine.classList.remove("danger");
+      overheadVal.style.color = "";
+      startBtn.disabled = true;
+      startBtn.textContent = "Testing...";
+      pingVal.textContent = "14 ms";
+      peakVal.textContent = "Measuring...";
+      overheadVal.textContent = "Scanning...";
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finishThrottled();
+        return;
+      }
+
+      const start = performance.now();
+      const rampMs = 2100;
+      const holdMs = 550;
+      const dropMs = 750;
+      const totalMs = rampMs + holdMs + dropMs;
+
+      function frame(now) {
+        const elapsed = now - start;
+        if (elapsed < rampMs) {
+          const t = elapsed / rampMs;
+          const eased = 1 - Math.pow(1 - t, 3);
+          const speed = eased * 420;
+          setGauge(speed, false);
+          statusLine.textContent = "Measuring peak fiber throughput...";
+          peakVal.textContent = `${speed.toFixed(1)} Mbps`;
+          rafId = requestAnimationFrame(frame);
+        } else if (elapsed < rampMs + holdMs) {
+          const wobble = 418 + Math.sin(elapsed * 0.04) * 3;
+          setGauge(wobble, false);
+          peakVal.textContent = "420.0 Mbps";
+          statusLine.textContent = "Inspecting local TCP/IP stack...";
+          rafId = requestAnimationFrame(frame);
+        } else if (elapsed < totalMs) {
+          const t = (elapsed - rampMs - holdMs) / dropMs;
+          const eased = t * t;
+          const speed = 420 - eased * 419.6;
+          setGauge(speed, true);
+          statusLine.textContent = "WARNING: Severe local throttling detected...";
+          rafId = requestAnimationFrame(frame);
+        } else {
+          finishThrottled();
+        }
+      }
+
+      rafId = requestAnimationFrame(frame);
+    }
+
+    function openDebrief() {
+      modal.classList.add("open");
+      document.getElementById("closeModalBtn").focus();
+    }
+
+    function closeDebrief() {
+      modal.classList.remove("open");
+    }
+
+    startBtn.addEventListener("click", runTest);
+    document.getElementById("retestBtn").addEventListener("click", runTest);
+    document.getElementById("installBtn").addEventListener("click", openDebrief);
+    document.getElementById("closeModalBtn").addEventListener("click", closeDebrief);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeDebrief();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) closeDebrief();
+    });
+
+    setGauge(0, false);
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
