@@ -9,8 +9,8 @@
     <style>
       :root {
         --color-bg: #ffffff;
-        --color-surface: rgba(0, 0, 0, 0.025);
-        --color-surface-hover: rgba(0, 0, 0, 0.055);
+        --color-surface: rgba(0, 0, 0, 0.028);
+        --color-surface-hover: rgba(0, 0, 0, 0.06);
         --color-border: rgba(0, 0, 0, 0.08);
         --color-border-strong: rgba(0, 0, 0, 0.16);
         --color-text: #121212;
@@ -19,6 +19,8 @@
         --color-accent-hover: #2c2c2c;
         --color-accent-text: #ffffff;
         --color-thumb-bg: #f4f4f5;
+        --color-canvas-bg: #f8f8f9;
+        --color-canvas-dot: rgba(0, 0, 0, 0.11);
       }
 
       * {
@@ -50,22 +52,39 @@
           "Segoe UI Emoji",
           "Segoe UI Symbol";
         margin: 0 auto;
-        max-width: 1120px;
+        max-width: 1240px;
         padding: 20px 20px 48px;
         background-color: var(--color-bg);
         color: var(--color-text);
       }
 
+      body.canvas-mode {
+        max-width: none;
+        padding: 0;
+        overflow: hidden;
+        height: 100dvh;
+        background-color: var(--color-canvas-bg);
+      }
+
       .hero {
         text-align: center;
-        padding: 32px 0 24px;
+        padding: 28px 0 20px;
+      }
+
+      body.canvas-mode .hero,
+      body.canvas-mode .footer,
+      body.canvas-mode tetapux-ads,
+      body.canvas-mode .results-status,
+      body.canvas-mode .pages-shell,
+      body.canvas-mode .empty-state {
+        display: none;
       }
 
       .hero h1 {
-        font-size: 32px;
+        font-size: 30px;
         font-weight: 600;
         letter-spacing: -0.5px;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
         text-wrap: balance;
       }
 
@@ -82,6 +101,60 @@
         font-variant-numeric: tabular-nums;
       }
 
+      .chrome-wrap {
+        position: relative;
+        z-index: 20;
+      }
+
+      body.canvas-mode .chrome-wrap {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: stretch;
+      }
+
+      body.canvas-mode .toolbar,
+      body.canvas-mode .filters {
+        pointer-events: auto;
+        margin-bottom: 0;
+      }
+
+      body.canvas-mode .toolbar {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: 8px;
+        border-radius: 14px;
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.06),
+          0 8px 24px rgba(0, 0, 0, 0.08),
+          0 0 0 1px rgba(0, 0, 0, 0.06);
+      }
+
+      body.canvas-mode .filters {
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 6px;
+        border-radius: 12px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.05),
+          0 4px 14px rgba(0, 0, 0, 0.06),
+          0 0 0 1px rgba(0, 0, 0, 0.06);
+      }
+
+      body.canvas-mode .filters::-webkit-scrollbar {
+        display: none;
+      }
+
       .toolbar {
         display: flex;
         gap: 8px;
@@ -93,12 +166,12 @@
       .search-wrap {
         position: relative;
         flex: 1;
-        min-width: 220px;
+        min-width: 200px;
       }
 
       .search {
         width: 100%;
-        padding: 10px 42px 10px 38px;
+        padding: 9px 40px 9px 36px;
         border: 1px solid var(--color-border);
         background-color: var(--color-surface);
         color: var(--color-text);
@@ -106,7 +179,7 @@
         font: inherit;
         font-size: 14px;
         background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IiM2NjYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMSIgY3k9IjExIiByPSI4Ii8+PHBhdGggZD0ibTIxIDIxLTQuMy00LjMiLz48L3N2Zz4=");
-        background-position: 11px 50%;
+        background-position: 10px 50%;
         background-repeat: no-repeat;
         background-size: 16px;
         transition:
@@ -161,7 +234,7 @@
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 6px 11px 6px 9px;
+        padding: 6px 10px 6px 8px;
         min-height: 32px;
         border: none;
         border-radius: 7px;
@@ -171,6 +244,7 @@
         font-size: 13px;
         font-weight: 500;
         cursor: pointer;
+        white-space: nowrap;
         transition:
           background-color 140ms ease-out,
           color 140ms ease-out,
@@ -201,14 +275,14 @@
       }
 
       .btn {
-        padding: 10px 15px;
+        padding: 9px 14px;
         border-radius: 10px;
         font: inherit;
         font-size: 14px;
         font-weight: 500;
         cursor: pointer;
         white-space: nowrap;
-        min-height: 40px;
+        min-height: 38px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -246,21 +320,21 @@
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
-        margin-bottom: 18px;
+        margin-bottom: 14px;
       }
 
       .filter-chip {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 6px 11px;
-        min-height: 34px;
+        padding: 5px 10px;
+        min-height: 32px;
         border: 1px solid var(--color-border);
         background: var(--color-surface);
         color: var(--color-text);
         border-radius: 8px;
         font: inherit;
-        font-size: 13px;
+        font-size: 12.5px;
         font-weight: 500;
         cursor: pointer;
         white-space: nowrap;
@@ -299,7 +373,7 @@
       .results-status {
         font-size: 12px;
         color: var(--color-text-secondary);
-        margin-bottom: 10px;
+        margin-bottom: 8px;
         min-height: 18px;
         font-variant-numeric: tabular-nums;
       }
@@ -308,48 +382,50 @@
         display: none;
       }
 
-      .pages {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
+      .pages-shell {
+        position: relative;
+        width: 100%;
       }
 
-      .pages h2 {
-        font-size: 14px;
-        margin: 0;
-        margin-top: 24px;
-        margin-bottom: 2px;
+      .pages-virtual {
+        position: relative;
+        width: 100%;
+      }
+
+      .pages-source {
+        display: none;
+      }
+
+      .v-heading {
+        position: absolute;
+        left: 0;
+        right: 0;
+        font-size: 13px;
         font-weight: 600;
         color: var(--color-text-secondary);
-        grid-column: 1 / -1;
-        scroll-margin-top: 16px;
+        display: flex;
+        align-items: flex-end;
+        padding-bottom: 4px;
       }
 
-      .pages h2:first-child {
-        margin-top: 4px;
-      }
-
-      .pages a {
+      .v-card {
+        position: absolute;
         color: var(--color-text);
-        width: 100%;
-        padding: 6px;
+        padding: 5px;
         border: 1px solid var(--color-border);
         background-color: var(--color-bg);
-        border-radius: 12px;
+        border-radius: 10px;
         display: flex;
         flex-direction: column;
         text-decoration: none;
+        overflow: hidden;
         transition:
           background-color 140ms ease-out,
           border-color 140ms ease-out,
           box-shadow 160ms ease-out;
       }
 
-      .pages a[hidden] {
-        display: none;
-      }
-
-      .pages a:focus-visible {
+      .v-card:focus-visible {
         outline: none;
         box-shadow: 0 0 0 2px var(--color-accent);
       }
@@ -358,11 +434,12 @@
         display: block;
         width: 100%;
         aspect-ratio: 16 / 10;
-        border-radius: 6px;
+        border-radius: 5px;
         overflow: hidden;
         background-color: var(--color-thumb-bg);
         outline: 1px solid rgba(0, 0, 0, 0.08);
         outline-offset: -1px;
+        flex-shrink: 0;
       }
 
       .thumb-img {
@@ -371,38 +448,231 @@
         object-fit: cover;
         object-position: top center;
         display: block;
-        transition: transform 220ms ease-out;
+        pointer-events: none;
+        transition: transform 200ms ease-out;
       }
 
       .card-title {
-        display: block;
-        padding: 8px 6px 4px;
-        font-size: 13.5px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        padding: 6px 4px 2px;
+        font-size: 12.5px;
         font-weight: 500;
-        line-height: 1.35;
+        line-height: 1.3;
         overflow-wrap: break-word;
       }
 
-      .pages.list-view {
-        grid-template-columns: 1fr 1fr;
+      .v-row {
+        position: absolute;
+        color: var(--color-text);
+        padding: 0 12px;
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        background-color: var(--color-surface);
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+        font-size: 13.5px;
+        line-height: 1.3;
+        overflow: hidden;
+        transition:
+          background-color 140ms ease-out,
+          border-color 140ms ease-out;
+      }
+
+      .v-row span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .v-row:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--color-accent);
+      }
+
+      .canvas-viewport {
+        display: none;
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background-color: var(--color-canvas-bg);
+        background-image: radial-gradient(circle, var(--color-canvas-dot) 1px, transparent 1px);
+        background-size: 24px 24px;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      body.canvas-mode .canvas-viewport {
+        display: block;
+      }
+
+      .canvas-viewport.dragging {
+        cursor: grabbing;
+      }
+
+      .canvas-world {
+        position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: 0 0;
+        will-change: transform;
+      }
+
+      .c-cluster {
+        position: absolute;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.58);
+        border: 1px solid rgba(0, 0, 0, 0.07);
+        pointer-events: none;
+      }
+
+      .c-cluster-title {
+        position: absolute;
+        top: 12px;
+        left: 16px;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--color-text);
+        display: flex;
+        align-items: baseline;
         gap: 8px;
       }
 
-      .pages.list-view a {
-        padding: 11px 14px;
+      .c-cluster-count {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .c-card {
+        position: absolute;
+        width: 184px;
+        height: 144px;
+        padding: 5px;
         border-radius: 10px;
-        background-color: var(--color-surface);
-        border-color: rgba(0, 0, 0, 0.06);
+        background: var(--color-bg);
+        border: 1px solid var(--color-border);
+        color: var(--color-text);
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        transition:
+          border-color 140ms ease-out,
+          box-shadow 140ms ease-out,
+          opacity 160ms ease-out;
       }
 
-      .pages.list-view .thumb-wrap {
+      .c-card.dimmed {
+        opacity: 0.16;
+      }
+
+      .c-card.matched {
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 2px var(--color-accent);
+      }
+
+      .c-card .thumb-wrap {
+        width: 172px;
+        height: 107px;
+        aspect-ratio: auto;
+      }
+
+      .c-card .card-title {
+        padding: 5px 3px 0;
+        font-size: 11.5px;
+        -webkit-line-clamp: 1;
+        white-space: nowrap;
+        display: block;
+        text-overflow: ellipsis;
+      }
+
+      .canvas-hud {
         display: none;
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        z-index: 25;
+        align-items: center;
+        gap: 6px;
+        padding: 5px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.06),
+          0 8px 24px rgba(0, 0, 0, 0.09),
+          0 0 0 1px rgba(0, 0, 0, 0.07);
       }
 
-      .pages.list-view .card-title {
-        padding: 0;
-        font-size: 14px;
-        font-weight: 400;
+      body.canvas-mode .canvas-hud {
+        display: flex;
+      }
+
+      .hud-btn {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 9px;
+        border: none;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--color-text);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-variant-numeric: tabular-nums;
+        transition:
+          background-color 130ms ease-out,
+          scale 150ms ease-out;
+      }
+
+      .hud-btn:active {
+        scale: 0.95;
+      }
+
+      .hud-btn:focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 1px;
+      }
+
+      .hud-sep {
+        width: 1px;
+        height: 18px;
+        background: var(--color-border);
+      }
+
+      .canvas-hint {
+        display: none;
+        position: fixed;
+        left: 14px;
+        bottom: 14px;
+        z-index: 25;
+        padding: 7px 11px;
+        border-radius: 10px;
+        font-size: 12px;
+        color: var(--color-text-secondary);
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+        pointer-events: none;
+        font-variant-numeric: tabular-nums;
+      }
+
+      body.canvas-mode .canvas-hint {
+        display: block;
       }
 
       .empty-state {
@@ -429,10 +699,6 @@
         color: var(--color-text-secondary);
         margin-bottom: 16px;
         text-wrap: pretty;
-      }
-
-      .cpa {
-        display: flex;
       }
 
       tetapux-ads {
@@ -487,7 +753,8 @@
           border-color: var(--color-accent-hover);
         }
 
-        .secondary-btn:hover {
+        .secondary-btn:hover,
+        .hud-btn:hover {
           background: var(--color-surface-hover);
         }
 
@@ -505,20 +772,21 @@
           border-color: var(--color-accent-hover);
         }
 
-        .pages a:hover {
+        .v-card:hover,
+        .c-card:hover {
           border-color: var(--color-border-strong);
           box-shadow:
-            0 1px 2px rgba(0, 0, 0, 0.04),
-            0 6px 16px rgba(0, 0, 0, 0.06);
+            0 1px 2px rgba(0, 0, 0, 0.05),
+            0 6px 16px rgba(0, 0, 0, 0.07);
         }
 
-        .pages a:hover .thumb-img {
-          transform: scale(1.025);
+        .v-card:hover .thumb-img {
+          transform: scale(1.03);
         }
 
-        .pages.list-view a:hover {
+        .v-row:hover {
           background-color: var(--color-surface-hover);
-          box-shadow: none;
+          border-color: var(--color-border-strong);
         }
 
         .footer a:hover {
@@ -527,24 +795,13 @@
         }
       }
 
-      @media (max-width: 860px) {
-        .pages {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-      }
-
-      @media (max-width: 580px) {
-        .pages,
-        .pages.list-view {
-          grid-template-columns: 1fr;
-        }
-
-        body {
+      @media (max-width: 640px) {
+        body:not(.canvas-mode) {
           padding: 16px 14px 40px;
         }
 
         .hero {
-          padding: 20px 0 18px;
+          padding: 18px 0 16px;
         }
 
         .hero h1 {
@@ -560,7 +817,8 @@
           justify-content: space-between;
         }
 
-        .search-kbd {
+        .search-kbd,
+        .canvas-hint {
           display: none;
         }
       }
@@ -570,7 +828,10 @@
         .btn,
         .view-btn,
         .filter-chip,
-        .pages a,
+        .v-card,
+        .v-row,
+        .c-card,
+        .hud-btn,
         .thumb-img {
           transition: none;
         }
@@ -578,7 +839,8 @@
         .btn:active,
         .view-btn:active,
         .filter-chip:active,
-        .pages a:hover .thumb-img {
+        .hud-btn:active,
+        .v-card:hover .thumb-img {
           scale: none;
           transform: none;
         }
@@ -595,44 +857,71 @@
       </p>
     </div>
 
-    <div class="toolbar">
-      <div class="search-wrap">
-        <input
-          type="search"
-          class="search"
-          id="searchInput"
-          placeholder="Search pages..."
-          aria-label="Search simulation pages"
-          autocomplete="off"
-        />
-        <span class="search-kbd" aria-hidden="true">/</span>
-      </div>
-      <div class="toolbar-actions">
-        <div class="view-switch" role="group" aria-label="Layout view">
-          <button type="button" class="view-btn" id="viewGridBtn" aria-pressed="true">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-              <rect x="2" y="2" width="5" height="5" rx="1" />
-              <rect x="9" y="2" width="5" height="5" rx="1" />
-              <rect x="2" y="9" width="5" height="5" rx="1" />
-              <rect x="9" y="9" width="5" height="5" rx="1" />
-            </svg>
-            Grid
-          </button>
-          <button type="button" class="view-btn" id="viewListBtn" aria-pressed="false">
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-              <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
-            </svg>
-            List
-          </button>
+    <div class="chrome-wrap">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input
+            type="search"
+            class="search"
+            id="searchInput"
+            placeholder="Search pages..."
+            aria-label="Search simulation pages"
+            autocomplete="off"
+          />
+          <span class="search-kbd" aria-hidden="true">/</span>
         </div>
-        <button type="button" class="btn random-btn" id="randomBtn">Random page</button>
+        <div class="toolbar-actions">
+          <div class="view-switch" role="group" aria-label="Layout view">
+            <button type="button" class="view-btn" id="viewGridBtn" aria-pressed="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="2" y="2" width="5" height="5" rx="1" />
+                <rect x="9" y="2" width="5" height="5" rx="1" />
+                <rect x="2" y="9" width="5" height="5" rx="1" />
+                <rect x="9" y="9" width="5" height="5" rx="1" />
+              </svg>
+              Grid
+            </button>
+            <button type="button" class="view-btn" id="viewListBtn" aria-pressed="false">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
+              </svg>
+              List
+            </button>
+            <button type="button" class="view-btn" id="viewCanvasBtn" aria-pressed="false">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2.5H2.5V6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" />
+              </svg>
+              Canvas
+            </button>
+          </div>
+          <button type="button" class="btn random-btn" id="randomBtn">Random page</button>
+        </div>
       </div>
+
+      <div class="filters" id="categoryFilters" role="group" aria-label="Filter by category"></div>
     </div>
 
-    <div class="filters" id="categoryFilters" role="group" aria-label="Filter by category"></div>
     <div class="results-status" id="resultsStatus" role="status" hidden></div>
 
-    <div class="pages" id="pagesGrid">
+    <div class="pages-shell">
+      <div class="pages-virtual" id="virtualMount"></div>
+    </div>
+
+    <div class="canvas-viewport" id="canvasViewport" aria-label="Interactive page canvas">
+      <div class="canvas-world" id="canvasWorld"></div>
+    </div>
+
+    <div class="canvas-hint" id="canvasHint">Drag to pan, scroll to zoom</div>
+
+    <div class="canvas-hud" id="canvasHud" role="group" aria-label="Canvas zoom controls">
+      <button type="button" class="hud-btn" id="zoomOutBtn" aria-label="Zoom out">-</button>
+      <button type="button" class="hud-btn" id="zoomResetBtn" aria-label="Reset zoom to 100%">100%</button>
+      <button type="button" class="hud-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+      <span class="hud-sep" aria-hidden="true"></span>
+      <button type="button" class="hud-btn" id="zoomFitBtn">Fit all</button>
+    </div>
+
+    <div class="pages-source" id="pagesGrid">
 <h2>Fake CAPTCHAS (Clickfix)</h2>
       <a href="/tetapux/heta/gemini-refake.html"> Fake Turnstile (windows, macOS and linux) </a>
       <a href="/tetapux/pages/winr-captcha.html">Fake reCAPTCHA (run dialog)</a>
@@ -981,25 +1270,30 @@
         <a href="https://doctoredits.com/1889022">Locker</a>
       </div>
       <div class="shortcuts-hint">
-        Shortcuts: <kbd>/</kbd> search, <kbd>Esc</kbd> clear, <kbd>r</kbd> random page
+        Shortcuts: <kbd>/</kbd> search, <kbd>Esc</kbd> clear, <kbd>r</kbd> random page, <kbd>c</kbd> canvas
       </div>
     </div>
 
     <script>
       (() => {
-        const pagesGrid = document.getElementById("pagesGrid");
+        const sourceGrid = document.getElementById("pagesGrid");
+        const virtualMount = document.getElementById("virtualMount");
+        const canvasViewport = document.getElementById("canvasViewport");
+        const canvasWorld = document.getElementById("canvasWorld");
+        const canvasHint = document.getElementById("canvasHint");
         const searchInput = document.getElementById("searchInput");
         const filtersContainer = document.getElementById("categoryFilters");
         const randomBtn = document.getElementById("randomBtn");
         const viewGridBtn = document.getElementById("viewGridBtn");
         const viewListBtn = document.getElementById("viewListBtn");
+        const viewCanvasBtn = document.getElementById("viewCanvasBtn");
+        const zoomOutBtn = document.getElementById("zoomOutBtn");
+        const zoomResetBtn = document.getElementById("zoomResetBtn");
+        const zoomInBtn = document.getElementById("zoomInBtn");
+        const zoomFitBtn = document.getElementById("zoomFitBtn");
         const emptyState = document.getElementById("emptyState");
         const clearFiltersBtn = document.getElementById("clearFiltersBtn");
         const resultsStatus = document.getElementById("resultsStatus");
-
-        const sections = [];
-        let currentSection = null;
-        const allLinks = [];
 
         function thumbUrlFor(href) {
           const slug = href
@@ -1009,77 +1303,588 @@
           return `/tetapux/thumbs/${slug}.webp`;
         }
 
-        Array.from(pagesGrid.children).forEach((el) => {
+        const sections = [];
+        const allItems = [];
+        let currentSection = null;
+
+        Array.from(sourceGrid.children).forEach((el) => {
           if (el.tagName === "H2") {
+            const name = el.textContent.trim();
             currentSection = {
-              id: el.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-              name: el.textContent.trim(),
-              heading: el,
-              links: [],
+              id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+              name,
+              items: [],
             };
             sections.push(currentSection);
           } else if (el.tagName === "A") {
-            const originalTitle = el.textContent.trim();
+            const title = el.textContent.trim();
             const href = el.getAttribute("href") || "";
-            el.dataset.originalTitle = originalTitle;
-            el.dataset.searchText = originalTitle.toLowerCase();
-            el.dataset.category = currentSection ? currentSection.id : "uncategorized";
+            const item = {
+              id: `item-${allItems.length}`,
+              href,
+              title,
+              searchText: title.toLowerCase(),
+              categoryId: currentSection ? currentSection.id : "uncategorized",
+              categoryName: currentSection ? currentSection.name : "Other",
+              thumb: thumbUrlFor(href),
+            };
+            allItems.push(item);
+            if (currentSection) currentSection.items.push(item);
+          }
+        });
 
-            const thumbWrap = document.createElement("span");
-            thumbWrap.className = "thumb-wrap";
-            const img = document.createElement("img");
-            img.className = "thumb-img";
-            img.src = thumbUrlFor(href);
-            img.alt = "";
-            img.loading = "lazy";
-            img.decoding = "async";
-            img.width = 480;
-            img.height = 300;
-            thumbWrap.appendChild(img);
+        document.getElementById("pageCount").textContent = String(allItems.length);
 
-            const titleSpan = document.createElement("span");
-            titleSpan.className = "card-title";
-            titleSpan.textContent = originalTitle;
+        if (new URLSearchParams(location.search).has("random")) {
+          const pick = allItems[Math.floor(Math.random() * allItems.length)];
+          if (pick) location.href = pick.href;
+        }
 
-            el.textContent = "";
-            el.append(thumbWrap, titleSpan);
+        let viewMode = "grid";
+        let activeCategory = "all";
+        let virtualNodes = [];
+        const mountedVirtual = new Map();
 
-            allLinks.push(el);
-            if (currentSection) {
-              currentSection.links.push(el);
+        let canvasClusters = [];
+        let canvasCards = [];
+        let canvasBounds = { width: 1000, height: 1000 };
+        const mountedCanvas = new Map();
+        const camera = { x: 0, y: 0, scale: 0.45 };
+        let canvasInitialized = false;
+        let rafPending = false;
+
+        function getFilteredSections() {
+          const query = searchInput.value.trim().toLowerCase();
+          const out = [];
+          let count = 0;
+          for (const sec of sections) {
+            if (activeCategory !== "all" && sec.id !== activeCategory) continue;
+            const matched = query
+              ? sec.items.filter((item) => item.searchText.includes(query))
+              : sec.items;
+            if (matched.length) {
+              out.push({ id: sec.id, name: sec.name, items: matched });
+              count += matched.length;
+            }
+          }
+          return { filtered: out, count, query };
+        }
+
+        function computeVirtualLayout() {
+          const { filtered, count, query } = getFilteredSections();
+          const width = virtualMount.clientWidth || Math.min(window.innerWidth - 40, 1200);
+          const nodes = [];
+          let y = 0;
+
+          if (viewMode === "grid") {
+            const gap = 10;
+            const cols =
+              width >= 1060 ? 5 : width >= 820 ? 4 : width >= 580 ? 3 : width >= 360 ? 2 : 1;
+            const cardW = (width - gap * (cols - 1)) / cols;
+            const thumbH = Math.round((cardW - 12) * 0.625);
+            const cardH = thumbH + 48;
+
+            filtered.forEach((sec, sIdx) => {
+              const headingH = sIdx === 0 ? 28 : 42;
+              nodes.push({
+                key: `h:${sec.id}`,
+                type: "heading",
+                text: `${sec.name} (${sec.items.length})`,
+                top: y,
+                left: 0,
+                width,
+                height: headingH,
+              });
+              y += headingH + 6;
+
+              sec.items.forEach((item, i) => {
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+                nodes.push({
+                  key: `g:${item.id}`,
+                  type: "card",
+                  item,
+                  top: y + row * (cardH + gap),
+                  left: col * (cardW + gap),
+                  width: cardW,
+                  height: cardH,
+                });
+              });
+              const rows = Math.ceil(sec.items.length / cols);
+              y += rows * cardH + Math.max(0, rows - 1) * gap + 10;
+            });
+          } else {
+            const gap = 8;
+            const cols = width >= 640 ? 2 : 1;
+            const rowW = (width - gap * (cols - 1)) / cols;
+            const rowH = 40;
+
+            filtered.forEach((sec, sIdx) => {
+              const headingH = sIdx === 0 ? 28 : 40;
+              nodes.push({
+                key: `h:${sec.id}`,
+                type: "heading",
+                text: `${sec.name} (${sec.items.length})`,
+                top: y,
+                left: 0,
+                width,
+                height: headingH,
+              });
+              y += headingH + 6;
+
+              sec.items.forEach((item, i) => {
+                const col = i % cols;
+                const row = Math.floor(i / cols);
+                nodes.push({
+                  key: `l:${item.id}`,
+                  type: "row",
+                  item,
+                  top: y + row * (rowH + gap),
+                  left: col * (rowW + gap),
+                  width: rowW,
+                  height: rowH,
+                });
+              });
+              const rows = Math.ceil(sec.items.length / cols);
+              y += rows * rowH + Math.max(0, rows - 1) * gap + 8;
+            });
+          }
+
+          virtualNodes = nodes;
+          virtualMount.style.height = `${Math.max(0, y)}px`;
+
+          for (const el of mountedVirtual.values()) el.remove();
+          mountedVirtual.clear();
+
+          emptyState.hidden = count > 0;
+          if (query || activeCategory !== "all") {
+            resultsStatus.hidden = false;
+            resultsStatus.textContent = `Showing ${count} of ${allItems.length} pages`;
+          } else {
+            resultsStatus.hidden = true;
+            resultsStatus.textContent = "";
+          }
+
+          renderVirtualWindow();
+        }
+
+        function createVirtualNode(node) {
+          if (node.type === "heading") {
+            const h2 = document.createElement("h2");
+            h2.className = "v-heading";
+            h2.textContent = node.text;
+            h2.style.top = `${node.top}px`;
+            h2.style.height = `${node.height}px`;
+            return h2;
+          }
+          if (node.type === "row") {
+            const a = document.createElement("a");
+            a.className = "v-row";
+            a.href = node.item.href;
+            a.title = node.item.title;
+            a.style.top = `${node.top}px`;
+            a.style.left = `${node.left}px`;
+            a.style.width = `${node.width}px`;
+            a.style.height = `${node.height}px`;
+            const span = document.createElement("span");
+            span.textContent = node.item.title;
+            a.appendChild(span);
+            return a;
+          }
+          const a = document.createElement("a");
+          a.className = "v-card";
+          a.href = node.item.href;
+          a.title = node.item.title;
+          a.style.top = `${node.top}px`;
+          a.style.left = `${node.left}px`;
+          a.style.width = `${node.width}px`;
+          a.style.height = `${node.height}px`;
+
+          const wrap = document.createElement("span");
+          wrap.className = "thumb-wrap";
+          const img = document.createElement("img");
+          img.className = "thumb-img";
+          img.src = node.item.thumb;
+          img.alt = "";
+          img.loading = "lazy";
+          img.decoding = "async";
+          img.width = 480;
+          img.height = 300;
+          wrap.appendChild(img);
+
+          const title = document.createElement("span");
+          title.className = "card-title";
+          title.textContent = node.item.title;
+
+          a.append(wrap, title);
+          return a;
+        }
+
+        function renderVirtualWindow() {
+          if (viewMode === "canvas") return;
+          const rect = virtualMount.getBoundingClientRect();
+          const overscan = 520;
+          const minY = -rect.top - overscan;
+          const maxY = -rect.top + window.innerHeight + overscan;
+          const keep = new Set();
+
+          for (const node of virtualNodes) {
+            if (node.top + node.height < minY || node.top > maxY) continue;
+            keep.add(node.key);
+            if (!mountedVirtual.has(node.key)) {
+              const el = createVirtualNode(node);
+              mountedVirtual.set(node.key, el);
+              virtualMount.appendChild(el);
+            }
+          }
+
+          for (const [key, el] of mountedVirtual.entries()) {
+            if (!keep.has(key)) {
+              el.remove();
+              mountedVirtual.delete(key);
+            }
+          }
+        }
+
+        function buildCanvasLayout() {
+          const cardW = 184;
+          const cardH = 144;
+          const cardGap = 12;
+          const padX = 16;
+          const padTop = 48;
+          const padBottom = 16;
+          const clusterGap = 40;
+          const rowMaxWidth = 5800;
+
+          canvasClusters = [];
+          canvasCards = [];
+
+          let curX = 0;
+          let curY = 0;
+          let rowH = 0;
+          let maxX = 0;
+
+          for (const sec of sections) {
+            const cols = Math.min(sec.items.length, sec.items.length > 36 ? 9 : sec.items.length > 18 ? 7 : 5);
+            const rows = Math.ceil(sec.items.length / cols);
+            const w = padX * 2 + cols * cardW + (cols - 1) * cardGap;
+            const h = padTop + rows * cardH + (rows - 1) * cardGap + padBottom;
+
+            if (curX > 0 && curX + w > rowMaxWidth) {
+              curX = 0;
+              curY += rowH + clusterGap;
+              rowH = 0;
+            }
+
+            const cluster = {
+              key: `cl:${sec.id}`,
+              id: sec.id,
+              name: sec.name,
+              count: sec.items.length,
+              x: curX,
+              y: curY,
+              w,
+              h,
+            };
+            canvasClusters.push(cluster);
+
+            sec.items.forEach((item, i) => {
+              const col = i % cols;
+              const row = Math.floor(i / cols);
+              canvasCards.push({
+                key: `cc:${item.id}`,
+                item,
+                clusterId: sec.id,
+                x: curX + padX + col * (cardW + cardGap),
+                y: curY + padTop + row * (cardH + cardGap),
+                w: cardW,
+                h: cardH,
+              });
+            });
+
+            curX += w + clusterGap;
+            rowH = Math.max(rowH, h);
+            maxX = Math.max(maxX, curX - clusterGap);
+          }
+
+          canvasBounds = { width: maxX, height: curY + rowH };
+        }
+
+        function updateCanvasTransform() {
+          canvasWorld.style.transform = `translate3d(${camera.x}px, ${camera.y}px, 0) scale(${camera.scale})`;
+          const dotSize = Math.max(10, 24 * camera.scale);
+          canvasViewport.style.backgroundSize = `${dotSize}px ${dotSize}px`;
+          canvasViewport.style.backgroundPosition = `${camera.x}px ${camera.y}px`;
+          zoomResetBtn.textContent = `${Math.round(camera.scale * 100)}%`;
+          renderCanvasWindow();
+        }
+
+        function fitRectInCanvas(rx, ry, rw, rh) {
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const topPad = 128;
+          const sidePad = 40;
+          const bottomPad = 68;
+          const availW = Math.max(200, vw - sidePad * 2);
+          const availH = Math.max(200, vh - topPad - bottomPad);
+          const scale = Math.min(1.15, Math.max(0.14, Math.min(availW / rw, availH / rh)));
+          camera.scale = scale;
+          camera.x = sidePad + (availW - rw * scale) / 2 - rx * scale;
+          camera.y = topPad + (availH - rh * scale) / 2 - ry * scale;
+          updateCanvasTransform();
+        }
+
+        function fitAllCanvas() {
+          fitRectInCanvas(0, 0, canvasBounds.width, canvasBounds.height);
+        }
+
+        function focusCategoryInCanvas(catId) {
+          if (catId === "all") {
+            fitAllCanvas();
+            return;
+          }
+          const cl = canvasClusters.find((c) => c.id === catId);
+          if (cl) fitRectInCanvas(cl.x, cl.y, cl.w, cl.h);
+        }
+
+        function renderCanvasWindow() {
+          if (viewMode !== "canvas") return;
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const pad = 260 / camera.scale;
+          const minX = -camera.x / camera.scale - pad;
+          const minY = -camera.y / camera.scale - pad;
+          const maxX = (vw - camera.x) / camera.scale + pad;
+          const maxY = (vh - camera.y) / camera.scale + pad;
+
+          const query = searchInput.value.trim().toLowerCase();
+          const hasFilter = Boolean(query) || activeCategory !== "all";
+          const keep = new Set();
+
+          for (const cl of canvasClusters) {
+            if (cl.x + cl.w < minX || cl.x > maxX || cl.y + cl.h < minY || cl.y > maxY) continue;
+            keep.add(cl.key);
+            if (!mountedCanvas.has(cl.key)) {
+              const div = document.createElement("div");
+              div.className = "c-cluster";
+              div.style.left = `${cl.x}px`;
+              div.style.top = `${cl.y}px`;
+              div.style.width = `${cl.w}px`;
+              div.style.height = `${cl.h}px`;
+
+              const heading = document.createElement("div");
+              heading.className = "c-cluster-title";
+              const nameSpan = document.createElement("span");
+              nameSpan.textContent = cl.name;
+              const cntSpan = document.createElement("span");
+              cntSpan.className = "c-cluster-count";
+              cntSpan.textContent = String(cl.count);
+              heading.append(nameSpan, cntSpan);
+              div.appendChild(heading);
+
+              mountedCanvas.set(cl.key, div);
+              canvasWorld.appendChild(div);
+            }
+          }
+
+          let matchedCount = 0;
+          if (hasFilter) {
+            for (const c of canvasCards) {
+              const catOk = activeCategory === "all" || c.clusterId === activeCategory;
+              const qOk = !query || c.item.searchText.includes(query);
+              if (catOk && qOk) matchedCount++;
+            }
+          }
+
+          for (const c of canvasCards) {
+            if (c.x + c.w < minX || c.x > maxX || c.y + c.h < minY || c.y > maxY) continue;
+            keep.add(c.key);
+            const catOk = activeCategory === "all" || c.clusterId === activeCategory;
+            const qOk = !query || c.item.searchText.includes(query);
+            const isMatch = catOk && qOk;
+
+            let el = mountedCanvas.get(c.key);
+            if (!el) {
+              el = document.createElement("a");
+              el.className = "c-card";
+              el.href = c.item.href;
+              el.title = c.item.title;
+              el.draggable = false;
+              el.style.left = `${c.x}px`;
+              el.style.top = `${c.y}px`;
+
+              const wrap = document.createElement("span");
+              wrap.className = "thumb-wrap";
+              const img = document.createElement("img");
+              img.className = "thumb-img";
+              img.src = c.item.thumb;
+              img.alt = "";
+              img.loading = "lazy";
+              img.decoding = "async";
+              img.width = 480;
+              img.height = 300;
+              wrap.appendChild(img);
+
+              const title = document.createElement("span");
+              title.className = "card-title";
+              title.textContent = c.item.title;
+
+              el.append(wrap, title);
+              mountedCanvas.set(c.key, el);
+              canvasWorld.appendChild(el);
+            }
+            el.classList.toggle("dimmed", hasFilter && !isMatch);
+            el.classList.toggle("matched", Boolean(query) && isMatch);
+          }
+
+          for (const [key, el] of mountedCanvas.entries()) {
+            if (!keep.has(key)) {
+              el.remove();
+              mountedCanvas.delete(key);
+            }
+          }
+
+          canvasHint.textContent = hasFilter
+            ? `${matchedCount} matching pages · Drag to pan, scroll to zoom`
+            : `${allItems.length} pages · Drag to pan, scroll to zoom`;
+        }
+
+        function zoomAt(clientX, clientY, factor) {
+          const nextScale = Math.min(2.2, Math.max(0.14, camera.scale * factor));
+          const ratio = nextScale / camera.scale;
+          camera.x = clientX - (clientX - camera.x) * ratio;
+          camera.y = clientY - (clientY - camera.y) * ratio;
+          camera.scale = nextScale;
+          updateCanvasTransform();
+        }
+
+        let isDragging = false;
+        let dragMoved = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let camStartX = 0;
+        let camStartY = 0;
+        const activePointers = new Map();
+        let lastPinchDist = 0;
+
+        canvasViewport.addEventListener("pointerdown", (e) => {
+          if (e.button !== 0 && e.pointerType === "mouse") return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (activePointers.size === 1) {
+            isDragging = true;
+            dragMoved = false;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            camStartX = camera.x;
+            camStartY = camera.y;
+            canvasViewport.classList.add("dragging");
+          } else if (activePointers.size === 2) {
+            isDragging = false;
+            const pts = Array.from(activePointers.values());
+            lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          }
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (!activePointers.has(e.pointerId)) return;
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+          if (activePointers.size === 2) {
+            const pts = Array.from(activePointers.values());
+            const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+            if (lastPinchDist > 0 && dist > 0) {
+              const cx = (pts[0].x + pts[1].x) / 2;
+              const cy = (pts[0].y + pts[1].y) / 2;
+              zoomAt(cx, cy, dist / lastPinchDist);
+            }
+            lastPinchDist = dist;
+            dragMoved = true;
+            return;
+          }
+
+          if (!isDragging) return;
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          if (!dragMoved && Math.hypot(dx, dy) > 5) dragMoved = true;
+          if (dragMoved) {
+            camera.x = camStartX + dx;
+            camera.y = camStartY + dy;
+            if (!rafPending) {
+              rafPending = true;
+              requestAnimationFrame(() => {
+                rafPending = false;
+                updateCanvasTransform();
+              });
             }
           }
         });
 
-        const pageLinks = allLinks.filter(
-          (a) => !a.closest("h2") && a.href.includes(".html") && !a.dataset.originalTitle.includes("Tetapux"),
+        function endPointer(e) {
+          activePointers.delete(e.pointerId);
+          if (activePointers.size < 2) lastPinchDist = 0;
+          if (activePointers.size === 0) {
+            isDragging = false;
+            canvasViewport.classList.remove("dragging");
+          }
+        }
+
+        window.addEventListener("pointerup", endPointer);
+        window.addEventListener("pointercancel", endPointer);
+
+        canvasViewport.addEventListener(
+          "click",
+          (e) => {
+            if (dragMoved) {
+              e.preventDefault();
+              e.stopPropagation();
+              dragMoved = false;
+            }
+          },
+          true,
         );
 
-        document.getElementById("pageCount").textContent = String(allLinks.length);
+        canvasViewport.addEventListener(
+          "wheel",
+          (e) => {
+            e.preventDefault();
+            const intensity = e.ctrlKey ? 0.008 : 0.0018;
+            const factor = Math.exp(-e.deltaY * intensity);
+            zoomAt(e.clientX, e.clientY, factor);
+          },
+          { passive: false },
+        );
 
-        if (new URLSearchParams(location.search).has("random")) {
-          const link = pageLinks[Math.floor(Math.random() * pageLinks.length)];
-          if (link) location.href = link.getAttribute("href");
-        }
-
-        let activeCategory = "all";
+        zoomInBtn.addEventListener("click", () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1.25));
+        zoomOutBtn.addEventListener("click", () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 0.8));
+        zoomResetBtn.addEventListener("click", () => {
+          const factor = 1 / camera.scale;
+          zoomAt(window.innerWidth / 2, window.innerHeight / 2, factor);
+        });
+        zoomFitBtn.addEventListener("click", fitAllCanvas);
 
         function setView(mode) {
-          const isList = mode === "list";
-          pagesGrid.classList.toggle("list-view", isList);
-          viewGridBtn.setAttribute("aria-pressed", isList ? "false" : "true");
-          viewListBtn.setAttribute("aria-pressed", isList ? "true" : "false");
+          if (mode !== "grid" && mode !== "list" && mode !== "canvas") mode = "grid";
+          viewMode = mode;
+          document.body.classList.toggle("canvas-mode", mode === "canvas");
+          viewGridBtn.setAttribute("aria-pressed", mode === "grid" ? "true" : "false");
+          viewListBtn.setAttribute("aria-pressed", mode === "list" ? "true" : "false");
+          viewCanvasBtn.setAttribute("aria-pressed", mode === "canvas" ? "true" : "false");
           try {
-            localStorage.setItem("tetapux-view", isList ? "list" : "grid");
+            localStorage.setItem("tetapux-view", mode);
           } catch {}
+
+          if (mode === "canvas") {
+            if (!canvasInitialized) {
+              buildCanvasLayout();
+              canvasInitialized = true;
+              focusCategoryInCanvas(activeCategory);
+            } else {
+              updateCanvasTransform();
+            }
+          } else {
+            computeVirtualLayout();
+          }
         }
-
-        try {
-          if (localStorage.getItem("tetapux-view") === "list") setView("list");
-        } catch {}
-
-        viewGridBtn.addEventListener("click", () => setView("grid"));
-        viewListBtn.addEventListener("click", () => setView("list"));
 
         function buildFilterChip(id, label, count) {
           const btn = document.createElement("button");
@@ -1099,14 +1904,18 @@
           btn.addEventListener("click", () => {
             activeCategory = id;
             updateFilterButtons();
-            applyFilters();
+            if (viewMode === "canvas") {
+              focusCategoryInCanvas(id);
+            } else {
+              computeVirtualLayout();
+            }
           });
           return btn;
         }
 
-        filtersContainer.appendChild(buildFilterChip("all", "All", allLinks.length));
+        filtersContainer.appendChild(buildFilterChip("all", "All", allItems.length));
         sections.forEach((sec) => {
-          filtersContainer.appendChild(buildFilterChip(sec.id, sec.name, sec.links.length));
+          filtersContainer.appendChild(buildFilterChip(sec.id, sec.name, sec.items.length));
         });
 
         function updateFilterButtons() {
@@ -1115,57 +1924,68 @@
           });
         }
 
-        function getVisibleLinks() {
-          return allLinks.filter((link) => !link.hidden && link.href.includes(".html"));
-        }
-
         function goRandom() {
-          const pool = getVisibleLinks();
-          const source = pool.length ? pool : pageLinks;
-          const link = source[Math.floor(Math.random() * source.length)];
-          if (link) location.href = link.getAttribute("href");
+          const { filtered } = getFilteredSections();
+          const pool = filtered.flatMap((s) => s.items);
+          const source = pool.length ? pool : allItems;
+          const pick = source[Math.floor(Math.random() * source.length)];
+          if (pick) location.href = pick.href;
         }
 
-        function applyFilters() {
-          const query = searchInput.value.trim().toLowerCase();
-          let visibleCount = 0;
-
-          sections.forEach((sec) => {
-            let sectionVisible = 0;
-            const categoryMatches = activeCategory === "all" || activeCategory === sec.id;
-            sec.links.forEach((link) => {
-              const matches = categoryMatches && (!query || link.dataset.searchText.includes(query));
-              link.hidden = !matches;
-              if (matches) {
-                sectionVisible++;
-                visibleCount++;
-              }
-            });
-            sec.heading.hidden = sectionVisible === 0;
-          });
-
-          emptyState.hidden = visibleCount > 0;
-
-          if (query || activeCategory !== "all") {
-            resultsStatus.hidden = false;
-            resultsStatus.textContent = `Showing ${visibleCount} of ${allLinks.length} pages`;
-          } else {
-            resultsStatus.hidden = true;
-            resultsStatus.textContent = "";
-          }
-        }
-
+        viewGridBtn.addEventListener("click", () => setView("grid"));
+        viewListBtn.addEventListener("click", () => setView("list"));
+        viewCanvasBtn.addEventListener("click", () => setView("canvas"));
         randomBtn.addEventListener("click", goRandom);
 
         clearFiltersBtn.addEventListener("click", () => {
           searchInput.value = "";
           activeCategory = "all";
           updateFilterButtons();
-          applyFilters();
+          if (viewMode === "canvas") fitAllCanvas();
+          else computeVirtualLayout();
           searchInput.focus();
         });
 
-        searchInput.addEventListener("input", applyFilters);
+        searchInput.addEventListener("input", () => {
+          if (viewMode === "canvas") {
+            const query = searchInput.value.trim().toLowerCase();
+            if (query) {
+              const first = canvasCards.find(
+                (c) => (activeCategory === "all" || c.clusterId === activeCategory) && c.item.searchText.includes(query),
+              );
+              if (first) {
+                camera.scale = Math.max(camera.scale, 0.85);
+                camera.x = window.innerWidth / 2 - (first.x + first.w / 2) * camera.scale;
+                camera.y = window.innerHeight / 2 - (first.y + first.h / 2) * camera.scale;
+              }
+            }
+            updateCanvasTransform();
+          } else {
+            computeVirtualLayout();
+          }
+        });
+
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (viewMode === "canvas" || rafPending) return;
+            rafPending = true;
+            requestAnimationFrame(() => {
+              rafPending = false;
+              renderVirtualWindow();
+            });
+          },
+          { passive: true },
+        );
+
+        let resizeTimer;
+        window.addEventListener("resize", () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            if (viewMode === "canvas") updateCanvasTransform();
+            else computeVirtualLayout();
+          }, 80);
+        });
 
         document.addEventListener("keydown", (event) => {
           const target = event.target;
@@ -1186,24 +2006,45 @@
           if (event.key === "Escape") {
             if (searchInput.value) {
               searchInput.value = "";
-              applyFilters();
+              if (viewMode === "canvas") updateCanvasTransform();
+              else computeVirtualLayout();
             } else if (document.activeElement === searchInput) {
               searchInput.blur();
             }
             return;
           }
 
-          if (
-            (event.key === "r" || event.key === "R") &&
-            !isTyping &&
-            !event.ctrlKey &&
-            !event.metaKey &&
-            !event.altKey
-          ) {
-            event.preventDefault();
-            goRandom();
+          if (!isTyping && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            if (event.key === "r" || event.key === "R") {
+              event.preventDefault();
+              goRandom();
+              return;
+            }
+            if (event.key === "c" || event.key === "C") {
+              event.preventDefault();
+              setView(viewMode === "canvas" ? "grid" : "canvas");
+              return;
+            }
+            if (viewMode === "canvas") {
+              if (event.key === "+" || event.key === "=") {
+                event.preventDefault();
+                zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1.25);
+              } else if (event.key === "-") {
+                event.preventDefault();
+                zoomAt(window.innerWidth / 2, window.innerHeight / 2, 0.8);
+              } else if (event.key === "0") {
+                event.preventDefault();
+                fitAllCanvas();
+              }
+            }
           }
         });
+
+        let savedView = "grid";
+        try {
+          savedView = localStorage.getItem("tetapux-view") || "grid";
+        } catch {}
+        setView(savedView);
       })();
     </script>
     <script src="./aw.js" async></script>
