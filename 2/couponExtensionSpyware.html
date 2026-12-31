@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DealSpark Auto-Coupon — Instant 85% Off!</title>
+<style>
+  :root {
+    --bg: #fffdf7;
+    --surface: #ffffff;
+    --ink: #18181b;
+    --muted: #52525b;
+    --border: #e4e4e7;
+    --brand: #f97316;
+    --brand-dark: #ea580c;
+    --green: #16a34a;
+    --xray-bg: #0f172a;
+    --xray-card: #1e293b;
+    --xray-accent: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.5;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  body.xray-mode {
+    background: var(--xray-bg);
+    color: #f8fafc;
+  }
+  .nav {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+  .logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f97316, #ec4899);
+    display: grid;
+    place-items: center;
+    color: #fff;
+  }
+  .xray-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    transition: all 0.2s ease;
+  }
+  body.xray-mode .xray-switch {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: #fb7185;
+    color: #fecdd3;
+  }
+  .toggle-track {
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    position: relative;
+    transition: background 0.2s ease;
+  }
+  body.xray-mode .toggle-track { background: #f43f5e; }
+  .toggle-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s ease;
+  }
+  body.xray-mode .toggle-thumb { transform: translateX(16px); }
+  .hero {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 20px 20px 32px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .rating-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #c2410c;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  body.xray-mode .rating-pill {
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.4);
+    color: #fda4af;
+  }
+  .hero h1 {
+    font-size: clamp(30px, 4.4vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-weight: 900;
+    margin-bottom: 14px;
+  }
+  .highlight {
+    color: var(--brand);
+  }
+  body.xray-mode .highlight { color: #fb7185; }
+  .hero p {
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 22px;
+    max-width: 48ch;
+  }
+  body.xray-mode .hero p { color: #cbd5e1; }
+  .cta-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-install {
+    appearance: none;
+    border: none;
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff;
+    padding: 15px 24px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    box-shadow: 0 12px 26px rgba(249, 115, 22, 0.3);
+  }
+  .btn-install:hover { filter: brightness(1.06); }
+  .btn-outline {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  body.xray-mode .btn-outline {
+    background: var(--xray-card);
+    border-color: #334155;
+    color: #f8fafc;
+  }
+  .checkout-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 14px 36px rgba(24, 24, 27, 0.08);
+    transition: all 0.25s ease;
+  }
+  body.xray-mode .checkout-card {
+    background: var(--xray-card);
+    border-color: #f43f5e;
+    box-shadow: 0 18px 44px rgba(244, 63, 94, 0.16);
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .badge-save {
+    background: #dcfce7;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .badge-risk {
+    background: rgba(244, 63, 94, 0.2);
+    color: #fda4af;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .line-item {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  body.xray-mode .line-item { border-color: #334155; }
+  .line-item.total {
+    border-bottom: none;
+    font-weight: 800;
+    font-size: 17px;
+    padding-top: 12px;
+  }
+  .manifest-box {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+  body.xray-mode .marketing-box { display: none; }
+  body.xray-mode .manifest-box { display: flex; }
+  .perm-item {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    border-radius: 12px;
+    padding: 11px 13px;
+  }
+  .perm-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fda4af;
+    margin-bottom: 3px;
+  }
+  .perm-desc {
+    font-size: 12.5px;
+    color: #cbd5e1;
+  }
+  .grid-section {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 10px 20px 64px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    transition: all 0.2s ease;
+  }
+  body.xray-mode .feature-card {
+    background: var(--xray-card);
+    border-color: #334155;
+  }
+  .feature-card h3 {
+    font-size: 15.5px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .feature-card p {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  body.xray-mode .feature-card p { color: #cbd5e1; }
+  .xray-tag {
+    display: none;
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fda4af;
+    background: rgba(244, 63, 94, 0.14);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    padding: 6px 9px;
+    border-radius: 8px;
+  }
+  body.xray-mode .xray-tag { display: block; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 540px;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 18px;
+    overflow: hidden;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+  .modal-head {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .close-btn {
+    appearance: none;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    color: #475569;
+    flex-shrink: 0;
+  }
+  .modal-body {
+    padding: 18px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .perm-warning {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: #991b1b;
+  }
+  .perm-warning ul {
+    margin: 6px 0 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+  .btn-cancel {
+    appearance: none;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-confirm {
+    appearance: none;
+    border: none;
+    background: #dc2626;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .debrief-pill {
+    display: inline-block;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .flag-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .flag-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #334155;
+  }
+  .flag-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; }
+    .grid-section { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="logo">
+    <span class="logo-badge" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    </span>
+    DealSpark
+  </div>
+  <button id="xrayToggle" class="xray-switch" type="button" aria-pressed="false">
+    <span>X-Ray Permissions</span>
+    <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+  </button>
+</nav>
+
+<section class="hero">
+  <div>
+    <div id="ratingPill" class="rating-pill">4.9★ Rated • 2,400,000+ Shoppers</div>
+    <h1 id="heroTitle">Instant <span class="highlight">85% Off</span> at Every Checkout!</h1>
+    <p id="heroSub">DealSpark automatically tests secret promo codes across 40,000+ stores in one click. Free forever, zero setup required.</p>
+    <div class="cta-row">
+      <button id="installBtn" class="btn-install" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Add to Browser — It's Free
+      </button>
+      <button id="flipXrayBtn" class="btn-outline" type="button">Inspect Hidden Permissions</button>
+    </div>
+  </div>
+
+  <aside class="checkout-card" aria-live="polite">
+    <div class="marketing-box">
+      <div class="card-title">
+        <span>Simulated Cart Preview</span>
+        <span class="badge-save">CODE: SPARK85</span>
+      </div>
+      <div class="line-item"><span>Noise-Canceling Headphones</span><span>$240.00</span></div>
+      <div class="line-item"><span>DealSpark Auto-Coupon</span><span style="color:#16a34a;font-weight:700;">−$204.00</span></div>
+      <div class="line-item total"><span>New Total</span><span style="color:#16a34a;">$36.00</span></div>
+      <p style="font-size:12px;color:#71717a;margin-top:10px;">Unrealistic 85% off promises are classic bait to rush users past browser permission warnings.</p>
+    </div>
+
+    <div class="manifest-box">
+      <div class="card-title">
+        <span>manifest.json • X-Ray View</span>
+        <span class="badge-risk">HIGH RISK</span>
+      </div>
+      <div class="perm-item">
+        <div class="perm-code">"host_permissions": ["&lt;all_urls&gt;"]</div>
+        <div class="perm-desc">Grants read and write access to every website you open—including online banking, email, and work dashboards.</div>
+      </div>
+      <div class="perm-item">
+        <div class="perm-code">"permissions": ["cookies", "tabs"]</div>
+        <div class="perm-desc">Reads active session cookies and silently overwrites creator/store affiliate cookies on checkout.</div>
+      </div>
+      <div class="perm-item">
+        <div class="perm-code">"permissions": ["webRequest", "scripting"]</div>
+        <div class="perm-desc">Can inject hidden scripts, scrape form fields, and ship your full browsing history to data brokers.</div>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<section class="grid-section" aria-label="Extension features versus actual behavior">
+  <article class="feature-card">
+    <h3>1. Auto-Apply Coupons</h3>
+    <p>Claims to scan checkout pages for hidden discount codes automatically.</p>
+    <div class="xray-tag">Reality: Injects background scripts on every tab, not just shopping checkouts.</div>
+  </article>
+  <article class="feature-card">
+    <h3>2. Instant Cashback</h3>
+    <p>Promises bonus rebates whenever you click through partner stores.</p>
+    <div class="xray-tag">Reality: Hijacks affiliate referral cookies so the extension steals commission—even when no coupon works.</div>
+  </article>
+  <article class="feature-card">
+    <h3>3. Free Forever</h3>
+    <p>No subscription fee, funded by "retail partnerships."</p>
+    <div class="xray-tag">Reality: Monetizes your browsing history, search queries, and session data—or sells the extension to malware operators later.</div>
+  </article>
+</section>
+
+<div id="promptModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="promptHeading">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="promptHeading" style="font-size:18px;">Add "DealSpark Auto-Coupon"?</h2>
+        <p style="font-size:12.5px;color:#64748b;margin-top:2px;">Simulated Browser Permission Prompt</p>
+      </div>
+      <button id="closePromptBtn" class="close-btn" type="button" aria-label="Close prompt">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="perm-warning">
+        <strong>This extension can:</strong>
+        <ul>
+          <li>Read and change all your data on all websites (<code>&lt;all_urls&gt;</code>)</li>
+          <li>Read and modify browser cookies and session tokens (<code>cookies</code>)</li>
+          <li>Read your browsing history and open tabs (<code>tabs</code>)</li>
+        </ul>
+      </div>
+      <p style="font-size:13px;color:#475569;">Nothing will actually be installed. Choose either button to view the Tetapux educational debrief.</p>
+      <div class="modal-actions">
+        <button id="cancelInstallBtn" class="btn-cancel" type="button">Cancel (Refuse Permissions)</button>
+        <button id="confirmInstallBtn" class="btn-confirm" type="button">Add Extension</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="debriefModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debriefHeading">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="debrief-pill">Tetapux Educational Debrief</span>
+        <h2 id="debriefHeading" style="font-size:19px;">Browser Extension Spyware &amp; Affiliate Hijacking</h2>
+      </div>
+      <button id="closeDebriefBtn" class="close-btn" type="button" aria-label="Close debrief">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="debriefLead" style="font-size:14px;color:#334155;"></p>
+      <h3 style="font-size:14px;font-weight:700;">5 Red Flags to Spot</h3>
+      <ul class="flag-list">
+        <li><span class="flag-num">1</span><span><strong>Too-good-to-be-true savings:</strong> Claims of "Instant 85% Off everywhere" are designed to trigger impulse installs.</span></li>
+        <li><span class="flag-num">2</span><span><strong>Overbroad <code>&lt;all_urls&gt;</code> access:</strong> A shopping helper does not need continuous access to your bank, webmail, or corporate intranet.</span></li>
+        <li><span class="flag-num">3</span><span><strong><code>cookies</code> permission abuse:</strong> Lets shady extensions silently swap affiliate cookies or harvest authenticated session tokens.</span></li>
+        <li><span class="flag-num">4</span><span><strong>Silent ownership transfers:</strong> Even a once-legitimate free extension can be sold and silently auto-updated into spyware.</span></li>
+        <li><span class="flag-num">5</span><span><strong>Safe habit:</strong> Audit installed extensions regularly and set site access to "On click" instead of "On all sites."</span></li>
+      </ul>
+      <div class="modal-actions">
+        <button id="doneDebriefBtn" class="btn-cancel" type="button">Close debrief</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const xrayToggle = document.getElementById("xrayToggle");
+  const flipXrayBtn = document.getElementById("flipXrayBtn");
+  const ratingPill = document.getElementById("ratingPill");
+  const heroTitle = document.getElementById("heroTitle");
+  const heroSub = document.getElementById("heroSub");
+  const installBtn = document.getElementById("installBtn");
+  const promptModal = document.getElementById("promptModal");
+  const closePromptBtn = document.getElementById("closePromptBtn");
+  const cancelInstallBtn = document.getElementById("cancelInstallBtn");
+  const confirmInstallBtn = document.getElementById("confirmInstallBtn");
+  const debriefModal = document.getElementById("debriefModal");
+  const debriefLead = document.getElementById("debriefLead");
+  const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+  const doneDebriefBtn = document.getElementById("doneDebriefBtn");
+
+  let xrayOn = false;
+
+  function setXray(next) {
+    xrayOn = next;
+    document.body.classList.toggle("xray-mode", xrayOn);
+    xrayToggle.setAttribute("aria-pressed", String(xrayOn));
+    flipXrayBtn.textContent = xrayOn ? "Back to Marketing View" : "Inspect Hidden Permissions";
+    if (xrayOn) {
+      ratingPill.textContent = "X-RAY ACTIVE • MANIFEST PERMISSIONS EXPOSED";
+      heroTitle.innerHTML = 'Full Access to <span class="highlight">Every Site</span> You Visit';
+      heroSub.textContent = "Behind the bright coupon branding, this extension requests permissions powerful enough to read sensitive pages, hijack affiliate cookies, and track every tab.";
+    } else {
+      ratingPill.textContent = "4.9★ Rated • 2,400,000+ Shoppers";
+      heroTitle.innerHTML = 'Instant <span class="highlight">85% Off</span> at Every Checkout!';
+      heroSub.textContent = "DealSpark automatically tests secret promo codes across 40,000+ stores in one click. Free forever, zero setup required.";
+    }
+  }
+
+  xrayToggle.addEventListener("click", () => setXray(!xrayOn));
+  flipXrayBtn.addEventListener("click", () => setXray(!xrayOn));
+
+  installBtn.addEventListener("click", () => {
+    promptModal.classList.add("open");
+    cancelInstallBtn.focus();
+  });
+
+  function openDebrief(msg) {
+    promptModal.classList.remove("open");
+    debriefLead.textContent = msg;
+    debriefModal.classList.add("open");
+    closeDebriefBtn.focus();
+  }
+
+  cancelInstallBtn.addEventListener("click", () => {
+    openDebrief("Smart move! Refusing an extension that demands 'Read and change all your data on all websites' stops cookie theft, affiliate hijacking, and silent data harvesting before it starts.");
+  });
+
+  confirmInstallBtn.addEventListener("click", () => {
+    openDebrief("Simulation only—nothing was installed. Clicking 'Add Extension' on a real spyware coupon tool grants it persistent access to read pages, steal session cookies, and rewrite checkout links across your browser.");
+  });
+
+  function closeAll() {
+    promptModal.classList.remove("open");
+    debriefModal.classList.remove("open");
+  }
+
+  closePromptBtn.addEventListener("click", closeAll);
+  closeDebriefBtn.addEventListener("click", closeAll);
+  doneDebriefBtn.addEventListener("click", closeAll);
+  promptModal.addEventListener("click", e => { if (e.target === promptModal) closeAll(); });
+  debriefModal.addEventListener("click", e => { if (e.target === debriefModal) closeAll(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

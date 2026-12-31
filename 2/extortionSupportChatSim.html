@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VaultLock Incident Desk — Case #VL-4092</title>
+<style>
+  :root {
+    --bg: #090b0f;
+    --panel: #11141c;
+    --panel-2: #171c27;
+    --border: #252c3d;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --green: #22c55e;
+    --green-soft: rgba(34, 197, 94, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .topbar {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+  }
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--red-soft);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    display: grid;
+    place-items: center;
+    color: var(--red);
+  }
+  .brand h1 {
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .case-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .status-chip {
+    background: var(--red-soft);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+  .debrief-trigger {
+    appearance: none;
+    border: 1px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.14);
+    color: #bae6fd;
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .layout {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .countdown-box {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(17, 20, 28, 0.9));
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .countdown-label {
+    font-size: 12px;
+    color: #fca5a5;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .countdown-clock {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+  .price-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(239, 68, 68, 0.25);
+    color: #fecaca;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .metric {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .metric-k { font-size: 11.5px; color: var(--muted); }
+  .metric-v {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14.5px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .section-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
+  .btn-test {
+    appearance: none;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    background: var(--amber-soft);
+    color: #fde68a;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+  }
+  .btn-pay {
+    appearance: none;
+    border: none;
+    background: var(--red);
+    color: #fff;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+  }
+  .sample-preview {
+    display: none;
+    background: #0b1220;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: #bbf7d0;
+  }
+  .sample-preview.visible { display: block; }
+  .tactic-note {
+    margin-top: 8px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 7px 9px;
+    border-radius: 8px;
+  }
+  .chat-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 540px;
+  }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .agent-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .agent-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .chat-log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 410px;
+  }
+  .msg {
+    max-width: 86%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .msg.operator {
+    align-self: flex-start;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+  }
+  .msg.victim {
+    align-self: flex-end;
+    background: #1d4ed8;
+    color: #fff;
+  }
+  .msg-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .msg.victim .msg-meta { color: #bfdbfe; }
+  .tactic-pill {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .prompt-bar {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .prompt-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .prompt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .prompt-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: #e2e8f0;
+    padding: 9px 11px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .prompt-btn:hover:not(:disabled) {
+    border-color: #64748b;
+    background: #1e2536;
+  }
+  .prompt-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.8);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 580px;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 18px;
+    overflow: hidden;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-head {
+    padding: 20px 22px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .debrief-badge {
+    display: inline-block;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .close-btn {
+    appearance: none;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    color: #475569;
+    flex-shrink: 0;
+  }
+  .modal-body {
+    padding: 18px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .flag-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .flag-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #334155;
+  }
+  .flag-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .btn-primary {
+    appearance: none;
+    border: none;
+    background: #0f172a;
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    align-self: flex-end;
+  }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .prompt-grid { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1"/></svg>
+      </span>
+      <div>
+        <h1>VaultLock Incident Desk</h1>
+        <div class="case-id">Case #VL-4092 • Educational Extortion Simulator</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="status-chip">14,820 SIMULATED FILES</span>
+      <button id="openDebriefBtn" class="debrief-trigger" type="button">Ransomware Resilience Debrief</button>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="card">
+    <div class="countdown-box">
+      <div class="countdown-label">Price Doubles In</div>
+      <div id="clock" class="countdown-clock">47:59:12</div>
+      <div class="price-row">
+        <span>Current Demand: <strong>2.40 BTC</strong></span>
+        <span>After Timer: <strong>4.80 BTC</strong></span>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="metric-k">Exfiltrated Archive</div><div class="metric-v">41.6 GB</div></div>
+      <div class="metric"><div class="metric-k">Leak Site Status</div><div class="metric-v" style="color:#fbbf24;">Queued</div></div>
+    </div>
+
+    <div>
+      <div class="section-title" style="margin-bottom:8px;">Free Decryption Proof</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Operators routinely offer to decrypt 1 small file to build credibility and push victims into paying.</p>
+      <button id="testDecryptBtn" class="btn-test" type="button">Test Decrypt 1 Sample File</button>
+    </div>
+
+    <div id="samplePreview" class="sample-preview" aria-live="polite">
+      <div><strong>Restored:</strong> Q3_Office_Supplies_SAMPLE.txt</div>
+      <div style="margin-top:6px;color:#e2e8f0;">Item: Printer Paper (A4) — 12 cases<br>Item: Coffee Beans — 4 kg<br>Status: Simulated harmless sample</div>
+      <div class="tactic-note">Psychological hook: proving they hold a key does not prove they will delete stolen data or deliver a reliable bulk decryptor.</div>
+    </div>
+
+    <button id="payBtn" class="btn-pay" type="button">View Payment Instructions</button>
+  </aside>
+
+  <section class="card chat-panel" aria-label="Simulated extortion negotiation chat">
+    <div class="chat-head">
+      <div class="agent-info">
+        <span class="agent-dot" aria-hidden="true"></span>
+        <div>
+          <div style="font-weight:700;font-size:14.5px;">Negotiator_04</div>
+          <div style="font-size:12px;color:var(--muted);">Support Desk • Scripted Simulation</div>
+        </div>
+      </div>
+      <span id="tacticsSeen" style="font-size:12px;color:#94a3b8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">0 / 4 tactics observed</span>
+    </div>
+
+    <div id="chatLog" class="chat-log" aria-live="polite">
+      <div class="msg operator">
+        <div class="msg-meta">Negotiator_04 • 00:01</div>
+        Welcome to Case #VL-4092. Your network files are encrypted and a backup copy is staged on our leak server. Use the prompts below to see how extortion operators apply pressure during negotiations.
+      </div>
+    </div>
+
+    <div class="prompt-bar">
+      <div class="prompt-label">Choose a scripted response to observe extortion tactics:</div>
+      <div class="prompt-grid" id="promptGrid"></div>
+    </div>
+  </section>
+</main>
+
+<div id="debriefModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debriefHeading">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="debrief-badge">Tetapux Educational Debrief</span>
+        <h2 id="debriefHeading" style="font-size:19px;">Ransomware Extortion Tactics &amp; Resilience</h2>
+      </div>
+      <button id="closeDebriefBtn" class="close-btn" type="button" aria-label="Close debrief">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="debriefText" style="font-size:14px;color:#334155;">Modern ransomware portals look like polished customer-service desks. Every feature—countdowns, free sample decryptions, and polite negotiators—is engineered to manufacture panic and force a hasty payout.</p>
+      <h3 style="font-size:14px;font-weight:700;">5 Key Defenses &amp; Red Flags</h3>
+      <ul class="flag-list">
+        <li><span class="flag-num">1</span><span><strong>Countdown timers are psychological theater:</strong> Deadlines are routinely extended once a victim engages; never let a ticking clock override incident response.</span></li>
+        <li><span class="flag-num">2</span><span><strong>Free 1-file decryption is a trust trap:</strong> Bulk decryptors are often buggy or slow, and paying never guarantees stolen data is actually deleted.</span></li>
+        <li><span class="flag-num">3</span><span><strong>Isolate first, preserve evidence:</strong> Disconnect infected hosts from the network without wiping logs so responders can find the entry vector.</span></li>
+        <li><span class="flag-num">4</span><span><strong>Rely on offline, immutable backups:</strong> Tested 3-2-1 backups with offline or immutable copies neutralize encryption leverage completely.</span></li>
+        <li><span class="flag-num">5</span><span><strong>Engage professionals and law enforcement:</strong> Contact your CSIRT/CERT, cyber insurer, and check initiatives like No More Ransom before taking action.</span></li>
+      </ul>
+      <button id="doneDebriefBtn" class="btn-primary" type="button">Return to simulator</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const scripts = [
+    {
+      id: "discount",
+      prompt: "Can we lower the price? We're a small business.",
+      reply: "We already checked your revenue filings. Pay within 12 hours and I can authorize a 20% 'cooperation discount' to 1.92 BTC. After that, the full 4.80 BTC applies.",
+      tactic: "Tactic: False Discount & Anchoring"
+    },
+    {
+      id: "leak",
+      prompt: "Prove you haven't already leaked our files.",
+      reply: "Our reputation depends on honoring deals. If you stall, our automated portal publishes sample folders to journalists and competitors when the clock hits zero.",
+      tactic: "Tactic: Double-Extortion Bluff"
+    },
+    {
+      id: "time",
+      prompt: "We need 72 hours to talk to our board and insurer.",
+      reply: "Do not involve outside negotiators or police—if we detect third-party trackers, we cancel the discount and publish immediately. You have 24 hours max.",
+      tactic: "Tactic: Isolation from Incident Responders"
+    },
+    {
+      id: "backups",
+      prompt: "We will not pay. We are restoring from offline backups.",
+      reply: "Backups will not stop us from emailing your customers and regulators about the stolen archive. Paying is cheaper than a breach notification.",
+      tactic: "Tactic: Reputational Intimidation"
+    }
+  ];
+
+  let remainingSec = 47 * 3600 + 59 * 60 + 12;
+  const seenTactics = new Set();
+
+  const clockEl = document.getElementById("clock");
+  const testDecryptBtn = document.getElementById("testDecryptBtn");
+  const samplePreview = document.getElementById("samplePreview");
+  const payBtn = document.getElementById("payBtn");
+  const openDebriefBtn = document.getElementById("openDebriefBtn");
+  const chatLog = document.getElementById("chatLog");
+  const promptGrid = document.getElementById("promptGrid");
+  const tacticsSeen = document.getElementById("tacticsSeen");
+  const debriefModal = document.getElementById("debriefModal");
+  const debriefText = document.getElementById("debriefText");
+  const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+  const doneDebriefBtn = document.getElementById("doneDebriefBtn");
+
+  setInterval(() => {
+    if (remainingSec > 0) remainingSec -= 1;
+    const h = String(Math.floor(remainingSec / 3600)).padStart(2, "0");
+    const m = String(Math.floor((remainingSec % 3600) / 60)).padStart(2, "0");
+    const s = String(remainingSec % 60).padStart(2, "0");
+    clockEl.textContent = `${h}:${m}:${s}`;
+  }, 1000);
+
+  function appendMessage(role, author, text, tactic) {
+    const div = document.createElement("div");
+    div.className = `msg ${role}`;
+    div.innerHTML = `<div class="msg-meta">${author}</div><div>${text}</div>${tactic ? `<span class="tactic-pill">${tactic}</span>` : ""}`;
+    chatLog.appendChild(div);
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
+  for (const item of scripts) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "prompt-btn";
+    btn.textContent = item.prompt;
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      appendMessage("victim", "You (Simulated Victim)", item.prompt, "");
+      const typing = document.createElement("div");
+      typing.className = "msg operator";
+      typing.innerHTML = '<div class="msg-meta">Negotiator_04</div><div style="color:#94a3b8;">Typing...</div>';
+      chatLog.appendChild(typing);
+      chatLog.scrollTop = chatLog.scrollHeight;
+
+      setTimeout(() => {
+        typing.remove();
+        appendMessage("operator", "Negotiator_04", item.reply, item.tactic);
+        seenTactics.add(item.id);
+        tacticsSeen.textContent = `${seenTactics.size} / ${scripts.length} tactics observed`;
+      }, 420);
+    });
+    promptGrid.appendChild(btn);
+  }
+
+  testDecryptBtn.addEventListener("click", () => {
+    testDecryptBtn.disabled = true;
+    testDecryptBtn.textContent = "Decrypting sample...";
+    setTimeout(() => {
+      testDecryptBtn.textContent = "Sample File Decrypted (Simulated)";
+      samplePreview.classList.add("visible");
+    }, 500);
+  });
+
+  function openDebrief(customText) {
+    if (customText) debriefText.textContent = customText;
+    debriefModal.classList.add("open");
+    closeDebriefBtn.focus();
+  }
+
+  function closeDebrief() {
+    debriefModal.classList.remove("open");
+  }
+
+  payBtn.addEventListener("click", () => {
+    openDebrief("No cryptocurrency address or payment flow exists here. In real incidents, paying extortion demands funds further attacks, offers no guarantee stolen data is deleted, and may violate sanctions rules.");
+  });
+
+  openDebriefBtn.addEventListener("click", () => {
+    openDebrief("Modern ransomware portals mimic customer-service desks. Countdowns, free sample decryptions, and scripted negotiators are engineered to create urgency and isolate victims from incident responders.");
+  });
+
+  closeDebriefBtn.addEventListener("click", closeDebrief);
+  doneDebriefBtn.addEventListener("click", closeDebrief);
+  debriefModal.addEventListener("click", e => {
+    if (e.target === debriefModal) closeDebrief();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && debriefModal.classList.contains("open")) closeDebrief();
+  });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

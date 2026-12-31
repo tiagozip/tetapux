@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LivePass — Accept Ticket Transfer</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #111827;
+    --card-2: #172033;
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-2: #8b5cf6;
+    --urgent: #f43f5e;
+    --urgent-bg: rgba(244, 63, 94, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: radial-gradient(circle at top, #172554 0%, #070b14 55%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 14px 56px;
+  }
+  .phone-shell {
+    width: 100%;
+    max-width: 430px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 2px;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+  }
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    display: grid;
+    place-items: center;
+  }
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--urgent-bg);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    color: #fda4af;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fb7185;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+  .sender-card {
+    background: rgba(17, 24, 39, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #38bdf8, #6366f1);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .sender-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .sender-note {
+    font-size: 13px;
+    color: #cbd5e1;
+    line-height: 1.4;
+  }
+  .ticket {
+    background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+    position: relative;
+  }
+  .ticket-banner {
+    background: linear-gradient(125deg, #2563eb 0%, #7c3aed 55%, #ec4899 100%);
+    padding: 22px 20px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ticket-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 48%, transparent 72%);
+    transform: translateX(-100%);
+    animation: sheen 4.8s ease-in-out infinite;
+  }
+  @keyframes sheen {
+    0%, 20% { transform: translateX(-120%); }
+    55%, 100% { transform: translateX(130%); }
+  }
+  .event-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    background: rgba(15, 23, 42, 0.35);
+    padding: 4px 9px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .event-name {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 6px;
+  }
+  .event-venue {
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .ticket-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 18px 20px;
+    text-align: center;
+  }
+  .seat-cell {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 10px 6px;
+  }
+  .seat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .seat-val {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .perforation {
+    position: relative;
+    height: 24px;
+    display: flex;
+    align-items: center;
+  }
+  .perforation::before,
+  .perforation::after {
+    content: "";
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #080d19;
+    position: absolute;
+  }
+  .perforation::before { left: -12px; }
+  .perforation::after { right: -12px; }
+  .perf-line {
+    width: 100%;
+    border-top: 2px dashed rgba(148, 163, 184, 0.25);
+    margin: 0 18px;
+  }
+  .barcode-section {
+    padding: 12px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .barcode-wrap {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 14px 16px 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  .barcode-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.28) 50%, transparent 100%);
+    width: 40%;
+    animation: scan 2.4s linear infinite;
+  }
+  @keyframes scan {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(350%); }
+  }
+  .barcode-caption {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn-accept {
+    appearance: none;
+    border: none;
+    width: 100%;
+    padding: 15px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+  .btn-accept:hover { filter: brightness(1.08); }
+  .btn-accept:active { transform: scale(0.99); }
+  .btn-decline {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .url-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-top {
+    padding: 20px 22px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .modal-top h2 { font-size: 18px; font-weight: 800; }
+  .close-btn {
+    appearance: none;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    color: #475569;
+    flex-shrink: 0;
+  }
+  .modal-body {
+    padding: 18px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .fake-url-bar {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .field input {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 14.5px;
+    outline: none;
+  }
+  .field input:focus { border-color: #2563eb; }
+  .submit-btn {
+    appearance: none;
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    padding: 13px 16px;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+  }
+  .debrief-pill {
+    display: inline-block;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .flag-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .flag-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #334155;
+    line-height: 1.45;
+  }
+  .flag-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-dot, .ticket-banner::after, .barcode-shimmer { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="phone-shell">
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+      </span>
+      LivePass
+    </div>
+    <div class="timer-pill" aria-live="polite">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      Accept within <span id="countdown">15:00</span>
+    </div>
+  </header>
+
+  <section class="sender-card" aria-label="Ticket sender details">
+    <div class="avatar" aria-hidden="true">AM</div>
+    <div>
+      <div class="sender-title">Alex M. sent you 2 Floor Tickets</div>
+      <p class="sender-note">"Stuck in traffic near Gate B — claim these quick before the transfer window expires!"</p>
+    </div>
+  </section>
+
+  <article class="ticket" aria-label="Concert ticket preview">
+    <div class="ticket-banner">
+      <span class="event-tag">MOBILE ENTRY • TRANSFER PENDING</span>
+      <h1 class="event-name">Neon Horizon Tour 2026</h1>
+      <p class="event-venue">Metro Arena • Sat, Nov 14 • 20:00</p>
+    </div>
+    <div class="ticket-grid">
+      <div class="seat-cell"><div class="seat-label">Section</div><div class="seat-val">FLOOR A</div></div>
+      <div class="seat-cell"><div class="seat-label">Row</div><div class="seat-val">GA</div></div>
+      <div class="seat-cell"><div class="seat-label">Seats</div><div class="seat-val">14–15</div></div>
+      <div class="seat-cell"><div class="seat-label">Qty</div><div class="seat-val">2</div></div>
+    </div>
+    <div class="perforation" aria-hidden="true"><div class="perf-line"></div></div>
+    <div class="barcode-section">
+      <div class="barcode-wrap">
+        <div class="barcode-shimmer" aria-hidden="true"></div>
+        <svg viewBox="0 0 320 56" width="100%" height="56" role="img" aria-label="Simulated rotating entry barcode">
+          <g fill="#0f172a">
+            <rect x="8" y="4" width="4" height="48"/><rect x="16" y="4" width="2" height="48"/><rect x="22" y="4" width="6" height="48"/>
+            <rect x="33" y="4" width="2" height="48"/><rect x="39" y="4" width="5" height="48"/><rect x="48" y="4" width="3" height="48"/>
+            <rect x="56" y="4" width="7" height="48"/><rect x="68" y="4" width="2" height="48"/><rect x="75" y="4" width="4" height="48"/>
+            <rect x="84" y="4" width="6" height="48"/><rect x="95" y="4" width="2" height="48"/><rect x="102" y="4" width="3" height="48"/>
+            <rect x="110" y="4" width="6" height="48"/><rect x="121" y="4" width="2" height="48"/><rect x="128" y="4" width="5" height="48"/>
+            <rect x="138" y="4" width="3" height="48"/><rect x="146" y="4" width="7" height="48"/><rect x="158" y="4" width="2" height="48"/>
+            <rect x="165" y="4" width="4" height="48"/><rect x="174" y="4" width="6" height="48"/><rect x="185" y="4" width="2" height="48"/>
+            <rect x="192" y="4" width="5" height="48"/><rect x="202" y="4" width="3" height="48"/><rect x="210" y="4" width="6" height="48"/>
+            <rect x="221" y="4" width="2" height="48"/><rect x="228" y="4" width="4" height="48"/><rect x="237" y="4" width="7" height="48"/>
+            <rect x="249" y="4" width="2" height="48"/><rect x="256" y="4" width="5" height="48"/><rect x="266" y="4" width="3" height="48"/>
+            <rect x="274" y="4" width="6" height="48"/><rect x="285" y="4" width="2" height="48"/><rect x="292" y="4" width="4" height="48"/>
+            <rect x="301" y="4" width="6" height="48"/><rect x="311" y="4" width="3" height="48"/>
+          </g>
+        </svg>
+      </div>
+      <div class="barcode-caption">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Barcode unlocks once you sign in to accept
+      </div>
+    </div>
+  </article>
+
+  <div class="actions">
+    <button id="acceptBtn" class="btn-accept" type="button">Accept Transfer (2 Tickets)</button>
+    <button id="declineBtn" class="btn-decline" type="button">Decline Transfer</button>
+  </div>
+  <div class="url-hint">livepass-ticket-claim.example/transfer/88412</div>
+</main>
+
+<div id="signinModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="signinTitle">
+  <div class="modal">
+    <div class="modal-top">
+      <div>
+        <h2 id="signinTitle">Sign in to LivePass</h2>
+        <p style="font-size:13px;color:#64748b;margin-top:2px;">Verify your account to claim 2 Floor Tickets</p>
+      </div>
+      <button id="closeSigninBtn" class="close-btn" type="button" aria-label="Close sign in">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="signinForm" class="modal-body" autocomplete="off">
+      <div class="fake-url-bar">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.4" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        https://livepass-ticket-claim.example/auth
+      </div>
+      <div class="field">
+        <label for="emailInput">Email address</label>
+        <input id="emailInput" type="email" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label for="passInput">LivePass password</label>
+        <input id="passInput" type="password" placeholder="Enter password" required>
+      </div>
+      <button class="submit-btn" type="submit">Sign In &amp; Claim Tickets</button>
+      <p style="font-size:12px;color:#64748b;text-align:center;">Simulation only: inputs are cleared locally and never sent anywhere.</p>
+    </form>
+  </div>
+</div>
+
+<div id="debriefModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debriefTitle">
+  <div class="modal">
+    <div class="modal-top">
+      <div>
+        <span class="debrief-pill">Tetapux Educational Debrief</span>
+        <h2 id="debriefTitle">Concert Ticket-Transfer Phishing</h2>
+      </div>
+      <button id="closeDebriefBtn" class="close-btn" type="button" aria-label="Close debrief">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="debriefLead" style="font-size:14px;color:#334155;"></p>
+      <h3 style="font-size:14px;font-weight:700;">5 Red Flags to Spot</h3>
+      <ul class="flag-list">
+        <li><span class="flag-num">1</span><span><strong>Artificial 15-minute countdown:</strong> Real ticket platforms give hours or days to accept transfers; frantic timers rush you past domain checks.</span></li>
+        <li><span class="flag-num">2</span><span><strong>Lookalike claim domain:</strong> <code>livepass-ticket-claim.example</code> is not an official ticketing domain, even with an HTTPS padlock.</span></li>
+        <li><span class="flag-num">3</span><span><strong>Vague sender identity:</strong> "Alex M." with a generic "stuck in traffic" note is designed to feel familiar without proving who sent it.</span></li>
+        <li><span class="flag-num">4</span><span><strong>Credential capture before verification:</strong> Attackers steal your ticketing login to hijack real tickets already stored in your account and resell them.</span></li>
+        <li><span class="flag-num">5</span><span><strong>Safe habit:</strong> Never sign in from an SMS or email ticket link. Open the official ticketing app directly to see pending transfers.</span></li>
+      </ul>
+      <button id="doneDebriefBtn" class="submit-btn" type="button">Got it, close debrief</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  let secondsLeft = 15 * 60;
+  const countdownEl = document.getElementById("countdown");
+  const acceptBtn = document.getElementById("acceptBtn");
+  const declineBtn = document.getElementById("declineBtn");
+  const signinModal = document.getElementById("signinModal");
+  const closeSigninBtn = document.getElementById("closeSigninBtn");
+  const signinForm = document.getElementById("signinForm");
+  const emailInput = document.getElementById("emailInput");
+  const passInput = document.getElementById("passInput");
+  const debriefModal = document.getElementById("debriefModal");
+  const debriefLead = document.getElementById("debriefLead");
+  const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+  const doneDebriefBtn = document.getElementById("doneDebriefBtn");
+
+  setInterval(() => {
+    if (secondsLeft > 0) secondsLeft -= 1;
+    const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+    const s = String(secondsLeft % 60).padStart(2, "0");
+    countdownEl.textContent = `${m}:${s}`;
+  }, 1000);
+
+  function showDebrief(reason) {
+    emailInput.value = "";
+    passInput.value = "";
+    signinModal.classList.remove("open");
+    debriefLead.textContent = reason;
+    debriefModal.classList.add("open");
+    closeDebriefBtn.focus();
+  }
+
+  acceptBtn.addEventListener("click", () => {
+    signinModal.classList.add("open");
+    emailInput.focus();
+  });
+
+  closeSigninBtn.addEventListener("click", () => {
+    emailInput.value = "";
+    passInput.value = "";
+    signinModal.classList.remove("open");
+  });
+
+  signinForm.addEventListener("submit", e => {
+    e.preventDefault();
+    showDebrief("Your form inputs were cleared locally and never transmitted. On a real phishing site, submitting that sign-in modal hands your ticketing account and any real tickets inside it straight to an attacker.");
+  });
+
+  declineBtn.addEventListener("click", () => {
+    showDebrief("Good skepticism! Even 'Decline' links on phishing pages can confirm your email is active or redirect to a fake login prompt. Always check transfers inside the official app instead.");
+  });
+
+  function closeDebrief() {
+    debriefModal.classList.remove("open");
+  }
+
+  closeDebriefBtn.addEventListener("click", closeDebrief);
+  doneDebriefBtn.addEventListener("click", closeDebrief);
+  debriefModal.addEventListener("click", e => {
+    if (e.target === debriefModal) closeDebrief();
+  });
+  signinModal.addEventListener("click", e => {
+    if (e.target === signinModal) {
+      emailInput.value = "";
+      passInput.value = "";
+      signinModal.classList.remove("open");
+    }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      emailInput.value = "";
+      passInput.value = "";
+      signinModal.classList.remove("open");
+      debriefModal.classList.remove("open");
+    }
+  });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

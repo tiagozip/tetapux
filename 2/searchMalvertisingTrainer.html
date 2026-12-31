@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Findr Search — Malvertising Trainer</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --link: #1d4ed8;
+    --link-hover: #1e40af;
+    --url: #15803d;
+    --ad-bg: #fffbeb;
+    --ad-border: #fde68a;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --safe: #15803d;
+    --safe-soft: #f0fdf4;
+    --accent: #2563eb;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 21px;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2563eb, #06b6d4);
+    display: grid;
+    place-items: center;
+    color: #fff;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 240px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f1f5f9;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    padding: 10px 16px;
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  .search-box:focus-within {
+    background: #fff;
+    border-color: var(--accent);
+  }
+  .search-input {
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    color: var(--text);
+    width: 100%;
+    outline: none;
+    font-weight: 500;
+  }
+  .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .query-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .query-tab {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .query-tab:hover {
+    border-color: #94a3b8;
+    color: var(--text);
+  }
+  .query-tab[aria-selected="true"] {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: var(--accent);
+  }
+  .tab-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #cbd5e1;
+  }
+  .query-tab.checked .tab-dot {
+    background: var(--safe);
+  }
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .diff-toggle {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.16s ease;
+  }
+  .diff-toggle[aria-pressed="true"] {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: var(--danger);
+  }
+  .progress-pill {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: #f1f5f9;
+    padding: 6px 11px;
+    border-radius: 999px;
+  }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 22px 20px 64px;
+  }
+  .meta-line {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .feedback-banner {
+    display: none;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    margin-bottom: 18px;
+    border: 1px solid transparent;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .feedback-banner.visible { display: flex; }
+  .feedback-banner.trap {
+    background: var(--danger-soft);
+    border-color: #fecaca;
+    color: #991b1b;
+  }
+  .feedback-banner.safe {
+    background: var(--safe-soft);
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+  .feedback-copy h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+  .feedback-copy p {
+    font-size: 13.5px;
+  }
+  .feedback-btn {
+    appearance: none;
+    border: none;
+    border-radius: 9px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--text);
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    position: relative;
+  }
+  .result-card:hover {
+    border-color: #93c5fd;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.08);
+  }
+  .result-card.is-ad.diff-on {
+    border-color: #f87171;
+    background: #fffafa;
+  }
+  .result-card.is-organic.diff-on {
+    border-color: #4ade80;
+    background: #f7fee7;
+  }
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .sponsored-tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #334155;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 1px 7px;
+    border-radius: 6px;
+  }
+  .favicon-box {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .site-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .site-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .site-url {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    word-break: break-all;
+  }
+  .char-spoof {
+    background: #fee2e2;
+    color: #b91c1c;
+    font-weight: 800;
+    padding: 0 2px;
+    border-radius: 3px;
+    text-decoration: underline wavy #dc2626;
+  }
+  .char-legit {
+    background: #dcfce7;
+    color: #166534;
+    font-weight: 700;
+    padding: 0 3px;
+    border-radius: 3px;
+  }
+  .result-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--link);
+    margin-bottom: 5px;
+    line-height: 1.3;
+  }
+  .result-card:hover .result-title {
+    text-decoration: underline;
+    color: var(--link-hover);
+  }
+  .result-desc {
+    font-size: 14px;
+    color: var(--muted);
+    max-width: 72ch;
+  }
+  .sitelinks {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+  }
+  .sitelink-chip {
+    font-size: 12.5px;
+    color: var(--link);
+    font-weight: 500;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .diff-note {
+    display: none;
+    margin-top: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 10px;
+    border-radius: 8px;
+  }
+  .diff-on .diff-note { display: block; }
+  .is-ad .diff-note {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .is-organic .diff-note {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: 18px;
+    max-width: 580px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    border: 1px solid var(--border);
+  }
+  .modal-head {
+    padding: 20px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .modal-badge.trap { background: #fee2e2; color: #b91c1c; }
+  .modal-badge.safe { background: #dcfce7; color: #166534; }
+  .modal-head h2 {
+    font-size: 19px;
+    line-height: 1.25;
+  }
+  .close-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .close-btn:hover { background: #f1f5f9; color: var(--text); }
+  .modal-body {
+    padding: 18px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .domain-compare {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    display: grid;
+    gap: 6px;
+  }
+  .domain-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .flag-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .flag-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #334155;
+    align-items: flex-start;
+  }
+  .flag-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .btn-primary {
+    appearance: none;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+  @media (max-width: 600px) {
+    .topbar-inner { padding: 12px 14px; }
+    main { padding: 16px 14px 48px; }
+    .result-card { padding: 14px 15px; }
+    .result-title { font-size: 16.5px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="search-row">
+      <div class="brand" aria-label="Findr Search">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </span>
+        Findr
+      </div>
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="searchInput" class="search-input" type="text" readonly aria-label="Current search query">
+      </div>
+    </div>
+    <div class="controls-row">
+      <div class="query-tabs" role="tablist" aria-label="Simulated search queries">
+        <button class="query-tab" role="tab" data-query="7zip" aria-selected="true"><span class="tab-dot"></span>download 7-zip</button>
+        <button class="query-tab" role="tab" data-query="aws" aria-selected="false"><span class="tab-dot"></span>aws console login</button>
+        <button class="query-tab" role="tab" data-query="obs" aria-selected="false"><span class="tab-dot"></span>obs studio download</button>
+      </div>
+      <div class="toolbar-right">
+        <button id="diffToggle" class="diff-toggle" aria-pressed="false" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Highlight domain clues
+        </button>
+        <span id="progressPill" class="progress-pill">0 / 3 queries tested</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="meta-line">
+    <span id="resultStats">About 42,800,000 results (0.31 seconds)</span>
+    <span>Click the result you would trust to test your instinct.</span>
+  </div>
+
+  <div id="feedbackBanner" class="feedback-banner" role="status" aria-live="polite">
+    <div class="feedback-copy">
+      <h2 id="feedbackTitle"></h2>
+      <p id="feedbackText"></p>
+    </div>
+    <button id="openDebriefInline" class="feedback-btn" type="button">Inspect breakdown</button>
+  </div>
+
+  <section id="resultsList" class="results-list" aria-label="Search results"></section>
+</main>
+
+<div id="debriefModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <div id="modalBadge" class="modal-badge trap">Tetapux Educational Debrief</div>
+        <h2 id="modalHeading">Search-Engine Malvertising &amp; SEO Poisoning</h2>
+      </div>
+      <button id="closeModalBtn" class="close-btn" type="button" aria-label="Close debrief">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p id="modalSummary" style="font-size:14px;color:#334155;"></p>
+      <div class="domain-compare" id="domainCompare"></div>
+      <h3 style="font-size:14px;font-weight:700;color:#0f172a;">5 Red Flags to Spot Next Time</h3>
+      <ul class="flag-list" id="flagList"></ul>
+      <div class="modal-actions">
+        <button id="nextQueryBtn" class="btn-secondary" type="button">Try next query</button>
+        <button id="doneModalBtn" class="btn-primary" type="button">Back to search results</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const queries = {
+    "7zip": {
+      queryText: "download 7-zip",
+      stats: "About 42,800,000 results (0.31 seconds)",
+      officialDomain: "www.7-zip.org",
+      results: [
+        {
+          id: "7zip-ad-1",
+          type: "ad",
+          siteName: "7-Zip Downloads",
+          urlRaw: "https://7-z1p-downloads.example/windows-64bit",
+          urlMarked: 'https://<span class="char-spoof">7-z1p-downloads.example</span>/windows-64bit',
+          title: "7-Zip Official Download — Free 2026 File Archiver (Windows 11/10)",
+          desc: "Fast, free compression utility for ZIP, 7z, and RAR archives. Verified 64-bit installer with zero ads and instant setup.",
+          iconBg: "#111827",
+          iconColor: "#ffffff",
+          iconText: "7z",
+          sitelinks: ["Direct EXE Installer", "Windows 11 64-Bit", "Portable Build"],
+          diffNote: "Lookalike ad: swaps 'i' for '1' in '7-z1p' and adds '-downloads.example' instead of 7-zip.org.",
+          clickedSummary: "You clicked a Sponsored malvertising ad pointing to 7-z1p-downloads.example. Attackers buy top ad slots for popular utility searches and serve trojanized installers bundled with infostealers."
+        },
+        {
+          id: "7zip-ad-2",
+          type: "ad",
+          siteName: "SevenZip Fast Mirror",
+          urlRaw: "https://sevenzip-pro-installer.example/get",
+          urlMarked: 'https://<span class="char-spoof">sevenzip-pro-installer.example</span>/get',
+          title: "Download 7-Zip Free — High-Speed Official Mirror",
+          desc: "Need to unpack a .7z or .tar archive right now? Download the latest release in one click.",
+          iconBg: "#334155",
+          iconColor: "#ffffff",
+          iconText: "7Z",
+          sitelinks: ["Latest Release", "Release Notes"],
+          diffNote: "Unofficial mirror ad: third-party wrapper domains frequently bundle adware or remote access trojans.",
+          clickedSummary: "You clicked a Sponsored third-party installer ad (sevenzip-pro-installer.example). Software-download malvertising often poses as a 'fast mirror' to wrap legitimate tools in malware."
+        },
+        {
+          id: "7zip-org",
+          type: "organic",
+          siteName: "7-Zip",
+          urlRaw: "https://www.7-zip.org/download.html",
+          urlMarked: 'https://<span class="char-legit">www.7-zip.org</span>/download.html',
+          title: "Download — 7-Zip",
+          desc: "7-Zip is free software with open source. Download the official 7-Zip installer for Windows, Linux, and macOS directly from 7-zip.org.",
+          iconBg: "#e2e8f0",
+          iconColor: "#0f172a",
+          iconText: "7z",
+          sitelinks: [],
+          diffNote: "Legitimate organic result on the vendor's real domain (7-zip.org).",
+          clickedSummary: "Great catch! You skipped the Sponsored lookalike ads and chose the legitimate organic listing on www.7-zip.org."
+        }
+      ]
+    },
+    "aws": {
+      queryText: "aws console login",
+      stats: "About 189,000,000 results (0.28 seconds)",
+      officialDomain: "aws.amazon.com",
+      results: [
+        {
+          id: "aws-ad-1",
+          type: "ad",
+          siteName: "AWS Sign-In Portal",
+          urlRaw: "https://aws-signin-portal.example/console/auth",
+          urlMarked: 'https://<span class="char-spoof">aws-signin-portal.example</span>/console/auth',
+          title: "AWS Management Console — Sign In to Your Cloud Account",
+          desc: "Access EC2, S3, IAM, and billing dashboards. Sign in as a Root user or IAM user with SSO support.",
+          iconBg: "#232f3e",
+          iconColor: "#ff9900",
+          iconText: "aws",
+          sitelinks: ["Root User Sign In", "IAM Identity Center", "Billing Console"],
+          diffNote: "Credential-harvesting ad: 'aws-signin-portal.example' is not owned by amazon.com.",
+          clickedSummary: "You clicked a Sponsored phishing ad leading to aws-signin-portal.example. Attackers clone cloud login pages via search ads to steal root credentials and MFA tokens in real time."
+        },
+        {
+          id: "aws-org",
+          type: "organic",
+          siteName: "Amazon Web Services",
+          urlRaw: "https://aws.amazon.com/console/",
+          urlMarked: 'https://<span class="char-legit">aws.amazon.com</span>/console/',
+          title: "AWS Management Console",
+          desc: "Access and manage Amazon Web Services through the official web-based user interface on aws.amazon.com.",
+          iconBg: "#232f3e",
+          iconColor: "#ffffff",
+          iconText: "AWS",
+          sitelinks: [],
+          diffNote: "Legitimate organic result on amazon.com.",
+          clickedSummary: "Nice work! You bypassed the Sponsored phishing portal and picked the authentic aws.amazon.com organic result."
+        }
+      ]
+    },
+    "obs": {
+      queryText: "obs studio download",
+      stats: "About 64,100,000 results (0.35 seconds)",
+      officialDomain: "obsproject.com",
+      results: [
+        {
+          id: "obs-ad-1",
+          type: "ad",
+          siteName: "OBS Studio Official",
+          urlRaw: "https://obs-stud1o-live.example/download",
+          urlMarked: 'https://<span class="char-spoof">obs-stud1o-live.example</span>/download',
+          title: "OBS Studio 31.0 — Official Free Download for Windows & Mac",
+          desc: "Free and open source software for video recording and live streaming. Download the latest OBS Studio installer now.",
+          iconBg: "#18181b",
+          iconColor: "#ffffff",
+          iconText: "OBS",
+          sitelinks: ["Windows Installer", "macOS Apple Silicon", "Plugin Pack"],
+          diffNote: "Typosquatted ad: uses numeral '1' in 'stud1o' and an unrelated domain instead of obsproject.com.",
+          clickedSummary: "You clicked a Sponsored malvertising ad (obs-stud1o-live.example). Creators searching for OBS Studio are a frequent target of fake downloaders that steal browser cookies and YouTube/Twitch sessions."
+        },
+        {
+          id: "obs-org",
+          type: "organic",
+          siteName: "OBS Project",
+          urlRaw: "https://obsproject.com/download",
+          urlMarked: 'https://<span class="char-legit">obsproject.com</span>/download',
+          title: "Download | OBS",
+          desc: "Download OBS Studio for Windows, macOS, or Linux directly from the official Open Broadcaster Software project.",
+          iconBg: "#0f172a",
+          iconColor: "#38bdf8",
+          iconText: "OBS",
+          sitelinks: [],
+          diffNote: "Legitimate organic result on obsproject.com.",
+          clickedSummary: "Well spotted! You ignored the typosquatted Sponsored ad and selected the real obsproject.com download page."
+        }
+      ]
+    }
+  };
+
+  const redFlags = [
+    "Subtle 'Sponsored' or 'Ad' labels appear above organic results and can be purchased by attackers using compromised ad accounts.",
+    "Lookalike domains swap characters ('7-z1p', 'stud1o') or append extra words ('aws-signin-portal.example') that are not the vendor's root domain.",
+    "Search ads can mimic official sitelinks, brand icons, and copy verbatim, making visual familiarity unreliable.",
+    "SEO-poisoned pages and ad clones often cloak themselves from security scanners while serving trojanized installers or phishing forms to real visitors.",
+    "Bookmark critical login consoles (like cloud or banking portals) and use official package managers (winget, Homebrew) or verified vendor URLs."
+  ];
+
+  const queryOrder = ["7zip", "aws", "obs"];
+  let currentKey = "7zip";
+  let showDiff = false;
+  let testedSet = new Set();
+  let lastPicked = null;
+
+  const searchInput = document.getElementById("searchInput");
+  const resultStats = document.getElementById("resultStats");
+  const resultsList = document.getElementById("resultsList");
+  const diffToggle = document.getElementById("diffToggle");
+  const progressPill = document.getElementById("progressPill");
+  const feedbackBanner = document.getElementById("feedbackBanner");
+  const feedbackTitle = document.getElementById("feedbackTitle");
+  const feedbackText = document.getElementById("feedbackText");
+  const openDebriefInline = document.getElementById("openDebriefInline");
+  const debriefModal = document.getElementById("debriefModal");
+  const modalBadge = document.getElementById("modalBadge");
+  const modalHeading = document.getElementById("modalHeading");
+  const modalSummary = document.getElementById("modalSummary");
+  const domainCompare = document.getElementById("domainCompare");
+  const flagList = document.getElementById("flagList");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const doneModalBtn = document.getElementById("doneModalBtn");
+  const nextQueryBtn = document.getElementById("nextQueryBtn");
+  const tabs = Array.from(document.querySelectorAll(".query-tab"));
+
+  function renderResults() {
+    const data = queries[currentKey];
+    searchInput.value = data.queryText;
+    resultStats.textContent = data.stats;
+    resultsList.innerHTML = "";
+
+    for (const item of data.results) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `result-card ${item.type === "ad" ? "is-ad" : "is-organic"}${showDiff ? " diff-on" : ""}`;
+      btn.innerHTML = `
+        <div class="result-header">
+          ${item.type === "ad" ? '<span class="sponsored-tag">Sponsored</span>' : ""}
+          <span class="favicon-box" style="background:${item.iconBg};color:${item.iconColor};" aria-hidden="true">${item.iconText}</span>
+          <div class="site-meta">
+            <span class="site-name">${item.siteName}</span>
+            <span class="site-url">${showDiff ? item.urlMarked : item.urlRaw}</span>
+          </div>
+        </div>
+        <div class="result-title">${item.title}</div>
+        <p class="result-desc">${item.desc}</p>
+        ${item.sitelinks.length ? `<div class="sitelinks">${item.sitelinks.map(s => `<span class="sitelink-chip">${s}</span>`).join("")}</div>` : ""}
+        <div class="diff-note">${item.diffNote}</div>
+      `;
+      btn.addEventListener("click", () => handlePick(item, data));
+      resultsList.appendChild(btn);
+    }
+
+    tabs.forEach(tab => {
+      const key = tab.dataset.query;
+      tab.setAttribute("aria-selected", String(key === currentKey));
+      tab.classList.toggle("checked", testedSet.has(key));
+    });
+    progressPill.textContent = `${testedSet.size} / ${queryOrder.length} queries tested`;
+  }
+
+  function handlePick(item, data) {
+    testedSet.add(currentKey);
+    lastPicked = { item, data };
+    const isTrap = item.type === "ad";
+
+    feedbackBanner.className = `feedback-banner visible ${isTrap ? "trap" : "safe"}`;
+    feedbackTitle.textContent = isTrap ? "Trap Clicked: Sponsored Malvertising Ad" : "Safe Choice: Legitimate Organic Result";
+    feedbackText.textContent = item.clickedSummary;
+    renderResults();
+    openDebrief(item, data);
+  }
+
+  function openDebrief(item, data) {
+    const isTrap = item.type === "ad";
+    modalBadge.className = `modal-badge ${isTrap ? "trap" : "safe"}`;
+    modalBadge.textContent = isTrap ? "Tetapux Debrief • Malvertising Trap" : "Tetapux Debrief • Safe Instinct";
+    modalHeading.textContent = isTrap ? "How Search-Engine Malvertising Works" : "Why This Organic Result Was Safer";
+    modalSummary.textContent = item.clickedSummary;
+
+    domainCompare.innerHTML = `
+      <div class="domain-row"><strong>Clicked URL:</strong><span>${item.urlRaw}</span></div>
+      <div class="domain-row"><strong>Real Vendor Domain:</strong><span style="color:#15803d;font-weight:700;">${data.officialDomain}</span></div>
+    `;
+
+    flagList.innerHTML = redFlags
+      .map((text, idx) => `<li><span class="flag-num">${idx + 1}</span><span>${text}</span></li>`)
+      .join("");
+
+    debriefModal.classList.add("open");
+    closeModalBtn.focus();
+  }
+
+  function closeDebrief() {
+    debriefModal.classList.remove("open");
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      currentKey = tab.dataset.query;
+      feedbackBanner.className = "feedback-banner";
+      renderResults();
+    });
+  });
+
+  diffToggle.addEventListener("click", () => {
+    showDiff = !showDiff;
+    diffToggle.setAttribute("aria-pressed", String(showDiff));
+    renderResults();
+  });
+
+  openDebriefInline.addEventListener("click", () => {
+    if (lastPicked) openDebrief(lastPicked.item, lastPicked.data);
+  });
+
+  nextQueryBtn.addEventListener("click", () => {
+    const nextIdx = (queryOrder.indexOf(currentKey) + 1) % queryOrder.length;
+    currentKey = queryOrder[nextIdx];
+    feedbackBanner.className = "feedback-banner";
+    closeDebrief();
+    renderResults();
+  });
+
+  closeModalBtn.addEventListener("click", closeDebrief);
+  doneModalBtn.addEventListener("click", closeDebrief);
+  debriefModal.addEventListener("click", e => {
+    if (e.target === debriefModal) closeDebrief();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && debriefModal.classList.contains("open")) closeDebrief();
+  });
+
+  renderResults();
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>

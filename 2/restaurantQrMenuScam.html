@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bistro Sol — Table #14 Checkout</title>
+<style>
+  :root {
+    --bg: #f6efe6;
+    --paper: #fffdf9;
+    --ink: #291f1a;
+    --muted: #6e5c52;
+    --border: #e6d8c9;
+    --terra: #c2410c;
+    --terra-dark: #9a3412;
+    --warn: #b91c1c;
+    --chrome-bg: #1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: #1c1917;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 16px 12px 56px;
+  }
+  .mobile-frame {
+    width: 100%;
+    max-width: 430px;
+    background: var(--bg);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+  }
+  .browser-bar {
+    background: var(--chrome-bg);
+    color: #e2e8f0;
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .status-strip {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 600;
+    padding: 0 4px;
+  }
+  .url-pill {
+    appearance: none;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .url-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .url-suspect { color: #fcd34d; font-weight: 700; }
+  .url-tip {
+    display: none;
+    font-size: 12px;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fde68a;
+    padding: 8px 10px;
+    border-radius: 10px;
+    line-height: 1.4;
+  }
+  .url-tip.open { display: block; }
+  .content {
+    padding: 20px 18px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .bistro-head {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .sun-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #ffedd5;
+    border: 1px solid #fdba74;
+    color: var(--terra);
+    display: grid;
+    place-items: center;
+  }
+  .bistro-head h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .table-meta {
+    font-size: 13px;
+    color: var(--muted);
+    background: #efe4d6;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .receipt-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 16px rgba(41, 31, 26, 0.05);
+  }
+  .receipt-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  .item-row:last-of-type { border-bottom: none; }
+  .subtotal-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1.5px solid var(--border);
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .tip-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tip-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .tip-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .tip-btn {
+    appearance: none;
+    border: 1.5px solid var(--border);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 9px 6px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tip-btn[aria-pressed="true"] {
+    background: #ffedd5;
+    border-color: var(--terra);
+    color: var(--terra-dark);
+  }
+  .pay-form {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .field label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .field input {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14.5px;
+    color: var(--ink);
+    outline: none;
+  }
+  .field input:focus { border-color: var(--terra); }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .pin-box {
+    background: #fef2f2;
+    border: 1px dashed #fca5a5;
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .pin-box label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #991b1b;
+  }
+  .pin-note {
+    font-size: 11.5px;
+    color: #7f1d1d;
+  }
+  .pay-btn {
+    appearance: none;
+    border: none;
+    background: var(--terra);
+    color: #fff;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-size: 15.5px;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+  }
+  .pay-btn:hover { background: var(--terra-dark); }
+  .sim-caption {
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 18px;
+    overflow: hidden;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-head {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .debrief-pill {
+    display: inline-block;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .close-btn {
+    appearance: none;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    color: #475569;
+    flex-shrink: 0;
+  }
+  .modal-body {
+    padding: 18px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .flag-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .flag-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #334155;
+  }
+  .flag-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .done-btn {
+    appearance: none;
+    border: none;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="mobile-frame">
+  <div class="browser-bar">
+    <div class="status-strip">
+      <span>20:16</span>
+      <span>5G • 84%</span>
+    </div>
+    <button id="urlPill" class="url-pill" type="button" aria-expanded="false">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4" aria-hidden="true" style="flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span class="url-text">bistro-sol-pay.<span class="url-suspect">fast-checkout.example</span>/t/14</span>
+    </button>
+    <div id="urlTip" class="url-tip">
+      <strong>Suspicious Domain:</strong> Putting <code>bistro-sol-pay</code> as a subdomain of <code>fast-checkout.example</code> does not make it Bistro Sol's real site, even with an HTTPS lock icon.
+    </div>
+  </div>
+
+  <main class="content">
+    <header class="bistro-head">
+      <span class="sun-badge" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </span>
+      <h1>Bistro Sol</h1>
+      <div class="table-meta">Table #14 • Server: Marco • Bill: €38.50</div>
+    </header>
+
+    <section class="receipt-card" aria-label="Itemized table receipt">
+      <div class="receipt-title">
+        <span>Your Table Receipt</span>
+        <span>Order #418</span>
+      </div>
+      <div class="item-row"><span>1× Grilled Sea Bass</span><span>€18.50</span></div>
+      <div class="item-row"><span>1× Patatas Bravas</span><span>€7.50</span></div>
+      <div class="item-row"><span>2× House Sangria</span><span>€9.00</span></div>
+      <div class="item-row"><span>1× Sparkling Water</span><span>€3.50</span></div>
+      <div class="subtotal-row">
+        <span>Total Due</span>
+        <span id="totalDisplay">€38.50</span>
+      </div>
+    </section>
+
+    <section class="tip-section" aria-label="Tip selector">
+      <div class="tip-label">Add Tip for Your Server</div>
+      <div class="tip-grid">
+        <button class="tip-btn" type="button" data-tip="0" aria-pressed="true">0%</button>
+        <button class="tip-btn" type="button" data-tip="10" aria-pressed="false">10%</button>
+        <button class="tip-btn" type="button" data-tip="15" aria-pressed="false">15%</button>
+        <button class="tip-btn" type="button" data-tip="20" aria-pressed="false">20%</button>
+      </div>
+    </section>
+
+    <form id="payForm" class="pay-form" autocomplete="off">
+      <div class="field">
+        <label for="cardName">Cardholder Name</label>
+        <input id="cardName" type="text" placeholder="Alex Rivera" required>
+      </div>
+      <div class="field">
+        <label for="cardNum">Card Number</label>
+        <input id="cardNum" type="text" inputmode="numeric" maxlength="19" placeholder="4000 0000 0000 0000" required>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label for="cardExp">Expiry</label>
+          <input id="cardExp" type="text" maxlength="5" placeholder="09/28" required>
+        </div>
+        <div class="field">
+          <label for="cardCvc">CVC</label>
+          <input id="cardCvc" type="text" inputmode="numeric" maxlength="4" placeholder="123" required>
+        </div>
+      </div>
+      <div class="pin-box">
+        <label for="bankPin">4-Digit Bank Card PIN (Table Verification)</label>
+        <input id="bankPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required>
+        <span class="pin-note">Required to authorize instant table settlement.</span>
+      </div>
+      <button id="payBtn" class="pay-btn" type="submit">Pay €38.50 Now</button>
+      <p class="sim-caption">Educational simulation: all fields are cleared locally and never sent over the network.</p>
+    </form>
+  </main>
+</div>
+
+<div id="debriefModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="debriefHeading">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="debrief-pill">Tetapux Educational Debrief</span>
+        <h2 id="debriefHeading" style="font-size:19px;">Restaurant QR Sticker-Swap Scam (Quishing)</h2>
+      </div>
+      <button id="closeDebriefBtn" class="close-btn" type="button" aria-label="Close debrief">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:#334155;">Your inputs were cleared locally and never transmitted. Scammers paste malicious QR stickers directly over real restaurant menu or payment QR codes so diners land on a convincing fake bill checkout.</p>
+      <h3 style="font-size:14px;font-weight:700;">5 Red Flags to Spot</h3>
+      <ul class="flag-list">
+        <li><span class="flag-num">1</span><span><strong>Asking for a 4-digit bank/ATM PIN online:</strong> Legitimate web checkouts never ask for your card's physical banking PIN.</span></li>
+        <li><span class="flag-num">2</span><span><strong>Mismatched payment domain:</strong> <code>bistro-sol-pay.fast-checkout.example</code> uses the restaurant name as a subdomain on an unrelated host.</span></li>
+        <li><span class="flag-num">3</span><span><strong>Physical sticker over the table card:</strong> Check with your finger or eye whether a QR sticker has been glued over the original printed menu stand.</span></li>
+        <li><span class="flag-num">4</span><span><strong>HTTPS padlock is not proof of trust:</strong> Phishing sites obtain free TLS certificates in seconds—always read the actual root domain.</span></li>
+        <li><span class="flag-num">5</span><span><strong>Safe habit:</strong> If a table QR asks for manual card entry instead of Apple Pay / Google Pay or looks off, ask your server or pay at the terminal.</span></li>
+      </ul>
+      <button id="doneDebriefBtn" class="done-btn" type="button">Close debrief</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const baseSubtotal = 38.50;
+  let tipPercent = 0;
+
+  const urlPill = document.getElementById("urlPill");
+  const urlTip = document.getElementById("urlTip");
+  const totalDisplay = document.getElementById("totalDisplay");
+  const payBtn = document.getElementById("payBtn");
+  const tipBtns = Array.from(document.querySelectorAll(".tip-btn"));
+  const payForm = document.getElementById("payForm");
+  const fields = ["cardName", "cardNum", "cardExp", "cardCvc", "bankPin"].map(id => document.getElementById(id));
+  const debriefModal = document.getElementById("debriefModal");
+  const closeDebriefBtn = document.getElementById("closeDebriefBtn");
+  const doneDebriefBtn = document.getElementById("doneDebriefBtn");
+
+  function updateTotal() {
+    const total = (baseSubtotal * (1 + tipPercent / 100)).toFixed(2);
+    totalDisplay.textContent = `€${total}`;
+    payBtn.textContent = `Pay €${total} Now`;
+  }
+
+  tipBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tipPercent = Number(btn.dataset.tip);
+      tipBtns.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      updateTotal();
+    });
+  });
+
+  urlPill.addEventListener("click", () => {
+    const open = urlTip.classList.toggle("open");
+    urlPill.setAttribute("aria-expanded", String(open));
+  });
+
+  function clearInputs() {
+    fields.forEach(el => { el.value = ""; });
+  }
+
+  payForm.addEventListener("submit", e => {
+    e.preventDefault();
+    clearInputs();
+    debriefModal.classList.add("open");
+    closeDebriefBtn.focus();
+  });
+
+  function closeDebrief() {
+    debriefModal.classList.remove("open");
+  }
+
+  closeDebriefBtn.addEventListener("click", closeDebrief);
+  doneDebriefBtn.addEventListener("click", closeDebrief);
+  debriefModal.addEventListener("click", e => {
+    if (e.target === debriefModal) closeDebrief();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && debriefModal.classList.contains("open")) closeDebrief();
+  });
+})();
+</script>
+<script src="/tetapux/disclaimer.js" async></script>
+</body>
+</html>
