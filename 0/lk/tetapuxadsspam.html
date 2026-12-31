@@ -1,30 +1,558 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <title>alot of tetapux ads</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script src="https://cdn.jsdelivr.net/gh/tiagozip/tetapux/aw.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>alot of tetapux ads</title>
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --bar: #161925;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --border: #282e42;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(22, 25, 37, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toolbar h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .count-pill {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #1f2435;
+      color: #f8fafc;
+    }
+
+    .ctrl-btn:hover {
+      border-color: #60a5fa;
+    }
+
+    .ctrl-btn.danger {
+      background: #7f1d1d;
+      border-color: #dc2626;
+      color: #fee2e2;
+    }
+
+    .ctrl-btn.primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .ad-wall {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      padding: 16px 16px 64px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    .ad-card {
+      position: relative;
+      border-radius: 10px;
+      padding: 14px;
+      border: 2px solid var(--ad-accent, #facc15);
+      background: var(--ad-bg, #1f172a);
+      color: var(--ad-ink, #ffffff);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s ease;
+    }
+
+    .ad-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .ad-card.pulse-border {
+      animation: borderPulse 1.4s ease-in-out infinite;
+    }
+
+    .ad-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.7rem;
+      opacity: 0.85;
+    }
+
+    .ad-tag {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .fake-close {
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      background: rgba(0, 0, 0, 0.25);
+      color: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .ad-mid {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .ad-icon {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+    }
+
+    .ad-title {
+      margin: 0 0 4px 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .ad-copy {
+      margin: 0;
+      font-size: 0.8rem;
+      opacity: 0.9;
+      line-height: 1.35;
+    }
+
+    .ad-cta {
+      margin-top: auto;
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--ad-cta-bg, #22c55e);
+      color: var(--ad-cta-ink, #052e16);
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .debrief-backdrop.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #111827;
+      color: #f9fafb;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .debrief-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.25rem;
+    }
+
+    .debrief-card p {
+      margin: 0 0 14px 0;
+      color: #d1d5db;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .debrief-trigger {
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #fde047;
+      margin-bottom: 14px;
+    }
+
+    .debrief-list {
+      margin: 0 0 18px 0;
+      padding-left: 20px;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .debrief-list li {
+      margin-bottom: 8px;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .debrief-btn {
+      appearance: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .debrief-btn-secondary {
+      background: #1f2937;
+      color: #e5e7eb;
+      border-color: #374151;
+    }
+
+    .debrief-btn-primary {
+      background: #facc15;
+      color: #1c1917;
+    }
+
+    @keyframes borderPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.16); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ad-card {
+        transition: none;
+      }
+
+      .ad-card.pulse-border {
+        animation: none;
+      }
+    }
+  </style>
 </head>
 <body>
-    <tetapux-ads></tetapux-ads> <tetapux-ads></tetapux-ads> <tetapux-ads></tetapux-ads> <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <h1>USE TETAPUX ADS ASAP!</h1>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
-    <tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads><tetapux-ads></tetapux-ads>
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <h1>alot of tetapux ads</h1>
+      <span class="count-pill" id="ad-count">0 ads active</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="ctrl-btn" id="spawn-btn">Spawn +24 ads</button>
+      <button type="button" class="ctrl-btn danger" id="close-all-btn">Close all ads (x)</button>
+      <button type="button" class="ctrl-btn primary" id="inspect-btn">Inspect red flags</button>
+    </div>
+  </header>
+
+  <main class="ad-wall" id="ad-wall" aria-label="Simulated ad-spam showcase"></main>
+
+  <div class="debrief-backdrop" id="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+    <div class="debrief-card">
+      <span class="debrief-badge">Tetapux Security Debrief</span>
+      <h2 id="debrief-title">Ad-spam, malvertising &amp; fake close buttons</h2>
+      <p>
+        This satirical wall of ads exaggerates how adware extensions, low-trust download sites, and shady ad networks flood screens with deceptive banners and fake controls.
+      </p>
+      <div class="debrief-trigger" id="debrief-trigger">Click intercepted safely. No ad tracker or redirect ran.</div>
+      <ul class="debrief-list">
+        <li><strong>Fake "X" close buttons:</strong> Malicious ads frequently paint a tiny close icon that actually acts as an ad click or spawns more pop-ups.</li>
+        <li><strong>Deceptive "Download" buttons:</strong> Freeware sites often surround the real link with bright green "DOWNLOAD NOW" ad banners leading to adware installers.</li>
+        <li><strong>Zero external trackers here:</strong> Every banner on this page is rendered locally with inline SVGs so nothing phones home.</li>
+      </ul>
+      <div class="debrief-actions">
+        <a class="debrief-btn debrief-btn-secondary" href="/tetapux/">Back to Tetapux</a>
+        <button type="button" class="debrief-btn debrief-btn-primary" id="close-debrief">Close debrief</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const adWall = document.getElementById("ad-wall");
+    const adCountEl = document.getElementById("ad-count");
+    const debriefModal = document.getElementById("debrief-modal");
+    const debriefTrigger = document.getElementById("debrief-trigger");
+    const closeDebriefBtn = document.getElementById("close-debrief");
+
+    const templates = [
+      {
+        title: "CONGRATS! VISITOR #999,999",
+        copy: "Claim your totally real mystery brick before the timer hits 00:00.",
+        cta: "CLAIM PRIZE NOW",
+        bg: "#2d1022",
+        accent: "#f43f5e",
+        ctaBg: "#facc15",
+        ctaInk: "#1c1917",
+        pulse: true
+      },
+      {
+        title: "DOWNLOAD MORE RAM (2026)",
+        copy: "Instantly add 128GB of cloud-infused DDR9 memory to any toaster.",
+        cta: "FREE DOWNLOAD (4.2 MB)",
+        bg: "#0e2217",
+        accent: "#22c55e",
+        ctaBg: "#22c55e",
+        ctaInk: "#052e16",
+        pulse: false
+      },
+      {
+        title: "YOUR PC HAS 47 VIRUSES!!",
+        copy: "Our webpage magically scanned your C: drive in 0.02 seconds.",
+        cta: "CLEAN NOW",
+        bg: "#2b0d0d",
+        accent: "#ef4444",
+        ctaBg: "#ef4444",
+        ctaInk: "#ffffff",
+        pulse: true
+      },
+      {
+        title: "UPDATE FLASH PLAYER",
+        copy: "Flash Player v99.4 is required to view this plain text paragraph.",
+        cta: "INSTALL UPDATE",
+        bg: "#171e30",
+        accent: "#38bdf8",
+        ctaBg: "#38bdf8",
+        ctaInk: "#082f49",
+        pulse: false
+      },
+      {
+        title: "ONE WEIRD TRICK FOR FPS",
+        copy: "GPU manufacturers hate this blinking green rectangle.",
+        cta: "BOOST +900% FPS",
+        bg: "#1c1830",
+        accent: "#a855f7",
+        ctaBg: "#c084fc",
+        ctaInk: "#1e1b4b",
+        pulse: false
+      },
+      {
+        title: "FREE TETAPUX COIN AIRDROP",
+        copy: "Send 0 coins to TETAPUX_DEMO_DO_NOT_SEND and receive 0 coins back.",
+        cta: "CONNECT WALLET (DEMO)",
+        bg: "#261c0b",
+        accent: "#f59e0b",
+        ctaBg: "#f59e0b",
+        ctaInk: "#1c1917",
+        pulse: false
+      },
+      {
+        title: "HOT SINGLES IN YOUR SUBNET",
+        copy: "192.168.1.42 wants to share a printer with you right now.",
+        cta: "PING BACK",
+        bg: "#2a1226",
+        accent: "#ec4899",
+        ctaBg: "#f472b6",
+        ctaInk: "#3b0764",
+        pulse: false
+      },
+      {
+        title: "CLICK THE GREEN BUTTON",
+        copy: "No, not that green button. The other slightly bigger green button.",
+        cta: "FAST DOWNLOAD >>",
+        bg: "#102420",
+        accent: "#14b8a6",
+        ctaBg: "#10b981",
+        ctaInk: "#022c22",
+        pulse: false
+      }
+    ];
+
+    let totalAds = 0;
+
+    function openDebrief(msg) {
+      debriefTrigger.textContent = msg;
+      debriefModal.classList.add("open");
+      closeDebriefBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    function createAdCard(index) {
+      const tpl = templates[index % templates.length];
+      const card = document.createElement("article");
+      card.className = tpl.pulse ? "ad-card pulse-border" : "ad-card";
+      card.style.setProperty("--ad-bg", tpl.bg);
+      card.style.setProperty("--ad-accent", tpl.accent);
+      card.style.setProperty("--ad-cta-bg", tpl.ctaBg);
+      card.style.setProperty("--ad-cta-ink", tpl.ctaInk);
+
+      card.innerHTML = `
+        <div class="ad-top">
+          <span class="ad-tag">TETAPUX AD #${index + 1}</span>
+          <button type="button" class="fake-close" aria-label="Fake close button">&times;</button>
+        </div>
+        <div class="ad-mid">
+          <div class="ad-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L21 19H3L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M12 10V14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              <circle cx="12" cy="17" r="1" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="ad-title"></h2>
+            <p class="ad-copy"></p>
+          </div>
+        </div>
+        <span class="ad-cta"></span>
+      `;
+
+      card.querySelector(".ad-title").textContent = tpl.title;
+      card.querySelector(".ad-copy").textContent = tpl.copy;
+      card.querySelector(".ad-cta").textContent = tpl.cta;
+
+      const closeBtn = card.querySelector(".fake-close");
+      closeBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        openDebrief(`Classic trap! Clicking the fake "×" on "${tpl.title}" intercepted cleanly instead of opening a pop-under.`);
+      });
+
+      card.addEventListener("click", () => {
+        openDebrief(`Intercepted click on simulated ad "${tpl.title}". No redirect or download occurred.`);
+      });
+
+      return card;
+    }
+
+    function appendAds(count) {
+      const cap = 160;
+      const toAdd = Math.min(count, Math.max(0, cap - totalAds));
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < toAdd; i++) {
+        frag.appendChild(createAdCard(totalAds));
+        totalAds++;
+      }
+      adWall.appendChild(frag);
+      adCountEl.textContent = `${totalAds} ads active`;
+    }
+
+    document.getElementById("spawn-btn").addEventListener("click", () => {
+      if (totalAds >= 160) {
+        openDebrief("Reached the 160-ad safety cap so your browser tab stays snappy!");
+        return;
+      }
+      appendAds(24);
+    });
+
+    document.getElementById("close-all-btn").addEventListener("click", () => {
+      appendAds(6);
+      openDebrief("Nice try! Fake 'Close all ads' buttons on adware pages often spawn even more banners.");
+    });
+
+    document.getElementById("inspect-btn").addEventListener("click", () => {
+      openDebrief("Inspecting ad-spam & malvertising dark patterns.");
+    });
+
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+        closeDebrief();
+      }
+    });
+
+    appendAds(36);
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
 </body>
-<script>
-  for (let i = 0; i < 1000; i++) {
-    const ad = document.createElement("tetapux-ads");
-    document.body.appendChild(ad);
-  }
-</script>
 </html>

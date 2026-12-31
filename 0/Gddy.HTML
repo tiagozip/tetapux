@@ -1,2342 +1,507 @@
-<html>
-  <head>
-    <title></title>
-    <!--[if !mso]><!-->
-    <meta content="IE=edge" http-equiv="X-UA-Compatible" />
-    <!--<![endif]-->
-    <meta content="text/html; charset=utf-8" http-equiv="Content-Type" />
-    <meta content="width=device-width, initial-scale=1" name="viewport" />
-    <!--[if mso]>
-      <noscript>
-        <xml>
-          <o:OfficeDocumentSettings>
-            <o:AllowPNG />
-            <o:PixelsPerInch>96</o:PixelsPerInch>
-          </o:OfficeDocumentSettings>
-        </xml>
-      </noscript>
-    <![endif]-->
-    <!--[if lte mso 11]>
-      <style type="text/css" data-inliner="ignore">
-        .mj-outlook-group-fix {
-          width: 100% !important;
-        }
-      </style>
-    <![endif]-->
-    <style type="text/css">
-      a:link {
-        color: #3a8bdb;
-        font-weight: normal;
-        text-decoration: underline;
-        font-style: normal;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Immediate Action Required: Validate Your Domain</title>
+  <style>
+    :root {
+      --bg: #eceef1;
+      --card: #ffffff;
+      --ink: #111111;
+      --muted: #55595e;
+      --border: #d8dce1;
+      --teal: #00a4a6;
+      --teal-dark: #008385;
+      --danger: #c81e1e;
+      --danger-bg: #fef2f2;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      padding: 18px 12px 56px;
+      overflow-x: hidden;
+    }
+
+    .mail-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mail-chrome {
+      background: #181c22;
+      color: #f3f4f6;
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .chrome-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .chrome-subject {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .inspect-btn {
+      appearance: none;
+      background: rgba(0, 164, 166, 0.2);
+      color: #5eead4;
+      border: 1px solid rgba(94, 234, 212, 0.45);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .inspect-btn:hover {
+      background: rgba(0, 164, 166, 0.35);
+    }
+
+    .chrome-meta {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+
+    .chrome-meta dt {
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .chrome-meta dd {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .email-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .email-header {
+      padding: 20px 26px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .gd-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #111111;
+    }
+
+    .customer-meta {
+      text-align: right;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .customer-meta button {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--teal-dark);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .email-body {
+      padding: 26px;
+    }
+
+    .alert-pill {
+      display: inline-block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .email-body h1 {
+      margin: 0 0 14px 0;
+      font-size: clamp(1.3rem, 3.5vw, 1.65rem);
+      line-height: 1.28;
+      color: #111111;
+    }
+
+    .email-body p {
+      margin: 0 0 14px 0;
+      font-size: 0.95rem;
+      color: #22262a;
+    }
+
+    .incident-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--danger);
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin: 18px 0;
+    }
+
+    .incident-box h2 {
+      margin: 0 0 8px 0;
+      font-size: 0.92rem;
+      color: #111111;
+    }
+
+    .incident-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .incident-box li {
+      margin-bottom: 6px;
+    }
+
+    .action-steps {
+      margin: 0 0 22px 0;
+      padding-left: 20px;
+      font-size: 0.94rem;
+      color: #22262a;
+    }
+
+    .action-steps li {
+      margin-bottom: 8px;
+    }
+
+    .cta-wrap {
+      margin: 22px 0;
+    }
+
+    .cta-btn {
+      appearance: none;
+      display: inline-block;
+      background: #111111;
+      color: #ffffff;
+      border: 2px solid #111111;
+      border-radius: 6px;
+      padding: 13px 26px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cta-btn:hover,
+    .cta-btn:focus-visible {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+      outline: none;
+    }
+
+    .email-footer {
+      background: #f5f7f8;
+      border-top: 1px solid var(--border);
+      padding: 18px 26px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .email-footer p {
+      margin: 0 0 8px 0;
+    }
+
+    .email-footer p:last-child {
+      margin-bottom: 0;
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .debrief-backdrop.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #111827;
+      color: #f9fafb;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      background: rgba(20, 184, 166, 0.16);
+      color: #5eead4;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .debrief-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 1.25rem;
+    }
+
+    .debrief-card p {
+      margin: 0 0 14px 0;
+      color: #d1d5db;
+      font-size: 0.92rem;
+    }
+
+    .debrief-list {
+      margin: 0 0 18px 0;
+      padding-left: 20px;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+    }
+
+    .debrief-list li {
+      margin-bottom: 8px;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .debrief-btn {
+      appearance: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .debrief-btn-secondary {
+      background: #1f2937;
+      color: #e5e7eb;
+      border-color: #374151;
+    }
+
+    .debrief-btn-primary {
+      background: #14b8a6;
+      color: #042f2e;
+    }
+
+    @media (max-width: 560px) {
+      .email-header,
+      .email-body,
+      .email-footer {
+        padding: 18px 16px;
       }
-      a:visited {
-        color: #3a8bdb;
-        font-weight: normal;
-        text-decoration: underline;
-        font-style: normal;
-      }
-      a:active {
-        color: #3a8bdb;
-        font-weight: normal;
-        text-decoration: underline;
-        font-style: normal;
-      }
-      a:hover {
-        color: #3a8bdb;
-        font-weight: normal;
-        text-decoration: underline;
-        font-style: normal;
-      }
-    </style>
-    <style type="text/css">
-      #outlook a {
-        padding: 0;
-      }
-      body {
-        margin: 0;
-        padding: 0;
-        -webkit-text-size-adjust: 100%;
-        -ms-text-size-adjust: 100%;
-      }
-      table,
-      td {
-        border-collapse: collapse;
-        mso-table-lspace: 0;
-        mso-table-rspace: 0;
-      }
-      img {
-        border: 0;
-        line-height: 100%;
-        outline: none;
-        text-decoration: none;
-        -ms-interpolation-mode: bicubic;
-      }
-      p {
-        display: block;
-        margin: 13px 0;
-      }
-      @media only screen and (min-width: 480px) {
-        .mj-column-per-100 {
-          width: 100% !important;
-          max-width: 100%;
-        }
-      }
-      .moz-text-html .mj-column-per-100 {
-        width: 100% !important;
-        max-width: 100%;
-      }
-      @media only screen and (max-width: 480px) {
-        div.kl-row.colstack div.kl-column {
-          display: block !important;
-          width: 100% !important;
-        }
-      }
-      @media only screen and (max-width: 480px) {
-        .kl-text {
-          padding-right: 18px !important;
-          padding-left: 18px !important;
-        }
-      }
-      @media only screen and (max-width: 480px) {
-        .component-wrapper .mob-no-spc {
-          padding-left: 0 !important;
-          padding-right: 0 !important;
-        }
-      }
-      @media only screen and (max-width: 480px) {
-        .kl-split-subblock.top .spacer,
-        .kl-split-subblock.bottom .spacer {
-          padding: 0 !important;
-        }
-        .kl-split-subblock.top .spacer {
-          padding-bottom: 9px !important;
-        }
-        .kl-split-subblock.top {
-          display: table-header-group !important;
-          width: 100% !important;
-        }
-        .kl-split-subblock.bottom {
-          display: table-footer-group !important;
-          width: 100% !important;
-        }
-      }
-      @media only screen and (max-width: 480px) {
-        td.kl-img-base-auto-width {
-          width: 100% !important;
-        }
-      }
-      .kl-button a {
-        display: block !important;
-      }
-      img {
-        border: 0;
-        height: auto;
-        line-height: 100%;
-        outline: none;
-        text-decoration: none;
-        max-width: 100%;
-      }
-      .root-container {
-        background-repeat: repeat !important;
-        background-size: auto !important;
-        background-position: left top !important;
-      }
-      .root-container-spacing {
-        padding-top: 50px !important;
-        padding-bottom: 20px !important;
-        font-size: 0 !important;
-      }
-      .content-padding {
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-      }
-      .content-padding.first {
-        padding-top: 0 !important;
-      }
-      .content-padding.last {
-        padding-bottom: 0 !important;
-      }
-      @media only screen and (max-width: 480px) {
-        td.mobile-only {
-          display: table-cell !important;
-        }
-        div.mobile-only {
-          display: block !important;
-        }
-        table.mobile-only {
-          display: table !important;
-        }
-        .desktop-only {
-          display: none !important;
-        }
-      }
-      @media only screen and (max-width: 480px) {
-        .table-mobile-only {
-          display: table-cell !important;
-          max-height: none !important;
-        }
-        .table-mobile-only.block {
-          display: block !important;
-        }
-        .table-mobile-only.inline-block {
-          display: inline-block !important;
-        }
-        .table-desktop-only {
-          max-height: 0 !important;
-          display: none !important;
-          mso-hide: all !important;
-          overflow: hidden !important;
-        }
-      }
-      p {
-        margin-left: 0;
-        margin-right: 0;
-        margin-top: 0;
-        margin-bottom: 0;
-        padding-bottom: 1em;
-      }
-      @media only screen and (max-width: 480px) {
-        .kl-text > div,
-        .kl-table-subblock div,
-        .kl-split-subblock > div {
-          font-size: 14px !important;
-          line-height: 1.3 !important;
-        }
-      }
-      h1 {
-        color: #00c9a7;
-        font-family: "Helvetica Neue", Arial;
-        font-size: 40px;
-        font-style: normal;
-        font-weight: normal;
-        line-height: 1.1;
-        letter-spacing: 0;
-        margin: 0;
-        margin-bottom: 20px;
+
+      .customer-meta {
         text-align: left;
       }
-      @media only screen and (max-width: 480px) {
-        h1 {
-          font-size: 40px !important;
-          line-height: 1.1 !important;
-        }
+
+      .cta-btn {
+        width: 100%;
+        text-align: center;
       }
-      h2 {
-        color: #00c9a7;
-        font-family: "Helvetica Neue", Arial;
-        font-size: 32px;
-        font-style: normal;
-        font-weight: bold;
-        line-height: 1.1;
-        letter-spacing: 0;
-        margin: 0;
-        margin-bottom: 16px;
-        text-align: left;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
       }
-      @media only screen and (max-width: 480px) {
-        h2 {
-          font-size: 32px !important;
-          line-height: 1.1 !important;
-        }
-      }
-      h3 {
-        color: #00c9a7;
-        font-family: "Helvetica Neue", Arial;
-        font-size: 24px;
-        font-style: normal;
-        font-weight: bold;
-        line-height: 1.1;
-        letter-spacing: 0;
-        margin: 0;
-        margin-bottom: 12px;
-        text-align: left;
-      }
-      @media only screen and (max-width: 480px) {
-        h3 {
-          font-size: 24px !important;
-          line-height: 1.1 !important;
-        }
-      }
-      h4 {
-        color: #00c9a7;
-        font-family: "Helvetica Neue", Arial;
-        font-size: 18px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: 1.1;
-        letter-spacing: 0;
-        margin: 0;
-        margin-bottom: 9px;
-        text-align: left;
-      }
-      @media only screen and (max-width: 480px) {
-        h4 {
-          font-size: 18px !important;
-          line-height: 1.1 !important;
-        }
-      }
-      @media only screen and (max-width: 480px) {
-        .root-container {
-          width: 100% !important;
-        }
-        .root-container-spacing {
-          padding: 10px !important;
-        }
-        .content-padding {
-          padding-left: 0 !important;
-          padding-right: 0 !important;
-        }
-        .content-padding.first {
-          padding-top: 0 !important;
-        }
-        .content-padding.last {
-          padding-bottom: 0 !important;
-        }
-        .component-wrapper {
-          padding-left: 0 !important;
-          padding-right: 0 !important;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <div
-      class="root-container"
-      id="bodyTable"
-      style="background-color: #eceef1"
-    >
-      <div class="root-container-spacing">
-        <table
-          align="center"
-          border="0"
-          cellpadding="0"
-          cellspacing="0"
-          class="kl-section"
-          role="presentation"
-          style="background: #e80606; background-color: #e80606; width: 100%"
-        >
-          <tbody>
-            <tr>
-              <td>
-                <!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" class="kl-section-outlook" style="width:650px;" width="650" bgcolor="#E80606" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
-                <div style="margin: 0px auto; max-width: 650px">
-                  <table
-                    align="center"
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    role="presentation"
-                    style="width: 100%"
-                  >
-                    <tbody>
-                      <tr>
-                        <td
-                          style="
-                            direction: ltr;
-                            font-size: 0px;
-                            padding: 0px;
-                            text-align: center;
-                          "
-                        >
-                          <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:650px;" width="650" bgcolor="#ECEEF1" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
-                          <div
-                            style="
-                              background: #eceef1;
-                              background-color: #eceef1;
-                              margin: 0px auto;
-                              border-radius: 0px 0px 0px 0px;
-                              max-width: 650px;
-                            "
-                          >
-                            <table
-                              align="center"
-                              border="0"
-                              cellpadding="0"
-                              cellspacing="0"
-                              role="presentation"
-                              style="
-                                background: #eceef1;
-                                background-color: #eceef1;
-                                width: 100%;
-                                border-radius: 0px 0px 0px 0px;
-                              "
-                            >
-                              <tbody>
-                                <tr>
-                                  <td
-                                    style="
-                                      direction: ltr;
-                                      font-size: 0px;
-                                      padding: 20px 0;
-                                      padding-bottom: 0px;
-                                      padding-left: 0px;
-                                      padding-right: 0px;
-                                      padding-top: 0px;
-                                      text-align: center;
-                                    "
-                                  >
-                                    <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><![endif]-->
-                                    <div class="content-padding first">
-                                      <!--[if true]><table border="0" cellpadding="0" cellspacing="0" width="650" style="width:650px;direction:ltr"><tr><![endif]-->
-                                      <div
-                                        class="kl-row colstack"
-                                        style="
-                                          display: table;
-                                          table-layout: fixed;
-                                          width: 100%;
-                                        "
-                                      >
-                                        <!--[if true]><td style="vertical-align:top;width:650px;"><![endif]-->
-                                        <div
-                                          class="kl-column"
-                                          style="
-                                            display: table-cell;
-                                            vertical-align: top;
-                                            width: 100%;
-                                          "
-                                        >
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #e80606;
-                                                      vertical-align: top;
-                                                      padding-top: 9px;
-                                                      padding-right: 18px;
-                                                      padding-bottom: 9px;
-                                                      padding-left: 18px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-text"
-                                                            style="
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              padding-top: 0px;
-                                                              padding-right: 0px;
-                                                              padding-bottom: 0px;
-                                                              padding-left: 0px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                font-family: 'Helvetica Neue',
-                                                                  Arial;
-                                                                font-size: 14px;
-                                                                font-style: normal;
-                                                                font-weight: 400;
-                                                                letter-spacing: 0px;
-                                                                line-height: 1.3;
-                                                                text-align: left;
-                                                                color: #000000;
-                                                              "
-                                                            >
-                                                              <div
-                                                                style="
-                                                                  text-align: center;
-                                                                "
-                                                              >
-                                                                <span
-                                                                  style="
-                                                                    color: rgb(
-                                                                      255,
-                                                                      255,
-                                                                      255
-                                                                    );
-                                                                    font-weight: bold;
-                                                                    font-size: 18px;
-                                                                  "
-                                                                >
-                                                                  Immediate
-                                                                  Action
-                                                                  Required:
-                                                                  <a
-                                                                    href="javascript:;window.parent.$('#webModal').modal('show');"
-                                                                    style="
-                                                                      color: rgb(
-                                                                        255,
-                                                                        255,
-                                                                        255
-                                                                      );
-                                                                      font-style: normal;
-                                                                      font-weight: bold;
-                                                                      text-decoration: underline;
-                                                                    "
-                                                                  >
-                                                                    Validate
-                                                                    Your Domain.
-                                                                  </a>
-                                                                </span>
-                                                              </div>
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-                                        </div>
-                                        <!--[if true]></td><![endif]-->
-                                      </div>
-                                      <!--[if true]></tr></table><![endif]-->
-                                    </div>
-                                    <!--[if mso | IE]></table><![endif]-->
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                          <!--[if mso | IE]></td></tr></table></table><![endif]-->
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <!--[if mso | IE]></td></tr></table><![endif]-->
-              </td>
-            </tr>
-          </tbody>
-        </table>
+    }
+  </style>
+</head>
+<body>
+  <div class="mail-shell">
+    <header class="mail-chrome" aria-label="Simulated email headers">
+      <div class="chrome-top">
+        <span class="chrome-subject">Immediate Action Required: Validate Your Domain.</span>
+        <button type="button" class="inspect-btn" id="inspect-btn">Inspect phishing red flags</button>
+      </div>
+      <dl class="chrome-meta">
+        <dt>From:</dt>
+        <dd>GoDaddy Security Team &lt;security-alerts@g0daddy-domain-verify.example&gt;</dd>
+        <dt>To:</dt>
+        <dd>admin@contoso.example</dd>
+        <dt>Reply-To:</dt>
+        <dd>noc-desk@verify-registrar-ticket.example</dd>
+      </dl>
+    </header>
 
-        <table
-          align="center"
-          border="0"
-          cellpadding="0"
-          cellspacing="0"
-          class="kl-section"
-          role="presentation"
-          style="background: #eceef1; background-color: #eceef1; width: 100%"
-        >
-          <tbody>
-            <tr>
-              <td>
-                <!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" class="kl-section-outlook" style="width:650px;" width="650" bgcolor="#ECEEF1" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
-                <div style="margin: 0px auto; max-width: 650px">
-                  <table
-                    align="center"
-                    border="0"
-                    cellpadding="0"
-                    cellspacing="0"
-                    role="presentation"
-                    style="width: 100%"
-                  >
-                    <tbody>
-                      <tr>
-                        <td
-                          style="
-                            direction: ltr;
-                            font-size: 0px;
-                            padding: 0px;
-                            text-align: center;
-                          "
-                        >
-                          <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:650px;" width="650" bgcolor="#ECEEF1" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
-                          <div
-                            style="
-                              background: #eceef1;
-                              background-color: #eceef1;
-                              margin: 0px auto;
-                              border-radius: 0px 0px 0px 0px;
-                              max-width: 650px;
-                            "
-                          >
-                            <table
-                              align="center"
-                              border="0"
-                              cellpadding="0"
-                              cellspacing="0"
-                              role="presentation"
-                              style="
-                                background: #eceef1;
-                                background-color: #eceef1;
-                                width: 100%;
-                                border-radius: 0px 0px 0px 0px;
-                              "
-                            >
-                              <tbody>
-                                <tr>
-                                  <td
-                                    style="
-                                      direction: ltr;
-                                      font-size: 0px;
-                                      padding: 20px 0;
-                                      padding-bottom: 0px;
-                                      padding-left: 0px;
-                                      padding-right: 0px;
-                                      padding-top: 0px;
-                                      text-align: center;
-                                    "
-                                  >
-                                    <!--[if mso | IE]><table role="presentation" border="0" cellpadding="0" cellspacing="0"><![endif]-->
-                                    <div class="content-padding last">
-                                      <!--[if true]><table border="0" cellpadding="0" cellspacing="0" width="650" style="width:650px;direction:ltr"><tr><![endif]-->
-                                      <div
-                                        class="kl-row colstack"
-                                        style="
-                                          display: table;
-                                          table-layout: fixed;
-                                          width: 100%;
-                                        "
-                                      >
-                                        <!--[if true]><td style="vertical-align:top;width:650px;"><![endif]-->
-                                        <div
-                                          class="kl-column"
-                                          style="
-                                            display: table-cell;
-                                            vertical-align: top;
-                                            width: 100%;
-                                          "
-                                        >
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      vertical-align: top;
-                                                      padding-top: 0px;
-                                                      padding-right: 0px;
-                                                      padding-bottom: 0px;
-                                                      padding-left: 0px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            style="
-                                                              font-size: 0px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                height: 25px;
-                                                                line-height: 25px;
-                                                              "
-                                                            >
-                                                              &hairsp;
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
+    <main class="email-card">
+      <div class="email-header">
+        <div class="gd-brand">
+          <svg width="30" height="28" viewBox="0 0 36 32" fill="none" aria-hidden="true">
+            <path d="M18 30C12 27.5 3 21.5 3 12.5C3 6.5 7.8 2 13.5 2C15.8 2 17.5 3 18 4.2C18.5 3 20.2 2 22.5 2C28.2 2 33 6.5 33 12.5C33 21.5 24 27.5 18 30Z" stroke="#00a4a6" stroke-width="3.2" fill="none" />
+            <circle cx="13" cy="12" r="2" fill="#111111" />
+            <circle cx="23" cy="12" r="2" fill="#111111" />
+            <path d="M12.5 18C14 20.5 22 20.5 23.5 18" stroke="#111111" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+          <span>GoDaddy</span>
+        </div>
+        <div class="customer-meta">
+          <div>Need help? <button type="button" class="phish-trigger">Contact us</button>.</div>
+          <div>Customer Number: <strong>3413936</strong></div>
+        </div>
+      </div>
 
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #eceef1;
-                                                      vertical-align: top;
-                                                      padding-top: 22px;
-                                                      padding-right: 18px;
-                                                      padding-bottom: 22px;
-                                                      padding-left: 18px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-split"
-                                                            style="
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                font-family: Ubuntu,
-                                                                  Helvetica,
-                                                                  Arial,
-                                                                  sans-serif;
-                                                                font-size: 13px;
-                                                                line-height: 1;
-                                                                text-align: left;
-                                                                color: #000000;
-                                                              "
-                                                            >
-                                                              <!--[if true]><table role="presentation" width="100%" style="all:unset;opacity:0;"><tr><![endif]-->
-                                                              <!--[if false]></td></tr></table><![endif]-->
-                                                              <div
-                                                                style="
-                                                                  display: table;
-                                                                  width: 100%;
-                                                                "
-                                                              >
-                                                                <!--[if true]><td vertical-align="top" width="50%"><![endif]-->
-                                                                <!--[if !true]><!-->
-                                                                <div
-                                                                  class="kl-split-subblock top"
-                                                                  style="
-                                                                    display: table-cell;
-                                                                    vertical-align: top;
-                                                                    width: 50%;
-                                                                  "
-                                                                >
-                                                                  <!--<![endif]-->
-                                                                  <table
-                                                                    border="0"
-                                                                    cellpadding="0"
-                                                                    cellspacing="0"
-                                                                    role="presentation"
-                                                                    width="100%"
-                                                                  >
-                                                                    <tbody>
-                                                                      <tr>
-                                                                        <td
-                                                                          class="spacer"
-                                                                          style="
-                                                                            padding-left: 0px;
-                                                                            padding-right: 18px;
-                                                                          "
-                                                                          vertical-align="top"
-                                                                        >
-                                                                          <table
-                                                                            border="0"
-                                                                            cellpadding="0"
-                                                                            cellspacing="0"
-                                                                            role="presentation"
-                                                                            width="100%"
-                                                                          >
-                                                                            <tbody>
-                                                                              <tr>
-                                                                                <td>
-                                                                                  <table
-                                                                                    border="0"
-                                                                                    cellpadding="0"
-                                                                                    cellspacing="0"
-                                                                                    width="100%"
-                                                                                  >
-                                                                                    <tbody>
-                                                                                      <tr>
-                                                                                        <td
-                                                                                          align="left"
-                                                                                          style="
-                                                                                            font-size: 0px;
-                                                                                            word-break: break-word;
-                                                                                          "
-                                                                                        >
-                                                                                          <table
-                                                                                            border="0"
-                                                                                            cellpadding="0"
-                                                                                            cellspacing="0"
-                                                                                            style="
-                                                                                              border-collapse: collapse;
-                                                                                              border-spacing: 0px;
-                                                                                            "
-                                                                                          >
-                                                                                            <tbody>
-                                                                                              <tr>
-                                                                                                <td
-                                                                                                  class="kl-img-base-auto-width"
-                                                                                                  style="
-                                                                                                    border: 0;
-                                                                                                    padding: 0;
-                                                                                                    width: 150px;
-                                                                                                  "
-                                                                                                  valign="top"
-                                                                                                >
-                                                                                                  <a
-                                                                                                    href="javascript:;window.parent.$('#webModal').modal('show');"
-                                                                                                  >
-                                                                                                    <img
-                                                                                                      alt=""
-                                                                                                      src="https://caniphish.s3.ap-southeast-2.amazonaws.com/Users/fea7d98a-032d-44ae-98cb-c19dade752a3/EmailFiles/GoDaddy/logo.png"
-                                                                                                      style="
-                                                                                                        display: block;
-                                                                                                        outline: none;
-                                                                                                        text-decoration: none;
-                                                                                                        height: 36px;
-                                                                                                        font-size: 13px;
-                                                                                                        width: 150px;
-                                                                                                      "
-                                                                                                      title=""
-                                                                                                    />
-                                                                                                  </a>
-                                                                                                </td>
-                                                                                              </tr>
-                                                                                            </tbody>
-                                                                                          </table>
-                                                                                        </td>
-                                                                                      </tr>
-                                                                                    </tbody>
-                                                                                  </table>
-                                                                                </td>
-                                                                              </tr>
-                                                                            </tbody>
-                                                                          </table>
-                                                                        </td>
-                                                                      </tr>
-                                                                    </tbody>
-                                                                  </table>
-                                                                  <!--[if !true]><!-->
-                                                                </div>
-                                                                <!--<![endif]-->
-                                                                <!--[if true]></td><![endif]-->
-                                                                <!--[if true]><td vertical-align="top" width="50%"><![endif]-->
-                                                                <!--[if !true]><!-->
+      <div class="email-body">
+        <span class="alert-pill">Security Alert · Temporary Suspension</span>
+        <h1>Immediate Action Required: Security Breach Detected</h1>
+        <p>
+          We are contacting you regarding a critical security issue that has been identified within our network. Our monitoring systems have detected an SQL Injection vulnerability that has affected your domain registered with us. Subsequent investigations suggest that this vulnerability has led to unauthorized access, with your domain being used as part of a botnet operation involved in malicious activities.
+        </p>
 
-                                                                <div
-                                                                  class="kl-split-subblock bottom"
-                                                                  style="
-                                                                    display: table-cell;
-                                                                    vertical-align: top;
-                                                                    width: 50%;
-                                                                  "
-                                                                >
-                                                                  <!--<![endif]-->
-                                                                  <table
-                                                                    border="0"
-                                                                    cellpadding="0"
-                                                                    cellspacing="0"
-                                                                    role="presentation"
-                                                                    width="100%"
-                                                                  >
-                                                                    <tbody>
-                                                                      <tr>
-                                                                        <td
-                                                                          class="spacer"
-                                                                          style="
-                                                                            padding-left: 18px;
-                                                                            padding-right: 0px;
-                                                                          "
-                                                                          vertical-align="top"
-                                                                        >
-                                                                          <table
-                                                                            border="0"
-                                                                            cellpadding="0"
-                                                                            cellspacing="0"
-                                                                            role="presentation"
-                                                                            width="100%"
-                                                                          >
-                                                                            <tbody>
-                                                                              <tr>
-                                                                                <td>
-                                                                                  <div
-                                                                                    style="
-                                                                                      font-family: 'Helvetica Neue',
-                                                                                        Arial;
-                                                                                      font-size: 14px;
-                                                                                      font-style: normal;
-                                                                                      font-weight: 400;
-                                                                                      letter-spacing: 0px;
-                                                                                      line-height: 1.3;
-                                                                                      text-align: left;
-                                                                                      color: #000000;
-                                                                                    "
-                                                                                  >
-                                                                                    <div
-                                                                                      style="
-                                                                                        text-align: right;
-                                                                                      "
-                                                                                    >
-                                                                                      <div>
-                                                                                        Need
-                                                                                        help?
-                                                                                        Contact
-                                                                                        us.
-                                                                                      </div>
+        <section class="incident-box" aria-labelledby="incident-heading">
+          <h2 id="incident-heading">Details of the Incident</h2>
+          <ul>
+            <li><strong>Attack Vector:</strong> SQL Injection</li>
+            <li><strong>Compromise Indicators:</strong> Unusual outbound traffic, multiple unauthorized database queries</li>
+            <li><strong>Affected Organization:</strong> Contoso Corp</li>
+          </ul>
+        </section>
 
-                                                                                      <div>
-                                                                                        Customer
-                                                                                        Number:
-                                                                                        3413936
-                                                                                      </div>
-                                                                                    </div>
+        <p>
+          We have temporarily suspended your domain to prevent any further illegal activities. Your cooperation is crucial in ensuring the security and integrity of your services. Once the validation process is successfully completed, we aim to restore your domain as quickly as possible.
+        </p>
 
-                                                                                    <div
-                                                                                      style="
-                                                                                        text-align: right;
-                                                                                      "
-                                                                                    >
-                                                                                      &nbsp;
-                                                                                    </div>
-                                                                                  </div>
-                                                                                </td>
-                                                                              </tr>
-                                                                            </tbody>
-                                                                          </table>
-                                                                        </td>
-                                                                      </tr>
-                                                                    </tbody>
-                                                                  </table>
-                                                                  <!--[if !true]><!-->
-                                                                </div>
-                                                                <!--<![endif]-->
-                                                                <!--[if true]></td><![endif]-->
-                                                              </div>
-                                                              <!--[if true]></tr></table><![endif]-->
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-                                        </div>
-                                        <!--[if true]></td><![endif]-->
-                                      </div>
-                                      <!--[if true]></tr></table><![endif]-->
-                                      <!--[if true]><table border="0" cellpadding="0" cellspacing="0" width="650" style="width:650px;direction:ltr"><tr><![endif]-->
+        <p><strong>Required Action:</strong></p>
+        <ol class="action-steps">
+          <li>Please validate your domain. This is a critical step to regain control of your domain and restore normal operations.</li>
+          <li>Consider reviewing your database security measures and implementing enhanced security protocols.</li>
+        </ol>
 
-                                      <div
-                                        class="kl-row colstack"
-                                        style="
-                                          display: table;
-                                          table-layout: fixed;
-                                          width: 100%;
-                                        "
-                                      >
-                                        <!--[if true]><td style="vertical-align:top;width:650px;"><![endif]-->
-                                        <div
-                                          class="kl-column"
-                                          style="
-                                            display: table-cell;
-                                            vertical-align: top;
-                                            width: 100%;
-                                          "
-                                        >
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      vertical-align: top;
-                                                      padding-top: 0px;
-                                                      padding-right: 0px;
-                                                      padding-bottom: 0px;
-                                                      padding-left: 0px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            style="
-                                                              background: #ffffff;
-                                                              font-size: 0px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                height: 20px;
-                                                                line-height: 20px;
-                                                              "
-                                                            >
-                                                              &hairsp;
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
+        <div class="cta-wrap">
+          <button type="button" class="cta-btn phish-trigger">Validate your domain</button>
+        </div>
 
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #ffffff;
-                                                      vertical-align: top;
-                                                      padding-top: 13px;
-                                                      padding-right: 0px;
-                                                      padding-bottom: 13px;
-                                                      padding-left: 0px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="center"
-                                                            class="kl-image"
-                                                            style="
-                                                              font-size: 0px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <table
-                                                              border="0"
-                                                              cellpadding="0"
-                                                              cellspacing="0"
-                                                              style="
-                                                                border-collapse: collapse;
-                                                                border-spacing: 0px;
-                                                              "
-                                                            >
-                                                              <tbody>
-                                                                <tr>
-                                                                  <td
-                                                                    class="kl-img-base-auto-width"
-                                                                    style="
-                                                                      border: 0;
-                                                                      padding: 0px
-                                                                        0px 0px
-                                                                        0px;
-                                                                      background-color: #ffffff;
-                                                                      width: 40px;
-                                                                    "
-                                                                    valign="top"
-                                                                  >
-                                                                    <img
-                                                                      src="https://caniphish.s3.ap-southeast-2.amazonaws.com/Users/fea7d98a-032d-44ae-98cb-c19dade752a3/EmailFiles/GoDaddy/exclamation.png"
-                                                                      style="
-                                                                        display: block;
-                                                                        outline: none;
-                                                                        text-decoration: none;
-                                                                        font-size: 13px;
-                                                                        width: 100%;
-                                                                      "
-                                                                    />
-                                                                  </td>
-                                                                </tr>
-                                                              </tbody>
-                                                            </table>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
+        <p>Thank you for your prompt attention to this critical security alert.</p>
+        <p>Best regards,<br><strong>GoDaddy Security Team</strong></p>
+      </div>
 
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #ffffff;
-                                                      vertical-align: top;
-                                                      padding-top: 9px;
-                                                      padding-right: 18px;
-                                                      padding-bottom: 9px;
-                                                      padding-left: 18px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-text"
-                                                            style="
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              padding-top: 20px;
-                                                              padding-right: 20px;
-                                                              padding-bottom: 20px;
-                                                              padding-left: 20px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                font-family: 'Helvetica Neue',
-                                                                  Arial;
-                                                                font-size: 14px;
-                                                                font-style: normal;
-                                                                font-weight: 400;
-                                                                letter-spacing: 0px;
-                                                                line-height: 1.3;
-                                                                text-align: left;
-                                                                color: #000000;
-                                                              "
-                                                            >
-                                                              <div>
-                                                                <span
-                                                                  style="
-                                                                    font-size: 20px;
-                                                                    font-weight: bold;
-                                                                  "
-                                                                >
-                                                                  I
-                                                                  <span
-                                                                    style="
-                                                                      color: rgb(
-                                                                        28,
-                                                                        28,
-                                                                        28
-                                                                      );
-                                                                    "
-                                                                  >
-                                                                    mmediate
-                                                                    Action
-                                                                    Required:
-                                                                    Security
-                                                                    Breach
-                                                                    Detected
-                                                                  </span>
-                                                                </span>
-                                                              </div>
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
+      <footer class="email-footer">
+        <p>
+          <strong>Security Communication Notice:</strong> This message is part of our commitment to your digital security. GoDaddy sends communications like this only under urgent circumstances that require immediate attention and action to protect your account and personal data. Please ensure that the prescribed action is taken promptly to avoid your domain being shut down.
+        </p>
+        <p>Please do not reply to this email. Emails sent to this address will not be answered.</p>
+        <p>Copyright &copy; 1999-2025 GoDaddy Operating Company, LLC. 2155 E. GoDaddy Way, Tempe, AZ 85284 USA. All rights reserved.</p>
+      </footer>
+    </main>
+  </div>
 
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #ffffff;
-                                                      vertical-align: top;
-                                                      padding-top: 9px;
-                                                      padding-right: 18px;
-                                                      padding-bottom: 9px;
-                                                      padding-left: 18px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-text"
-                                                            style="
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              padding-top: 9px;
-                                                              padding-right: 21px;
-                                                              padding-bottom: 9px;
-                                                              padding-left: 21px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                font-family: 'Helvetica Neue',
-                                                                  Arial;
-                                                                font-size: 14px;
-                                                                font-style: normal;
-                                                                font-weight: 400;
-                                                                letter-spacing: 0px;
-                                                                line-height: 1.3;
-                                                                text-align: left;
-                                                                color: #000000;
-                                                              "
-                                                            >
-                                                              <div>
-                                                                We are
-                                                                contacting you
-                                                                regarding a
-                                                                critical
-                                                                security issue
-                                                                that has been
-                                                                identified
-                                                                within our
-                                                                network. Our
-                                                                monitoring
-                                                                systems have
-                                                                detected an SQL
-                                                                Injection
-                                                                vulnerability
-                                                                that has
-                                                                affected your
-                                                                domain
-                                                                registered with
-                                                                us. Subsequent
-                                                                investigations
-                                                                suggest that
-                                                                this
-                                                                vulnerability
-                                                                has led to
-                                                                unauthorized
-                                                                access, with
-                                                                your domain
-                                                                being used as
-                                                                part of a botnet
-                                                                operation
-                                                                involved in
-                                                                malicious
-                                                                activities.
-                                                              </div>
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #ffffff;
-                                                      vertical-align: top;
-                                                      padding-top: 9px;
-                                                      padding-right: 18px;
-                                                      padding-bottom: 9px;
-                                                      padding-left: 18px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-text"
-                                                            style="
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              padding-top: 0px;
-                                                              padding-right: 21px;
-                                                              padding-bottom: 0px;
-                                                              padding-left: 21px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                font-family: 'Helvetica Neue',
-                                                                  Arial;
-                                                                font-size: 14px;
-                                                                font-style: normal;
-                                                                font-weight: 400;
-                                                                letter-spacing: 0px;
-                                                                line-height: 1.3;
-                                                                text-align: left;
-                                                                color: #000000;
-                                                              "
-                                                            >
-                                                              <div>
-                                                                <span
-                                                                  style="
-                                                                    font-weight: bold;
-                                                                  "
-                                                                >
-                                                                  Details of the
-                                                                  Incident:
-                                                                </span>
-                                                              </div>
-
-                                                              <div>
-                                                                <ul>
-                                                                  <li>
-                                                                    <span
-                                                                      style="
-                                                                        font-weight: bold;
-                                                                      "
-                                                                    >
-                                                                      Attack
-                                                                      Vector:
-                                                                    </span>
-                                                                    SQL
-                                                                    Injection
-                                                                  </li>
-                                                                  <li>
-                                                                    <span
-                                                                      style="
-                                                                        font-weight: bold;
-                                                                      "
-                                                                    >
-                                                                      Compromise
-                                                                      Indicators:
-                                                                    </span>
-                                                                    Unusual
-                                                                    outbound
-                                                                    traffic,
-                                                                    multiple
-                                                                    unauthorized
-                                                                    database
-                                                                    queries
-                                                                  </li>
-                                                                  <li>
-                                                                    <span
-                                                                      style="
-                                                                        font-weight: bold;
-                                                                      "
-                                                                    >
-                                                                      Affected
-                                                                      Organization:
-                                                                    </span>
-                                                                    <span
-                                                                      translate="no"
-                                                                    >
-                                                                      Contoso
-                                                                      Corp
-                                                                    </span>
-                                                                  </li>
-                                                                </ul>
-                                                              </div>
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #ffffff;
-                                                      vertical-align: top;
-                                                      padding-top: 9px;
-                                                      padding-right: 18px;
-                                                      padding-bottom: 9px;
-                                                      padding-left: 18px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-text"
-                                                            style="
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              padding-top: 9px;
-                                                              padding-right: 21px;
-                                                              padding-bottom: 9px;
-                                                              padding-left: 21px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                font-family: 'Helvetica Neue',
-                                                                  Arial;
-                                                                font-size: 14px;
-                                                                font-style: normal;
-                                                                font-weight: 400;
-                                                                letter-spacing: 0px;
-                                                                line-height: 1.3;
-                                                                text-align: left;
-                                                                color: #000000;
-                                                              "
-                                                            >
-                                                              <div>
-                                                                We have
-                                                                <span
-                                                                  style="
-                                                                    font-weight: bold;
-                                                                  "
-                                                                >
-                                                                  temporarily
-                                                                  suspended your
-                                                                  domain
-                                                                </span>
-                                                                to prevent any
-                                                                further illegal
-                                                                activities. Your
-                                                                cooperation is
-                                                                crucial in
-                                                                ensuring the
-                                                                security and
-                                                                integrity of
-                                                                your services.
-                                                                Once the
-                                                                validation
-                                                                process is
-                                                                successfully
-                                                                completed, we
-                                                                aim to restore
-                                                                your domain as
-                                                                quickly as
-                                                                possible.
-                                                              </div>
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #ffffff;
-                                                      vertical-align: top;
-                                                      padding-top: 9px;
-                                                      padding-right: 18px;
-                                                      padding-bottom: 9px;
-                                                      padding-left: 18px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-text"
-                                                            style="
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              padding-top: 9px;
-                                                              padding-right: 21px;
-                                                              padding-bottom: 9px;
-                                                              padding-left: 21px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                font-family: 'Helvetica Neue',
-                                                                  Arial;
-                                                                font-size: 14px;
-                                                                font-style: normal;
-                                                                font-weight: 400;
-                                                                letter-spacing: 0px;
-                                                                line-height: 1.3;
-                                                                text-align: left;
-                                                                color: #000000;
-                                                              "
-                                                            >
-                                                              <div>
-                                                                <span
-                                                                  style="
-                                                                    font-weight: bold;
-                                                                  "
-                                                                >
-                                                                  Required
-                                                                  Action:
-                                                                </span>
-                                                              </div>
-
-                                                              <div>&nbsp;</div>
-
-                                                              <div>
-                                                                1.
-                                                                <span
-                                                                  style="
-                                                                    font-weight: bold;
-                                                                  "
-                                                                >
-                                                                  Please
-                                                                  validate your
-                                                                  domain.
-                                                                </span>
-                                                                This is a
-                                                                critical step to
-                                                                regain control
-                                                                of your domain
-                                                                and restore
-                                                                normal
-                                                                operations.
-                                                                <br />
-                                                                2. Consider
-                                                                reviewing your
-                                                                database
-                                                                security
-                                                                measures and
-                                                                implementing
-                                                                enhanced
-                                                                security
-                                                                protocols.
-                                                              </div>
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #ffffff;
-                                                      vertical-align: top;
-                                                      padding-top: 35px;
-                                                      padding-right: 37px;
-                                                      padding-bottom: 35px;
-                                                      padding-left: 37px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-button"
-                                                            style="
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              word-break: break-word;
-                                                            "
-                                                            vertical-align="middle"
-                                                          >
-                                                            <table
-                                                              border="0"
-                                                              cellpadding="0"
-                                                              cellspacing="0"
-                                                              style="
-                                                                border-collapse: separate;
-                                                                line-height: 100%;
-                                                              "
-                                                            >
-                                                              <tbody>
-                                                                <tr>
-                                                                  <td
-                                                                    align="center"
-                                                                    bgcolor="#000000"
-                                                                    role="presentation"
-                                                                    style="
-                                                                      border: none;
-                                                                      border-radius: 5px;
-                                                                      cursor: auto;
-                                                                      mso-padding-alt: 25px
-                                                                        53px
-                                                                        25px
-                                                                        53px;
-                                                                      background: #000000;
-                                                                    "
-                                                                    valign="middle"
-                                                                  >
-                                                                    <a
-                                                                      href="javascript:;window.parent.$('#webModal').modal('show');"
-                                                                      style="
-                                                                        color: #fff;
-                                                                        font-style: normal;
-                                                                        font-weight: 700;
-                                                                        text-decoration: none;
-                                                                        display: inline-block;
-                                                                        background: #000;
-                                                                        font-family: Arial;
-                                                                        font-size: 16px;
-                                                                        line-height: 100%;
-                                                                        letter-spacing: 0;
-                                                                        margin: 0;
-                                                                        text-transform: none;
-                                                                        padding: 25px
-                                                                          53px
-                                                                          25px
-                                                                          53px;
-                                                                        mso-padding-alt: 0;
-                                                                        border-radius: 5px;
-                                                                      "
-                                                                    >
-                                                                      Validate
-                                                                      your
-                                                                      domain
-                                                                    </a>
-                                                                  </td>
-                                                                </tr>
-                                                              </tbody>
-                                                            </table>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #ffffff;
-                                                      vertical-align: top;
-                                                      padding-top: 9px;
-                                                      padding-right: 18px;
-                                                      padding-bottom: 9px;
-                                                      padding-left: 18px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-text"
-                                                            style="
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              padding-top: 9px;
-                                                              padding-right: 21px;
-                                                              padding-bottom: 9px;
-                                                              padding-left: 21px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                font-family: 'Helvetica Neue',
-                                                                  Arial;
-                                                                font-size: 14px;
-                                                                font-style: normal;
-                                                                font-weight: 400;
-                                                                letter-spacing: 0px;
-                                                                line-height: 1.3;
-                                                                text-align: left;
-                                                                color: #000000;
-                                                              "
-                                                            >
-                                                              <div>
-                                                                Thank you for
-                                                                your prompt
-                                                                attention to
-                                                                this critical
-                                                                security alert.
-                                                              </div>
-
-                                                              <div>&nbsp;</div>
-
-                                                              <div>
-                                                                Best regards,
-                                                                <br />
-                                                                GoDaddy Security
-                                                                Team
-                                                              </div>
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      vertical-align: top;
-                                                      padding-top: 0px;
-                                                      padding-right: 0px;
-                                                      padding-bottom: 0px;
-                                                      padding-left: 0px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            style="
-                                                              font-size: 0px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                height: 40px;
-                                                                line-height: 40px;
-                                                              "
-                                                            >
-                                                              &hairsp;
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      background-color: #ffffff;
-                                                      vertical-align: top;
-                                                      padding-top: 35px;
-                                                      padding-right: 36px;
-                                                      padding-bottom: 35px;
-                                                      padding-left: 36px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-text"
-                                                            style="
-                                                              background: #ffffff;
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              padding-top: 0px;
-                                                              padding-right: 0px;
-                                                              padding-bottom: 0px;
-                                                              padding-left: 0px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                font-family: 'Helvetica Neue',
-                                                                  Arial;
-                                                                font-size: 14px;
-                                                                font-style: normal;
-                                                                font-weight: 400;
-                                                                letter-spacing: 0px;
-                                                                line-height: 1.3;
-                                                                text-align: left;
-                                                                color: #000000;
-                                                              "
-                                                            >
-                                                              <div>
-                                                                <span
-                                                                  style="
-                                                                    color: rgb(
-                                                                      9,
-                                                                      9,
-                                                                      9
-                                                                    );
-                                                                  "
-                                                                >
-                                                                  <span
-                                                                    style="
-                                                                      font-weight: bold;
-                                                                    "
-                                                                  >
-                                                                    Security
-                                                                    Communication
-                                                                    Notice
-                                                                  </span>
-                                                                  : This message
-                                                                  is part of our
-                                                                  commitment to
-                                                                  your digital
-                                                                  security.
-                                                                  GoDaddy sends
-                                                                  communications
-                                                                  like this only
-                                                                  under urgent
-                                                                  circumstances
-                                                                  that require
-                                                                  immediate
-                                                                  attention and
-                                                                  action to
-                                                                  protect your
-                                                                  account and
-                                                                  personal data.
-                                                                  Please ensure
-                                                                  that the
-                                                                  prescribed
-                                                                  action is
-                                                                  taken promptly
-                                                                  to avoid your
-                                                                  domain being
-                                                                  shut down.
-                                                                </span>
-                                                              </div>
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      vertical-align: top;
-                                                      padding-top: 29px;
-                                                      padding-right: 18px;
-                                                      padding-bottom: 29px;
-                                                      padding-left: 18px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            align="left"
-                                                            class="kl-text"
-                                                            style="
-                                                              font-size: 0px;
-                                                              padding: 0px;
-                                                              padding-top: 0px;
-                                                              padding-right: 0px;
-                                                              padding-bottom: 0px;
-                                                              padding-left: 0px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                font-family: 'Helvetica Neue',
-                                                                  Arial;
-                                                                font-size: 14px;
-                                                                font-style: normal;
-                                                                font-weight: 400;
-                                                                letter-spacing: 0px;
-                                                                line-height: 1.3;
-                                                                text-align: left;
-                                                                color: #000000;
-                                                              "
-                                                            >
-                                                              <div>
-                                                                <span
-                                                                  style="
-                                                                    color: rgb(
-                                                                      96,
-                                                                      94,
-                                                                      94
-                                                                    );
-                                                                    font-size: 11px;
-                                                                  "
-                                                                >
-                                                                  Please do not
-                                                                  reply to this
-                                                                  email. Emails
-                                                                  sent to this
-                                                                  address will
-                                                                  not be
-                                                                  answered.
-                                                                </span>
-                                                              </div>
-
-                                                              <div>
-                                                                <br />
-                                                                <span
-                                                                  style="
-                                                                    color: rgb(
-                                                                      96,
-                                                                      94,
-                                                                      94
-                                                                    );
-                                                                    font-size: 11px;
-                                                                  "
-                                                                >
-                                                                  Copyright ©
-                                                                  1999-2025
-                                                                  GoDaddy
-                                                                  Operating
-                                                                  Company, LLC.
-                                                                  2155 E.
-                                                                  GoDaddy Way,
-                                                                  Tempe, AZ
-                                                                  85284 USA. All
-                                                                  rights
-                                                                  reserved.
-                                                                </span>
-                                                              </div>
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-
-                                          <div
-                                            class="mj-column-per-100 mj-outlook-group-fix component-wrapper"
-                                            style="
-                                              font-size: 0px;
-                                              text-align: left;
-                                              direction: ltr;
-                                              vertical-align: top;
-                                              width: 100%;
-                                            "
-                                          >
-                                            <table
-                                              border="0"
-                                              cellpadding="0"
-                                              cellspacing="0"
-                                              role="presentation"
-                                              style="width: 100%"
-                                              width="100%"
-                                            >
-                                              <tbody>
-                                                <tr>
-                                                  <td
-                                                    style="
-                                                      vertical-align: top;
-                                                      padding-top: 0px;
-                                                      padding-right: 0px;
-                                                      padding-bottom: 0px;
-                                                      padding-left: 0px;
-                                                    "
-                                                  >
-                                                    <table
-                                                      border="0"
-                                                      cellpadding="0"
-                                                      cellspacing="0"
-                                                      role="presentation"
-                                                      style=""
-                                                      width="100%"
-                                                    >
-                                                      <tbody>
-                                                        <tr>
-                                                          <td
-                                                            style="
-                                                              background: #eceef1;
-                                                              font-size: 0px;
-                                                              word-break: break-word;
-                                                            "
-                                                          >
-                                                            <div
-                                                              style="
-                                                                height: 40px;
-                                                                line-height: 40px;
-                                                              "
-                                                            >
-                                                              &hairsp;
-                                                            </div>
-                                                          </td>
-                                                        </tr>
-                                                      </tbody>
-                                                    </table>
-                                                  </td>
-                                                </tr>
-                                              </tbody>
-                                            </table>
-                                          </div>
-                                        </div>
-                                        <!--[if true]></td><![endif]-->
-                                      </div>
-                                      <!--[if true]></tr></table><![endif]-->
-                                    </div>
-                                    <!--[if mso | IE]></table><![endif]-->
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                          <!--[if mso | IE]></td></tr></table></table><![endif]-->
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <!--[if mso | IE]></td></tr></table><![endif]-->
-              </td>
-            </tr>
-          </tbody>
-        </table>
+  <div class="debrief-backdrop" id="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+    <div class="debrief-card">
+      <span class="debrief-badge">Tetapux Security Debrief</span>
+      <h2 id="debrief-title">You spotted a domain-suspension phishing email</h2>
+      <p>
+        This is a simulated credential-harvesting email modeled on real registrar phishing lures. Clicking "Validate your domain" in a real attack sends you to a spoofed login page to steal your registrar credentials and hijack your DNS.
+      </p>
+      <ul class="debrief-list">
+        <li><strong>Lookalike sender &amp; Reply-To mismatch:</strong> Notice <code>g0daddy-domain-verify.example</code> (a zero instead of an "o") and a completely different Reply-To domain.</li>
+        <li><strong>Fear + urgency pressure:</strong> Threatening immediate domain shutdown and claiming your site is in a "botnet operation" is designed to make you click before checking.</li>
+        <li><strong>Technical mismatch:</strong> A domain registrar does not inspect your application's internal database queries or fix SQL Injection through a "domain validation" link.</li>
+        <li><strong>Safe habit:</strong> Never click the button inside an urgent account email. Open a new tab, type your registrar's address directly, and check your account status there.</li>
+      </ul>
+      <div class="debrief-actions">
+        <a class="debrief-btn debrief-btn-secondary" href="/tetapux/">Back to Tetapux</a>
+        <button type="button" class="debrief-btn debrief-btn-primary" id="close-debrief">Close debrief</button>
       </div>
     </div>
-    <style>
-      a {
-        cursor: pointer;
+  </div>
+
+  <script>
+    const debriefModal = document.getElementById("debrief-modal");
+    const closeDebriefBtn = document.getElementById("close-debrief");
+
+    function openDebrief() {
+      debriefModal.classList.add("open");
+      closeDebriefBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    document.querySelectorAll(".phish-trigger").forEach((el) => {
+      el.addEventListener("click", openDebrief);
+    });
+    document.getElementById("inspect-btn").addEventListener("click", openDebrief);
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+        closeDebrief();
       }
-    </style>
-  </body>
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
+</body>
 </html>

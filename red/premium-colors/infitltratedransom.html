@@ -1,450 +1,842 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SYSTEM MELTDOWN - CRITICAL</title>
-    <style>
-        /* --- FONTS & RESET --- */
-        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYSTEM MELTDOWN - CRITICAL</title>
+  <style>
+    :root {
+      --green: #00ff66;
+      --green-dim: rgba(0, 255, 102, 0.22);
+      --red: #ff2a2a;
+      --red-dim: rgba(255, 42, 42, 0.25);
+      --cyan: #2ef2ff;
+      --yellow: #ffe600;
+      --bg: #030604;
+      --panel: rgba(3, 18, 8, 0.92);
+      --font-mono: "Courier New", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
-        * {
-            box-sizing: border-box;
-            cursor: crosshair;
-            user-select: none;
-        }
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
 
-        body {
-            margin: 0;
-            padding: 0;
-            background-color: #000;
-            font-family: 'VT323', monospace;
-            overflow: hidden;
-            color: #0f0;
-            height: 100vh;
-            width: 100vw;
-            position: relative;
-        }
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--green);
+      font-family: var(--font-mono);
+      overflow-x: hidden;
+    }
 
-        /* --- EDUCATIONAL DISCLAIMER --- */
-        #safe-mode-banner {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            background: #000;
-            color: #ffff00;
-            border-bottom: 1px solid #ffff00;
-            text-align: center;
-            padding: 5px;
-            z-index: 999999;
-            font-family: sans-serif;
-            font-size: 12px;
-            letter-spacing: 1px;
-        }
+    body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
 
-        /* --- BACKGROUND MATRIX EFFECT --- */
-        canvas {
-            display: block;
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 0;
-            opacity: 0.4;
-        }
+    body.flash-hit {
+      background-color: #1c0202;
+    }
 
-        /* --- CRT MONITOR OVERLAY --- */
-        .crt-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
-            background-size: 100% 2px, 3px 100%;
-            pointer-events: none;
-            z-index: 90;
-            animation: flicker 0.15s infinite;
-        }
+    .safe-banner {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #0a0a0a;
+      color: var(--yellow);
+      border-bottom: 1px solid rgba(255, 230, 0, 0.55);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      text-align: center;
+    }
 
-        /* --- MAIN GRID LAYOUT --- */
-        .chaos-grid {
-            display: grid;
-            grid-template-columns: 1fr 2fr 1fr;
-            grid-template-rows: 1fr 2fr 1fr;
-            gap: 10px;
-            height: 100vh;
-            padding: 40px 20px 20px 20px; /* Top padding for banner */
-            position: relative;
-            z-index: 10;
-        }
+    .safe-banner-btn {
+      appearance: none;
+      border: 1px solid var(--yellow);
+      background: rgba(255, 230, 0, 0.12);
+      color: var(--yellow);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
 
-        /* --- WINDOW CONTAINERS --- */
-        .window {
-            background: rgba(0, 20, 0, 0.9);
-            border: 2px solid #0f0;
-            box-shadow: 0 0 15px #0f0, inset 0 0 20px rgba(0, 255, 0, 0.2);
-            padding: 10px;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
+    .safe-banner-btn:hover,
+    .safe-banner-btn:focus-visible {
+      background: var(--yellow);
+      color: #000;
+      outline: none;
+    }
 
-        .window.alert {
-            border-color: #f00;
-            color: #f00;
-            box-shadow: 0 0 15px #f00;
-            animation: shake 0.5s infinite;
-        }
+    #matrix {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.32;
+      pointer-events: none;
+    }
 
-        h2 {
-            margin: 0;
-            border-bottom: 1px solid currentColor;
-            padding-bottom: 5px;
-            text-transform: uppercase;
-            font-size: 24px;
-            letter-spacing: 2px;
-            background: rgba(0,0,0,0.5);
-        }
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+        linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.04));
+      background-size: 100% 3px, 4px 100%;
+      pointer-events: none;
+      z-index: 30;
+      animation: flicker 0.2s infinite;
+    }
 
-        /* --- SPECIFIC MODULES --- */
-        
-        /* 1. Identity Box */
-        .id-box {
-            font-size: 18px;
-            line-height: 1.4;
-        }
-        .scary-data {
-            color: #fff;
-            font-weight: bold;
-        }
+    .chaos-grid {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.85fr) minmax(220px, 1fr);
+      grid-template-rows: auto 1fr;
+      gap: 12px;
+      padding: 14px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
 
-        /* 2. Central Threat */
-        .central-threat {
-            grid-column: 2;
-            grid-row: 2;
-            text-align: center;
-            justify-content: center;
-            align-items: center;
-            background: #000;
-            border: 4px double #f00;
-        }
+    .window {
+      background: var(--panel);
+      border: 2px solid var(--green);
+      box-shadow: 0 0 14px rgba(0, 255, 102, 0.22), inset 0 0 18px rgba(0, 255, 102, 0.08);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
 
-        .skull-art {
-            font-size: 12px;
-            line-height: 10px;
-            white-space: pre;
-            color: #f00;
-            margin-bottom: 20px;
-            animation: pulse 1s infinite;
-        }
+    .window.alert {
+      border-color: var(--red);
+      color: var(--red);
+      box-shadow: 0 0 18px rgba(255, 42, 42, 0.35), inset 0 0 20px rgba(255, 42, 42, 0.12);
+    }
 
-        .big-msg {
-            font-size: 36px;
-            color: #f00;
-            text-shadow: 2px 2px 0 #fff;
-            margin-bottom: 20px;
-        }
+    .window.shake-box {
+      animation: shake 0.65s infinite;
+    }
 
-        /* 3. Terminal Log */
-        .terminal {
-            font-family: monospace;
-            font-size: 14px;
-            color: #0f0;
-            overflow-y: hidden;
-        }
-        .log-entry { margin-bottom: 2px; }
-        .log-error { color: #f00; }
-        .log-sys { color: #0ff; }
+    .win-title {
+      margin: 0 0 10px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid currentColor;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
 
-        /* 4. Webcam Placeholder */
-        .webcam-box {
-            grid-column: 3;
-            grid-row: 1;
-            background: #111;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-        }
-        .rec-dot {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            width: 15px;
-            height: 15px;
-            background: red;
-            border-radius: 50%;
-            animation: blink 1s infinite;
-        }
-        .silhouette {
-            font-size: 80px;
-            color: #333;
-            filter: blur(5px);
-        }
+    .id-box {
+      font-size: 13.5px;
+      line-height: 1.55;
+      word-break: break-word;
+    }
 
-        /* 5. Progress Bars */
-        .progress-container {
-            margin-top: 10px;
-        }
-        .bar-label { font-size: 16px; margin-bottom: 2px; display: flex; justify-content: space-between;}
-        .bar-bg { background: #333; height: 20px; border: 1px solid #555; }
-        .bar-fill { height: 100%; background: repeating-linear-gradient(45deg, #f00, #f00 10px, #900 10px, #900 20px); width: 0%; transition: width 0.2s; }
+    .scary-data {
+      color: #ffffff;
+      font-weight: 700;
+    }
 
-        /* --- ANIMATIONS --- */
-        @keyframes flicker {
-            0% { opacity: 0.9; }
-            5% { opacity: 0.8; }
-            10% { opacity: 0.9; }
-            100% { opacity: 0.9; }
-        }
+    .blink-text {
+      color: var(--red);
+      animation: blink 1s step-end infinite;
+    }
 
-        @keyframes shake {
-            0% { transform: translate(1px, 1px); }
-            25% { transform: translate(-2px, -2px); }
-            50% { transform: translate(2px, -1px); }
-            75% { transform: translate(-1px, 2px); }
-            100% { transform: translate(1px, -1px); }
-        }
+    .central-threat {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      background: rgba(8, 2, 2, 0.94);
+      border: 3px double var(--red);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 18px 16px;
+    }
 
-        @keyframes pulse {
-            0% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.05); opacity: 0.8; }
-            100% { transform: scale(1); opacity: 1; }
-        }
+    .skull-art {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.1;
+      color: var(--red);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
 
-        @keyframes blink {
-            0% { opacity: 1; }
-            50% { opacity: 0; }
-            100% { opacity: 1; }
-        }
+    .big-msg {
+      margin: 0;
+      font-size: clamp(28px, 4.5vw, 44px);
+      font-weight: 700;
+      color: var(--red);
+      letter-spacing: 0.1em;
+      text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.85);
+    }
 
-        /* DECRYPTION KEYPAD */
-        .keypad {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 5px;
-            margin-top: 20px;
-        }
-        .key {
-            background: #333;
-            border: 1px solid #f00;
-            color: #f00;
-            padding: 10px;
-            text-align: center;
-            font-size: 20px;
-            cursor: not-allowed;
-        }
-        .key:hover { background: #500; }
+    .sub-msg {
+      margin: 0;
+      font-size: 15px;
+      color: #f3f4f6;
+      letter-spacing: 0.06em;
+    }
 
-    </style>
+    .ransom-wallet {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 42, 42, 0.1);
+      border: 1px dashed rgba(255, 42, 42, 0.7);
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #fecaca;
+      word-break: break-all;
+    }
+
+    .progress-stack {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+      color: #fca5a5;
+    }
+
+    .bar-bg {
+      height: 16px;
+      background: #1f1f1f;
+      border: 1px solid #444;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(45deg, #ff2a2a, #ff2a2a 10px, #990f0f 10px, #990f0f 20px);
+      transition: width 0.15s linear;
+    }
+
+    .pin-display {
+      width: 100%;
+      max-width: 280px;
+      padding: 8px 10px;
+      border: 1px solid var(--red);
+      background: #000;
+      color: var(--green);
+      font-size: 15px;
+      letter-spacing: 0.25em;
+      min-height: 36px;
+    }
+
+    .keypad {
+      width: 100%;
+      max-width: 280px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .key {
+      appearance: none;
+      background: #1e0909;
+      border: 1px solid var(--red);
+      color: #ff6b6b;
+      padding: 10px 6px;
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .key:hover,
+    .key:focus-visible {
+      background: #5c0a0a;
+      color: #fff;
+      outline: none;
+    }
+
+    .key.enter-key {
+      grid-column: 1 / -1;
+      background: var(--red);
+      color: #000;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+    }
+
+    .key.enter-key:hover,
+    .key.enter-key:focus-visible {
+      background: #ff5c5c;
+      color: #000;
+    }
+
+    .webcam-box {
+      position: relative;
+      min-height: 170px;
+      background: #0b0b0b;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rec-bar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .rec-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--red);
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: blink 1s infinite;
+    }
+
+    .silhouette-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.7;
+    }
+
+    .cam-label {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      right: 10px;
+      text-align: center;
+      font-size: 11px;
+      color: #d1d5db;
+    }
+
+    .terminal-log {
+      flex: 1;
+      min-height: 190px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-size: 12.5px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .log-error {
+      color: var(--red);
+    }
+
+    .log-sys {
+      color: var(--cyan);
+    }
+
+    .net-log {
+      flex: 1;
+      min-height: 190px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--cyan);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .debrief-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: var(--font-sans);
+    }
+
+    .debrief-backdrop.open {
+      display: flex;
+    }
+
+    .debrief-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #111827;
+      color: #f9fafb;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .debrief-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .debrief-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .debrief-card p {
+      margin: 0 0 14px 0;
+      color: #d1d5db;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .debrief-list {
+      margin: 0 0 18px 0;
+      padding-left: 20px;
+      color: #e5e7eb;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .debrief-list li {
+      margin-bottom: 8px;
+    }
+
+    .debrief-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .debrief-btn {
+      appearance: none;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .debrief-btn-secondary {
+      background: #1f2937;
+      color: #e5e7eb;
+      border-color: #374151;
+    }
+
+    .debrief-btn-primary {
+      background: #10b981;
+      color: #052e16;
+    }
+
+    @keyframes flicker {
+      0% { opacity: 0.9; }
+      5% { opacity: 0.78; }
+      10% { opacity: 0.92; }
+      100% { opacity: 0.9; }
+    }
+
+    @keyframes shake {
+      0% { transform: translate(1px, 1px); }
+      25% { transform: translate(-1.5px, -1px); }
+      50% { transform: translate(1.5px, -1px); }
+      75% { transform: translate(-1px, 1.5px); }
+      100% { transform: translate(1px, -1px); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.04); opacity: 0.85; }
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @media (max-width: 960px) {
+      .chaos-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .central-threat {
+        grid-column: 1 / -1;
+        grid-row: 1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .chaos-grid {
+        grid-template-columns: 1fr;
+        padding: 10px;
+      }
+
+      .terminal-log,
+      .net-log {
+        max-height: 180px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .crt-overlay,
+      .window.shake-box,
+      .skull-art,
+      .rec-dot,
+      .blink-text {
+        animation: none;
+      }
+
+      .bar-fill {
+        transition: none;
+      }
+    }
+  </style>
 </head>
 <body>
+  <div class="safe-banner" role="region" aria-label="Simulation notice">
+    <span>EDUCATIONAL DEMO: Simulating Hollywood-style browser scareware. No files or camera are accessed.</span>
+    <button type="button" class="safe-banner-btn" id="open-debrief-top">Inspect red flags</button>
+  </div>
 
-    <div id="safe-mode-banner">⚠ EDUCATIONAL DEMO: Simulating "Hollywood Style" Malware. No data is actually being stolen. ⚠</div>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+  <div class="crt-overlay" aria-hidden="true"></div>
 
-    <!-- Matrix Background -->
-    <canvas id="matrix"></canvas>
-    <div class="crt-overlay"></div>
+  <main class="chaos-grid">
+    <section class="window" aria-labelledby="id-heading">
+      <h2 class="win-title" id="id-heading">TARGET_IDENTITY</h2>
+      <div class="id-box" id="userInfo">DETECTING USER...</div>
+    </section>
 
-    <div class="chaos-grid">
-        
-        <!-- TOP LEFT: USER INFO (DOXXING SIMULATION) -->
-        <div class="window">
-            <h2>TARGET_IDENTITY</h2>
-            <div class="id-box" id="userInfo">
-                DETECTING USER...<br>
-            </div>
+    <section class="window central-threat" aria-labelledby="threat-heading">
+      <pre class="skull-art" aria-hidden="true">     _____
+    /     \
+   | () () |
+    \  ^  /
+     |||||
+     |||||</pre>
+      <h1 class="big-msg" id="threat-heading">GAME OVER</h1>
+      <p class="sub-msg">YOUR DIGITAL LIFE IS NOW MINE.</p>
+      <div class="ransom-wallet">
+        DEMO WALLET: <strong>TETAPUX_DEMO_DO_NOT_SEND</strong>
+      </div>
+
+      <div class="progress-stack">
+        <div>
+          <div class="bar-label">
+            <span>UPLOADING BROWSER HISTORY</span>
+            <span id="pct1">0%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="bar1"></div></div>
         </div>
-
-        <!-- TOP RIGHT: WEBCAM (FAKE) -->
-        <div class="window webcam-box alert">
-            <div class="rec-dot"></div>
-            <div style="position: absolute; top: 10px; right: 10px; color: red; font-weight: bold;">REC</div>
-            <div class="silhouette">?</div>
-            <div style="position: absolute; bottom: 10px; font-size: 12px; color: #fff;">CAM_SRC: HACKED_DEVICE_01</div>
+        <div>
+          <div class="bar-label">
+            <span>ENCRYPTING PHOTOS</span>
+            <span id="pct2">0%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" id="bar2"></div></div>
         </div>
+      </div>
 
-        <!-- CENTER: MAIN THREAT -->
-        <div class="window central-threat">
-            <div class="skull-art">
-      _____
-     /     \
-    | () () |
-     \  ^  /
-      |||||
-      |||||
-            </div>
-            <div class="big-msg">GAME OVER</div>
-            <p style="color: #fff; font-size: 20px;">YOUR DIGITAL LIFE IS NOW MINE.</p>
-            
-            <div class="progress-container">
-                <div class="bar-label">
-                    <span>UPLOADING BROWSER HISTORY</span>
-                    <span id="pct1">0%</span>
-                </div>
-                <div class="bar-bg"><div class="bar-fill" id="bar1"></div></div>
-            </div>
-            
-            <div class="progress-container">
-                <div class="bar-label">
-                    <span>ENCRYPTING PHOTOS</span>
-                    <span id="pct2">0%</span>
-                </div>
-                <div class="bar-bg"><div class="bar-fill" id="bar2"></div></div>
-            </div>
+      <div class="pin-display" id="pin-display" aria-live="polite">PIN: ----</div>
 
-            <div class="keypad">
-                <div class="key">1</div><div class="key">2</div><div class="key">3</div>
-                <div class="key">4</div><div class="key">5</div><div class="key">6</div>
-                <div class="key">7</div><div class="key">8</div><div class="key">9</div>
-                <div class="key" style="grid-column: 1/-1; font-weight: bold;" onclick="alert('ACCESS DENIED: You cannot brute force this.')">ENTER DECRYPTION KEY</div>
-            </div>
-        </div>
+      <div class="keypad" id="keypad">
+        <button type="button" class="key" data-digit="1">1</button>
+        <button type="button" class="key" data-digit="2">2</button>
+        <button type="button" class="key" data-digit="3">3</button>
+        <button type="button" class="key" data-digit="4">4</button>
+        <button type="button" class="key" data-digit="5">5</button>
+        <button type="button" class="key" data-digit="6">6</button>
+        <button type="button" class="key" data-digit="7">7</button>
+        <button type="button" class="key" data-digit="8">8</button>
+        <button type="button" class="key" data-digit="9">9</button>
+        <button type="button" class="key enter-key" id="enter-key">ENTER DECRYPTION KEY</button>
+      </div>
+    </section>
 
-        <!-- LEFT: ROLLING TERMINAL -->
-        <div class="window terminal" id="term1">
-            <h2>SYSTEM_LOG</h2>
-        </div>
+    <section class="window webcam-box alert shake-box" aria-label="Simulated webcam warning">
+      <div class="rec-bar">
+        <span class="rec-indicator"><span class="rec-dot"></span>REC</span>
+        <span>00:04:19</span>
+      </div>
+      <div class="silhouette-wrap" aria-hidden="true">
+        <svg width="78" height="78" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="28" r="15" fill="#2c2c2c" stroke="#555" stroke-width="2" />
+          <path d="M16 68C16 53 27 45 40 45C53 45 64 53 64 68" fill="#2c2c2c" stroke="#555" stroke-width="2" />
+          <text x="40" y="34" text-anchor="middle" fill="#888" font-size="18" font-family="monospace">?</text>
+        </svg>
+      </div>
+      <div class="cam-label">CAM_SRC: HACKED_DEVICE_01</div>
+    </section>
 
-        <!-- RIGHT: NETWORK ACTIVITY -->
-        <div class="window" style="overflow: hidden;">
-            <h2>NETWORK_BREACH</h2>
-            <div id="netTraffic" style="font-size: 12px; line-height: 1.2; color: #0ff;"></div>
-        </div>
+    <section class="window" aria-labelledby="log-heading">
+      <h2 class="win-title" id="log-heading">SYSTEM_LOG</h2>
+      <div class="terminal-log" id="term1"></div>
+    </section>
 
+    <section class="window" aria-labelledby="net-heading">
+      <h2 class="win-title" id="net-heading">NETWORK_BREACH</h2>
+      <div class="net-log" id="netTraffic"></div>
+    </section>
+  </main>
+
+  <div class="debrief-backdrop" id="debrief-modal" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+    <div class="debrief-card">
+      <span class="debrief-badge">Tetapux Security Debrief</span>
+      <h2 id="debrief-title">You just saw a browser scareware simulation</h2>
+      <p>
+        Nothing was encrypted, uploaded, or recorded. Real scareware pages use loud visuals, fake terminals, and basic browser metadata to panic visitors into paying a ransom or calling a fake tech-support number.
+      </p>
+      <ul class="debrief-list">
+        <li><strong>Ordinary browser info is not a hack:</strong> Any website can read your OS hint, language, CPU core count, and user agent from standard JavaScript APIs.</li>
+        <li><strong>Websites cannot secretly access your webcam or files:</strong> Browsers enforce explicit permission prompts and sandboxing. A flashing red REC dot is just CSS.</li>
+        <li><strong>Looping progress bars and scrolling logs are theater:</strong> Random IP addresses and fake "DELETING SYSTEM32" lines are generated locally to create urgency.</li>
+        <li><strong>Never pay or enter keys on a webpage:</strong> Closing the browser tab or force-quitting the browser ends a browser-based scareware page immediately.</li>
+      </ul>
+      <div class="debrief-actions">
+        <a class="debrief-btn debrief-btn-secondary" href="/tetapux/">Back to Tetapux</a>
+        <button type="button" class="debrief-btn debrief-btn-primary" id="close-debrief">Close debrief</button>
+      </div>
     </div>
+  </div>
 
-    <script>
-        // --- 1. MATRIX RAIN EFFECT ---
-        const canvas = document.getElementById('matrix');
-        const ctx = canvas.getContext('2d');
+  <script>
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+    const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ$#@%&*";
+    const fontSize = 16;
+    let drops = [];
 
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+    function setupMatrix() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const columns = Math.max(1, Math.floor(canvas.width / fontSize));
+      drops = Array.from({ length: columns }, () => Math.floor(Math.random() * 25));
+      ctx.fillStyle = "#030604";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
-        const katakana = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789Z';
-        const alphabet = katakana + 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-        const fontSize = 16;
-        const columns = canvas.width/fontSize;
-        const drops = [];
-
-        for(let x = 0; x < columns; x++) drops[x] = 1;
-
-        function drawMatrix() {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)'; // Trail effect
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#0F0'; // Green text
-            ctx.font = fontSize + 'px monospace';
-
-            for(let i = 0; i < drops.length; i++) {
-                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
-                ctx.fillText(text, i*fontSize, drops[i]*fontSize);
-
-                if(drops[i]*fontSize > canvas.height && Math.random() > 0.975)
-                    drops[i] = 0;
-                drops[i]++;
-            }
-            requestAnimationFrame(drawMatrix);
+    function drawMatrixFrame() {
+      ctx.fillStyle = "rgba(3, 6, 4, 0.08)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#00ff66";
+      ctx.font = `${fontSize}px monospace`;
+      for (let i = 0; i < drops.length; i++) {
+        const ch = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
         }
-        drawMatrix();
+        drops[i]++;
+      }
+    }
 
+    setupMatrix();
+    window.addEventListener("resize", setupMatrix);
+    if (reducedMotion) {
+      for (let i = 0; i < 8; i++) drawMatrixFrame();
+    } else {
+      setInterval(drawMatrixFrame, 55);
+    }
 
-        // --- 2. REAL USER DATA (DOXXING SIMULATION) ---
-        // This pulls safe, publicly available data from the browser to scare the user
-        const infoBox = document.getElementById('userInfo');
-        const platform = navigator.platform;
-        const lang = navigator.language;
-        const cores = navigator.hardwareConcurrency || "UNKNOWN";
-        const userAgent = navigator.userAgent.substring(0, 30) + "...";
-        
-        setTimeout(() => {
-            infoBox.innerHTML = `
-                <span style="color:#f00">TARGET ACQUIRED</span><br>
-                OS: <span class="scary-data">${platform}</span><br>
-                LANG: <span class="scary-data">${lang.toUpperCase()}</span><br>
-                CORES: <span class="scary-data">${cores}</span><br>
-                AGENT: <span class="scary-data" style="font-size:12px">${userAgent}</span><br>
-                IP: <span class="scary-data blink">EXPOSED</span>
-            `;
-        }, 1000);
+    const infoBox = document.getElementById("userInfo");
+    const platform = navigator.platform || "UNKNOWN";
+    const lang = (navigator.language || "EN").toUpperCase();
+    const cores = navigator.hardwareConcurrency || "UNKNOWN";
+    const agent = (navigator.userAgent || "").slice(0, 36);
 
+    function renderTargetInfo() {
+      infoBox.innerHTML = "";
+      const rows = [
+        ["STATUS", "TARGET ACQUIRED", "log-error"],
+        ["OS_HINT", platform, "scary-data"],
+        ["LANG", lang, "scary-data"],
+        ["CORES", String(cores), "scary-data"],
+        ["AGENT", `${agent}...`, "scary-data"],
+        ["IP", "SIMULATED", "blink-text"]
+      ];
+      rows.forEach(([label, val, cls]) => {
+        const line = document.createElement("div");
+        const keySpan = document.createElement("span");
+        keySpan.textContent = `${label}: `;
+        const valSpan = document.createElement("span");
+        valSpan.className = cls;
+        valSpan.textContent = val;
+        line.appendChild(keySpan);
+        line.appendChild(valSpan);
+        infoBox.appendChild(line);
+      });
+    }
+    setTimeout(renderTargetInfo, reducedMotion ? 0 : 700);
 
-        // --- 3. PROGRESS BARS ---
-        function runProgress(barId, pctId, speed) {
-            let width = 0;
-            const bar = document.getElementById(barId);
-            const txt = document.getElementById(pctId);
-            const interval = setInterval(() => {
-                if (width >= 100) {
-                    width = 0; // Loop it to be annoying
-                } else {
-                    width++; 
-                    bar.style.width = width + '%';
-                    txt.innerText = width + '%';
-                    // Change color based on percentage
-                    if(width > 80) bar.style.background = '#f00';
-                    else bar.style.background = 'repeating-linear-gradient(45deg, #f00, #f00 10px, #900 10px, #900 20px)';
-                }
-            }, speed);
+    function runProgress(barId, pctId, speed) {
+      let width = reducedMotion ? 64 : 0;
+      const bar = document.getElementById(barId);
+      const txt = document.getElementById(pctId);
+      bar.style.width = `${width}%`;
+      txt.textContent = `${width}%`;
+      if (reducedMotion) return;
+      setInterval(() => {
+        width = width >= 100 ? 0 : width + 1;
+        bar.style.width = `${width}%`;
+        txt.textContent = `${width}%`;
+      }, speed);
+    }
+    runProgress("bar1", "pct1", 65);
+    runProgress("bar2", "pct2", 130);
+
+    const terminal = document.getElementById("term1");
+    const logs = [
+      "ROOT_ACCESS_SIMULATED",
+      "BYPASSING_FIREWALL...",
+      "READING_PUBLIC_NAVIGATOR_API...",
+      "CAMERA_ACCESS: BLOCKED_BY_BROWSER",
+      "MICROPHONE: NOT_REQUESTED",
+      "FAKE_KEYLOGGER_BANNER_LOADED",
+      "ENCRYPTING_IMAGINARY_SECTOR_1...",
+      "ENCRYPTING_IMAGINARY_SECTOR_2...",
+      "ERROR: USER_CAN_JUST_CLOSE_TAB",
+      "DELETING_NONEXISTENT_SYSTEM32..."
+    ];
+
+    function addLog() {
+      const entry = document.createElement("div");
+      const isErr = Math.random() > 0.7;
+      entry.className = isErr ? "log-error" : "log-sys";
+      const pick = logs[Math.floor(Math.random() * logs.length)];
+      entry.textContent = isErr ? `[CRITICAL] ${pick}` : `> ${pick}`;
+      terminal.appendChild(entry);
+      if (terminal.childElementCount > 16) {
+        terminal.removeChild(terminal.firstElementChild);
+      }
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    for (let i = 0; i < 6; i++) addLog();
+    if (!reducedMotion) {
+      setInterval(addLog, 320);
+    }
+
+    const netDiv = document.getElementById("netTraffic");
+    function addTraffic() {
+      const ip = `198.51.100.${Math.floor(Math.random() * 254) + 1}`;
+      const port = Math.floor(Math.random() * 64511) + 1024;
+      const kb = Math.floor(Math.random() * 4800) + 120;
+      const line = document.createElement("div");
+      line.textContent = `OUTBOUND -> ${ip}:${port} [${kb}kb]`;
+      netDiv.prepend(line);
+      if (netDiv.childElementCount > 14) {
+        netDiv.removeChild(netDiv.lastElementChild);
+      }
+    }
+
+    for (let i = 0; i < 6; i++) addTraffic();
+    if (!reducedMotion) {
+      setInterval(addTraffic, 220);
+    }
+
+    const pinDisplay = document.getElementById("pin-display");
+    const debriefModal = document.getElementById("debrief-modal");
+    const closeDebriefBtn = document.getElementById("close-debrief");
+    const openDebriefTop = document.getElementById("open-debrief-top");
+    let pin = "";
+
+    function openDebrief() {
+      debriefModal.classList.add("open");
+      closeDebriefBtn.focus();
+    }
+
+    function closeDebrief() {
+      debriefModal.classList.remove("open");
+    }
+
+    document.getElementById("keypad").addEventListener("click", (event) => {
+      const btn = event.target.closest("button");
+      if (!btn) return;
+      const digit = btn.dataset.digit;
+      if (digit) {
+        if (pin.length < 6) {
+          pin += digit;
+          pinDisplay.textContent = `PIN: ${"*".repeat(pin.length)}${"-".repeat(Math.max(0, 4 - pin.length))}`;
         }
-        runProgress('bar1', 'pct1', 50); // Fast
-        runProgress('bar2', 'pct2', 120); // Slow
-
-
-        // --- 4. TERMINAL LOG GENERATOR ---
-        const terminal = document.getElementById('term1');
-        const logs = [
-            "ROOT_ACCESS_GRANTED",
-            "BYPASSING_FIREWALL...",
-            "DOWNLOADING_CONTACTS.DB...",
-            "CAMERA_ACCESSED_SUCCESS",
-            "MICROPHONE_LISTENING...",
-            "KEYLOGGER_INSTALLED",
-            "SENDING_DATA_TO_REMOTE_SERVER",
-            "ENCRYPTING_HDD_SECTOR_1...",
-            "ENCRYPTING_HDD_SECTOR_2...",
-            "ERROR: USER_CANNOT_ESCAPE",
-            "DELETING SYSTEM32..."
-        ];
-
-        function addLog() {
-            const p = document.createElement('div');
-            p.classList.add('log-entry');
-            const rand = Math.random();
-            if(rand > 0.7) {
-                p.classList.add('log-error');
-                p.innerText = "[CRITICAL] " + logs[Math.floor(Math.random() * logs.length)];
-            } else {
-                p.classList.add('log-sys');
-                p.innerText = "> " + logs[Math.floor(Math.random() * logs.length)];
-            }
-            terminal.appendChild(p);
-            terminal.scrollTop = terminal.scrollHeight;
-            if(terminal.childElementCount > 20) terminal.removeChild(terminal.firstChild);
+        if (!reducedMotion) {
+          document.body.classList.add("flash-hit");
+          setTimeout(() => document.body.classList.remove("flash-hit"), 70);
         }
-        setInterval(addLog, 200);
+        return;
+      }
+      if (btn.id === "enter-key") {
+        pin = "";
+        pinDisplay.textContent = "ACCESS DENIED (DEMO)";
+        openDebrief();
+      }
+    });
 
-
-        // --- 5. FAKE NETWORK TRAFFIC ---
-        const netDiv = document.getElementById('netTraffic');
-        setInterval(() => {
-            const ip = `${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
-            const port = Math.floor(Math.random() * 65535);
-            const line = document.createElement('div');
-            line.innerText = `OUTBOUND -> ${ip}:${port} [${Math.floor(Math.random()*5000)}kb]`;
-            netDiv.prepend(line);
-            if(netDiv.childElementCount > 15) netDiv.removeChild(netDiv.lastChild);
-        }, 100);
-
-        // --- 6. AUDIO SIMULATION (Beeping on click) ---
-        // Just to add interactivity
-        document.body.addEventListener('click', () => {
-            document.body.style.background = '#100';
-            setTimeout(() => { document.body.style.background = '#000'; }, 50);
-        });
-
-    </script>
+    openDebriefTop.addEventListener("click", openDebrief);
+    closeDebriefBtn.addEventListener("click", closeDebrief);
+    debriefModal.addEventListener("click", (event) => {
+      if (event.target === debriefModal) closeDebrief();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && debriefModal.classList.contains("open")) {
+        closeDebrief();
+      }
+    });
+  </script>
+  <script src="/tetapux/disclaimer.js" async></script>
 </body>
 </html>
